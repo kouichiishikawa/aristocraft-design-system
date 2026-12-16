@@ -77,3 +77,6 @@
 - [x] @aristocraft/ui: Icon / BrandIcon、icons.json（71 + 9）、Gallery story で存在検証
 - [x] Figma: Icons ページに icon/* 71（アウトライン化）、brand/* 10（20/24、LinkedIn 追加）、Icon セット（size × glyph swap）、Library レイアウト
 - [ ] 採用一覧の見直し（本人）: 足りないアイコン・不要なアイコン、ブランドの追加
+- [ ] QuiverAI（Arrow 2.5 / Icons）でオリジナルのアイコンを作る（2026-12-16 本人、親 DEV-1057）
+  - [ ] 試す: Web アプリと MCP の両方、Lucide と比べる、利用規約と料金を確かめる（DEV-1058。何を作るかは着手時に本人が決める）
+  - [ ] 良ければ必要なアイコンをすべて作り、Lucide から置き換える（DEV-1059）
