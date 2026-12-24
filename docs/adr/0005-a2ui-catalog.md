@@ -121,7 +121,9 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 | Spinner | `DEV-611` | `size`、`label` |
 | Text（カタログ専用） | `DEV-611` | `text` と、Text Style（`font.*`）から選ぶ `variant`。見出しの段（h2など）は見た目と分けて指定する |
 | Stack（カタログ専用） | `DEV-611` | `children`、`direction`、`gap`（`space` トークンから選ぶ） |
-| Link、IconButton、Tag、Card | 部品ができたとき | `href` は `https:`・`http:`・`mailto:`・サイト内のパスだけを通す。Cardの `media` は画像のURLと代替テキストで受ける |
+| Tag | `DEV-1202` | `children` → `label`、`onRemove` → `removeAction`。`href` は下の行と同じ決まりで通す |
+| Badge、BadgeCount | `DEV-1202` | Badgeは `children` → `label`。BadgeCountは `count` と、読み上げ用の `label`。P3だが、部品と一緒に登録した |
+| Link、IconButton、Card | 部品ができたとき | `href` は `https:`・`http:`・`mailto:`・サイト内のパスだけを通す。Cardの `media` は画像のURLと代替テキストで受ける |
 | TextField、Select、Checkbox、Radio、SegmentedControl | 部品ができたとき | `value`・`checked` を双方向にし、`@checks` のエラーを部品の `error` に渡す |
 | LanguageSwitcher | 部品ができたとき | 言語ごとの `href` を持つ項目の一覧 |
 | Focus Ring | 入れない | 部品ではなくCSSの規則 |

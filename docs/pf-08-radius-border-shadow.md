@@ -18,7 +18,7 @@
 
 1. **入れ子の角丸は同じ値を使わない**。内側の角丸 = 外側の角丸 − 内側までの距離（padding）。例: カードが radius.300（12）で padding が space.400（16）なら、中の画像は 12 − 16 < 0 → radius.none。padding が space.100（4）なら内側は 8（radius.200）。
 2. 外側より内側が大きい角丸は作らない。
-3. 形状は全部品で `radius.shape.default`（squircle）。pill（radius.full）だけ形状指定なし。
+3. 形状は全部品で `radius.shape.default`（squircle）。pill（radius.full）とBadgeは形状指定なし。Badgeの8pxの角は、squircleにすると4pxほどに見えるため円弧にする（2026-12-24、[badge.md](components/badge.md)）。
 4. 同じ画面で使う角丸は 3 段まで（例: 200 / 300 / full）。「全部同じ値」も「段が多すぎる」も避ける。
 
 ## shadow の目安（トークンなし）
