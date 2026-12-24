@@ -1,7 +1,7 @@
 # ADR 0001: モノレポと packages / examples の境界
 
 - 日付: 2026-09-29（PF-04）
-- 状態: 採用（2026-12-24 改訂: tokensのJSを参照しない範囲を `packages/ui/src` と明記。DEV-1150）
+- 状態: 採用（2026-12-24 改訂: tokensのJSを参照しない範囲を `packages/ui/src` と明記。DEV-1150。同日改訂: `packages/a2ui` を追加。DEV-611）
 
 ## 文脈
 
@@ -16,13 +16,15 @@ npm workspaces のモノレポにする（追加ツールなし）。
 | `packages/tokens`（`@aristocraft/tokens`） | DTCG の正本と生成物 | `.`（TS）、`./css`（tokens.css）、`./css/*`、`./json`、`./figma` |
 | `packages/ui`（`@aristocraft/ui`） | React 19 の部品 | `.`（ESM + d.ts）、`./styles.css` |
 | `packages/fonts`（`@aristocraft/fonts`） | Inter Display の `@font-face` と woff2（2026-10-06 追加） | `./inter-display.css`、`./files/*` |
+| `packages/a2ui`（`@aristocraft/a2ui`） | uiの部品をA2UI 1.0のカタログとして出す（2026-12-24 追加、[ADR 0005](0005-a2ui-catalog.md)） | `.`（ESM + d.ts）、`./styles.css` |
 | `examples/next`、`examples/astro` | 消費側の薄いサンプル。`test` = ビルド | なし |
 
-- 依存の向きは tokens ← ui ← examples の一方向。配るコード（`packages/ui/src`）は tokens の CSS 変数名だけに依存し、JS では参照しない
+- 依存の向きは tokens ← ui ← a2ui ← examples の一方向。配るコード（`packages/ui/src`）は tokens の CSS 変数名だけに依存し、JS では参照しない
   - 例外: `packages/ui/figma/` のFigma投入用スクリプトは、名前の変換規則を `@aristocraft/tokens/figma-name` からimportしてよい
   - 理由（2026-12-24 改訂、DEV-1150）: `packages/ui` の `files` は `dist` だけで、`figma/` は配らない。変換規則をtokens側の1か所に保つため、2026-09-30（4470c85）から参照している。元の文はui全体を指していて、この実物と食い違っていた
-- 内部依存は `"*"` で書く（npm が symlink する）。React は ui の peerDependency（`^19`）
-- ルートの `npm test` が `--ws --if-present` で tokens → ui → examples の順に走る。CI もこれ 1 本
+  - 例外: `packages/ui/.storybook/main.ts` は `packages/a2ui/src` のstoryを読む。公開するStorybookを1つに保つため（ADR 0005 §1）。`packages/ui/src` からは参照しない
+- 内部依存は `"*"` で書く（npm が symlink する）。React は ui と a2ui の peerDependency（`^19`）
+- ルートの `npm test` が `--ws --if-present` で tokens → ui → a2ui → examples の順に走る。CI もこれ 1 本。順番はルートの `workspaces` に書いた順で決まるので、`packages/*` にまとめない（a2uiがuiのビルドより先に走り、`dist` の無いCIで失敗する）
 
 ## 結果
 

@@ -1,0 +1,173 @@
+/* One block per Text Style (font.* in @aristocraft/tokens). src/catalog.test.ts checks that every variable exists. */
+.text {
+  margin: 0;
+  color: var(--ac-color-text-default);
+}
+.text[data-variant='display-sm'] {
+  font-family: var(--ac-font-display-sm-font-family);
+  font-size: var(--ac-font-display-sm-font-size);
+  font-weight: var(--ac-font-display-sm-font-weight);
+  line-height: var(--ac-font-display-sm-line-height);
+  letter-spacing: var(--ac-font-display-sm-letter-spacing);
+}
+.text[data-variant='display-md'] {
+  font-family: var(--ac-font-display-md-font-family);
+  font-size: var(--ac-font-display-md-font-size);
+  font-weight: var(--ac-font-display-md-font-weight);
+  line-height: var(--ac-font-display-md-line-height);
+  letter-spacing: var(--ac-font-display-md-letter-spacing);
+}
+.text[data-variant='display-lg'] {
+  font-family: var(--ac-font-display-lg-font-family);
+  font-size: var(--ac-font-display-lg-font-size);
+  font-weight: var(--ac-font-display-lg-font-weight);
+  line-height: var(--ac-font-display-lg-line-height);
+  letter-spacing: var(--ac-font-display-lg-letter-spacing);
+}
+.text[data-variant='display-xl'] {
+  font-family: var(--ac-font-display-xl-font-family);
+  font-size: var(--ac-font-display-xl-font-size);
+  font-weight: var(--ac-font-display-xl-font-weight);
+  line-height: var(--ac-font-display-xl-line-height);
+  letter-spacing: var(--ac-font-display-xl-letter-spacing);
+}
+.text[data-variant='display-xxl'] {
+  font-family: var(--ac-font-display-xxl-font-family);
+  font-size: var(--ac-font-display-xxl-font-size);
+  font-weight: var(--ac-font-display-xxl-font-weight);
+  line-height: var(--ac-font-display-xxl-line-height);
+  letter-spacing: var(--ac-font-display-xxl-letter-spacing);
+}
+.text[data-variant='heading-xs'] {
+  font-family: var(--ac-font-heading-xs-font-family);
+  font-size: var(--ac-font-heading-xs-font-size);
+  font-weight: var(--ac-font-heading-xs-font-weight);
+  line-height: var(--ac-font-heading-xs-line-height);
+  letter-spacing: var(--ac-font-heading-xs-letter-spacing);
+}
+.text[data-variant='heading-sm'] {
+  font-family: var(--ac-font-heading-sm-font-family);
+  font-size: var(--ac-font-heading-sm-font-size);
+  font-weight: var(--ac-font-heading-sm-font-weight);
+  line-height: var(--ac-font-heading-sm-line-height);
+  letter-spacing: var(--ac-font-heading-sm-letter-spacing);
+}
+.text[data-variant='heading-md'] {
+  font-family: var(--ac-font-heading-md-font-family);
+  font-size: var(--ac-font-heading-md-font-size);
+  font-weight: var(--ac-font-heading-md-font-weight);
+  line-height: var(--ac-font-heading-md-line-height);
+  letter-spacing: var(--ac-font-heading-md-letter-spacing);
+}
+.text[data-variant='heading-lg'] {
+  font-family: var(--ac-font-heading-lg-font-family);
+  font-size: var(--ac-font-heading-lg-font-size);
+  font-weight: var(--ac-font-heading-lg-font-weight);
+  line-height: var(--ac-font-heading-lg-line-height);
+  letter-spacing: var(--ac-font-heading-lg-letter-spacing);
+}
+.text[data-variant='heading-xl'] {
+  font-family: var(--ac-font-heading-xl-font-family);
+  font-size: var(--ac-font-heading-xl-font-size);
+  font-weight: var(--ac-font-heading-xl-font-weight);
+  line-height: var(--ac-font-heading-xl-line-height);
+  letter-spacing: var(--ac-font-heading-xl-letter-spacing);
+}
+.text[data-variant='heading-xxl'] {
+  font-family: var(--ac-font-heading-xxl-font-family);
+  font-size: var(--ac-font-heading-xxl-font-size);
+  font-weight: var(--ac-font-heading-xxl-font-weight);
+  line-height: var(--ac-font-heading-xxl-line-height);
+  letter-spacing: var(--ac-font-heading-xxl-letter-spacing);
+}
+.text[data-variant='heading-xxxl'] {
+  font-family: var(--ac-font-heading-xxxl-font-family);
+  font-size: var(--ac-font-heading-xxxl-font-size);
+  font-weight: var(--ac-font-heading-xxxl-font-weight);
+  line-height: var(--ac-font-heading-xxxl-line-height);
+  letter-spacing: var(--ac-font-heading-xxxl-letter-spacing);
+}
+.text[data-variant='body-sm'] {
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  line-height: var(--ac-font-body-sm-line-height);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}
+.text[data-variant='body-md'] {
+  font-family: var(--ac-font-body-md-font-family);
+  font-size: var(--ac-font-body-md-font-size);
+  font-weight: var(--ac-font-body-md-font-weight);
+  line-height: var(--ac-font-body-md-line-height);
+  letter-spacing: var(--ac-font-body-md-letter-spacing);
+}
+.text[data-variant='body-lg'] {
+  font-family: var(--ac-font-body-lg-font-family);
+  font-size: var(--ac-font-body-lg-font-size);
+  font-weight: var(--ac-font-body-lg-font-weight);
+  line-height: var(--ac-font-body-lg-line-height);
+  letter-spacing: var(--ac-font-body-lg-letter-spacing);
+}
+.text[data-variant='body-xl'] {
+  font-family: var(--ac-font-body-xl-font-family);
+  font-size: var(--ac-font-body-xl-font-size);
+  font-weight: var(--ac-font-body-xl-font-weight);
+  line-height: var(--ac-font-body-xl-line-height);
+  letter-spacing: var(--ac-font-body-xl-letter-spacing);
+}
+.text[data-variant='label-xs'] {
+  font-family: var(--ac-font-label-xs-font-family);
+  font-size: var(--ac-font-label-xs-font-size);
+  font-weight: var(--ac-font-label-xs-font-weight);
+  line-height: var(--ac-font-label-xs-line-height);
+  letter-spacing: var(--ac-font-label-xs-letter-spacing);
+}
+.text[data-variant='label-sm'] {
+  font-family: var(--ac-font-label-sm-font-family);
+  font-size: var(--ac-font-label-sm-font-size);
+  font-weight: var(--ac-font-label-sm-font-weight);
+  line-height: var(--ac-font-label-sm-line-height);
+  letter-spacing: var(--ac-font-label-sm-letter-spacing);
+}
+.text[data-variant='label-md'] {
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+.text[data-variant='label-lg'] {
+  font-family: var(--ac-font-label-lg-font-family);
+  font-size: var(--ac-font-label-lg-font-size);
+  font-weight: var(--ac-font-label-lg-font-weight);
+  line-height: var(--ac-font-label-lg-line-height);
+  letter-spacing: var(--ac-font-label-lg-letter-spacing);
+}
+.text[data-variant='label-mono-xs'] {
+  font-family: var(--ac-font-label-mono-xs-font-family);
+  font-size: var(--ac-font-label-mono-xs-font-size);
+  font-weight: var(--ac-font-label-mono-xs-font-weight);
+  line-height: var(--ac-font-label-mono-xs-line-height);
+  letter-spacing: var(--ac-font-label-mono-xs-letter-spacing);
+}
+.text[data-variant='label-mono-sm'] {
+  font-family: var(--ac-font-label-mono-sm-font-family);
+  font-size: var(--ac-font-label-mono-sm-font-size);
+  font-weight: var(--ac-font-label-mono-sm-font-weight);
+  line-height: var(--ac-font-label-mono-sm-line-height);
+  letter-spacing: var(--ac-font-label-mono-sm-letter-spacing);
+}
+.text[data-variant='label-mono-md'] {
+  font-family: var(--ac-font-label-mono-md-font-family);
+  font-size: var(--ac-font-label-mono-md-font-size);
+  font-weight: var(--ac-font-label-mono-md-font-weight);
+  line-height: var(--ac-font-label-mono-md-line-height);
+  letter-spacing: var(--ac-font-label-mono-md-letter-spacing);
+}
+.text[data-variant='label-mono-lg'] {
+  font-family: var(--ac-font-label-mono-lg-font-family);
+  font-size: var(--ac-font-label-mono-lg-font-size);
+  font-weight: var(--ac-font-label-mono-lg-font-weight);
+  line-height: var(--ac-font-label-mono-lg-line-height);
+  letter-spacing: var(--ac-font-label-mono-lg-letter-spacing);
+}

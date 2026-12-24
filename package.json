@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "workspaces": [
-    "packages/*",
+    "packages/fonts",
+    "packages/tokens",
+    "packages/ui",
+    "packages/a2ui",
     "examples/*"
   ],
   "engines": {
@@ -18,6 +21,10 @@
     "gen:color": "cd docs/reference && python3 semantic_color_build.py"
   },
   "license": "MIT",
+  "overrides": {
+    "@a2ui/web_core": "0.17.0",
+    "@a2ui/markdown-it": "0.2.5"
+  },
   "allowScripts": {
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
