@@ -15,6 +15,7 @@ npm workspaces のモノレポにする（追加ツールなし）。
 |---|---|---|
 | `packages/tokens`（`@aristocraft/tokens`） | DTCG の正本と生成物 | `.`（TS）、`./css`（tokens.css）、`./css/*`、`./json`、`./figma` |
 | `packages/ui`（`@aristocraft/ui`） | React 19 の部品 | `.`（ESM + d.ts）、`./styles.css` |
+| `packages/fonts`（`@aristocraft/fonts`） | Inter Display の `@font-face` と woff2（2026-10-06 追加） | `./inter-display.css`、`./files/*` |
 | `examples/next`、`examples/astro` | 消費側の薄いサンプル。`test` = ビルド | なし |
 
 - 依存の向きは tokens ← ui ← examples の一方向。配るコード（`packages/ui/src`）は tokens の CSS 変数名だけに依存し、JS では参照しない

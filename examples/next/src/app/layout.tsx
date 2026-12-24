@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-// Two stylesheets, once, in the root layout: tokens (CSS variables, light/dark) then component styles.
+// Three stylesheets, once, in the root layout: fonts (@font-face), tokens (CSS variables, light/dark), then component styles.
 import '@aristocraft/fonts/inter-display.css';
 import '@aristocraft/tokens/css';
 import '@aristocraft/ui/styles.css';

@@ -30,4 +30,4 @@
 - Rolldown は module-level directive を落とすので `'use client'` を banner で付ける（Next.js App Router 対応）
 - クラス名は `ac-[local]-[hash]`（例 `ac-button-emuoeq`）。利用側は `className` で上書きできる
 - Base UI の Button を `render={<a />}` で描くと `role="button"` の `<a>` になる。本当のリンクは Link 部品として別に作る
-- 利用側は CSS を 2 つ import する: `@aristocraft/tokens/css`（変数、light / dark）と `@aristocraft/ui/styles.css`
+- 利用側は CSS を 3 つ、この順で import する: `@aristocraft/fonts/inter-display.css`（書体。2026-10-06 追加）、`@aristocraft/tokens/css`（変数、light / dark）、`@aristocraft/ui/styles.css`
