@@ -5,8 +5,9 @@
 //   node figma/button-stage.js --swap-focus         → keep the existing set, only replace the Focused shadows with a Focus Ring instance
 //   node figma/button-stage.js --recolor-disabled   → keep the existing set, only bind the Disabled icons to icon.disabled
 // Figma naming is Title Case with spaces (props "Icon Before", values "Medium", layers "Label"); code keeps camelCase.
-// Design: docs/components/button.md. variant 5 × size 3 × shape 2 × state 6 = 180 variants, every value bound
-// to a variable or text style. Re-run after changing the SPEC below.
+// Design: docs/components/button.md. Selected=False: variant 5 × size 3 × shape 2 × state 6 = 180. Selected=True looks the
+// same in every variant, so it exists on Default only: size 3 × shape 2 × state 5 = 30. Every value is bound to a variable
+// or text style. Re-run after changing the SPEC below.
 import { SIZE_WORDS, figmaName } from '@aristocraft/tokens/figma-name';
 const SPEC = {
   // Row order in Figma = this order (default first). secondary / tertiary rest on neutral.subtle, which is transparent (Atlassian model).
@@ -22,13 +23,15 @@ const SPEC = {
   // icon colour per variant (Icon Before / Icon After glyphs and the loading Spinner are bound to icon.default in their
   // components; bold fills need the inverse icon colour — instance override, approved 2026-10-06)
   iconColor: { primary: 'color/icon/inverse', danger: 'color/icon/inverse' },
-  // height token, padding-inline token, gap token, text style, icon size (Icon / Spinner sets: sm 16 / md 24), rounded radius token
+  // height token, padding-inline token, gap token, text style, icon size (Icon / Spinner sets: sm 16 / md 20), rounded radius token
   // 2026-10-05 (Figma is the source for these): gap sm 4 / md 6 / lg 8 (space.100 / 150 / 200), sm shares label.md with md.
   sizes: {
     sm: ['dimension/size/800', 'dimension/space/300', 'dimension/space/100', 'font/label/md', 'sm', 'dimension/radius/200'],
     md: ['dimension/size/1000', 'dimension/space/400', 'dimension/space/150', 'font/label/md', 'sm', 'dimension/radius/300'],
     lg: ['dimension/size/1200', 'dimension/space/500', 'dimension/space/200', 'font/label/lg', 'md', 'dimension/radius/300'],
   },
+  // on (the pressed prop): [fill, fill hovered, fill pressed, text and icon, text and icon while hovered / pressed]; no Loading
+  selected: { variant: 'default', look: ['color/background/selected/hovered', 'color/background/selected/pressed', 'color/background/selected/pressed', 'color/text/selected', 'color/text/brand/bold'] },
   shapes: { rounded: null, pill: 'dimension/radius/full' }, // null = per-size rounded token
   states: ['default', 'hovered', 'pressed', 'focused', 'disabled', 'loading'],
   disabled: { fill: 'color/background/disabled', text: 'color/text/disabled', icon: 'color/icon/disabled' },
@@ -44,13 +47,14 @@ const only = process.argv.includes('--variants') ? process.argv[process.argv.ind
 if (only) SPEC.variants = Object.fromEntries(Object.entries(SPEC.variants).filter(([k]) => only.includes(k)));
 // Figma display names (Title Case). Code props stay camelCase: variant/size/shape, iconBefore/iconAfter, label.
 SPEC.names = {
-  props: { variant: 'Variant', size: 'Size', shape: 'Shape', state: 'State', label: 'Label', iconBefore: 'Icon Before', iconAfter: 'Icon After' },
+  props: { variant: 'Variant', size: 'Size', shape: 'Shape', selected: 'Selected', state: 'State', label: 'Label', iconBefore: 'Icon Before', iconAfter: 'Icon After' },
   values: { default: 'Default', primary: 'Primary', secondary: 'Secondary', tertiary: 'Tertiary', danger: 'Danger', ...SIZE_WORDS, rounded: 'Rounded', pill: 'Pill', hovered: 'Hovered', pressed: 'Pressed', focused: 'Focused', disabled: 'Disabled', loading: 'Loading' },
 };
 // Variable / style / component names in Figma are Title Case: convert the lowercase SPEC references once here.
 const fig = (s) => (typeof s === 'string' && s.includes('/') ? figmaName(s.split('/')) : s);
 for (const k of Object.keys(SPEC.variants)) SPEC.variants[k] = SPEC.variants[k].map(fig);
 for (const k of Object.keys(SPEC.sizes)) SPEC.sizes[k] = SPEC.sizes[k].map((x, i) => (i === 4 ? SIZE_WORDS[x] : fig(x)));
+SPEC.selected.look = SPEC.selected.look.map(fig);
 SPEC.shapes = Object.fromEntries(Object.entries(SPEC.shapes).map(([k, x]) => [k, fig(x)]));
 SPEC.disabled = { fill: fig(SPEC.disabled.fill), text: fig(SPEC.disabled.text), icon: fig(SPEC.disabled.icon) };
 SPEC.focus.radius = Object.fromEntries(Object.entries(SPEC.focus.radius).map(([k, val]) => [fig(k), val]));
@@ -112,7 +116,7 @@ const focusRing = (c, radiusPx) => {
   ring.constraints = { horizontal: 'STRETCH', vertical: 'STRETCH' };
   return ring;
 };
-// loading: the Spinner set's variant of the same size as the icon (Small 16 / Medium 24)
+// loading: the Spinner set's variant of the same size as the icon (Small 16 / Medium 20)
 const spinnerInstance = (sizeVariant, colorTok) => {
   const inst = spinnerSet.children.find((c) => c.name === 'Size=' + sizeVariant).createInstance();
   inst.name = SPEC.spinner;
@@ -121,11 +125,18 @@ const spinnerInstance = (sizeVariant, colorTok) => {
 };
 
 const variants = [];
-for (const [variant, [fill, fillHover, fillPress, textColor, border]] of Object.entries(SPEC.variants)) {
+const groups = Object.entries(SPEC.variants).map(([variant, [fill, fillHover, fillPress, text, border]]) =>
+  ({ variant, on: false, fill, fillHover, fillPress, border, text, textOver: text, icon: SPEC.iconColor[variant], iconOver: SPEC.iconColor[variant] }));
+if (SPEC.variants[SPEC.selected.variant]) {
+  const [fill, fillHover, fillPress, color, colorOver] = SPEC.selected.look;
+  groups.push({ variant: SPEC.selected.variant, on: true, fill, fillHover, fillPress, border: null, text: color, textOver: colorOver, icon: color, iconOver: colorOver });
+}
+for (const { variant, on, fill, fillHover, fillPress, border, ...color } of groups) {
   for (const [size, [heightTok, padTok, gapTok, textStyle, iconSize, roundedTok]] of Object.entries(SPEC.sizes)) {
     for (const [shape, shapeTok] of Object.entries(SPEC.shapes)) {
       for (const state of SPEC.states) {
-        const name = N.props.variant + '=' + nm(variant) + ', ' + N.props.size + '=' + nm(size) + ', ' + N.props.shape + '=' + nm(shape) + ', ' + N.props.state + '=' + nm(state);
+        if (on && state === 'loading') continue;
+        const name = N.props.variant + '=' + nm(variant) + ', ' + N.props.size + '=' + nm(size) + ', ' + N.props.shape + '=' + nm(shape) + ', ' + N.props.selected + '=' + (on ? 'True' : 'False') + ', ' + N.props.state + '=' + nm(state);
         if (existing.has(name)) { out.skipped++; continue; }
         const c = figma.createComponent();
         c.name = name;
@@ -142,7 +153,7 @@ for (const [variant, [fill, fillHover, fillPress, textColor, border]] of Object.
         const radius = shapeTok ?? roundedTok;
         for (const k of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']) c.setBoundVariable(k, v(radius));
         // fills / strokes by state
-        const isDisabled = state === 'disabled';
+        const isDisabled = state === 'disabled', over = state === 'hovered' || state === 'pressed';
         const fillTok = isDisabled ? SPEC.disabled.fill : state === 'hovered' ? fillHover : state === 'pressed' ? fillPress : fill;
         c.fills = fillTok ? [paint(fillTok)] : [];
         if (border && !isDisabled) { c.strokes = [paint(border)]; c.strokeAlign = 'INSIDE'; for (const k of ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']) c.setBoundVariable(k, v(SPEC.borderWidth)); }
@@ -150,11 +161,11 @@ for (const [variant, [fill, fillHover, fillPress, textColor, border]] of Object.
         if (state === 'focused') c.clipsContent = false; // the Focus Ring instance (added after the children) sits 2px outside
         // children: iconStart (or spinner when loading), label, iconEnd
         // disabled: icon.disabled in every variant (primary / danger approved 2026-10-06, the rest 2026-10-23, DEV-110)
-        const iconColor = isDisabled ? SPEC.disabled.icon : SPEC.iconColor[variant];
+        const iconColor = isDisabled ? SPEC.disabled.icon : over ? color.iconOver : color.icon;
         const start = state === 'loading' ? spinnerInstance(iconSize, iconColor) : iconInstance(iconSize, SPEC.icon, N.props.iconBefore, iconColor);
         c.appendChild(start); start.visible = state === 'loading'; start.isExposedInstance = true;
         const t = figma.createText(); t.name = N.props.label; t.textStyleId = styles[textStyle].id; t.characters = SPEC.label;
-        t.fills = [paint(isDisabled ? SPEC.disabled.text : textColor)];
+        t.fills = [paint(isDisabled ? SPEC.disabled.text : over ? color.textOver : color.text)];
         c.appendChild(t);
         const end = iconInstance(iconSize, SPEC.icon, N.props.iconAfter, iconColor);
         c.appendChild(end); end.visible = false; end.isExposedInstance = true;
@@ -168,7 +179,7 @@ if (set) { for (const c of variants) set.appendChild(c); } // appended component
 else {
   set = figma.combineAsVariants(variants, page);
   set.name = 'Button';
-  set.description = 'Variant: Primary は画面に 1 つ / default が標準 / secondary は default の隣の副次操作（枠つき）/ tertiary は面なしの控えめな操作 / danger は破壊的操作。size sm 32 · md 40 · lg 48（TextField と同じ段）。shape rounded（sm 8px、md・lg 12px、squircle）/ pill。disabled は全 variant 共通。icon-only は IconButton を使う。label 必須。実装: <Button variant size shape iconStart iconEnd loading fullWidth>';
+  set.description = 'Variant: Primary は画面に 1 つ / Default が標準 / Secondary は Default の隣の副次操作（枠つき）/ Tertiary は面なしの控えめな操作 / Danger は破壊的操作。Size Small 32 · Medium 40 · Large 48（TextField と同じ段）、アイコンと Spinner は 16 · 16 · 20。Shape Rounded（Small 8px、Medium・Large 12px、squircle）/ Pill。Disabled は全 Variant 共通。Selected はオンの状態で、どの Variant でも同じ見た目なので Default にだけ置く。icon-only は IconButton を使う。Label 必須。実装: <Button variant size shape iconBefore iconAfter loading fullWidth pressed>';
 }
 // component properties (boolean/text) on the set, wired to the layers.
 // Figma bug (forum "Issue with Text property overriding text styles in component sets"): once text layers are linked to the
@@ -200,18 +211,18 @@ for (const c of variants) {
   if (!isLoading) c.findChild((n) => n.name === N.props.iconBefore).componentPropertyReferences = { visible: pStart };
   c.findChild((n) => n.name === N.props.iconAfter).componentPropertyReferences = { visible: pEnd };
 }
-// grid (decision 2026-10-06): rows = variant (then size × shape inside each variant block), columns = state
+// grid (decision 2026-10-06): rows = variant, then Selected (size × shape inside each block), columns = state
 const sizes = Object.keys(SPEC.sizes), shapes = Object.keys(SPEC.shapes), variantsK = SPEC.variantOrder;
 const colW = 160, rowH = 72, pad = 32, groupGap = 32;
 for (const c of set.children) {
   const m = Object.fromEntries(c.name.split(', ').map((kv) => kv.split('=')));
   const key = (val) => Object.keys(N.values).find((k) => N.values[k] === val) ?? val;
-  const vi = variantsK.indexOf(key(m[N.props.variant]));
+  const vi = m[N.props.selected] === 'True' ? variantsK.length : variantsK.indexOf(key(m[N.props.variant])); // the Selected rows come last
   const row = vi * sizes.length * shapes.length + sizes.indexOf(key(m[N.props.size])) * shapes.length + shapes.indexOf(key(m[N.props.shape]));
   const col = SPEC.states.indexOf(key(m[N.props.state]));
   c.x = pad + col * colW; c.y = pad + row * rowH + vi * groupGap;
 }
-set.resizeWithoutConstraints(pad * 2 + SPEC.states.length * colW, pad * 2 + variantsK.length * sizes.length * shapes.length * rowH + (variantsK.length - 1) * groupGap);
+set.resizeWithoutConstraints(pad * 2 + SPEC.states.length * colW, pad * 2 + (variantsK.length + 1) * sizes.length * shapes.length * rowH + variantsK.length * groupGap);
 out.added = variants.length; out.total = set.children.length; out.id = set.id; out.props = Object.keys(set.componentPropertyDefinitions);
 return out;`;
 
@@ -297,6 +308,6 @@ for (const c of set.children) {
 return out;`;
 
 if (process.argv.includes('--recolor-disabled')) process.stdout.write(recolorDisabled.replace('__ICON__', JSON.stringify(SPEC.disabled.icon)));
-else if (process.argv.includes('--swap-spinner')) process.stdout.write(swap.replace('__WORDS__', JSON.stringify({ 16: SIZE_WORDS.sm, 24: SIZE_WORDS.md })));
+else if (process.argv.includes('--swap-spinner')) process.stdout.write(swap.replace('__WORDS__', JSON.stringify({ 16: SIZE_WORDS.sm, 20: SIZE_WORDS.md, 24: SIZE_WORDS.md })));
 else if (process.argv.includes('--swap-focus')) process.stdout.write(swapFocus.replace('__INSET__', String(SPEC.focus.inset)));
 else process.stdout.write(script.replace('__SPEC__', JSON.stringify(SPEC)));

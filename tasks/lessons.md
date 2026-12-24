@@ -143,3 +143,27 @@
 **Rule**: CDPで `CSS.forcePseudoState`（`['visited']`、`['visited','hover']`）を当てて撮る
 **Verification**: 撮った画像で、`default` だけがlink.visitedの色になっている
 **Applies to**: all projects
+
+### [2026-12-25] [tooling] Figma: `description` は `<` をエスケープして返すので、読んで書き戻すと二重になる
+
+**Mistake**: セットの `description` を読み、一部を置き換えて書き戻した。`<Button>` が `&lt;Button&gt;` という文字のまま残った
+**Root cause**: 読むと `&lt;` で返り、書くときは生の文字として扱われる
+**Rule**: `description` は、読んだ値を元にせず全文を書く。読んだ値を使うときは、`&lt;` `&gt;` `&quot;` を戻してから書く
+**Verification**: 読み直した値に `&amp;lt;` が無いこと
+**Applies to**: all projects
+
+### [2026-12-25] [code] Forced Colorsで `Highlight` の面を使うなら、`forced-color-adjust: none` も要る
+
+**Mistake**: Buttonのオンの面を `Highlight`、文字を `HighlightText` にしたが、Forced Colorsでラベルが読めなかった
+**Root cause**: 確かめた事実は、`forced-color-adjust: none` を足すと読めるようになったこと。ブラウザが文字の後ろに敷く下地が面に重なるためというのは推測
+**Rule**: Forced Colorsで面の色を自分で決める要素には `forced-color-adjust: none` を付け、面・文字・枠・リングの4つを全部システムの色で書く
+**Verification**: `emulateMedia({ forcedColors: 'active' })` で撮った画像で、オンのラベルが読めること。色の値の検査だけでは気づけない
+**Applies to**: all projects
+
+### [2026-12-25] [success] 生成スクリプトは、模擬のFigmaで動かして実物と指紋を比べる
+
+**What worked**: 手で直したFigmaのセットに生成スクリプトを合わせるとき、Figmaに書かずに確かめた。手元の模擬の `figma` でスクリプトを動かし、全variantの名前・位置・色の変数を1行ずつにして、実物から読んだ同じ形の一覧とハッシュを比べた
+**Why**: 実物に流すと、名前が1つ違うだけで180件が作り直される。文字の見比べでは、位置や色の違いを見落とす
+**Rule**: 冪等な生成スクリプトの名前の付け方や並びを変えたら、実物に流す前に、できあがりの一覧を実物と比べる
+**Verification**: ハッシュと件数が一致すること（ButtonとIcon Buttonで210件と138件）
+**Applies to**: this project

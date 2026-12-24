@@ -101,8 +101,9 @@ export const SizesAndShapes: Story = {
           await expect([width, height]).toEqual([side, side]);
           const radius = shape === 'circle' ? '9999px' : size === 'sm' ? '8px' : '12px';
           await expect(getComputedStyle(button).borderTopLeftRadius).toBe(radius);
-          // The glyph stays in the center, and it is the same size as the Spinner.
+          // The glyph (or the Spinner) is 16 / 16 / 20 and stays in the center.
           const glyph = button.querySelector('svg, [role="status"]')!.getBoundingClientRect();
+          await expect([glyph.width, glyph.height]).toEqual(size === 'lg' ? [20, 20] : [16, 16]);
           const box = button.getBoundingClientRect();
           await expect(glyph.left + glyph.width / 2).toBeCloseTo(box.left + side / 2, 1);
           await expect(glyph.top + glyph.height / 2).toBeCloseTo(box.top + side / 2, 1);

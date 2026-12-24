@@ -12,7 +12,7 @@ import { icons, type IconName } from './icons';
 const keysOf = <K extends string>(record: Record<K, unknown>) => Object.keys(record) as [K, ...K[]];
 
 const iconName = z.enum(keysOf<IconName>(icons));
-const glyphSize = z.enum(['xs', 'sm', 'md', 'lg', 'xl']);
+const glyphSize = z.enum(['xs', 'sm', 'md', 'lg', 'xl', 'xxl']);
 
 export const ButtonApi = {
   name: 'Button',

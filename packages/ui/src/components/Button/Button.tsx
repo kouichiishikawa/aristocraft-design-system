@@ -36,7 +36,7 @@ export interface ButtonProps extends ComponentProps<typeof BaseButton> {
   pressed?: boolean;
 }
 
-/** Icon and Spinner share the same steps: sm (16) for sm / md buttons, md (24) for lg. */
+/** Icon and Spinner share the same steps: sm (16) for sm / md buttons, md (20) for lg. */
 export const glyphSizeOf = (size: ButtonSize): IconSize => (size === 'lg' ? 'md' : 'sm');
 
 /**

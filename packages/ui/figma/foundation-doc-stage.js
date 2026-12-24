@@ -22,8 +22,8 @@ const SPECS = {
     },
     sections: [
       {
-        heading: 'Icon', description: '置くのはこの部品。Size は Extra Small 12 / Small 16 / Medium 24 / Large 32 / Extra Large 48（Dimension/Size 300–1200）、glyph は instance swap で選ぶ。',
-        groups: [{ from: 'Icon component', title: 'Icon', meta: 'Size 5 · Glyph = instance swap' }],
+        heading: 'Icon', description: '置くのはこの部品。Size は Extra Small 12 / Small 16 / Medium 20 / Large 24 / Extra Large 32 / Extra Extra Large 48（Dimension/Size 300–1200）、glyph は instance swap で選ぶ。',
+        groups: [{ from: 'Icon component', title: 'Icon', meta: 'Size 6 · Glyph = instance swap' }],
       },
       {
         heading: 'Glyphs', description: '採用しているアイコンの一覧（用途ごと）。追加は packages/ui/icons.json に足してから icons-stage.js で生成する。',

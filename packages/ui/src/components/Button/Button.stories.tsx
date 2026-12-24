@@ -266,11 +266,11 @@ export const LoadingStates: Story = {
       </div>
     </div>
   ),
-  /* Figma 39:426 Loading vs Default widths: +20 / +22 / +32 (Spinner 16 + gap 4, 16 + 6, 24 + 8). */
+  /* Figma 39:426 Loading vs Default widths: +20 / +22 / +28 (Spinner 16 + gap 4, 16 + 6, 20 + 8). */
   play: async ({ canvasElement }) => {
     const buttons = within(within(canvasElement).getByTestId('growth')).getAllByRole('button');
     const growth = [0, 2, 4].map((i) => buttons[i + 1]!.getBoundingClientRect().width - buttons[i]!.getBoundingClientRect().width);
-    await expect(growth).toEqual([20, 22, 32]);
+    await expect(growth).toEqual([20, 22, 28]);
   },
 };
 

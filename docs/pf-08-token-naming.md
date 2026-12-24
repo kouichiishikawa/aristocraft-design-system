@@ -176,7 +176,7 @@ semantic を持つカテゴリは semantic だけを参照する。semantic を�
 | 文書 | 書いてあること | 実装 | 状態 |
 |---|---|---|---|
 | pf-10-figma.md「Focus Ring ページ」 | `Focus Ring (old)` が残っている | 2026-10-06 に削除済み（`Focus Ring` 77:2 だけ） | DEV-126 で反映 |
-| pf-10-figma.md「Icons ページ」 | Size は Small〜Extra Large の 4 段 | Extra Small を含む 5 段（2026-09-30） | DEV-126 で反映 |
+| pf-10-figma.md「Icons ページ」 | Size は Small〜Extra Large の 4 段 | Extra Small を含む 5 段（2026-09-30）。2026-12-25に20を足して6段 | DEV-126 で反映。6段はDEV-1206 |
 | pf-08-layout.md「使い方」の CSS 例 | `--layout-*` | `--ac-layout-*` | DEV-126 で反映 |
 
 数の食い違いは semantic 色を増やした 2026-10-05・06 の改訂（pf-08-semantic-color.md 冒頭）より前に書かれたもの。どの文書も、この文書の対応表を正として読む。

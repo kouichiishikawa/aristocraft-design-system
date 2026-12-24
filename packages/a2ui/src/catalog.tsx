@@ -133,8 +133,8 @@ const A2uiStack = createComponentImplementation(StackApi, ({ props, buildChild }
   </Stack>
 ));
 
-/** Identifier only; nothing is served at this URL. Removing or redefining a component or property needs /v2/. */
-export const CATALOG_ID = 'https://kouichiishikawa.github.io/aristocraft-design-system/a2ui/v1/catalog.json';
+/** Identifier only; nothing is served at this URL. Removing or redefining a component or property needs a new version (v2: the sizes of Icon, BrandIcon and Spinner were renamed). */
+export const CATALOG_ID = 'https://kouichiishikawa.github.io/aristocraft-design-system/a2ui/v2/catalog.json';
 
 export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiButton,

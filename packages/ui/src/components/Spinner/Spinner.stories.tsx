@@ -5,13 +5,13 @@ import { Spinner } from './Spinner';
 const meta = {
   title: 'Components/Spinner',
   component: Spinner,
-  args: { size: 'md' },
-  argTypes: { size: { control: 'radio', options: ['xs', 'sm', 'md', 'lg', 'xl'] } },
+  args: { size: 'lg' },
+  argTypes: { size: { control: 'radio', options: ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'] } },
   parameters: {
     docs: {
       description: {
         component:
-          'loading-ui の dots-ring（MIT）を Icon と同じ 5 段（12 / 16 / 24 / 32 / 48px）で描く。8 点の輪を 1 秒で脈が一周する。色は currentColor。role="status" と label で読み上げ。Figma の Spinner セットに対応。',
+          'loading-ui の dots-ring（MIT）を Icon と同じ 6 段（12 / 16 / 20 / 24 / 32 / 48px）で描く。8 点の輪を 1 秒で脈が一周する。色は currentColor。role="status" と label で読み上げ。Figma の Spinner セットに対応。',
       },
     },
   },
@@ -31,9 +31,15 @@ export const Default: Story = {
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--ac-dimension-space-400)', alignItems: 'center', color: 'var(--ac-color-icon-default)' }}>
-      {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => <Spinner key={size} {...args} size={size} />)}
+      {(['xs', 'sm', 'md', 'lg', 'xl', 'xxl'] as const).map((size) => <Spinner key={size} {...args} size={size} />)}
+      {/* no size = 24 */}
+      <Spinner />
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const widths = [...canvasElement.querySelectorAll('[data-size]')].map((el) => el.getBoundingClientRect().width);
+    await expect(widths).toEqual([12, 16, 20, 24, 32, 48, 24]);
+  },
 };
 
 /** Inherits the parent's text colour, e.g. inside a brand-coloured label. */

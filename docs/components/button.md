@@ -1,6 +1,6 @@
 # Button（設計、2026-09-30）
 
-Figma: `Button` ページの `Button` セット。部品ごとにページを分ける。名前は Figma 側が Title Case（Variant / Size / Shape / State、Label、Icon Before / Icon After、値は Default / Small / Rounded …）、コード側が camelCase（`variant` `size` `shape` `label` `iconBefore` `iconAfter`）。生成は `node packages/ui/figma/button-stage.js [--variants default]` → `use_figma`（冪等: 既存セットは残し、無い variant だけ追加する。手直しとインスタンスのリンクは保たれる）。経緯: Default だけ生成 → 本人が手直し（間隔・文字・Spinner・Focus Ring） → 2026-10-06 に他 4 variant を同じ規則で追加して **180 件**が揃った。Figma の格子は縦 = 種類（default / primary / secondary / tertiary / danger、その中で size × shape）、横 = state。実装は PF-13。
+Figma: `Button` ページの `Button` セット。部品ごとにページを分ける。名前は Figma 側が Title Case（Variant / Size / Shape / Selected / State、Label、Icon Before / Icon After、値は Default / Small / Rounded …）、コード側が camelCase（`variant` `size` `shape` `label` `iconBefore` `iconAfter`）。生成は `node packages/ui/figma/button-stage.js [--variants default]` → `use_figma`（冪等: 既存セットは残し、無い variant だけ追加する。手直しとインスタンスのリンクは保たれる）。経緯: Default だけ生成 → 本人が手直し（間隔・文字・Spinner・Focus Ring） → 2026-10-06 に他 4 variant を同じ規則で追加して 180 件が揃った。2026-12-25にオンの状態（`Selected=True`）を30件足し、今は**210件**。Figma の格子は縦 = 種類（default / primary / secondary / tertiary / danger / Selected、その中で size × shape）、横 = state。実装は PF-13。
 
 ## props
 
@@ -13,7 +13,8 @@ Figma: `Button` ページの `Button` セット。部品ごとにページを分
 | `loading` | boolean | false | 幅を保ち、iconBefore の位置に `Spinner`（docs/components/spinner.md、アイコンと同じ径）、`aria-busy`、クリック不可。面の不透明度は変えない（2026-10-06、opacity.64 を廃止） |
 | `disabled` | boolean | false | 全 variant 共通の見た目 |
 | `fullWidth` | boolean | false | Figma ではインスタンスの幅を fill |
-| `label` | text | 必須 | icon-only は IconButton |
+| `pressed` | boolean | なし | オンとオフを切り替えるボタンだけに渡す。`aria-pressed` が付く（下の「オンの状態」） |
+| `label` | text | 必須 | icon-only は [IconButton](icon-button.md) |
 
 ## 寸法
 
@@ -23,7 +24,9 @@ Figma: `Button` ページの `Button` セット。部品ごとにページを分
 |---|---|---|---|---|---|
 | sm | size.800 = 32 | space.300 = 12 | space.100 = 4 | label.md | 16（sm） |
 | md | size.1000 = 40 | space.400 = 16 | space.150 = 6 | label.md | 16（sm） |
-| lg | size.1200 = 48 | space.500 = 20 | space.200 = 8 | label.lg | 24（md） |
+| lg | size.1200 = 48 | space.500 = 20 | space.200 = 8 | label.lg | 20（md） |
+
+lgのアイコンとSpinnerは、2026-12-25に24から20へ変えた（本人決定。24は箱に対して大きく見えたため）。高さ・余白・間隔・文字はそのままで、幅はアイコン1つにつき4px狭い。
 
 ## 色（variant × state）
 
@@ -39,6 +42,18 @@ Figma: `Button` ページの `Button` セット。部品ごとにページを分
 
 共通: focused = 要素から 2px 空けて 2px のリング、角丸は要素 + 2px（docs/components/focus-ring.md。CSS は outline + outline-offset、Figma は `Focus Ring` 部品を絶対配置。2026-10-05 に影 2 段から置き換え）。disabled = 背景 background.disabled + 文字 text.disabled、枠と下線なし、cursor not-allowed。hover は `@media (hover: hover)` のみ。
 
+## オンの状態（`pressed`、2026-12-25）
+
+見た目はどの `variant` でも同じ。枠は無い。処理中は面を変えず、アイコンの位置をSpinnerにする。
+
+| 状態 | 面 | 文字とアイコン | コントラスト（Light / Dark） |
+|---|---|---|---|
+| default、focused | background.selected.hovered | text.selected | 4.61 / 4.75 |
+| hovered、pressed（押している間） | background.selected.pressed | text.brand.bold | 5.39 / 5.39 |
+| disabled | オフのdisabledと同じ | オフのdisabledと同じ | |
+
+オンとオフでラベルを変えない。面が地に紛れる場所と、使わない場面は [icon-button.md](icon-button.md) の「オンの状態」と同じ。
+
 ## 未決
 
 - pressed の scale 0.98（PF-08 の未決）。Figma には表現がないので実装時に決める
@@ -47,10 +62,11 @@ Figma: `Button` ページの `Button` セット。部品ごとにページを分
 ## Figma の構造
 
 - 各 variant は auto-layout（横）。高さ・左右余白・間隔・角丸・線幅・不透明度は変数に束縛、塗りと文字色は `color/*`、文字は Text Style `font/label/*`
+- `Selected` は `False` / `True`。Trueは見た目が全variantで同じなのでDefaultにだけ置き、オンのLoadingは持たない（3 × 2 × 5 = 30件）
 - プロパティ: `Label`（text）、`Icon Before` / `Icon After`（boolean、中身は `Icon` セットの露出インスタンスで glyph を差し替え）
 - Figma の既知バグ対策: 同じ `Label` プロパティに繋いだ文字は、繋いだ後に Text Style や下線を書くと全 variant に揃えられる。生成器は「全 variant の文字を確定 → `Label` プロパティを作り直して一度に繋ぐ」の順で作る。**Figma 上で Label の文字スタイルを手で変えるときも全 variant に写るので注意**
 - 変数・スタイル・部品名は Title Case（`docs/pf-10-figma.md` の規則）
-- loading の variant は Icon Before の位置に `Spinner` セットのインスタンス（Size は Icon と同じ Small / Medium。2026-10-05 に `icon/loader-circle` から置き換え。既存セットに対しては `node packages/ui/figma/button-stage.js --swap-spinner` で差し替えだけを行い、手直しは保つ）
+- loading の variant は Icon Before の位置に `Spinner` セットのインスタンス（Size は Icon と同じ Small 16 / Medium 20。2026-10-05 に `icon/loader-circle` から置き換え。既存セットに対しては `node packages/ui/figma/button-stage.js --swap-spinner` で差し替えだけを行い、手直しは保つ）
 
 ## コードへの反映状況（2026-10-23 確認、DEV-22。2026-10-24 に DEV-109・DEV-111・DEV-118、2026-10-28 に DEV-110、2026-10-31 に DEV-167、2026-11-03 に DEV-226 を反映）
 
@@ -67,8 +83,9 @@ Figma のセットと本書は一致している。`packages/ui/src/components/B
 | shape | rounded（sm 8 / md・lg 12）/ pill（radius.full） | 一致（DEV-111。pill は squircle では半円にならないので corner-shape: round） |
 | disabled | 地 background.disabled + 文字 text.disabled + アイコン icon.disabled（全 variant）、枠なし | 一致（DEV-110。opacity は使わない。hover / pressed は disabled・loading では効かない。loading だけのときは面を変えない） |
 | loading | Spinner を iconBefore の位置に、aria-busy、面は変えない | 一致（DEV-111。Base UI の disabled + focusableWhenDisabled でクリック不可・フォーカス可、hover / pressed も止める。Spinner は aria-hidden で、名前はラベルのまま） |
-| iconBefore / iconAfter | Lucide アイコン。primary / danger は icon.inverse | 一致（DEV-111。`LucideIcon` を渡し、径 16 / 16 / 24 と色は Button が決める） |
+| iconBefore / iconAfter | Lucide アイコン。primary / danger は icon.inverse | 一致（DEV-111。`LucideIcon` を渡し、径 16 / 16 / 20 と色は Button が決める） |
 | fullWidth | あり | 一致（DEV-111） |
+| pressed | `Selected=True`（Defaultだけ） | 一致（DEV-1206。CSSは `aria-pressed='true'` で当てる。`data-pressed` は、Base UIがポップアップを開いたTriggerにも付けるので使わない） |
 
 寸法（高さ・padding・gap・文字）、hover・pressed の段、focus の 2px + 2px は一致している。
 
