@@ -68,7 +68,7 @@
   --ac-color-border-subtle: var(--ac-color-neutral-200a); /** カードの枠（装飾） */
   --ac-color-border-default: var(--ac-color-neutral-300a); /** 既定の境界線（装飾） */
   --ac-color-border-bold: var(--ac-color-neutral-500); /** 入力欄など機能的な境界（3:1） */
-  --ac-color-border-focused: var(--ac-color-blue-600); /** フォーカスリング */
+  --ac-color-border-focused: var(--ac-color-neutral-950); /** フォーカスリング */
   --ac-color-border-inverse: var(--ac-color-neutral-0); /** 反転面の上 */
   --ac-color-border-brand: var(--ac-color-blue-600);
   --ac-color-border-disabled: var(--ac-color-neutral-200a); /** 無効な入力欄の枠 */

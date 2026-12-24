@@ -4987,10 +4987,10 @@
           "codeSyntax": "var(--ac-color-border-focused)",
           "values": {
             "Light": {
-              "alias": "Color/Blue/600"
+              "alias": "Color/Neutral/950"
             },
             "Dark": {
-              "alias": "Color/Blue/400"
+              "alias": "Color/Neutral/50"
             }
           }
         },

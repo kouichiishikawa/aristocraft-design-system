@@ -26,7 +26,7 @@ add('color.icon.default','neutral.900','neutral.100',''); add('color.icon.subtle
 add('color.icon.disabled','neutral.400','neutral.500',''); add('color.icon.inverse','neutral.0','neutral.950','反転面・bold 塗りの上（Spinner など）'); add('color.icon.brand',f'{PRIMARY}.600',f'{PRIMARY}.400','')
 # border
 add('color.border.subtlest','neutral.100a','neutral.900a','装飾的な区切り（3:1 の要件なし）'); add('color.border.subtle','neutral.200a','neutral.800a','カードの枠（装飾）'); add('color.border.default','neutral.300a','neutral.700a','既定の境界線（装飾）')
-add('color.border.bold','neutral.500','neutral.400','入力欄など機能的な境界（3:1）'); add('color.border.focused',f'{PRIMARY}.600',f'{PRIMARY}.400','フォーカスリング'); add('color.border.inverse','neutral.0','neutral.950','反転面の上')
+add('color.border.bold','neutral.500','neutral.400','入力欄など機能的な境界（3:1）'); add('color.border.focused','neutral.950','neutral.50','フォーカスリング'); add('color.border.inverse','neutral.0','neutral.950','反転面の上')
 add('color.border.brand',f'{PRIMARY}.600',f'{PRIMARY}.500','')
 
 # disabled / selected / input / blanket / icon.status / link

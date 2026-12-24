@@ -8,7 +8,7 @@
 |---|---|---|
 | 空白（要素とリングの間） | 2px、透明（下の地がそのまま見える） | dimension.space.050 |
 | リングの太さ | 2px | border.width.focused |
-| リングの色 | 青 | color.border.focused（light blue.600 / dark blue.400） |
+| リングの色 | 文字と同じ黒と白 | color.border.focused（light neutral.950 / dark neutral.50。2026-12-24に本人決定。それまではblue.600 / blue.400） |
 | リングの角丸 | 要素の角丸 + 2px（pill は full のまま） | 要素の radius + space.050（10 / 14 はトークンにしない） |
 | 出す条件 | `:focus-visible`（キーボード操作）のみ。マウス操作では出さない。決して消さない | docs/pf-08-motion-state.md |
 

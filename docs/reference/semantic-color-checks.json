@@ -137,9 +137,9 @@
  {
   "mode": "light",
   "label": "border.focused on default",
-  "fg": "blue.600",
+  "fg": "neutral.950",
   "bg": "neutral.50",
-  "ratio": 4.24,
+  "ratio": 17.62,
   "need": 3.0,
   "ok": true
  },
@@ -2072,9 +2072,9 @@
  {
   "mode": "dark",
   "label": "border.focused on default",
-  "fg": "blue.400",
+  "fg": "neutral.50",
   "bg": "neutral.950",
-  "ratio": 7.19,
+  "ratio": 17.62,
   "need": 3.0,
   "ok": true
  },
