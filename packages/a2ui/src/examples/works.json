@@ -1,0 +1,47 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://kouichiishikawa.github.io/aristocraft-design-system/a2ui/v1/catalog.json",
+      "components": [
+        { "id": "root", "component": "Stack", "gap": "800", "children": ["title", "list"] },
+        {
+          "id": "title", "component": "Text", "text": "制作事例（見本）",
+          "variant": "heading-xxl", "headingLevel": "h2"
+        },
+
+        { "id": "list", "component": "Stack", "gap": "1000", "children": { "path": "/works", "componentId": "work" } },
+
+        { "id": "work", "component": "Stack", "gap": "300", "children": ["work_text", "work_open"] },
+        { "id": "work_text", "component": "Stack", "gap": "100", "children": ["work_kind", "work_name", "work_summary"] },
+        { "id": "work_kind", "component": "Text", "text": { "@path": "kind" }, "variant": "label-md" },
+        {
+          "id": "work_name", "component": "Text", "text": { "@path": "name" },
+          "variant": "heading-md", "headingLevel": "h3"
+        },
+        { "id": "work_summary", "component": "Text", "text": { "@path": "summary" } },
+        {
+          "id": "work_open", "component": "Button", "label": { "@path": "openLabel" }, "iconAfter": "arrow-right",
+          "action": { "event": { "name": "open_work", "context": { "id": { "@path": "id" } } } }
+        }
+      ],
+      "dataModel": {
+        "works": [
+          {
+            "id": "a", "kind": "Webサイト", "name": "見本の事例A",
+            "summary": "ここに事例Aの概要が入ります。", "openLabel": "事例Aを見る"
+          },
+          {
+            "id": "b", "kind": "デザインシステム", "name": "見本の事例B",
+            "summary": "ここに事例Bの概要が入ります。長い文は、画面の幅に合わせて折り返します。", "openLabel": "事例Bを見る"
+          },
+          {
+            "id": "c", "kind": "アプリ", "name": "見本の事例C",
+            "summary": "ここに事例Cの概要が入ります。", "openLabel": "事例Cを見る"
+          }
+        ]
+      }
+    }
+  }
+]

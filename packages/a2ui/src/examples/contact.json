@@ -1,0 +1,35 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://kouichiishikawa.github.io/aristocraft-design-system/a2ui/v1/catalog.json",
+      "components": [
+        { "id": "root", "component": "Stack", "gap": "800", "children": ["intro", "contact", "social"] },
+
+        { "id": "intro", "component": "Stack", "gap": "300", "children": ["title", "body"] },
+        {
+          "id": "title", "component": "Text", "text": { "@path": "/title" },
+          "variant": "heading-xxl", "headingLevel": "h2"
+        },
+        { "id": "body", "component": "Text", "text": { "@path": "/body" }, "variant": "body-lg" },
+
+        {
+          "id": "contact", "component": "Button", "label": { "@path": "/buttonLabel" },
+          "variant": "primary", "size": "lg", "iconAfter": "arrow-right",
+          "action": { "event": { "name": "contact" } }
+        },
+
+        { "id": "social", "component": "Stack", "direction": "row", "gap": "400", "children": ["github", "linkedin", "x"] },
+        { "id": "github", "component": "BrandIcon", "brand": "github" },
+        { "id": "linkedin", "component": "BrandIcon", "brand": "linkedin" },
+        { "id": "x", "component": "BrandIcon", "brand": "x" }
+      ],
+      "dataModel": {
+        "title": "お問い合わせ（見本）",
+        "body": "ここに、相談できる内容と返信の目安が入ります。",
+        "buttonLabel": "相談する"
+      }
+    }
+  }
+]
