@@ -6,5 +6,6 @@ storybook-static/
 .next/
 examples/*/dist/
 packages/ui/dist/
+packages/a2ui/dist/
 *.tsbuildinfo
 .playwright-mcp/

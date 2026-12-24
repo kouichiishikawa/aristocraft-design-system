@@ -1,0 +1,155 @@
+# A2UIのメッセージをAristocraftの部品で描画する
+
+`packages/a2ui`（`@aristocraft/a2ui`）の使い方。A2UIは、画面をJSONで伝え、受け取る側が自分の部品で描くプロトコル。このパッケージは、使ってよい部品の一覧（カタログ）と、メッセージを検査して描画につなぐ関数を出す。
+
+- 動く例: Storybookの [A2UI/Examples](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--contact)。描画に使ったJSONも同じ画面で読める（ファイルは `packages/a2ui/src/examples/`）
+- 方針と、そう決めた理由: [ADR 0005](adr/0005-a2ui-catalog.md)
+
+## 1. 読み込むもの
+
+CSSは4つ。アプリの入口（Next.jsなら `app/layout.tsx`）で、この順に1回だけ読み込む。
+
+```ts
+import '@aristocraft/fonts/inter-display.css'; // 書体（@font-face）
+import '@aristocraft/tokens/css'; // トークン（--ac-*、LightとDark）
+import '@aristocraft/ui/styles.css'; // Button・Iconなど
+import '@aristocraft/a2ui/styles.css'; // TextとStack
+```
+
+使う側の `package.json` には、`@aristocraft/*` のほかに `@a2ui/react` と `@a2ui/web_core` を、`packages/a2ui/package.json` と同じ版（今はどちらも0.17.0）で足す。
+
+## 2. 最小のコード
+
+```tsx
+// a2ui-section.tsx
+'use client';
+
+import { A2uiSurface } from '@a2ui/react';
+import type { ProcessableMessage } from '@a2ui/web_core';
+import { CATALOG_ID, createAristocraftProcessor } from '@aristocraft/a2ui';
+import { useState } from 'react';
+
+const messages = [
+  {
+    version: '1.0',
+    createSurface: {
+      surfaceId: 'main',
+      catalogId: CATALOG_ID,
+      components: [
+        { id: 'root', component: 'Stack', gap: '600', children: ['title', 'contact'] },
+        { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
+        {
+          id: 'contact', component: 'Button', label: '相談する', variant: 'primary',
+          action: { event: { name: 'contact' } },
+        },
+      ],
+      dataModel: { title: 'お問い合わせ' },
+    },
+  },
+] as unknown as ProcessableMessage[]; // 中身は、型ではなくprocessorが検査する
+
+export function A2uiSection() {
+  const [surface] = useState(() => {
+    const processor = createAristocraftProcessor({
+      onAction: (action) => console.log(action.name, action.context),
+      onError: ({ error }) => console.error(error.code, error.message),
+    });
+    processor.processMessages(messages);
+    return processor.getSurface('main');
+  });
+  return surface ? <A2uiSurface surface={surface} /> : null;
+}
+```
+
+- `root` というidの部品から描き始める。部品は入れ子にせず、`children` にidを並べてつなぐ
+- `{ "@path": "/title" }` は、`dataModel` の値に置き換わる
+- ボタンを押すと `onAction` が1回呼ばれる。`action.context` には、メッセージの `context` に書いた値が入る
+- 後から中身を変えるときは、同じprocessorの `processMessages` に `updateDataModel` や `updateComponents` を渡す。書き方は `packages/a2ui/src/catalog.stories.tsx` の `DataUpdate` と `LateChildren` にある
+
+### `onError` が必須な理由
+
+メッセージに誤りが1つでもあると、processorはそのメッセージを丸ごと捨てる。`createSurface` なら何も表示されず、`updateComponents` なら前の表示のまま残る。画面を見ても誤りに気づけず、知らせる先は `onError` だけなので、省けないようにしている。
+
+| `error.code` | 起きること |
+|---|---|
+| `VALIDATION_FAILED` | カタログに無い部品・プロパティ・値がある |
+| `CATALOG_NOT_FOUND` | `catalogId` が `CATALOG_ID` と違う |
+
+## 3. Next.jsで使う
+
+`A2uiSurface` はサーバーで描けず、そのまま置くとビルドが止まる。クライアント部品の中で `ssr: false` を付けて読み込む。
+
+```tsx
+// a2ui-section-client.tsx
+'use client';
+
+import dynamic from 'next/dynamic';
+
+export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((module) => module.A2uiSection), {
+  ssr: false,
+});
+```
+
+ページには `<A2uiSectionClient />` を置く。最初のHTMLには中身が入らないので、検索や最初の表示に必要な内容は、A2UIではなく普通の部品で書く。
+
+## 4. 使える部品とプロパティ
+
+太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`。
+
+| 部品 | プロパティ | 値 | 既定 |
+|---|---|---|---|
+| `Text` | **`text`** | 文字（データ可） | |
+| | `variant` | Text Styleの名前（下） | `body-md` |
+| | `headingLevel` | `h1`〜`h6`。見た目は変わらない | 無し（段落になる） |
+| `Stack` | **`children`** | idの配列、または繰り返し（下） | |
+| | `direction` | `column`、`row`（入りきらないと折り返す） | `column` |
+| | `gap` | `space` トークンの段（下） | `400`（16px） |
+| `Button` | **`label`** | 文字（データ可） | |
+| | **`action`** | `{ "event": { "name": "…", "context": { … } } }` | |
+| | `variant` | `default`、`primary`、`secondary`、`tertiary`、`danger` | `default` |
+| | `size` | `sm`、`md`、`lg` | `md` |
+| | `shape` | `rounded`、`pill` | `rounded` |
+| | `iconBefore`、`iconAfter` | アイコン名 | 無し |
+| | `fullWidth` | `true`、`false` | `false` |
+| | `loading`、`disabled` | `true`、`false`（データ可） | `false` |
+| | `@checks` | 条件の配列。満たさない間は押せない | 無し |
+| `Icon` | **`icon`** | アイコン名 | |
+| | `size` | `xs`、`sm`、`md`、`lg`、`xl` | `md`（24px） |
+| | `label` | 読み上げる名前（データ可） | 無し（飾りになる） |
+| `BrandIcon` | **`brand`** | `github`、`x`、`instagram`、`youtube`、`linkedin`、`spotify`、`soundcloud`、`applemusic`、`bandcamp`、`note` | |
+| | `size`、`label` | `Icon` と同じ | `md`、ブランド名 |
+| `Spinner` | `size`、`label` | `Icon` と同じ | `md`、`Loading` |
+
+- **Text Style**: `display-`（`sm` `md` `lg` `xl` `xxl`）、`heading-`（`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`）、`body-`（`sm` `md` `lg` `xl`）、`label-` と `label-mono-`（`xs` `sm` `md` `lg`）
+- **`gap` の段**: `0` `050` `100` `150` `200` `300` `400` `500` `600` `800` `1000` `1200` `1600` `2000` `2400` `3200` `4000` `4800` `6400`（`100` が4px）。数字ではなく文字列で書く
+- **アイコン名**: `packages/ui/icons.json` の `lucide` にある名前
+- **id**: 文字・数字・`_` だけを使い、数字で始めない（`send_button` は可、`send-button` は不可）
+
+### データから繰り返す
+
+`children` に配列の場所と部品のidを書くと、項目の数だけ繰り返す。繰り返しの中では、`/` で始めない `@path` がその項目の値を指す。
+
+```json
+{ "id": "list", "component": "Stack", "children": { "path": "/works", "componentId": "work" } },
+{ "id": "work", "component": "Text", "text": { "@path": "name" } }
+```
+
+### まだできないこと
+
+- **リンク**: 部品が無い。`Icon` と `BrandIcon` は表示だけで、押せない
+- **カード**: 作品カードの例は、Cardができたときに足す
+- **関数の呼び出し**（`formatString` など）: 登録していないのでエラーになる
+- **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）
+
+## 5. 部品を足す手順
+
+`packages/ui` に共通部品を作ったら、カタログへの登録までを1つの作業にする。どの部品をどんな形で入れるかは [ADR 0005](adr/0005-a2ui-catalog.md) §3、プロパティの決まりは §2にある。
+
+1. `packages/a2ui/src/schemas.ts` に、名前とプロパティの定義を足す。名前と値は `packages/ui` のpropsに合わせ、見た目の値は `z.enum`、データで変わる値だけを `Dynamic*` にして、`.strict()` を付ける
+2. `packages/a2ui/src/catalog.tsx` に、定義と `packages/ui` の部品をつなぐ実装を書き、`aristocraftCatalog` の配列に足す。操作できる部品では、実際のボタンや入力欄に `accessibilityRef` を渡す
+3. `packages/a2ui/src/catalog.test.ts` の部品名の一覧に足す
+4. `packages/a2ui/src/catalog.stories.tsx` の `AllComponents` に足し、動きがあればstoryも書く。`A2uiSurface` の中身は少し遅れて出るので、`play` の最初の確認は `findBy` で待つ
+5. この文書の §4の表に足す
+6. ルートで `npm test` を実行する。storyの描画・`play`・a11yの検査もここで走る
+
+部品やプロパティを消すとき、意味を変えるときは、`CATALOG_ID` の `/v1/` を `/v2/` にする。

@@ -27,6 +27,7 @@
 |---|---|
 | `packages/tokens` | `@aristocraft/tokens`。DTCG の正本 `tokens/` と生成物 `dist/`（CSS 変数 `--ac-*`、TS、JSON、Figma 用 JSON） |
 | `packages/ui` | `@aristocraft/ui`。React 19 + Base UI + CSS Modules の部品。Storybook 10（story = テスト + a11y） |
+| `packages/a2ui` | `@aristocraft/a2ui`。A2UI 1.0のメッセージ（JSON）を `packages/ui` の部品で描画するカタログ。使い方は `docs/a2ui.md` |
 | `packages/fonts` | `@aristocraft/fonts`。Inter Display（Inter 4.1、OFL）の `@font-face`。アプリの入口でトークン CSS の前に読み込む |
 | `examples/next` | Next.js 16 の薄いサンプル（サイト側の仮決定） |
 | `examples/astro` | Astro 7 の薄いサンプル（比較用） |
@@ -34,7 +35,7 @@
 ```bash
 npm install
 npx playwright install chromium          # story テスト用（初回のみ）
-npm test                                 # tokens 検証・生成 → ui 型検査・ビルド・story テスト → Next / Astro ビルド
+npm test                                 # tokens 検証・生成 → ui 型検査・ビルド・story テスト（a2uiのstoryも含む） → a2ui 型検査・ビルド・カタログの検査 → Next / Astro ビルド
 npm run storybook -w @aristocraft/ui     # Storybook をローカルで
 npm run tokens                           # tokens の dist/ だけ再生成
 ```
