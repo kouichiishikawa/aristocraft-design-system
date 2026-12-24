@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { Headphones, Menu, Play, Sun, X } from 'lucide-react';
 import { createRef, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -18,10 +18,14 @@ function tokenColor(canvasElement: HTMLElement, token: string) {
   return value;
 }
 
+/** Off the corner: the 48px target would cover (0, 0), where the browser's pointer can rest, and count as hovered. */
+const offCorner: Decorator = (Story) => <div style={{ padding: 'var(--ac-dimension-space-400)' }}><Story /></div>;
+
 const meta = {
   title: 'Components/IconButton',
   component: IconButton,
   args: { label: 'Close', icon: X, onClick: fn() },
+  decorators: [offCorner],
   argTypes: {
     variant: { control: 'radio', options: variants },
     size: { control: 'radio', options: ['sm', 'md', 'lg'] },

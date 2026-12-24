@@ -167,3 +167,11 @@
 **Rule**: 冪等な生成スクリプトの名前の付け方や並びを変えたら、実物に流す前に、できあがりの一覧を実物と比べる
 **Verification**: ハッシュと件数が一致すること（ButtonとIcon Buttonで210件と138件）
 **Applies to**: this project
+
+### [2026-12-25] [test] 押せる範囲を広げた部品のstoryは、画面の角（0,0）から離して置く
+
+**Mistake**: IconButtonの `Pressed` が、手元では通りCI（Linux）でだけ失敗した。オンのふだんの色を見るはずが、乗せたときの色になった
+**Root cause**: 確かめた事実は、storyのボタンが（0,0）に置かれ、枠より4px広い押せる範囲が角も覆うことと、ポインターを（0,0）に置くと手元でも同じ値で失敗すること。CIでポインターが（0,0）にあるというのは推測（Storybookのaddon-vitestのソースに、LinuxのChromiumは動かしていなくても `:hover` を付けることがあると書いてある）
+**Rule**: 疑似要素で押せる範囲を広げた部品のstoryには、周りに余白を付ける。CIだけで失敗したら、流し直して済ませず、受け取った値がどの状態の色かを先に調べる
+**Verification**: CDPの `Input.dispatchMouseEvent` でポインターを（0,0）に動かしても、storyのテストが通ること
+**Applies to**: this project
