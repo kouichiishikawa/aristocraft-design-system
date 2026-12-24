@@ -110,8 +110,8 @@
   "desc": "入力欄など機能的な境界（3:1）"
  },
  "color.border.focused": {
-  "light": "blue.600",
-  "dark": "blue.400",
+  "light": "neutral.950",
+  "dark": "neutral.50",
   "desc": "フォーカスリング"
  },
  "color.border.inverse": {

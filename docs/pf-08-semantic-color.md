@@ -43,7 +43,7 @@
 | color.border.subtle | neutral.200a | neutral.800a | カードの枠（装飾） |
 | color.border.default | neutral.300a | neutral.700a | 既定の境界線（装飾） |
 | color.border.bold | neutral.500 | neutral.400 | 入力欄など機能的な境界（3:1） |
-| color.border.focused | blue.600 | blue.400 | フォーカスリング |
+| color.border.focused | neutral.950 | neutral.50 | フォーカスリング |
 | color.border.inverse | neutral.0 | neutral.950 | 反転面の上 |
 | color.border.brand | blue.600 | blue.500 |  |
 | color.background.disabled | neutral.100a | neutral.900a | 無効なボタン・入力欄の地 |
