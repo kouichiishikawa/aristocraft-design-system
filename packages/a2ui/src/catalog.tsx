@@ -1,11 +1,14 @@
 import { createComponentImplementation } from '@a2ui/react';
 import { Catalog } from '@a2ui/web_core';
-import { BrandIcon, Button, Icon, Spinner } from '@aristocraft/ui';
+import { Badge, BadgeCount, BrandIcon, Button, Icon, Spinner, Tag } from '@aristocraft/ui';
 import { Fragment } from 'react';
 import { Stack } from './components/Stack';
 import { Text } from './components/Text';
+import { allowedHref } from './href';
 import { icons } from './icons';
-import { BrandIconApi, ButtonApi, IconApi, SpinnerApi, StackApi, TextApi } from './schemas';
+import {
+  BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, IconApi, SpinnerApi, StackApi, TagApi, TextApi,
+} from './schemas';
 
 const A2uiButton = createComponentImplementation(ButtonApi, ({ props, accessibilityRef }) => (
   <Button
@@ -36,6 +39,35 @@ const A2uiSpinner = createComponentImplementation(SpinnerApi, ({ props, accessib
   <Spinner ref={accessibilityRef} size={props.size} label={props.label} />
 ));
 
+// The link is named by `label` and the × button by `removeLabel`, so there is no single element for accessibilityRef.
+const A2uiTag = createComponentImplementation(TagApi, ({ props }) => (
+  <Tag
+    color={props.color}
+    size={props.size}
+    iconBefore={props.iconBefore && icons[props.iconBefore]}
+    href={allowedHref(props.href)}
+    onRemove={props.removeAction && (() => void props.removeAction?.())}
+    removeLabel={props.removeLabel}
+  >
+    {props.label}
+  </Tag>
+));
+
+const A2uiBadge = createComponentImplementation(BadgeApi, ({ props }) => (
+  <Badge
+    status={props.status}
+    emphasis={props.emphasis}
+    size={props.size}
+    iconBefore={props.iconBefore && icons[props.iconBefore]}
+  >
+    {props.label}
+  </Badge>
+));
+
+const A2uiBadgeCount = createComponentImplementation(BadgeCountApi, ({ props }) => (
+  <BadgeCount count={props.count} label={props.label} />
+));
+
 const A2uiText = createComponentImplementation(TextApi, ({ props }) => (
   <Text text={props.text} variant={props.variant} headingLevel={props.headingLevel} />
 ));
@@ -58,6 +90,9 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiIcon,
   A2uiBrandIcon,
   A2uiSpinner,
+  A2uiTag,
+  A2uiBadge,
+  A2uiBadgeCount,
   A2uiText,
   A2uiStack,
 ]);

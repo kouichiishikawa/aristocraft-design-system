@@ -1,0 +1,75 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/badge.md */
+.badge {
+  /* The one place to change the corner (8px; 4px = radius-100). Figma: RADIUS in figma/badge-stage.js */
+  border-radius: var(--ac-dimension-radius-200);
+  /* No corner-shape: on a box this small a CSS squircle turns 8px into what looks like 4px, unlike the approved Figma. */
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--ac-dimension-space-100);
+  font-family: var(--ac-font-label-sm-font-family);
+  font-size: var(--ac-font-label-sm-font-size);
+  font-weight: var(--ac-font-label-sm-font-weight);
+  line-height: var(--ac-font-label-sm-line-height);
+  letter-spacing: var(--ac-font-label-sm-letter-spacing);
+  white-space: nowrap;
+}
+
+.badge[data-size='sm'] {
+  min-height: var(--ac-dimension-size-500);
+  padding-inline: var(--ac-dimension-space-150);
+}
+.badge[data-size='md'] {
+  min-height: var(--ac-dimension-size-600);
+  padding-inline: var(--ac-dimension-space-200);
+}
+
+/* neutral subtle is one step stronger than background.neutral.default, which disappears on the dark page (2026-12-24). */
+.badge[data-status='neutral'][data-emphasis='subtle'] {
+  background: var(--ac-color-background-neutral-default-hovered);
+  color: var(--ac-color-text-default);
+}
+.badge[data-status='neutral'][data-emphasis='bold'] {
+  background: var(--ac-color-background-neutral-bold);
+  color: var(--ac-color-text-inverse);
+}
+.badge[data-status='success'][data-emphasis='subtle'] {
+  background: var(--ac-color-background-status-success-subtle);
+  color: var(--ac-color-text-status-success-bold);
+}
+.badge[data-status='success'][data-emphasis='bold'] {
+  background: var(--ac-color-background-status-success-bold);
+  color: var(--ac-color-text-inverse);
+}
+.badge[data-status='warning'][data-emphasis='subtle'] {
+  background: var(--ac-color-background-status-warning-subtle);
+  color: var(--ac-color-text-status-warning-bold);
+}
+.badge[data-status='warning'][data-emphasis='bold'] {
+  background: var(--ac-color-background-status-warning-bold);
+  color: var(--ac-color-text-static-black); /* the fill is a light yellow in both modes */
+}
+.badge[data-status='error'][data-emphasis='subtle'] {
+  background: var(--ac-color-background-status-error-subtle);
+  color: var(--ac-color-text-status-error-bold);
+}
+.badge[data-status='error'][data-emphasis='bold'] {
+  background: var(--ac-color-background-status-error-bold);
+  color: var(--ac-color-text-inverse);
+}
+.badge[data-status='info'][data-emphasis='subtle'] {
+  background: var(--ac-color-background-status-info-subtle);
+  color: var(--ac-color-text-status-info-bold);
+}
+.badge[data-status='info'][data-emphasis='bold'] {
+  background: var(--ac-color-background-status-info-bold);
+  color: var(--ac-color-text-inverse);
+}
+
+/* Backgrounds drop out in forced-colors mode, so draw the edge there. */
+@media (forced-colors: active) {
+  .badge {
+    outline: var(--ac-border-width-default) solid;
+    outline-offset: calc(-1 * var(--ac-border-width-default));
+  }
+}

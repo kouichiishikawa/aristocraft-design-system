@@ -56,15 +56,19 @@ type Story = StoryObj<typeof meta>;
 const errorCodes = (onError: Args['onError']) =>
   (onError as ReturnType<typeof fn>).mock.calls.map(([error]) => (error as RendererErrorMessage).error.code);
 
-/** One message with all six components of the catalog. */
+/** One message with all nine components of the catalog. */
 export const AllComponents: Story = {
   args: {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'actions', 'links', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'actions', 'links', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
+          { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
+          { id: 'kind', component: 'Tag', label: 'ブランディング', color: 'teal', iconBefore: 'tag' },
+          { id: 'state', component: 'Badge', label: '公開中', status: 'success', iconBefore: 'circle-check' },
+          { id: 'unread', component: 'BadgeCount', count: 120, label: '未読のメッセージ' },
           { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more'] },
           {
             id: 'contact', component: 'Button', label: '相談する', variant: 'primary', iconAfter: 'arrow-right',
@@ -89,6 +93,10 @@ export const AllComponents: Story = {
     await expect(getComputedStyle(body).fontSize).toBe('16px'); // font.body.md, the default
     await expect(canvas.getByRole('button', { name: '相談する' })).toHaveAttribute('data-variant', 'primary');
     await expect(canvas.getByRole('button', { name: '相談する' }).querySelector('svg')).toBeVisible();
+    await expect(canvas.getByText('ブランディング').closest('[data-color]')).toHaveAttribute('data-color', 'teal');
+    await expect(canvas.getByText('公開中')).toHaveAttribute('data-status', 'success');
+    await expect(canvas.getByText('99+')).toBeVisible();
+    await expect(canvas.getByText('未読のメッセージ 120')).toBeInTheDocument();
     await expect(canvas.getByRole('img', { name: 'メール' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
     await expect(canvas.getByRole('status', { name: '読み込み中' })).toBeVisible();
@@ -185,6 +193,42 @@ export const Checks: Story = {
     await waitFor(() => expect(button).toBeDisabled());
     (loaded.processor as Processor).processMessages([updateDataModel('/agreed', true)]);
     await waitFor(() => expect(button).toBeEnabled());
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** A Tag links only where a message may link to, and its × reaches onAction with the data of its own item. */
+export const Tags: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', direction: 'row', gap: '200', children: { path: '/tags', componentId: 'tag' } },
+          {
+            id: 'tag', component: 'Tag', label: { '@path': 'name' }, href: { '@path': 'href' },
+            removeLabel: { '@path': 'removeLabel' },
+            removeAction: { event: { name: 'remove_tag', context: { name: { '@path': 'name' } } } },
+          },
+        ],
+        {
+          tags: [
+            { name: '音楽', href: '/works/music', removeLabel: '「音楽」を外す' },
+            { name: '写真', href: 'javascript:alert(1)', removeLabel: '「写真」を外す' },
+          ],
+        },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('link', { name: '音楽' })).toHaveAttribute('href', '/works/music');
+    await expect(canvas.getByText('写真')).toBeVisible();
+    await expect(canvas.getAllByRole('link')).toHaveLength(1);
+    await userEvent.click(canvas.getByRole('button', { name: '「写真」を外す' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'remove_tag', context: { name: '写真' } }),
+    );
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };
