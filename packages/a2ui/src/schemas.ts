@@ -94,6 +94,19 @@ export const BadgeCountApi = {
   schema: z.object({ count: CommonSchemas.DynamicNumber, label: CommonSchemas.DynamicString }).strict(),
 };
 
+export const LinkApi = {
+  name: 'Link',
+  schema: z
+    .object({
+      label: CommonSchemas.DynamicString,
+      href: CommonSchemas.DynamicString,
+      variant: z.enum(['default', 'subtle', 'standalone']).optional(),
+      external: z.boolean().optional(),
+      externalLabel: CommonSchemas.DynamicString.optional(),
+    })
+    .strict(),
+};
+
 export const TextApi = {
   name: 'Text',
   schema: z

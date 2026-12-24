@@ -6,22 +6,7 @@
 
 ## 1. Link
 
-本文やナビの中のテキストリンク。Base UI の Button を `<a>` で描くと `role="button"` になるので、Link は別の部品にする（ADR 0002）。
-
-| prop | 値 | 既定 | 備考 |
-|---|---|---|---|
-| `variant` | `default` / `subtle` / `standalone` | default | default = 本文中（下線あり）、subtle = メタ情報・フッター（text.subtle、hover で下線）、standalone = 単独で置く「詳しく見る →」（label、下線なし、iconAfter） |
-| `external` | boolean | false | `target="_blank"` + `rel="noopener noreferrer"`、外部を示すアイコン、読み上げ用の「（新しいタブ）」 |
-| `iconAfter` | Lucide | なし | standalone のみ |
-| `render` | element | `<a>` | Next.js の `<Link>` などに差し替える |
-
-- size は持たない。文字の大きさは親から継承する（`font: inherit`）。standalone も親の文字に合わせる（決定、README §5 の 6）
-- 色: `color.link.default` / `.hovered` / `.visited`（visited は本文中の default だけ）。subtle は `color.text.subtle` → hover で `color.text.default`
-- 下線: default は `text-decoration-thickness: 1px`、`text-underline-offset: 0.2em`。hover で太さ 2px。Figma は `Font/Label/MD Underlined` / `LG Underlined`（pf-10-figma.md の例外として Link 用に残してあるもの）。本文中の Link は本文の Text Style に下線を足す形になるので、Figma では Text Style を増やすか、インスタンスで上書きするかを決める必要がある
-- 状態: default / hovered / pressed（`:active` で link.hovered のまま下線 2px）/ focused（Focus Ring。角丸は 2px = radius.050 を付ける）/ visited。disabled は持たない（リンクを無効にしない。必要なら文字にする）
-- ターゲット: 本文中は文字の行で足りる（WCAG 2.5.8 の例外「文中」）。standalone は最小 24px の高さ、ナビでは 48（パターン側で padding）
-- レスポンシブ: なし
-- Figma: `Link` セット。`Variant = Default / Subtle / Standalone` × `State = Default / Hovered / Pressed / Focused / Visited`、`External`（boolean）、`Label`（text）。Visited は Default のみ → 3 × 4 + 1 = **13**
+2026-12-25に決定し、実装した。正は [link.md](link.md)。この案から変えたのは2点。hoverで下線を2pxにするのをやめて1pxのままにし、`iconAfter` をやめて矢印を種類ごとに決めた。
 
 ## 2. IconButton
 

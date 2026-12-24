@@ -133,11 +133,16 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `iconBefore` | アイコン名 | 無し |
 | `BadgeCount` | **`count`** | 数（データ可）。99を超えると「99+」 | |
 | | **`label`** | 何の件数か（データ可）。読み上げだけに使う | |
+| `Link` | **`label`** | 文字（データ可） | |
+| | **`href`** | リンク先（データ可。下） | |
+| | `variant` | `default`（下線つき）、`subtle`（フッターなど。下線なし）、`standalone`（「詳しく見る」。矢印が付く） | `default` |
+| | `external` | `true`、`false`。外のサイトを新しいタブで開く | `false` |
+| | `externalLabel` | `external` のときに後ろで読み上げる文字（データ可） | `(opens in a new tab)` |
 
 - **Text Style**: `display-`（`sm` `md` `lg` `xl` `xxl`）、`heading-`（`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`）、`body-`（`sm` `md` `lg` `xl`）、`label-` と `label-mono-`（`xs` `sm` `md` `lg`）
 - **`gap` の段**: `0` `050` `100` `150` `200` `300` `400` `500` `600` `800` `1000` `1200` `1600` `2000` `2400` `3200` `4000` `4800` `6400`（`100` が4px）。数字ではなく文字列で書く
 - **アイコン名**: `packages/ui/icons.json` の `lucide` にある名前
-- **`href` に書けるもの**: `https://`・`http://`・`mailto:` と、サイト内の `/` `#` `?` で始まる場所。ほかの値はエラーにならず、リンクの無いTagとして描く
+- **`href` に書けるもの**: `https://`・`http://`・`mailto:` と、サイト内の `/` `#` `?` で始まる場所。ほかの値はエラーにならず、リンクの無いTagや文字として描く
 - **id**: 文字・数字・`_` だけを使い、数字で始めない（`send_button` は可、`send-button` は不可）
 
 ### データから繰り返す
@@ -151,7 +156,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### まだできないこと
 
-- **文中のリンク**: 部品が無い。リンクにできるのは `Tag` だけ。`Icon` と `BrandIcon` は表示だけで、押せない
+- **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけで、押せない
 - **カード**: 作品カードの例は、Cardができたときに足す
 - **関数の呼び出し**（`formatString` など）: 登録していないのでエラーになる
 - **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）

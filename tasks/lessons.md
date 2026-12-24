@@ -127,3 +127,19 @@
 **Rule**: 和文を入れたら、文字列だけでなく `absoluteRenderBounds` の幅も読み戻す。欠けていたら、別の文字を入れてから元に戻す
 **Verification**: 和文を含むTEXTの全部で、描画の幅が文字数に見合うこと
 **Applies to**: all projects
+
+### [2026-12-25] [testing] 折り返しのテストは、幅を細かく変えて全部確かめる
+
+**Mistake**: 「矢印だけが次の行に落ちない」のテストを、8つの幅だけで書いた。それを防ぐCSSを消しても、テストは通った
+**Root cause**: 選んだ幅のどれも、行の終わりが文字と矢印の間に来なかった
+**Rule**: 折り返しの確かめは、守りたい部品の幅より細かい刻みで、幅を連続して変える。書いたら、守っているCSSを消して失敗することを見る
+**Verification**: `Link.stories.tsx` の `InText`。`content: '\2060'` を消すと、240pxなどで失敗する
+**Applies to**: all projects
+
+### [2026-12-25] [testing] `:visited` の見た目は、CDPの `CSS.forcePseudoState` で撮る
+
+**Mistake**: 自分自身へのリンクを使い、Playwrightで訪問済みの色を撮ろうとした。履歴を残す設定でも、色は変わらなかった
+**Root cause**: 確かめた事実は、どちらの設定でも訪問済みにならなかったこと。headlessのChromiumが訪問履歴を持たないためというのは推測。`getComputedStyle` は、訪問済みでも元の色を返す
+**Rule**: CDPで `CSS.forcePseudoState`（`['visited']`、`['visited','hover']`）を当てて撮る
+**Verification**: 撮った画像で、`default` だけがlink.visitedの色になっている
+**Applies to**: all projects

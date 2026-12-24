@@ -1,0 +1,66 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/link.md */
+.link {
+  position: relative; /* keeps the visually hidden text inside */
+  border-radius: var(--ac-dimension-radius-050); /* the focus ring follows it */
+  color: var(--ac-color-link-default);
+  font: inherit;
+  text-decoration: none;
+  transition: color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+}
+
+.label {
+  text-decoration: none 1px;
+  text-underline-offset: 0.2em;
+}
+.link[data-variant='default'] .label { text-decoration-line: underline; }
+
+.link[data-variant='subtle'] { color: var(--ac-color-text-subtle); }
+
+/* At least 24px high (WCAG 2.5.8). It stands outside a paragraph, so the extra height moves no line of text. */
+.link[data-variant='standalone'] {
+  display: inline-block;
+  padding-block: max(0px, (var(--ac-dimension-size-600) - 1lh) / 2);
+}
+
+/* Colors only, no change in thickness: nothing around the link moves. Pressed looks the same as hovered. */
+.link[data-variant='default']:visited { color: var(--ac-color-link-visited); }
+@media (hover: hover) {
+  .link[data-variant='default']:hover,
+  .link[data-variant='standalone']:hover { color: var(--ac-color-link-hovered); }
+  .link[data-variant='subtle']:hover { color: var(--ac-color-text-default); }
+  .link:hover .label { text-decoration-line: underline; }
+}
+.link[data-variant='default']:active,
+.link[data-variant='standalone']:active { color: var(--ac-color-link-hovered); }
+.link[data-variant='subtle']:active { color: var(--ac-color-text-default); }
+.link:active .label { text-decoration-line: underline; }
+
+/* The word joiner keeps the arrow on the same line as the last character of the text. */
+.arrow {
+  margin-inline-start: var(--ac-dimension-space-100);
+  white-space: nowrap;
+}
+.arrow::before { content: '\2060'; }
+/* As large as the text. The offset centers a 1em box on the line, so the arrow never makes the line taller. */
+.link .glyph {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.136em;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.link:focus-visible {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link { transition-duration: var(--ac-motion-duration-instant); }
+}
