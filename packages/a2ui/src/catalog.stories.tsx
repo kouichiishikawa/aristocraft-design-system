@@ -1,0 +1,288 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { A2uiSurface } from '@a2ui/react';
+import type { ActionListener, ProcessableMessage, RendererErrorMessage } from '@a2ui/web_core';
+import { useEffect, useState } from 'react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { CATALOG_ID } from './catalog';
+import { createAristocraftProcessor } from './processor';
+
+type Processor = ReturnType<typeof createAristocraftProcessor>;
+type Component = { id: string; component: string; [prop: string]: unknown };
+
+const surfaceId = 'main';
+// Messages are written as JSON, the way they arrive; the processor checks them, not the compiler.
+const message = (body: Record<string, unknown>) => ({ version: '1.0', ...body }) as unknown as ProcessableMessage;
+const createSurface = (components?: Component[], dataModel?: Record<string, unknown>) =>
+  message({ createSurface: { surfaceId, catalogId: CATALOG_ID, components, dataModel } });
+const updateComponents = (components: Component[]) => message({ updateComponents: { surfaceId, components } });
+const updateDataModel = (path: string, value: unknown) => message({ updateDataModel: { surfaceId, path, value } });
+
+function Surfaces({ processor }: { processor: Processor }) {
+  const [surfaces, setSurfaces] = useState(() => [...processor.getSurfaces().values()]);
+  useEffect(() => {
+    const created = processor.onSurfaceCreated(() => setSurfaces([...processor.getSurfaces().values()]));
+    return () => created.unsubscribe();
+  }, [processor]);
+  return surfaces.map((surface) => <A2uiSurface key={surface.id} surface={surface} />);
+}
+
+interface Args {
+  /** A2UI messages processed before the first render. */
+  messages: ProcessableMessage[];
+  onAction: ActionListener;
+  onError: (error: RendererErrorMessage) => void;
+}
+
+const meta = {
+  title: 'A2UI/Catalog',
+  args: { messages: [], onAction: fn(), onError: fn() },
+  argTypes: { messages: { control: false } },
+  // The processor is made in a loader, so that play can send later messages to the one on screen.
+  loaders: [
+    ({ args }) => {
+      const processor = createAristocraftProcessor({ onAction: args.onAction, onError: args.onError });
+      processor.processMessages(args.messages);
+      return { processor };
+    },
+  ],
+  render: (_, { loaded }) => <Surfaces processor={loaded.processor as Processor} />,
+} satisfies Meta<Args>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+// A2uiSurface puts its content on screen shortly after it mounts, and play can start before that. The first query
+// of each play therefore waits (findBy / waitFor).
+const errorCodes = (onError: Args['onError']) =>
+  (onError as ReturnType<typeof fn>).mock.calls.map(([error]) => (error as RendererErrorMessage).error.code);
+
+/** One message with all six components of the catalog. */
+export const AllComponents: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'actions', 'links', 'status'] },
+          { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
+          { id: 'body', component: 'Text', text: { '@path': '/body' } },
+          { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more'] },
+          {
+            id: 'contact', component: 'Button', label: '相談する', variant: 'primary', iconAfter: 'arrow-right',
+            action: { event: { name: 'contact' } },
+          },
+          { id: 'more', component: 'Button', label: '制作事例', action: { event: { name: 'works' } } },
+          { id: 'links', component: 'Stack', direction: 'row', gap: '300', children: ['mail', 'github'] },
+          { id: 'mail', component: 'Icon', icon: 'mail', label: 'メール' },
+          { id: 'github', component: 'BrandIcon', brand: 'github' },
+          { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
+        ],
+        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const heading = await canvas.findByRole('heading', { level: 2, name: 'デザインシステムの相談' });
+    await expect(getComputedStyle(heading).fontSize).toBe('28px'); // font.heading.xl
+    const body = canvas.getByText(/要件の整理から/);
+    await expect(body.tagName).toBe('P');
+    await expect(getComputedStyle(body).fontSize).toBe('16px'); // font.body.md, the default
+    await expect(canvas.getByRole('button', { name: '相談する' })).toHaveAttribute('data-variant', 'primary');
+    await expect(canvas.getByRole('button', { name: '相談する' }).querySelector('svg')).toBeVisible();
+    await expect(canvas.getByRole('img', { name: 'メール' })).toBeVisible();
+    await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
+    await expect(canvas.getByRole('status', { name: '読み込み中' })).toBeVisible();
+
+    // gap applies through the renderer's wrapper elements: space.600 in the column, space.200 in the row.
+    await expect(body.getBoundingClientRect().top - heading.getBoundingClientRect().bottom).toBeCloseTo(24, 0);
+    const [contact, more] = canvas.getAllByRole('button').map((button) => button.getBoundingClientRect());
+    await expect(more!.left - contact!.right).toBeCloseTo(8, 0);
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** updateDataModel changes the text, the label and the state on screen. */
+export const DataUpdate: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['count', 'send'] },
+          { id: 'count', component: 'Text', text: { '@path': '/count' } },
+          {
+            id: 'send', component: 'Button', label: { '@path': '/label' }, disabled: { '@path': '/sent' },
+            loading: { '@path': '/sending' }, action: { event: { name: 'send' } },
+          },
+        ],
+        { count: '0件', label: '送信', sent: false, sending: false },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    const processor = loaded.processor as Processor;
+    await expect(await canvas.findByText('0件')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: '送信' })).toBeEnabled();
+
+    processor.processMessages([updateDataModel('/count', '1件'), updateDataModel('/sending', true)]);
+    await expect(await canvas.findByText('1件')).toBeVisible();
+    await expect(canvas.queryByText('0件')).toBeNull();
+    await waitFor(() => expect(canvas.getByRole('button')).toHaveAttribute('aria-busy', 'true'));
+
+    processor.processMessages([
+      updateDataModel('/sending', false), updateDataModel('/sent', true), updateDataModel('/label', '送信済み'),
+    ]);
+    await expect(await canvas.findByRole('button', { name: '送信済み' })).toBeDisabled();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** A click reaches onAction once, with the data as it is at that moment. */
+export const Action: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          {
+            id: 'root', component: 'Button', label: '選ぶ',
+            action: { event: { name: 'select', context: { plan: { '@path': '/plan' } } } },
+          },
+        ],
+        { plan: 'a' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const button = await within(canvasElement).findByRole('button', { name: '選ぶ' });
+    (loaded.processor as Processor).processMessages([updateDataModel('/plan', 'b')]);
+    await userEvent.click(button);
+    await waitFor(() => expect(args.onAction).toHaveBeenCalled());
+    await expect(args.onAction).toHaveBeenCalledTimes(1);
+    await expect(args.onAction).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'select', surfaceId, sourceComponentId: 'root', context: { plan: 'b' } }),
+    );
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** A Button is disabled while one of its @checks fails. */
+export const Checks: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          {
+            id: 'root', component: 'Button', label: '送信', action: { event: { name: 'send' } },
+            '@checks': [{ condition: { '@path': '/agreed' }, message: '同意が必要です' }],
+          },
+        ],
+        { agreed: false },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const button = await within(canvasElement).findByRole('button', { name: '送信' });
+    await waitFor(() => expect(button).toBeDisabled());
+    (loaded.processor as Processor).processMessages([updateDataModel('/agreed', true)]);
+    await waitFor(() => expect(button).toBeEnabled());
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** Stack repeats one component for each item of a list in the data model. */
+export const RepeatedChildren: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', gap: '100', children: { path: '/works', componentId: 'work' } },
+          { id: 'work', component: 'Text', text: { '@path': 'name' }, variant: 'label-lg' },
+        ],
+        { works: [{ name: 'サイトA' }, { name: 'サイトB' }] },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const names = () => [...canvasElement.querySelectorAll('p')].map((p) => p.textContent);
+    await waitFor(() => expect(names()).toEqual(['サイトA', 'サイトB']));
+    (loaded.processor as Processor).processMessages([updateDataModel('/works/2', { name: 'サイトC' })]);
+    await waitFor(() => expect(names()).toEqual(['サイトA', 'サイトB', 'サイトC']));
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** createSurface with a component outside the catalog: an error, and no surface at all. */
+export const UnknownComponentOnCreate: Story = {
+  args: {
+    messages: [
+      createSurface([
+        { id: 'root', component: 'Stack', children: ['known', 'unknown'] },
+        { id: 'known', component: 'Text', text: '表示されない' },
+        { id: 'unknown', component: 'Carousel' },
+      ]),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    await expect(errorCodes(args.onError)).toEqual(['VALIDATION_FAILED']);
+    await expect((loaded.processor as Processor).getSurface(surfaceId)).toBeUndefined();
+    await expect(within(canvasElement).queryByText('表示されない')).toBeNull();
+  },
+};
+
+/** updateComponents with a component outside the catalog: an error, and the screen stays as it was. */
+export const UnknownComponentOnUpdate: Story = {
+  args: {
+    messages: [
+      createSurface([
+        { id: 'root', component: 'Stack', children: ['text'] },
+        { id: 'text', component: 'Text', text: '更新前' },
+      ]),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    const processor = loaded.processor as Processor;
+    await expect(await canvas.findByText('更新前')).toBeVisible();
+    await expect(args.onError).not.toHaveBeenCalled();
+    processor.processMessages([
+      updateComponents([
+        { id: 'root', component: 'Stack', children: ['text', 'unknown'] },
+        { id: 'text', component: 'Text', text: '更新後' },
+        { id: 'unknown', component: 'Carousel' },
+      ]),
+    ]);
+    await expect(errorCodes(args.onError)).toEqual(['VALIDATION_FAILED']);
+
+    // A valid message sent next is rendered, so by then the rejected one would have been on screen too.
+    processor.processMessages([
+      updateComponents([
+        { id: 'root', component: 'Stack', children: ['text', 'next'] },
+        { id: 'next', component: 'Text', text: '次の更新' },
+      ]),
+    ]);
+    await expect(await canvas.findByText('次の更新')).toBeVisible();
+    await expect(canvas.getByText('更新前')).toBeVisible();
+    await expect(canvas.queryByText('更新後')).toBeNull();
+    await expect(args.onError).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** The root and then its child arrive in later messages: no error, and each appears when it arrives. */
+export const LateChildren: Story = {
+  args: { messages: [createSurface()] },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    const processor = loaded.processor as Processor;
+    processor.processMessages([
+      updateComponents([
+        { id: 'root', component: 'Stack', children: ['first', 'late'] },
+        { id: 'first', component: 'Text', text: '先に届いた' },
+      ]),
+    ]);
+    await expect(await canvas.findByText('先に届いた')).toBeVisible();
+    await expect(canvas.queryByText('後から届いた')).toBeNull();
+    processor.processMessages([updateComponents([{ id: 'late', component: 'Text', text: '後から届いた' }])]);
+    await expect(await canvas.findByText('後から届いた')).toBeVisible();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};

@@ -1,0 +1,79 @@
+import { CommonSchemas } from '@a2ui/web_core/v1_0';
+import { brands, type BrandName } from '@aristocraft/ui';
+import { z } from 'zod';
+import { STACK_DIRECTIONS, STACK_GAPS } from './components/Stack';
+import { HEADING_LEVELS, TEXT_VARIANTS } from './components/Text';
+import { icons, type IconName } from './icons';
+
+/*
+ * Rules (docs/adr/0005-a2ui-catalog.md §2): names and values follow the props of @aristocraft/ui, looks are fixed
+ * with z.enum, only values that change with data are Dynamic*, and every schema is strict.
+ */
+const keysOf = <K extends string>(record: Record<K, unknown>) => Object.keys(record) as [K, ...K[]];
+
+const iconName = z.enum(keysOf<IconName>(icons));
+const glyphSize = z.enum(['xs', 'sm', 'md', 'lg', 'xl']);
+
+export const ButtonApi = {
+  name: 'Button',
+  schema: z
+    .object({
+      label: CommonSchemas.DynamicString,
+      action: CommonSchemas.Action,
+      variant: z.enum(['default', 'primary', 'secondary', 'tertiary', 'danger']).optional(),
+      size: z.enum(['sm', 'md', 'lg']).optional(),
+      shape: z.enum(['rounded', 'pill']).optional(),
+      iconBefore: iconName.optional(),
+      iconAfter: iconName.optional(),
+      fullWidth: z.boolean().optional(),
+      loading: CommonSchemas.DynamicBoolean.optional(),
+      disabled: CommonSchemas.DynamicBoolean.optional(),
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
+    })
+    .strict(),
+};
+
+export const IconApi = {
+  name: 'Icon',
+  schema: z
+    .object({ icon: iconName, size: glyphSize.optional(), label: CommonSchemas.DynamicString.optional() })
+    .strict(),
+};
+
+export const BrandIconApi = {
+  name: 'BrandIcon',
+  schema: z
+    .object({
+      brand: z.enum(keysOf<BrandName>(brands)),
+      size: glyphSize.optional(),
+      label: CommonSchemas.DynamicString.optional(),
+    })
+    .strict(),
+};
+
+export const SpinnerApi = {
+  name: 'Spinner',
+  schema: z.object({ size: glyphSize.optional(), label: CommonSchemas.DynamicString.optional() }).strict(),
+};
+
+export const TextApi = {
+  name: 'Text',
+  schema: z
+    .object({
+      text: CommonSchemas.DynamicString,
+      variant: z.enum(TEXT_VARIANTS).optional(),
+      headingLevel: z.enum(HEADING_LEVELS).optional(),
+    })
+    .strict(),
+};
+
+export const StackApi = {
+  name: 'Stack',
+  schema: z
+    .object({
+      children: CommonSchemas.ChildList,
+      direction: z.enum(STACK_DIRECTIONS).optional(),
+      gap: z.enum(STACK_GAPS).optional(),
+    })
+    .strict(),
+};

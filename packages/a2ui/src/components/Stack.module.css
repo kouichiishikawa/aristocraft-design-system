@@ -1,0 +1,40 @@
+/* Children are spaced with gap only: the A2UI renderer wraps each child in a display: contents element, so
+   selectors such as > or :first-child would match the wrapper. */
+.stack {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  /* A nested Stack fills the width of a column, so a fullWidth Button inside it has a width to fill. */
+  align-self: stretch;
+}
+.stack[data-direction='column'] {
+  flex-direction: column;
+  align-items: flex-start;
+  /* Inside a row the column is stretched to the row's height; keep its content centred like the other items. */
+  justify-content: center;
+}
+.stack[data-direction='row'] {
+  flex-flow: row wrap;
+  align-items: center;
+}
+
+/* gap: dimension.space steps. src/catalog.test.ts checks that every variable exists. */
+.stack[data-gap='0'] { gap: var(--ac-dimension-space-0); }
+.stack[data-gap='050'] { gap: var(--ac-dimension-space-050); }
+.stack[data-gap='100'] { gap: var(--ac-dimension-space-100); }
+.stack[data-gap='150'] { gap: var(--ac-dimension-space-150); }
+.stack[data-gap='200'] { gap: var(--ac-dimension-space-200); }
+.stack[data-gap='300'] { gap: var(--ac-dimension-space-300); }
+.stack[data-gap='400'] { gap: var(--ac-dimension-space-400); }
+.stack[data-gap='500'] { gap: var(--ac-dimension-space-500); }
+.stack[data-gap='600'] { gap: var(--ac-dimension-space-600); }
+.stack[data-gap='800'] { gap: var(--ac-dimension-space-800); }
+.stack[data-gap='1000'] { gap: var(--ac-dimension-space-1000); }
+.stack[data-gap='1200'] { gap: var(--ac-dimension-space-1200); }
+.stack[data-gap='1600'] { gap: var(--ac-dimension-space-1600); }
+.stack[data-gap='2000'] { gap: var(--ac-dimension-space-2000); }
+.stack[data-gap='2400'] { gap: var(--ac-dimension-space-2400); }
+.stack[data-gap='3200'] { gap: var(--ac-dimension-space-3200); }
+.stack[data-gap='4000'] { gap: var(--ac-dimension-space-4000); }
+.stack[data-gap='4800'] { gap: var(--ac-dimension-space-4800); }
+.stack[data-gap='6400'] { gap: var(--ac-dimension-space-6400); }

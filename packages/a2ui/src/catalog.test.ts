@@ -1,0 +1,124 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { ProcessableMessage, RendererErrorMessage } from '@a2ui/web_core';
+import Ajv from 'ajv/dist/2020.js';
+import { describe, expect, it } from 'vitest';
+import { aristocraftCatalog, CATALOG_ID } from './catalog';
+import { STACK_GAPS } from './components/Stack';
+import { TEXT_VARIANTS } from './components/Text';
+import { icons } from './icons';
+import { createAristocraftProcessor } from './processor';
+
+const require = createRequire(import.meta.url);
+const read = (file: string) => readFileSync(file, 'utf8');
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+describe('catalog JSON', () => {
+  // The official 1.0 schemas ship inside @a2ui/web_core, next to its entry point (src/v1_0/index.js).
+  const schemas = path.join(path.dirname(require.resolve('@a2ui/web_core/v1_0')), 'schemas');
+  const schema = (name: string) => JSON.parse(read(path.join(schemas, name)));
+  const ajv = new Ajv({ strict: false, allErrors: true });
+  ajv.addSchema(schema('common_types.json'));
+  const validate = ajv.compile(schema('catalog_definition.json'));
+  const json = JSON.parse(JSON.stringify(aristocraftCatalog.toJson()));
+
+  it('passes the official catalog_definition.json (1.0)', () => {
+    validate(json);
+    expect(validate.errors ?? []).toEqual([]);
+    expect(json).toMatchObject({ catalogId: CATALOG_ID, protocolVersion: '1.0' });
+    const { catalogId: _, ...withoutId } = json;
+    expect(validate(withoutId)).toBe(false);
+  });
+
+  it('holds exactly the six v1 components and no functions', () => {
+    expect(Object.keys(json.components).sort()).toEqual(['BrandIcon', 'Button', 'Icon', 'Spinner', 'Stack', 'Text']);
+    expect(Object.keys(json.functions ?? {})).toEqual([]);
+  });
+});
+
+describe('tokens', () => {
+  const tokens = new Set(read(require.resolve('@aristocraft/tokens/css')).match(/--ac-[\w-]+(?=:)/g));
+  const css = (name: string) => read(path.join(here, 'components', `${name}.module.css`));
+  /** The value of a data attribute → the --ac-* variables its rule uses. */
+  const rules = (name: string, attribute: string) =>
+    new Map(
+      [...css(name).matchAll(new RegExp(`\\[data-${attribute}='([^']+)'\\] \\{([^}]*)\\}`, 'g'))].map(
+        ([, value, body]) => [value!, body!.match(/--ac-[\w-]+/g) ?? []],
+      ),
+    );
+
+  it('every CSS file uses only variables that exist', () => {
+    const files = readdirSync(path.join(here, 'components')).filter((file) => file.endsWith('.module.css'));
+    expect(files).toHaveLength(2);
+    const used = files.flatMap((file) => read(path.join(here, 'components', file)).match(/--ac-[\w-]+/g) ?? []);
+    expect(used.filter((name) => !tokens.has(name))).toEqual([]);
+  });
+
+  it('Text variants are exactly the Text Styles, each using its own five variables', () => {
+    const styles = [...tokens].flatMap((name) => /^--ac-font-(.+)-font-size$/.exec(name)?.[1] ?? []);
+    expect([...TEXT_VARIANTS].sort()).toEqual(styles.sort());
+    const byVariant = rules('Text', 'variant');
+    expect([...byVariant.keys()]).toEqual([...TEXT_VARIANTS]);
+    for (const [variant, names] of byVariant) {
+      expect(names).toEqual(
+        ['font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing'].map((p) => `--ac-font-${variant}-${p}`),
+      );
+    }
+  });
+
+  it('Stack gaps are exactly the non-negative space steps, each using its own variable', () => {
+    const steps = [...tokens].flatMap((name) => /^--ac-dimension-space-(\d+)$/.exec(name)?.[1] ?? []);
+    expect([...STACK_GAPS].sort()).toEqual(steps.sort());
+    const byGap = rules('Stack', 'gap');
+    expect([...byGap.keys()]).toEqual([...STACK_GAPS]);
+    for (const [gap, names] of byGap) expect(names).toEqual([`--ac-dimension-space-${gap}`]);
+  });
+});
+
+describe('icon names', () => {
+  // Read as a file on purpose: @aristocraft/ui does not export icons.json.
+  const manifest = JSON.parse(read(path.join(here, '../../ui/icons.json'))) as {
+    lucide: { groups: Record<string, string[]> };
+  };
+
+  it('match packages/ui/icons.json, each mapped to the Lucide icon of the same name', async () => {
+    expect(Object.keys(icons).sort()).toEqual(Object.values(manifest.lucide.groups).flat().sort());
+    const lucide = (await import('lucide-react')) as unknown as Record<string, unknown>;
+    for (const [name, icon] of Object.entries(icons)) {
+      const exportName = name.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
+      expect(icon, name).toBe(lucide[exportName]);
+    }
+  });
+});
+
+describe('processor', () => {
+  const errorsFor = (component: Record<string, unknown>, catalogId = CATALOG_ID) => {
+    const errors: string[] = [];
+    const processor = createAristocraftProcessor({ onError: (e: RendererErrorMessage) => errors.push(e.error.code) });
+    processor.processMessages([
+      { version: '1.0', createSurface: { surfaceId: 's', catalogId, components: [{ id: 'root', ...component }] } },
+    ] as unknown as ProcessableMessage[]);
+    expect(processor.getSurface('s') === undefined).toBe(errors.length > 0);
+    return errors;
+  };
+
+  it('accepts a valid component', () => {
+    expect(errorsFor({ component: 'Text', text: 'ok', variant: 'heading-md' })).toEqual([]);
+  });
+
+  it.each([
+    ['a value outside the enum', { component: 'Text', text: 'x', variant: 'huge' }],
+    ['a negative space step', { component: 'Stack', children: [], gap: 'negative-100' }],
+    ['an icon outside icons.json', { component: 'Icon', icon: 'rocket' }],
+    ['a property that is not offered', { component: 'Text', text: 'x', className: 'mine' }],
+    ['a function call', { component: 'Text', text: { '@call': 'formatString', args: { value: 'x' } } }],
+  ])('rejects %s', (_, component) => {
+    expect(errorsFor(component)).toEqual(['VALIDATION_FAILED']);
+  });
+
+  it('reports a catalogId that is not registered', () => {
+    expect(errorsFor({ component: 'Text', text: 'x' }, 'https://example.com/other.json')).toEqual(['CATALOG_NOT_FOUND']);
+  });
+});
