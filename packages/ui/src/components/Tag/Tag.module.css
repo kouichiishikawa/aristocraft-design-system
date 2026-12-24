@@ -61,6 +61,11 @@
   cursor: pointer;
 }
 
+.removeIcon {
+  display: inline-flex;
+  border-radius: var(--ac-dimension-radius-full);
+}
+
 /* neutral is one step stronger than background.neutral.default, which disappears on the dark page (2026-12-24). */
 .tag[data-color='neutral'] {
   --tag-background: var(--ac-color-background-neutral-default-hovered);
@@ -148,10 +153,11 @@
   outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
   outline-offset: var(--ac-dimension-space-050);
 }
-/* The × button's ring stays inside its own square, so it does not run over the label. */
-.remove:focus-visible {
+/* The × button's ring goes right around the icon (gap 0, approved 2026-12-24): around the whole button it touches the
+   label and the × is off center, and the usual 2px gap would reach the label too. */
+.remove:focus-visible { outline: none; }
+.remove:focus-visible .removeIcon {
   outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
-  outline-offset: calc(-1 * var(--ac-border-width-focused));
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,6 @@
 // Prints the `use_figma` script that lays out the Tag page with the component page template v3 (figma/lib/page.js).
 //   node figma/tag-doc-stage.js → use_figma   (run tag-stage.js first)
+//   node figma/tag-doc-stage.js --remove-focus → keep the page, only add the "× focused" row to the Example
 // Re-run after editing SPEC; the previous frame is kept as "Tag (old)".
 import { PAGE_LIB } from './lib/page.js';
 
@@ -14,7 +15,7 @@ const SPEC = {
     updated: '2026-12-24', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/components-tag--colors',
   },
   example: {
-    description: '上から、色、大きさ、アイコンと×、リンクにしたときの状態。LightとDarkは同じ構成。',
+    description: '上から、色、大きさ、アイコンと×、リンクの状態、×のフォーカス。LightとDarkは同じ構成。',
     rows: [
       named(COLORS.slice(0, 5)), named(COLORS.slice(5, 9)), named(COLORS.slice(9)),
       [tag('Medium', { color: 'Blue' }), tag('Small', { color: 'Blue', size: 'Small' })],
@@ -29,4 +30,36 @@ const SPEC = {
   },
   parts: [],
 };
-process.stdout.write(`${PAGE_LIB}\nreturn await buildComponentPage(${JSON.stringify(SPEC)});`);
+// The × focus ring is not a variant: the ring sits right around the × icon (gap 0), so it is drawn over an instance.
+const REMOVE_FOCUS = String.raw`
+async function addRemoveFocus(exampleId) {
+  const ring = await figma.getNodeByIdAsync('77:2'); // the Focus Ring component; its stroke is outside
+  const page = figma.root.children.find((p) => p.name === 'Tag'); await figma.setCurrentPageAsync(page);
+  const set = page.findOne((n) => n.type === 'COMPONENT_SET' && n.name === 'Tag'), made = [];
+  const key = (name) => Object.keys(set.componentPropertyDefinitions).find((k) => k.startsWith(name + '#'));
+  for (const canvas of (await figma.getNodeByIdAsync(exampleId)).findAll((n) => n.type === 'FRAME' && n.name === 'Canvas')) {
+    if (canvas.children.some((n) => n.name === 'Remove Focused')) continue;
+    const row = canvas.children.find((n) => n.name === 'Row').clone(); row.name = 'Remove Focused';
+    for (const c of [...row.children]) c.remove();
+    canvas.appendChild(row); made.push(row.id);
+    for (const [color, size, label] of [['Neutral', 'Medium', 'Web'], ['Purple', 'Medium', 'Music'], ['Neutral', 'Small', 'Web'], ['Purple', 'Small', 'Music']]) {
+      const tag = set.children.find((c) => c.name === 'Color=' + color + ', Size=' + size + ', State=Default').createInstance();
+      tag.setProperties({ [key('Label')]: label, [key('Remove')]: true });
+      const box = figma.createFrame(); box.name = size; box.fills = []; box.clipsContent = false; row.appendChild(box);
+      box.appendChild(tag); tag.x = 0; tag.y = 0; box.resize(tag.width, tag.height);
+      const icon = tag.children.find((n) => n.name === 'Remove');
+      const r = ring.createInstance(); r.cornerRadius = 9999; box.appendChild(r);
+      r.resize(icon.width, icon.height); r.x = icon.x; r.y = icon.y;
+    }
+  }
+  return made;
+}`;
+const onlyFocus = `${REMOVE_FOCUS}
+const page = figma.root.children.find((p) => p.name === 'Tag'); await figma.setCurrentPageAsync(page);
+const example = page.children.find((n) => n.name === 'Tag').children.find((n) => n.name === 'Example');
+const text = example.findOne((n) => n.type === 'TEXT' && n.name === 'Description');
+await figma.loadFontAsync(text.fontName); text.characters = ${JSON.stringify(SPEC.example.description)};
+return { rows: await addRemoveFocus(example.id), text: text.id };`;
+process.stdout.write(process.argv.includes('--remove-focus')
+  ? onlyFocus
+  : `${PAGE_LIB}\n${REMOVE_FOCUS}\nconst out = await buildComponentPage(${JSON.stringify(SPEC)});\nout.removeFocus = await addRemoveFocus(out.example);\nreturn out;`);

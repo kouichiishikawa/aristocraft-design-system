@@ -139,6 +139,36 @@ export const Removable: Story = {
   },
 };
 
+/** The × button's focus ring: 2px around the icon, centered on the ×, 2px away from the label. */
+export const RemoveFocus: Story = {
+  ...Removable,
+  play: async ({ canvasElement }) => {
+    for (const [index, label, icon] of [[0, 'Music', 12], [1, '音楽', 16]] as const) {
+      await userEvent.tab();
+      const button = within(canvasElement).getAllByRole('button')[index]!;
+      await expect(button).toHaveFocus();
+      await expect(getComputedStyle(button).outlineStyle).toBe('none');
+
+      const ringed = button.firstElementChild!;
+      const style = getComputedStyle(ringed);
+      await expect([style.outlineStyle, style.outlineWidth, style.outlineOffset]).toEqual(['solid', '2px', '0px']);
+      await expect(style.outlineColor).toBe(tokenColor(canvasElement, '--ac-color-border-focused'));
+
+      const box = ringed.getBoundingClientRect();
+      const glyph = ringed.querySelector('svg')!.getBoundingClientRect();
+      await expect([box.width, box.height]).toEqual([icon, icon]);
+      await expect(box.left + box.width / 2).toBeCloseTo(glyph.left + glyph.width / 2, 1);
+      await expect(box.top + box.height / 2).toBeCloseTo(glyph.top + glyph.height / 2, 1);
+
+      const text = document.createRange();
+      text.selectNodeContents(within(canvasElement).getByText(label));
+      await expect(box.left - 2 - text.getBoundingClientRect().right).toBeCloseTo(2, 1);
+    }
+  },
+};
+
+export const RemoveFocusDark: Story = { ...RemoveFocus, globals: { theme: 'dark' } };
+
 /** Link and × together: siblings, so the button is not inside the link and does not follow it. */
 export const RemovableLink: Story = {
   args: { href: '#web', onRemove: fn(), iconBefore: TagIcon, children: 'Web' },

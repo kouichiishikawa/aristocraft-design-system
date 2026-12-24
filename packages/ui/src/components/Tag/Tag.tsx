@@ -63,7 +63,8 @@ export function Tag({
       )}
       {onRemove && (
         <button type="button" className={styles.remove} aria-label={removeLabel} onClick={() => onRemove()}>
-          <Icon icon={X} size={glyphSize} />
+          {/* The focus ring is drawn on this span: forced-colors mode does not adjust colors set on an <svg>. */}
+          <span className={styles.removeIcon}><Icon icon={X} size={glyphSize} /></span>
         </button>
       )}
     </span>
