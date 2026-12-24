@@ -56,13 +56,13 @@ type Story = StoryObj<typeof meta>;
 const errorCodes = (onError: Args['onError']) =>
   (onError as ReturnType<typeof fn>).mock.calls.map(([error]) => (error as RendererErrorMessage).error.code);
 
-/** One message with all nine components of the catalog. */
+/** One message with all ten components of the catalog. */
 export const AllComponents: Story = {
   args: {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'actions', 'links', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'actions', 'links', 'detail', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -78,6 +78,7 @@ export const AllComponents: Story = {
           { id: 'links', component: 'Stack', direction: 'row', gap: '300', children: ['mail', 'github'] },
           { id: 'mail', component: 'Icon', icon: 'mail', label: 'メール' },
           { id: 'github', component: 'BrandIcon', brand: 'github' },
+          { id: 'detail', component: 'Link', label: '制作の過程を読む', href: '/works/a', variant: 'standalone' },
           { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
         ],
         { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。' },
@@ -99,6 +100,7 @@ export const AllComponents: Story = {
     await expect(canvas.getByText('未読のメッセージ 120')).toBeInTheDocument();
     await expect(canvas.getByRole('img', { name: 'メール' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
+    await expect(canvas.getByRole('link', { name: '制作の過程を読む' })).toHaveAttribute('data-variant', 'standalone');
     await expect(canvas.getByRole('status', { name: '読み込み中' })).toBeVisible();
 
     // gap applies through the renderer's wrapper elements: space.600 in the column, space.200 in the row.
@@ -229,6 +231,42 @@ export const Tags: Story = {
     await expect(args.onAction).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'remove_tag', context: { name: '写真' } }),
     );
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** A Link follows its data, opens another site in a new tab, and is plain text where a message may not link to. */
+export const Links: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['works', 'wcag', 'blocked'] },
+          { id: 'works', component: 'Link', label: { '@path': '/name' }, href: { '@path': '/href' }, variant: 'subtle' },
+          {
+            id: 'wcag', component: 'Link', label: 'WCAG 2.2', href: 'https://www.w3.org/TR/WCAG22/', external: true,
+            externalLabel: '（新しいタブで開く）',
+          },
+          { id: 'blocked', component: 'Link', label: '開けないリンク', href: 'javascript:alert(1)' },
+        ],
+        { name: '音楽', href: '/works/music' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    const works = await canvas.findByRole('link', { name: '音楽' });
+    await expect(works).toHaveAttribute('href', '/works/music');
+    await expect(works).toHaveAttribute('data-variant', 'subtle');
+    const wcag = canvas.getByRole('link', { name: 'WCAG 2.2 （新しいタブで開く）' });
+    await expect(wcag).toHaveAttribute('target', '_blank');
+    await expect(wcag).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(canvas.getByText('開けないリンク')).toBeVisible();
+    await expect(canvas.getAllByRole('link')).toHaveLength(2);
+
+    (loaded.processor as Processor).processMessages([updateDataModel('/href', 'data:text/html,x')]);
+    await waitFor(() => expect(canvas.getAllByRole('link')).toHaveLength(1));
+    await expect(canvas.getByText('音楽')).toBeVisible();
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

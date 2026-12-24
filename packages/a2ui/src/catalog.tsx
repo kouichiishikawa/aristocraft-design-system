@@ -1,13 +1,13 @@
 import { createComponentImplementation } from '@a2ui/react';
 import { Catalog } from '@a2ui/web_core';
-import { Badge, BadgeCount, BrandIcon, Button, Icon, Spinner, Tag } from '@aristocraft/ui';
+import { Badge, BadgeCount, BrandIcon, Button, Icon, Link, Spinner, Tag } from '@aristocraft/ui';
 import { Fragment } from 'react';
 import { Stack } from './components/Stack';
 import { Text } from './components/Text';
 import { allowedHref } from './href';
 import { icons } from './icons';
 import {
-  BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, IconApi, SpinnerApi, StackApi, TagApi, TextApi,
+  BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, IconApi, LinkApi, SpinnerApi, StackApi, TagApi, TextApi,
 } from './schemas';
 
 const A2uiButton = createComponentImplementation(ButtonApi, ({ props, accessibilityRef }) => (
@@ -68,6 +68,23 @@ const A2uiBadgeCount = createComponentImplementation(BadgeCountApi, ({ props }) 
   <BadgeCount count={props.count} label={props.label} />
 ));
 
+// An address outside allowedHref leaves the label as plain text, as in Tag.
+const A2uiLink = createComponentImplementation(LinkApi, ({ props, accessibilityRef }) => {
+  const href = allowedHref(props.href);
+  if (href === undefined) return <span>{props.label}</span>;
+  return (
+    <Link
+      ref={accessibilityRef}
+      href={href}
+      variant={props.variant}
+      external={props.external}
+      externalLabel={props.externalLabel}
+    >
+      {props.label}
+    </Link>
+  );
+});
+
 const A2uiText = createComponentImplementation(TextApi, ({ props }) => (
   <Text text={props.text} variant={props.variant} headingLevel={props.headingLevel} />
 ));
@@ -93,6 +110,7 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiTag,
   A2uiBadge,
   A2uiBadgeCount,
+  A2uiLink,
   A2uiText,
   A2uiStack,
 ]);

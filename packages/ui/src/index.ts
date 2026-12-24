@@ -14,3 +14,5 @@ export { Badge } from './components/Badge/Badge';
 export type { BadgeEmphasis, BadgeProps, BadgeSize, BadgeStatus } from './components/Badge/Badge';
 export { BadgeCount } from './components/Badge/BadgeCount';
 export type { BadgeCountProps } from './components/Badge/BadgeCount';
+export { Link } from './components/Link/Link';
+export type { LinkProps, LinkVariant } from './components/Link/Link';

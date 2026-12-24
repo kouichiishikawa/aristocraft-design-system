@@ -33,9 +33,9 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the nine v1 components and no functions', () => {
+  it('holds exactly the ten v1 components and no functions', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Icon', 'Spinner', 'Stack', 'Tag', 'Text',
+      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Icon', 'Link', 'Spinner', 'Stack', 'Tag', 'Text',
     ]);
     expect(Object.keys(json.functions ?? {})).toEqual([]);
   });
@@ -129,6 +129,7 @@ describe('processor', () => {
     ['an icon outside icons.json', { component: 'Icon', icon: 'rocket' }],
     ['a Tag color outside the palette', { component: 'Tag', label: 'x', color: 'brand' }],
     ['a Badge without a label', { component: 'Badge', status: 'error' }],
+    ['a Link without an href', { component: 'Link', label: 'x' }],
     ['a property that is not offered', { component: 'Text', text: 'x', className: 'mine' }],
     ['a function call', { component: 'Text', text: { '@call': 'formatString', args: { value: 'x' } } }],
   ])('rejects %s', (_, component) => {
