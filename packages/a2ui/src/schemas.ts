@@ -107,6 +107,39 @@ export const LinkApi = {
     .strict(),
 };
 
+export const IconButtonApi = {
+  name: 'IconButton',
+  schema: z
+    .object({
+      label: CommonSchemas.DynamicString,
+      icon: iconName.optional(),
+      brand: z.enum(keysOf<BrandName>(brands)).optional(),
+      action: CommonSchemas.Action.optional(),
+      href: CommonSchemas.DynamicString.optional(),
+      variant: z.enum(['default', 'primary', 'secondary', 'tertiary', 'danger']).optional(),
+      size: z.enum(['sm', 'md', 'lg']).optional(),
+      shape: z.enum(['rounded', 'circle']).optional(),
+      pressed: CommonSchemas.DynamicBoolean.optional(),
+      loading: CommonSchemas.DynamicBoolean.optional(),
+      disabled: CommonSchemas.DynamicBoolean.optional(),
+      '@checks': CommonSchemas.Checkable.shape['@checks'],
+      external: z.boolean().optional(),
+      externalLabel: CommonSchemas.DynamicString.optional(),
+    })
+    .strict()
+    // The same combinations that the props of IconButton allow. The published JSON cannot say this; the processor checks it.
+    .refine((p) => (p.icon === undefined) !== (p.brand === undefined), 'Give exactly one of icon and brand')
+    .refine((p) => (p.action === undefined) !== (p.href === undefined), 'Give exactly one of action and href')
+    .refine(
+      (p) => p.href === undefined || [p.pressed, p.loading, p.disabled, p['@checks']].every((value) => value === undefined),
+      'pressed, loading, disabled and @checks do not go with href',
+    )
+    .refine(
+      (p) => p.href !== undefined || (p.external === undefined && p.externalLabel === undefined),
+      'external and externalLabel need href',
+    ),
+};
+
 export const TextApi = {
   name: 'Text',
   schema: z

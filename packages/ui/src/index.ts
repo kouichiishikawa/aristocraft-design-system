@@ -16,3 +16,5 @@ export { BadgeCount } from './components/Badge/BadgeCount';
 export type { BadgeCountProps } from './components/Badge/BadgeCount';
 export { Link } from './components/Link/Link';
 export type { LinkProps, LinkVariant } from './components/Link/Link';
+export { IconButton } from './components/IconButton/IconButton';
+export type { IconButtonProps, IconButtonShape } from './components/IconButton/IconButton';

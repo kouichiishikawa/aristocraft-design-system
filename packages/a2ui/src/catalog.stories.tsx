@@ -56,7 +56,7 @@ type Story = StoryObj<typeof meta>;
 const errorCodes = (onError: Args['onError']) =>
   (onError as ReturnType<typeof fn>).mock.calls.map(([error]) => (error as RendererErrorMessage).error.code);
 
-/** One message with all ten components of the catalog. */
+/** One message with all eleven components of the catalog. */
 export const AllComponents: Story = {
   args: {
     messages: [
@@ -69,12 +69,13 @@ export const AllComponents: Story = {
           { id: 'kind', component: 'Tag', label: 'ブランディング', color: 'teal', iconBefore: 'tag' },
           { id: 'state', component: 'Badge', label: '公開中', status: 'success', iconBefore: 'circle-check' },
           { id: 'unread', component: 'BadgeCount', count: 120, label: '未読のメッセージ' },
-          { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more'] },
+          { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'close'] },
           {
             id: 'contact', component: 'Button', label: '相談する', variant: 'primary', iconAfter: 'arrow-right',
             action: { event: { name: 'contact' } },
           },
           { id: 'more', component: 'Button', label: '制作事例', action: { event: { name: 'works' } } },
+          { id: 'close', component: 'IconButton', label: '閉じる', icon: 'x', action: { event: { name: 'close' } } },
           { id: 'links', component: 'Stack', direction: 'row', gap: '300', children: ['mail', 'github'] },
           { id: 'mail', component: 'Icon', icon: 'mail', label: 'メール' },
           { id: 'github', component: 'BrandIcon', brand: 'github' },
@@ -100,6 +101,7 @@ export const AllComponents: Story = {
     await expect(canvas.getByText('未読のメッセージ 120')).toBeInTheDocument();
     await expect(canvas.getByRole('img', { name: 'メール' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: '閉じる' })).toHaveAttribute('data-variant', 'tertiary');
     await expect(canvas.getByRole('link', { name: '制作の過程を読む' })).toHaveAttribute('data-variant', 'standalone');
     await expect(canvas.getByRole('status', { name: '読み込み中' })).toBeVisible();
 
@@ -267,6 +269,48 @@ export const Links: Story = {
     (loaded.processor as Processor).processMessages([updateDataModel('/href', 'data:text/html,x')]);
     await waitFor(() => expect(canvas.getAllByRole('link')).toHaveLength(1));
     await expect(canvas.getByText('音楽')).toBeVisible();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** An IconButton is on or off by its data, reaches onAction, and links only where a message may link to. */
+export const IconButtons: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', direction: 'row', gap: '400', children: ['music', 'github', 'blocked'] },
+          {
+            id: 'music', component: 'IconButton', label: { '@path': '/name' }, icon: 'headphones', pressed: { '@path': '/on' },
+            action: { event: { name: 'toggle_music', context: { on: { '@path': '/on' } } } },
+          },
+          {
+            id: 'github', component: 'IconButton', label: 'GitHub', brand: 'github', href: 'https://github.com/', shape: 'circle',
+            external: true, externalLabel: '（新しいタブで開く）',
+          },
+          { id: 'blocked', component: 'IconButton', label: '開けないリンク', icon: 'mail', href: 'javascript:alert(1)' },
+        ],
+        { name: '作業用BGM', on: false },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    const music = await canvas.findByRole('button', { name: '作業用BGM' });
+    await expect(music).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(music);
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'toggle_music', context: { on: false } }),
+    );
+    (loaded.processor as Processor).processMessages([updateDataModel('/on', true)]);
+    await waitFor(() => expect(music).toHaveAttribute('aria-pressed', 'true'));
+
+    const github = canvas.getByRole('link', { name: 'GitHub （新しいタブで開く）' });
+    await expect(github).toHaveAttribute('target', '_blank');
+    await expect(github).toHaveAttribute('data-shape', 'circle');
+    await expect(canvas.getByRole('img', { name: '開けないリンク' })).toBeVisible();
+    await expect(canvas.getAllByRole('link')).toHaveLength(1);
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

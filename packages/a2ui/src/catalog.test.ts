@@ -33,9 +33,9 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the ten v1 components and no functions', () => {
+  it('holds exactly the eleven v1 components and no functions', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Icon', 'Link', 'Spinner', 'Stack', 'Tag', 'Text',
+      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Icon', 'IconButton', 'Link', 'Spinner', 'Stack', 'Tag', 'Text',
     ]);
     expect(Object.keys(json.functions ?? {})).toEqual([]);
   });
@@ -119,8 +119,14 @@ describe('processor', () => {
     return errors;
   };
 
-  it('accepts a valid component', () => {
-    expect(errorsFor({ component: 'Text', text: 'ok', variant: 'heading-md' })).toEqual([]);
+  const action = { event: { name: 'go' } };
+
+  it.each([
+    ['a Text', { component: 'Text', text: 'ok', variant: 'heading-md' }],
+    ['an IconButton with an action', { component: 'IconButton', label: 'x', icon: 'x', action, pressed: true }],
+    ['an IconButton with an href', { component: 'IconButton', label: 'x', brand: 'github', href: '/', external: true }],
+  ])('accepts %s', (_, component) => {
+    expect(errorsFor(component)).toEqual([]);
   });
 
   it.each([
@@ -130,6 +136,12 @@ describe('processor', () => {
     ['a Tag color outside the palette', { component: 'Tag', label: 'x', color: 'brand' }],
     ['a Badge without a label', { component: 'Badge', status: 'error' }],
     ['a Link without an href', { component: 'Link', label: 'x' }],
+    ['an IconButton without an icon', { component: 'IconButton', label: 'x', href: '/' }],
+    ['an IconButton with an icon and a brand', { component: 'IconButton', label: 'x', href: '/', icon: 'x', brand: 'github' }],
+    ['an IconButton that does nothing', { component: 'IconButton', label: 'x', icon: 'x' }],
+    ['an IconButton with an action and an href', { component: 'IconButton', label: 'x', icon: 'x', href: '/', action }],
+    ['a pressed link', { component: 'IconButton', label: 'x', icon: 'x', href: '/', pressed: false }],
+    ['external without an href', { component: 'IconButton', label: 'x', icon: 'x', action, external: true }],
     ['a property that is not offered', { component: 'Text', text: 'x', className: 'mine' }],
     ['a function call', { component: 'Text', text: { '@call': 'formatString', args: { value: 'x' } } }],
   ])('rejects %s', (_, component) => {

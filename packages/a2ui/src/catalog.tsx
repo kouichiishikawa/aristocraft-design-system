@@ -1,13 +1,14 @@
 import { createComponentImplementation } from '@a2ui/react';
 import { Catalog } from '@a2ui/web_core';
-import { Badge, BadgeCount, BrandIcon, Button, Icon, Link, Spinner, Tag } from '@aristocraft/ui';
+import { Badge, BadgeCount, BrandIcon, Button, Icon, IconButton, Link, Spinner, Tag } from '@aristocraft/ui';
 import { Fragment } from 'react';
 import { Stack } from './components/Stack';
 import { Text } from './components/Text';
 import { allowedHref } from './href';
 import { icons } from './icons';
 import {
-  BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, IconApi, LinkApi, SpinnerApi, StackApi, TagApi, TextApi,
+  BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, IconApi, IconButtonApi, LinkApi, SpinnerApi, StackApi, TagApi,
+  TextApi,
 } from './schemas';
 
 const A2uiButton = createComponentImplementation(ButtonApi, ({ props, accessibilityRef }) => (
@@ -85,6 +86,39 @@ const A2uiLink = createComponentImplementation(LinkApi, ({ props, accessibilityR
   );
 });
 
+// An address outside allowedHref leaves the icon as an image with the same name.
+const A2uiIconButton = createComponentImplementation(IconButtonApi, ({ props, accessibilityRef }) => {
+  const glyph = props.icon ? { icon: icons[props.icon] } : { brand: props.brand! };
+  const look = { label: props.label, variant: props.variant, size: props.size, shape: props.shape };
+  if (props.action) {
+    return (
+      <IconButton
+        {...look}
+        {...glyph}
+        ref={accessibilityRef}
+        pressed={props.pressed}
+        loading={props.loading}
+        disabled={props.disabled || props.isValid === false}
+        onClick={() => void props.action?.()}
+      />
+    );
+  }
+  const href = allowedHref(props.href);
+  if (href === undefined) {
+    return props.icon ? <Icon icon={icons[props.icon]} label={props.label} /> : <BrandIcon brand={props.brand!} label={props.label} />;
+  }
+  return (
+    <IconButton
+      {...look}
+      {...glyph}
+      ref={accessibilityRef}
+      href={href}
+      external={props.external}
+      externalLabel={props.externalLabel}
+    />
+  );
+});
+
 const A2uiText = createComponentImplementation(TextApi, ({ props }) => (
   <Text text={props.text} variant={props.variant} headingLevel={props.headingLevel} />
 ));
@@ -111,6 +145,7 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiBadge,
   A2uiBadgeCount,
   A2uiLink,
+  A2uiIconButton,
   A2uiText,
   A2uiStack,
 ]);

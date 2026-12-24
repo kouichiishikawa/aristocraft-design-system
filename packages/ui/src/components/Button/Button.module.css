@@ -106,6 +106,28 @@
 .button[data-variant='tertiary']:not([data-disabled]):active { background: var(--ac-color-background-neutral-subtle-pressed); }
 .button[data-variant='danger']:not([data-disabled]):active { background: var(--ac-color-background-status-error-bold-pressed); }
 
+/* on (aria-pressed="true"): one look for every variant (Figma: Selected=True). The text color changes together with the
+   fill, because text.selected on selected.pressed falls below 4.5:1. Not [data-pressed]: Base UI also puts that on the
+   trigger of an open popup. */
+.button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--ac-color-background-selected-hovered);
+  color: var(--ac-color-text-selected);
+  --button-glyph-color: var(--ac-color-text-selected);
+}
+@media (hover: hover) {
+  .button[aria-pressed='true']:not([data-disabled]):hover {
+    background: var(--ac-color-background-selected-pressed);
+    color: var(--ac-color-text-brand-bold);
+    --button-glyph-color: var(--ac-color-text-brand-bold);
+  }
+}
+.button[aria-pressed='true']:not([data-disabled]):active {
+  background: var(--ac-color-background-selected-pressed);
+  color: var(--ac-color-text-brand-bold);
+  --button-glyph-color: var(--ac-color-text-brand-bold);
+}
+
 .button:focus-visible {
   outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
   outline-offset: var(--ac-dimension-space-050);
@@ -127,6 +149,20 @@
   background: var(--ac-color-background-disabled);
   color: var(--ac-color-text-disabled);
   --button-glyph-color: var(--ac-color-icon-disabled);
+}
+
+/* Forced colors: fills drop out, so "on" gets the system's selection colors. The browser does not adjust a color set on
+   an <svg>, so the glyph follows the text. Disabled buttons keep the browser's own look. Without forced-color-adjust the
+   browser lays a Canvas box behind the label, which hides HighlightText. */
+@media (forced-colors: active) {
+  .button .glyph { color: inherit; }
+  .button[aria-pressed='true']:not([data-disabled-explicit]):not(:disabled) {
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

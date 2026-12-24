@@ -3,7 +3,7 @@
 import { Button as BaseButton } from '@base-ui/react/button';
 import type { LucideIcon } from 'lucide-react';
 import { isValidElement, type ComponentProps } from 'react';
-import { Icon } from '../Icon/Icon';
+import { Icon, type IconSize } from '../Icon/Icon';
 import { Spinner } from '../Spinner/Spinner';
 import styles from './Button.module.css';
 
@@ -29,7 +29,15 @@ export interface ButtonProps extends ComponentProps<typeof BaseButton> {
   loading?: boolean;
   /** Stretch to the width of the container. */
   fullWidth?: boolean;
+  /**
+   * Makes this an on / off button: sets aria-pressed, and `true` shows the selected look in every variant.
+   * Leave it out for an ordinary button. The label must stay the same in both states.
+   */
+  pressed?: boolean;
 }
+
+/** Icon and Spinner share the same steps: sm (16) for sm / md buttons, md (24) for lg. */
+export const glyphSizeOf = (size: ButtonSize): IconSize => (size === 'lg' ? 'md' : 'sm');
 
 /**
  * Button built on Base UI's accessible button primitive.
@@ -43,6 +51,7 @@ export function Button({
   iconAfter,
   loading = false,
   fullWidth = false,
+  pressed,
   disabled,
   focusableWhenDisabled,
   className,
@@ -54,8 +63,7 @@ export function Button({
   const classes = className ? `${styles.button} ${className}` : styles.button;
   // Base UI needs to know when the rendered element is not a real <button> (e.g. render={<a />}).
   const isNative = nativeButton ?? (render == null || (isValidElement(render) && render.type === 'button'));
-  // Icon and Spinner share the same steps: sm (16) for sm / md buttons, md (24) for lg.
-  const glyphSize = size === 'lg' ? 'md' : 'sm';
+  const glyphSize = glyphSizeOf(size);
   // Loading blocks clicks through Base UI's disabled handling but keeps focus (aria-disabled, no native disabled).
   const busy = loading && !disabled;
   return (
@@ -68,6 +76,7 @@ export function Button({
       data-disabled-explicit={disabled || undefined}
       data-full-width={fullWidth || undefined}
       aria-busy={loading || undefined}
+      aria-pressed={pressed}
       disabled={disabled || loading}
       focusableWhenDisabled={busy || focusableWhenDisabled}
       render={render}
