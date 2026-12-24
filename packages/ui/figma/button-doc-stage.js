@@ -13,7 +13,7 @@ const SPEC = {
   header: {
     status: 'Ready', title: 'Button',
     summary: '操作のきっかけになる部品。寸法と色はトークンに束縛し、フォーカスは Focus Ring、読み込み中は Spinner で示す。文字ラベルは必須（アイコンだけなら IconButton）。',
-    updated: '2026-10-06', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/docs/components-button--docs',
+    updated: '2026-10-06', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/components-button--variants',
   },
   example: {
     description: 'そのまま貼って使える作例。Light と Dark はモードを切り替えただけの同じ構成。',
