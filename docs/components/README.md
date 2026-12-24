@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -16,7 +16,7 @@
 | P1 | Icon / BrandIcon | 全画面、SNS リンク | — | 済（Figma・コード・docs/icons.md） |
 | P1 | Spinner | Button の loading、送信中 | — | 済 |
 | P1 | Focus Ring | 全部品の focus | — | 済（Figma の部品。コードは CSS の規則） |
-| P1 | Link | 本文・フッター・「詳しく見る」。Button を `<a>` で描くと role=button になる（ADR 0002） | — | 案（proposals §1） |
+| P1 | Link | 本文・フッター・「詳しく見る」。Button を `<a>` で描くと role=button になる（ADR 0002） | — | 済（2026-12-25。[link.md](link.md)） |
 | P1 | IconButton | メニュー開閉、テーマ切替、閉じる、再生。button.md で別部品と決定済み | Button | 案（§2） |
 | P1 | TextField（Textarea を含む） | Contact、補助 AI の入力 | Field + Input | 案（§3） |
 | P1 | Select | Contact の「ご相談の種類」 | Select | 案（§4） |
@@ -86,7 +86,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | Button | ○ | ○ | ○ | ○ | ○ | — | — | — | — | — |
 | IconButton | ○ | ○ | ○ | ○ | ○ | ○（トグル時） | — | — | — | — |
-| Link | ○ | ○ | ○ | — | — | ○（visited / 現在地） | — | — | — | — |
+| Link | ○ | ○（hoveredと同じ） | ○ | — | — | ○（visited。defaultだけ） | — | — | — | — |
 | TextField | ○ | — | ○ | ○ | — | — | — | ○ | ○ | — |
 | Select | ○ | — | ○ | ○ | — | ○（Item） | — | ○ | ○ | ○ |
 | Checkbox / Radio | ○ | ○ | ○ | ○ | — | — | ○ | ○ | ○ | — |
@@ -141,8 +141,9 @@
 | Tag | Tag（335:81） | セット 335:888 | 78 | Color: 13（各 6）、Size: Small / Medium（各 39）、State: Default / Hovered / Focused（各 26） | Label（text）、Icon Before（boolean + Icon の instance swap）、Remove（boolean） | `Tag` | tag.md |
 | Badge | Badge（335:889） | セット 335:1010 | 20 | Status: 5（各 4）、Emphasis: Subtle / Bold（各 10）、Size: Small / Medium（各 10） | Label（text）、Icon Before（boolean + Icon の instance swap） | `Badge` | badge.md |
 | Badge Count | Badge（335:889） | 部品 335:1011（セットではない） | — | — | Label（text） | `BadgeCount` | badge.md |
+| Link | Link（344:81） | セット 344:183 | 13 | Variant: Default（5）/ Subtle（4）/ Standalone（4）、State: Default / Hovered / Pressed / Focused（各 3）/ Visited（1、Default のみ） | Label（text）、External（boolean） | `Link` | link.md |
 | _Doc（文書用、内部） | _Doc（119:264） | v3: `_Doc/Page Header` 157:35（Status 3）、Section Head 157:36、Caption 157:39、Caption Strong 157:41 | 3 | Status: Draft / Ready / Deprecated | — | なし | pf-10-figma.md（テンプレート v3） |
-| P1 の Figma 未作成 7 部品 | — | なし | — | — | — | なし | proposals.md |
+| P1 の Figma 未作成 6 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:
 
