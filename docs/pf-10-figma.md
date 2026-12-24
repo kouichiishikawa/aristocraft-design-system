@@ -155,7 +155,7 @@ MCP の import は URL の clone ではない。手元のプロジェクトを�
 
 1. `whoami` で、hicard のプランが Full seat で `code_layers_enabled: true` であることを確かめる
 2. `send_code_to_figma` を `fileKey` と部品ページの `pageId` だけで呼び、アップロードの手順（圧縮ファイルの置き場所・送信のコマンド・1 時間の期限）を受け取る
-3. repo の写しを作る（`git archive HEAD`）。Figma は名前が `node_modules` `dist` `build` などのフォルダを受け付けないので、写しではそれらを外す。リンク（`examples/astro/CLAUDE.md`）も外す
+3. repo の写しを作る（`git archive HEAD`）。Figma は名前が `node_modules` `dist` `build` などのフォルダを受け付けないので、写しではそれらを外す。シンボリックリンクも受け付けないので、あれば外す（2026-12-24 の時点では、git に入っているリンクは無い）
 4. 写しの根に `.figma/make/` の 4 つを置き、実行権限を付ける（下の「スクリプトの案」）。手元で install を動かし、dev が `GET /` に 200 を返すことを確かめてから圧縮する
 5. 返ってきたコマンドで送信し、成功してから `send_code_to_figma` を返ってきた引数のまま呼ぶ。できた code layer を Plugin API で置き場所へ動かす
 6. Play を押して表示を確かめる。動かなければ、Figma Make の agent に直させず（クレジットを消費する）、止めて原因を repo 側で調べる
