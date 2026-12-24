@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -22,14 +22,15 @@
 | P1 | Select | Contact の「ご相談の種類」 | Select | 案（§4） |
 | P1 | Checkbox / Radio | Contact の同意・選択 | Checkbox / Radio(Group) | 案（§5） |
 | P1 | SegmentedControl / LanguageSwitcher | SegmentedControl = テーマ切替。LanguageSwitcher = 言語切替（pf-01 §5）。見た目は共有し、LanguageSwitcher は Link を並べる別部品（§5 決定 7） | ToggleGroup + Toggle / —（Link） | 案（§6） |
-| P1 | Tag | 作品カードの分野 | — | 案（§7） |
+| P1 | Tag | 作品カードの分野 | — | 済（2026-12-24。[tag.md](tag.md)） |
 | P1 | Card | 作品カード（pf-01 §5）、Music のメディア一覧 | — | 案（§8） |
 | P2 | Header / Navigation | 全画面。Link + LanguageSwitcher + SegmentedControl（テーマ）+ IconButton + Drawer のパターン | NavigationMenu は使わない案 | 一覧のみ |
 | P2 | Dialog / Drawer | 補助 AI、スマホのメニュー | Dialog | 一覧のみ |
 | P2 | MediaPlayer | 音楽メディア（pf-01 §5） | Slider を部分的に | 一覧のみ。埋め込みか自前かは別 issue |
 | P2 | Tooltip | IconButton のラベル | Tooltip | 一覧のみ |
 | P2 | Toast | 送信完了 | Toast | 一覧のみ |
-| P3 | Switch / Tabs / Accordion / Chip / Badge / Avatar / Separator | 現時点の画面で必須ではない | 各部品あり | — |
+| P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
+| P3 | Switch / Tabs / Accordion / Chip / Avatar / Separator | 現時点の画面で必須ではない | 各部品あり | — |
 
 見出し・本文・リード・キャプション（pf-01 §5）は部品にしない。Text Style（`font.*`）を直接使う。
 
@@ -41,7 +42,10 @@
 
 | 軸 | コード（prop → data 属性） | Figma のプロパティ | 値（コード → Figma） | 使う部品 |
 |---|---|---|---|---|
-| variant | `variant` → `data-variant` | `Variant` | `default` → Default、`primary` → Primary、`secondary`、`tertiary`、`danger`、`subtle`、`standalone`、`elevated`、`outlined`、`plain`、`neutral`、`brand`、`accent` | Button / IconButton / Link / Tag / Card |
+| variant | `variant` → `data-variant` | `Variant` | `default` → Default、`primary` → Primary、`secondary`、`tertiary`、`danger`、`subtle`、`standalone`、`elevated`、`outlined`、`plain` | Button / IconButton / Link / Card |
+| color | `color` → `data-color` | `Color` | `neutral` → Neutral と12色相 | Tag |
+| status | `status` → `data-status` | `Status` | `neutral` / `success` / `warning` / `error` / `info` | Badge |
+| emphasis | `emphasis` → `data-emphasis` | `Emphasis` | `subtle` / `bold` | Badge |
 | size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon は xs → Extra Small、xl → Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
 | shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
@@ -54,7 +58,7 @@
 
 1. Figma のプロパティは **Variant → Size → Shape → Orientation → 値の状態 → State** の順に並べる。格子は button.md と同じく、縦 = 種類（Variant、その中で Size × Shape）、横 = State。
 2. **値の状態は State に混ぜない**（§5 決定 9）。チェック済み + ホバーのように操作の状態と同時に起きるため。State の値は操作の状態だけにする。
-3. 1 つのセットの variant 数はおおむね **200 以内**。超えるときは軸を boolean か instance swap に逃がすか（Tag の色相、Checkbox の Invalid）、セットを分ける（TextField と Text Area）。Button の 180 が上限の目安。
+3. 1 つのセットの variant 数はおおむね **200 以内**。超えるときは軸を boolean か instance swap に逃がすか（Checkbox の Invalid）、セットを分ける（TextField と Text Area）。Button の 180 が上限の目安。
 4. 状態の値を持つ部品は、Figma の State に **Default を必ず含める**（Figma で何も選ばないときの既定がその variant になるため）。
 
 ### 2.2 状態の語彙と CSS
@@ -87,7 +91,7 @@
 | Select | ○ | — | ○ | ○ | — | ○（Item） | — | ○ | ○ | ○ |
 | Checkbox / Radio | ○ | ○ | ○ | ○ | — | — | ○ | ○ | ○ | — |
 | SegmentedControl | ○ | ○ | ○ | ○ | — | ○ | — | — | — | — |
-| Tag | href のときだけ | href のときだけ | href のときだけ | — | — | — | — | — | — | — |
+| Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
 | Card | ○ | — | ○ | — | ○（skeleton） | — | — | — | — | — |
 
 ### 2.3 size の段
@@ -101,7 +105,7 @@
 | lg | size.1200 = 48 | space.500 = 20（入力欄は space.400） | radius.300 = 12 | label.lg | 24 |
 
 - 入力欄の **入力値は全 size で body.md（16px）**。16px 未満だと iOS Safari がフォーカス時に画面を拡大する
-- 箱の小さい部品（Checkbox / Radio 16・20、Tag 24・32）は別の段を持つ。名前は sm / md を使い、値は部品ごとの表に書く
+- 箱の小さい部品（Checkbox / Radio 16・20、Tag 24・32、Badge 20・24）は別の段を持つ。名前は sm / md を使い、値は部品ごとの表に書く
 - 既定は md。lg はスマホで主要な操作に、sm は表やツールバーのような密な場面に使う
 - **ターゲット 48 の規則**（pf-08-motion-state.md）と sm 32 は合わないので、sm は見た目 32 のまま疑似要素で当たり判定を 48 に広げる（§5 決定 2）
 
@@ -134,8 +138,11 @@
 | Brand/*（Simple Icons + LinkedIn） | Icons（16:2） | 単体 10 | — | — | — | `BrandIcon` | icons.md |
 | Spinner | Spinner（70:2） | セット 70:48 | 5 | Size: Extra Small / Small / Medium / Large / Extra Large（12 / 16 / 24 / 32 / 48） | — | `Spinner` | spinner.md |
 | Focus Ring | Focus Ring（75:2） | 部品 77:2（40 × 40、セットではない） | — | — | — | なし（CSS の outline の規則） | focus-ring.md |
+| Tag | Tag（335:81） | セット 335:888 | 78 | Color: 13（各 6）、Size: Small / Medium（各 39）、State: Default / Hovered / Focused（各 26） | Label（text）、Icon Before（boolean + Icon の instance swap）、Remove（boolean） | `Tag` | tag.md |
+| Badge | Badge（335:889） | セット 335:1010 | 20 | Status: 5（各 4）、Emphasis: Subtle / Bold（各 10）、Size: Small / Medium（各 10） | Label（text）、Icon Before（boolean + Icon の instance swap） | `Badge` | badge.md |
+| Badge Count | Badge（335:889） | 部品 335:1011（セットではない） | — | — | Label（text） | `BadgeCount` | badge.md |
 | _Doc（文書用、内部） | _Doc（119:264） | v3: `_Doc/Page Header` 157:35（Status 3）、Section Head 157:36、Caption 157:39、Caption Strong 157:41 | 3 | Status: Draft / Ready / Deprecated | — | なし | pf-10-figma.md（テンプレート v3） |
-| P1 の Figma 未作成 8 部品 | — | なし | — | — | — | なし | proposals.md |
+| P1 の Figma 未作成 7 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:
 
@@ -159,7 +166,7 @@
 
 DEV-129 で「判断待ち」として出した 9 点は、2026-10-24 にユーザーが全部推奨案で決めた（DEV-132）。
 
-1. **一覧**: P1 は 12 部品（済 4 + 案 8）。言語切替の `LanguageSwitcher` は SegmentedControl の行に同居させ、12 部品のまま数える。Header / Dialog / MediaPlayer は P1 がそろってから P2 で設計する
+1. **一覧**: P1 は 12 部品（決定時は済 4 + 案 8）。言語切替の `LanguageSwitcher` は SegmentedControl の行に同居させ、12 部品のまま数える。Header / Dialog / MediaPlayer は P1 がそろってから P2 で設計する
 2. **sm 32 とターゲット 48**: sm は見た目 32 のまま、当たり判定を疑似要素で 48 に広げる。WCAG 2.2 AA（2.5.8）の最小 24 は sm でも満たしている
 3. **TextField / Select の fullWidth 既定**: true（フォームは親の幅で組む）。Button は false のまま
 4. **IconButton**: 既定 variant は tertiary。Figma の Variant は Default / Primary / Tertiary の 3 種で 63 件、secondary / danger はコードだけで持つ

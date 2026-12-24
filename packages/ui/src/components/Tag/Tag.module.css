@@ -1,0 +1,159 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/tag.md */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  border-radius: var(--ac-dimension-radius-full);
+  background: var(--tag-background);
+  color: var(--tag-text);
+  white-space: nowrap;
+  transition: background-color var(--ac-motion-duration-allegro) var(--ac-motion-easing-out-practical);
+}
+
+.tag[data-size='sm'] {
+  --tag-inset: var(--ac-dimension-space-200);
+  min-height: var(--ac-dimension-size-600);
+  font-family: var(--ac-font-label-sm-font-family);
+  font-size: var(--ac-font-label-sm-font-size);
+  font-weight: var(--ac-font-label-sm-font-weight);
+  line-height: var(--ac-font-label-sm-line-height);
+  letter-spacing: var(--ac-font-label-sm-letter-spacing);
+}
+.tag[data-size='md'] {
+  --tag-inset: var(--ac-dimension-space-300);
+  min-height: var(--ac-dimension-size-800);
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+
+/* The inset belongs to the content, not to the tag, so a link can be clicked anywhere on the pill. */
+.content {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--ac-dimension-space-100);
+  padding-inline: var(--tag-inset);
+}
+.tag[data-removable] .content {
+  padding-inline-end: 0;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* gap 4 + icon + inset makes the target a square as tall as the tag: 24 (sm) / 32 (md), WCAG 2.5.8. */
+.remove {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  margin: 0;
+  border: 0;
+  border-radius: var(--ac-dimension-radius-full);
+  padding-block: 0;
+  padding-inline: var(--ac-dimension-space-100) var(--tag-inset);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* neutral is one step stronger than background.neutral.default, which disappears on the dark page (2026-12-24). */
+.tag[data-color='neutral'] {
+  --tag-background: var(--ac-color-background-neutral-default-hovered);
+  --tag-background-hovered: var(--ac-color-background-neutral-default-pressed);
+  --tag-text: var(--ac-color-text-default);
+}
+.tag[data-color='blue'] {
+  --tag-background: var(--ac-color-background-accent-blue-default);
+  --tag-background-hovered: var(--ac-color-background-accent-blue-default-hovered);
+  --tag-text: var(--ac-color-text-accent-blue-bold);
+}
+.tag[data-color='sky'] {
+  --tag-background: var(--ac-color-background-accent-sky-default);
+  --tag-background-hovered: var(--ac-color-background-accent-sky-default-hovered);
+  --tag-text: var(--ac-color-text-accent-sky-bold);
+}
+.tag[data-color='cyan'] {
+  --tag-background: var(--ac-color-background-accent-cyan-default);
+  --tag-background-hovered: var(--ac-color-background-accent-cyan-default-hovered);
+  --tag-text: var(--ac-color-text-accent-cyan-bold);
+}
+.tag[data-color='teal'] {
+  --tag-background: var(--ac-color-background-accent-teal-default);
+  --tag-background-hovered: var(--ac-color-background-accent-teal-default-hovered);
+  --tag-text: var(--ac-color-text-accent-teal-bold);
+}
+.tag[data-color='green'] {
+  --tag-background: var(--ac-color-background-accent-green-default);
+  --tag-background-hovered: var(--ac-color-background-accent-green-default-hovered);
+  --tag-text: var(--ac-color-text-accent-green-bold);
+}
+.tag[data-color='lime'] {
+  --tag-background: var(--ac-color-background-accent-lime-default);
+  --tag-background-hovered: var(--ac-color-background-accent-lime-default-hovered);
+  --tag-text: var(--ac-color-text-accent-lime-bold);
+}
+.tag[data-color='amber'] {
+  --tag-background: var(--ac-color-background-accent-amber-default);
+  --tag-background-hovered: var(--ac-color-background-accent-amber-default-hovered);
+  --tag-text: var(--ac-color-text-accent-amber-bold);
+}
+.tag[data-color='orange'] {
+  --tag-background: var(--ac-color-background-accent-orange-default);
+  --tag-background-hovered: var(--ac-color-background-accent-orange-default-hovered);
+  --tag-text: var(--ac-color-text-accent-orange-bold);
+}
+.tag[data-color='red'] {
+  --tag-background: var(--ac-color-background-accent-red-default);
+  --tag-background-hovered: var(--ac-color-background-accent-red-default-hovered);
+  --tag-text: var(--ac-color-text-accent-red-bold);
+}
+.tag[data-color='pink'] {
+  --tag-background: var(--ac-color-background-accent-pink-default);
+  --tag-background-hovered: var(--ac-color-background-accent-pink-default-hovered);
+  --tag-text: var(--ac-color-text-accent-pink-bold);
+}
+.tag[data-color='purple'] {
+  --tag-background: var(--ac-color-background-accent-purple-default);
+  --tag-background-hovered: var(--ac-color-background-accent-purple-default-hovered);
+  --tag-text: var(--ac-color-text-accent-purple-bold);
+}
+.tag[data-color='violet'] {
+  --tag-background: var(--ac-color-background-accent-violet-default);
+  --tag-background-hovered: var(--ac-color-background-accent-violet-default-hovered);
+  --tag-text: var(--ac-color-text-accent-violet-bold);
+}
+
+/* Only a link reacts. Pressed looks the same as hovered: on the accent .pressed fills the label drops below 4.5:1. */
+@media (hover: hover) {
+  .tag:has(.link:hover) { background: var(--tag-background-hovered); }
+}
+.tag:has(.link:active) { background: var(--tag-background-hovered); }
+
+/* Backgrounds drop out in forced-colors mode, so draw the edge there. Before the focus rules: focus replaces it. */
+@media (forced-colors: active) {
+  .tag {
+    outline: var(--ac-border-width-default) solid;
+    outline-offset: calc(-1 * var(--ac-border-width-default));
+  }
+}
+
+/* The link's ring goes around the whole tag (Figma: Focused). */
+.link:focus-visible { outline: none; }
+.tag:has(.link:focus-visible) {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}
+/* The × button's ring stays inside its own square, so it does not run over the label. */
+.remove:focus-visible {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: calc(-1 * var(--ac-border-width-focused));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag { transition-duration: var(--ac-motion-duration-instant); }
+}

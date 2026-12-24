@@ -56,6 +56,44 @@ export const SpinnerApi = {
   schema: z.object({ size: glyphSize.optional(), label: CommonSchemas.DynamicString.optional() }).strict(),
 };
 
+export const TagApi = {
+  name: 'Tag',
+  schema: z
+    .object({
+      label: CommonSchemas.DynamicString,
+      color: z
+        .enum([
+          'neutral', 'blue', 'sky', 'cyan', 'teal', 'green', 'lime',
+          'amber', 'orange', 'red', 'pink', 'purple', 'violet',
+        ])
+        .optional(),
+      size: z.enum(['sm', 'md']).optional(),
+      iconBefore: iconName.optional(),
+      href: CommonSchemas.DynamicString.optional(),
+      removeAction: CommonSchemas.Action.optional(),
+      removeLabel: CommonSchemas.DynamicString.optional(),
+    })
+    .strict(),
+};
+
+export const BadgeApi = {
+  name: 'Badge',
+  schema: z
+    .object({
+      label: CommonSchemas.DynamicString,
+      status: z.enum(['neutral', 'success', 'warning', 'error', 'info']).optional(),
+      emphasis: z.enum(['subtle', 'bold']).optional(),
+      size: z.enum(['sm', 'md']).optional(),
+      iconBefore: iconName.optional(),
+    })
+    .strict(),
+};
+
+export const BadgeCountApi = {
+  name: 'BadgeCount',
+  schema: z.object({ count: CommonSchemas.DynamicNumber, label: CommonSchemas.DynamicString }).strict(),
+};
+
 export const TextApi = {
   name: 'Text',
   schema: z

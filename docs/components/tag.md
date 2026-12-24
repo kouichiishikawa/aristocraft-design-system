@@ -1,0 +1,66 @@
+# Tag（2026-12-24承認）
+
+作品の分野や記事のカテゴリを示す部品。色は分類を見分けるために使い、意味は持たせない。状態には [Badge](badge.md) を使う。選んで絞り込む機能は持たない（必要になったらChipとして作る）。
+
+Figma: `Tag` ページの `Tag` セット（335:888、78 variant）。コード: `packages/ui/src/components/Tag/`。
+
+## 使い方
+
+```tsx
+import { Tag } from '@aristocraft/ui';
+
+<Tag color="teal">Branding</Tag>
+<Tag href="/works/music" iconBefore={Music}>Music</Tag>
+<Tag onRemove={() => remove('music')} removeLabel="「音楽」を外す">音楽</Tag>
+```
+
+| prop | 値 | 既定 | 備考 |
+|---|---|---|---|
+| `children` | 文字列 | 必須 | ×の読み上げの名前にも使うので、文字列だけを受ける |
+| `color` | `neutral`、`blue`、`sky`、`cyan`、`teal`、`green`、`lime`、`amber`、`orange`、`red`、`pink`、`purple`、`violet` | `neutral` | |
+| `size` | `sm`、`md` | `md` | |
+| `iconBefore` | Lucideのアイコン | なし | 飾り。読み上げない |
+| `href` | 文字列 | なし | あるとリンクになる |
+| `onRemove` | 関数 | なし | あると×ボタンが出る |
+| `removeLabel` | 文字列 | `Remove <children>` | ×の読み上げの名前。日本語の画面では、何を消すかを入れて渡す |
+
+ほかの属性と `className` は、外側の `<span>` に付く。
+
+## 寸法
+
+| size | 高さ | 左右の余白 | 文字 | アイコンと× |
+|---|---|---|---|---|
+| `sm` | size.600 = 24 | space.200 = 8 | label.sm | 12 |
+| `md` | size.800 = 32 | space.300 = 12 | label.md | 16 |
+
+角丸はradius.full。枠は無い。アイコンと文字の間隔はspace.100 = 4。
+
+## 色
+
+| color | 面 | hoverの面 | 文字とアイコン |
+|---|---|---|---|
+| `neutral` | background.neutral.default.hovered | background.neutral.default.pressed | text.default |
+| ほかの12色 | background.accent.<色>.default | background.accent.<色>.default.hovered | text.accent.<色>.bold |
+
+- **neutralの面を1段濃くした理由**: background.neutral.defaultは、Darkの背景との比が1.06で、面がほとんど見えなかった。1段濃くすると、Lightが1.27、Darkが1.2になる（2026-12-24に本人が決定）
+- 文字と面のコントラストは、LightとDarkの全部の色と状態で4.5以上。最低は5.05（greenのhover）
+
+## 状態
+
+hoverとfocusは、`href` があるときだけ付く。
+
+- 押している間は、hoverと同じ面にする。`.pressed` の面では、文字のコントラストが最低3.4まで下がるため
+- focusのリングはTag全体を囲む（[focus-ring.md](focus-ring.md)）
+- ×のリングは、文字に重ならないように×のボタンの内側に描く。×のhoverの見た目は無い（Figmaで決めていない）
+
+## アクセシビリティ
+
+- ×は独立した `<button>`。`href` と一緒に使っても、リンクの中には入らない
+- ×の押せる範囲は、`sm` が24 × 24px、`md` が32 × 32px
+- 消したあとのフォーカスの移動先は、使う側が決める
+- forced-colorsでは面が消えるので、1pxの輪郭を描く
+
+## Figmaの生成
+
+1. `node packages/ui/figma/tag-stage.js` の出力を `use_figma` に渡す（セット）
+2. `node packages/ui/figma/tag-doc-stage.js` の出力を `use_figma` に渡す（ページ）

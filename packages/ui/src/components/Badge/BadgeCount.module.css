@@ -1,0 +1,36 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/badge.md */
+.count {
+  position: relative; /* keeps the visually hidden text inside */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--ac-dimension-size-500);
+  min-height: var(--ac-dimension-size-500);
+  padding-inline: var(--ac-dimension-space-150);
+  border-radius: var(--ac-dimension-radius-full);
+  background: var(--ac-color-background-status-error-bold);
+  color: var(--ac-color-text-inverse);
+  font-family: var(--ac-font-label-sm-font-family);
+  font-size: var(--ac-font-label-sm-font-size);
+  font-weight: var(--ac-font-label-sm-font-weight);
+  line-height: var(--ac-font-label-sm-line-height);
+  letter-spacing: var(--ac-font-label-sm-letter-spacing);
+  white-space: nowrap;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Backgrounds drop out in forced-colors mode, so draw the edge there. */
+@media (forced-colors: active) {
+  .count {
+    outline: var(--ac-border-width-default) solid;
+    outline-offset: calc(-1 * var(--ac-border-width-default));
+  }
+}

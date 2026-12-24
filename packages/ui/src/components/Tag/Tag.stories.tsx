@@ -1,0 +1,155 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Tag as TagIcon } from 'lucide-react';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import { Tag, type TagColor } from './Tag';
+
+const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--ac-dimension-space-200)', alignItems: 'center' } as const;
+const colors: TagColor[] = [
+  'neutral', 'blue', 'sky', 'cyan', 'teal', 'green', 'lime', 'amber', 'orange', 'red', 'pink', 'purple', 'violet',
+];
+
+/** Resolves a color token to the computed rgb() string, so a play function can compare it with an element. */
+function tokenColor(canvasElement: HTMLElement, token: string) {
+  const probe = document.createElement('span');
+  probe.style.color = `var(${token})`;
+  canvasElement.appendChild(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}
+
+/** The outer <span> (the surface) of the tag with this label. */
+const tagOf = (canvasElement: HTMLElement, label: string) =>
+  within(canvasElement).getByText(label).closest<HTMLElement>('[data-color]')!;
+
+const meta = {
+  title: 'Components/Tag',
+  component: Tag,
+  args: { children: 'Branding' },
+  argTypes: {
+    color: { control: 'select', options: colors },
+    size: { control: 'radio', options: ['sm', 'md'] },
+    iconBefore: { control: false },
+    onRemove: { control: false },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '作品の分野や記事のカテゴリを示す部品。色は分類を見分けるために使い、意味は持たせない。状態にはBadgeを使う。選んで絞り込む用途には使わない。',
+      },
+    },
+  },
+} satisfies Meta<typeof Tag>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Text only: nothing to focus or press. */
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Branding')).toBeVisible();
+    await expect(canvas.queryByRole('link')).toBeNull();
+    await expect(canvas.queryByRole('button')).toBeNull();
+  },
+};
+
+/** 13 colors. The a11y check of this story and of ColorsDark covers the label contrast (4.5:1) in both modes. */
+export const Colors: Story = {
+  render: (args) => (
+    <div style={row}>
+      {colors.map((color) => <Tag key={color} {...args} color={color}>{color}</Tag>)}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const color of colors) {
+      const style = getComputedStyle(tagOf(canvasElement, color));
+      const [background, text] =
+        color === 'neutral'
+          ? ['--ac-color-background-neutral-default-hovered', '--ac-color-text-default']
+          : [`--ac-color-background-accent-${color}-default`, `--ac-color-text-accent-${color}-bold`];
+      await expect(style.backgroundColor).toBe(tokenColor(canvasElement, background));
+      await expect(style.color).toBe(tokenColor(canvasElement, text));
+    }
+    // An unknown token would make both sides fall back to the same color, so the colors must also differ.
+    const backgrounds = colors.map((color) => getComputedStyle(tagOf(canvasElement, color)).backgroundColor);
+    await expect(new Set(backgrounds).size).toBe(colors.length);
+  },
+};
+
+export const ColorsDark: Story = { ...Colors, globals: { theme: 'dark' } };
+
+/** sm 24px / md 32px, with 12px / 16px icons. */
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={row}>
+      <Tag {...args} size="sm" iconBefore={TagIcon}>Small</Tag>
+      <Tag {...args} size="md" iconBefore={TagIcon}>Medium</Tag>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const [label, height, icon, inset] of [['Small', 24, 12, '8px'], ['Medium', 32, 16, '12px']] as const) {
+      const tag = tagOf(canvasElement, label);
+      await expect(tag.getBoundingClientRect().height).toBe(height);
+      await expect(tag.querySelector('svg')!.getBoundingClientRect().width).toBe(icon);
+      await expect(getComputedStyle(tag.firstElementChild!).paddingLeft).toBe(inset);
+    }
+  },
+};
+
+/** The link fills the pill, and its focus ring goes around the whole tag. */
+export const AsLink: Story = {
+  args: { href: '#branding', color: 'teal' },
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole('link', { name: 'Branding' });
+    const tag = tagOf(canvasElement, 'Branding');
+    await expect(link).toHaveAttribute('href', '#branding');
+    await expect(link.getBoundingClientRect().width).toBe(tag.getBoundingClientRect().width);
+    await expect(link.getBoundingClientRect().height).toBe(32);
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(getComputedStyle(tag).outlineWidth).toBe('2px');
+    await expect(getComputedStyle(tag).outlineStyle).toBe('solid');
+  },
+};
+
+/** The × button is named after what it removes, and its target is at least 24 × 24px. */
+export const Removable: Story = {
+  args: { onRemove: fn() },
+  render: (args) => (
+    <div style={row}>
+      <Tag {...args} size="sm" color="purple">Music</Tag>
+      <Tag {...args} size="md" removeLabel="「音楽」を外す">音楽</Tag>
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const small = canvas.getByRole('button', { name: 'Remove Music' });
+    const medium = canvas.getByRole('button', { name: '「音楽」を外す' });
+    for (const [button, side] of [[small, 24], [medium, 32]] as const) {
+      const { width, height } = button.getBoundingClientRect();
+      await expect([width, height]).toEqual([side, side]);
+    }
+    await userEvent.click(small);
+    await expect(args.onRemove).toHaveBeenCalledTimes(1);
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onRemove).toHaveBeenCalledTimes(2);
+  },
+};
+
+/** Link and × together: siblings, so the button is not inside the link and does not follow it. */
+export const RemovableLink: Story = {
+  args: { href: '#web', onRemove: fn(), iconBefore: TagIcon, children: 'Web' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole('link', { name: 'Web' });
+    const button = canvas.getByRole('button', { name: 'Remove Web' });
+    await expect(link).not.toContainElement(button);
+    const before = window.location.hash;
+    await userEvent.click(button);
+    await expect(args.onRemove).toHaveBeenCalledTimes(1);
+    await expect(window.location.hash).toBe(before);
+  },
+};

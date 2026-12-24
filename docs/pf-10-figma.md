@@ -97,6 +97,19 @@
 
 2026-11-12（DEV-24）に、テンプレート v3 の文書フレーム `Focus Ring`（223:1041）を `node packages/ui/figma/focus-ring-doc-stage.js` で作った。Example は Button の Focused と、角丸を 10 / 14 / 9999 に上書きしたリング。Components は部品 1 つ。Storybook にストーリーが無いので、Header の Storybook の行は隠した。
 
+## TagページとBadgeページ（2026-12-24追加）
+
+どちらもテンプレートv3のページ。設計は `docs/components/tag.md` と `docs/components/badge.md`。変数とText Styleは足していない。
+
+| ページ | 部品 | 生成（出力を `use_figma` に渡す） |
+|---|---|---|
+| Tag（335:81） | `Tag` セット（335:888、78 variant） | `node packages/ui/figma/tag-stage.js` → `tag-doc-stage.js` |
+| Badge（335:889） | `Badge` セット（335:1010、20 variant）、`Badge Count`（335:1011） | `node packages/ui/figma/badge-stage.js` → `badge-doc-stage.js` |
+
+- 部品の共通処理は `packages/ui/figma/lib/label-set.js`
+- 作り直すと、前のセットとフレームは「(old)」に名前を変えて残る。セットはページの文書フレームの中にあるので、部品を作り直したらページも作り直す
+- ページを作った直後、HeaderのSummaryの和文だけが描かれないことがある（文字列は正しい）。`absoluteRenderBounds` の幅が文字の量に比べて小さければ、`Summary` プロパティに一度別の文字を入れてから元に戻すと直る
+
 ## コンポーネントページのテンプレート v3（2026-10-23 承認）
 
 1 ページ = 縦積みの文書フレーム 1 枚（幅 1360、padding `Space/1600`、節の間 `Space/2400`、Light モードを明示）。上から次の順に並べる。
@@ -107,7 +120,7 @@
 - Parts: 内部専用の部品があるときだけ置く。
 - （案、2026-11-09、未承認）Code（code layer の実装）と Spec（`docs/components/<部品>.md` の写し）を足す。中身は下の「Code layers と Specs（2026-11-09 案）」。承認されるまで v3 は上の 4 節のまま。
 
-部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,spinner,focus-ring}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
+部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,spinner,focus-ring,tag,badge}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
 
 v2（3 列・Banner・Chip）は承認されなかった。2026-11-12（DEV-24）に、使われていない旧部品 12 個を `_Archive` ページ（Internal の末尾）へ名前を変えずに移した。対象は `_Doc/Header (old)`（v1）、`_Doc/Header`（v2）、Section、Axis、Note、Table Row、Banner、Chip、Label、Swatch、Specimen、Bar。インスタンス 72 個は Button ページの「(old)」フレームの中だけにあり、移したあとも参照は切れていない（読み戻しで 0 件）。
 

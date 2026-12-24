@@ -119,10 +119,25 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `BrandIcon` | **`brand`** | `github`、`x`、`instagram`、`youtube`、`linkedin`、`spotify`、`soundcloud`、`applemusic`、`bandcamp`、`note` | |
 | | `size`、`label` | `Icon` と同じ | `md`、ブランド名 |
 | `Spinner` | `size`、`label` | `Icon` と同じ | `md`、`Loading` |
+| `Tag` | **`label`** | 文字（データ可） | |
+| | `color` | `neutral`、`blue`、`sky`、`cyan`、`teal`、`green`、`lime`、`amber`、`orange`、`red`、`pink`、`purple`、`violet` | `neutral` |
+| | `size` | `sm`、`md` | `md` |
+| | `iconBefore` | アイコン名 | 無し |
+| | `href` | リンク先（データ可。下） | 無し（リンクにならない） |
+| | `removeAction` | `Button` の `action` と同じ形。あると×が出る | 無し |
+| | `removeLabel` | ×の読み上げの名前（データ可） | `Remove` と `label` |
+| `Badge` | **`label`** | 状態を表す文字（データ可） | |
+| | `status` | `neutral`、`success`、`warning`、`error`、`info` | `neutral` |
+| | `emphasis` | `subtle`、`bold` | `subtle` |
+| | `size` | `sm`、`md` | `md` |
+| | `iconBefore` | アイコン名 | 無し |
+| `BadgeCount` | **`count`** | 数（データ可）。99を超えると「99+」 | |
+| | **`label`** | 何の件数か（データ可）。読み上げだけに使う | |
 
 - **Text Style**: `display-`（`sm` `md` `lg` `xl` `xxl`）、`heading-`（`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`）、`body-`（`sm` `md` `lg` `xl`）、`label-` と `label-mono-`（`xs` `sm` `md` `lg`）
 - **`gap` の段**: `0` `050` `100` `150` `200` `300` `400` `500` `600` `800` `1000` `1200` `1600` `2000` `2400` `3200` `4000` `4800` `6400`（`100` が4px）。数字ではなく文字列で書く
 - **アイコン名**: `packages/ui/icons.json` の `lucide` にある名前
+- **`href` に書けるもの**: `https://`・`http://`・`mailto:` と、サイト内の `/` `#` `?` で始まる場所。ほかの値はエラーにならず、リンクの無いTagとして描く
 - **id**: 文字・数字・`_` だけを使い、数字で始めない（`send_button` は可、`send-button` は不可）
 
 ### データから繰り返す
@@ -136,7 +151,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### まだできないこと
 
-- **リンク**: 部品が無い。`Icon` と `BrandIcon` は表示だけで、押せない
+- **文中のリンク**: 部品が無い。リンクにできるのは `Tag` だけ。`Icon` と `BrandIcon` は表示だけで、押せない
 - **カード**: 作品カードの例は、Cardができたときに足す
 - **関数の呼び出し**（`formatString` など）: 登録していないのでエラーになる
 - **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）

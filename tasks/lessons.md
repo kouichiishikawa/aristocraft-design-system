@@ -111,3 +111,19 @@
 **Rule**: 検査をわざと壊して試すときは、先にコミットする（WIP でよい）か、ファイルのコピーを退避してからそのコピーで戻す。未コミットの変更があるファイルに `git checkout --` / `git restore` を使わない
 **Verification**: 戻す前に `git diff --stat <file>` を見て、わざと壊した行以外の差分が無いことを確かめる
 **Applies to**: all projects
+
+### [2026-12-24] [code] 小さい箱のCSS squircleは、同じ数値のFigmaの角より小さく見える
+
+**Mistake**: Badge（高さ20〜24px）に、ほかの部品と同じ `corner-shape: squircle` を付けた。値は8pxで正しく、テストも通ったが、承認されたFigmaの8pxではなく、選ばれなかった4pxに近い見た目になった
+**Root cause**: 角丸の数値だけを照らし合わせ、形を見ていなかった。CSSの `squircle` は、Figmaの角の滑らかさ60%より角が張り出す
+**Rule**: 角丸を実装したら、数値だけでなく、Figmaの部品とコードの画面を同じ倍率で並べて見る。小さい部品ほど差が出る
+**Verification**: Figmaの `screenshot({ scale: 6 })` とStorybookの拡大画像を並べ、角の形が同じこと
+**Applies to**: this project
+
+### [2026-12-24] [tooling] Figma: 文字列は正しいのに、和文だけが描かれないことがある
+
+**Mistake**: TagページのSummaryで、和文が描かれず「Badge」だけが見えた。文字列の読み戻しは正しかったので、画像を見るまで気づかなかった
+**Root cause**: 確かめた事実は、`characters` は正しく、`absoluteRenderBounds` の幅が46（正しくは638）だったことと、文字を入れ直すと直ったこと。和文のフォントの読み込みより先に配置されたためというのは推測
+**Rule**: 和文を入れたら、文字列だけでなく `absoluteRenderBounds` の幅も読み戻す。欠けていたら、別の文字を入れてから元に戻す
+**Verification**: 和文を含むTEXTの全部で、描画の幅が文字数に見合うこと
+**Applies to**: all projects

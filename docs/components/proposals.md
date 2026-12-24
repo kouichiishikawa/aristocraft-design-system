@@ -60,7 +60,7 @@ Contact フォームと補助 AI の入力欄。Base UI の `Field`（Root / Lab
 - 寸法: 左右余白 space.300 / 300 / 400、角丸 sm radius.200 / md・lg radius.300（Button と同じ）、枠 border.width.default
 - 文字: 入力値は **body.md（16px）を全 size で使う**。16px 未満だと iOS Safari がフォーカス時に拡大するため。ラベルは label.md、説明とエラーは body.sm
 - 色: 地 `color.background.input`（hover で `.hovered`）、枠 `color.border.bold`（入力欄用の 3:1）、プレースホルダー `color.text.subtlest`、エラーの枠・文字 `color.border.status.error` / `color.text.status.error` + アイコン（色だけにしない）
-- 状態: default / hovered / focused / disabled / readOnly / invalid。focused は Focus Ring（`:focus-visible` ではなく **入力欄は常に `:focus`** でリングを出す。キーボードでもマウスでも入力位置を示すため。Base UI の `data-focused` は Field.Root に付くので、ラベル側の色変えに使える）。readOnly は地を `color.background.neutral.subtle`（透明）にして枠を border.default に下げる。invalid + focused は Focus Ring（青）を優先し、枠は赤のまま
+- 状態: default / hovered / focused / disabled / readOnly / invalid。focused は Focus Ring（`:focus-visible` ではなく **入力欄は常に `:focus`** でリングを出す。キーボードでもマウスでも入力位置を示すため。Base UI の `data-focused` は Field.Root に付くので、ラベル側の色変えに使える）。readOnly は地を `color.background.neutral.subtle`（透明）にして枠を border.default に下げる。invalid + focused は Focus Ring（黒と白）を優先し、枠は赤のまま
 - レスポンシブ: 部品は変えない。フォームの段組（xs は 1 列、md 以上で名前とメールを 2 列）はパターン側
 - Figma: `Text Field` セット。`Size`（3）× `State = Default / Hovered / Focused / Disabled / Read Only / Invalid`（6）= 18、`Multiline`（boolean ではなく別セット `Text Area`、Size 1 × State 6 = 6）。合計 **24**。プロパティ `Label` / `Value` / `Description` / `Error`（text）、`Show Description` / `Show Error` / `Icon Before`（boolean）
 
@@ -117,21 +117,7 @@ Light / Dark / System のように 2〜4 の選択肢を常に見せる。Segmen
 
 ## 7. Tag
 
-作品カードの分野（UI / Brand / Music …）、記事のカテゴリ。読むだけ（ボタンではない）を既定にする。
-
-| prop | 値 | 既定 | 備考 |
-|---|---|---|---|
-| `variant` | `neutral` / `brand` / `accent` | neutral | accent は `color` で 12 色相のどれか（color.background.accent.*） |
-| `color` | accent の色相名 | — | variant = accent のとき必須 |
-| `size` | `sm` / `md` | md | 高さ 24 / 32（size.600 / 800）、文字 label.sm / label.md |
-| `iconBefore` | Lucide | なし | |
-| `href` | string | なし | あると Link として描く（hover / focused を持つ） |
-
-- 見た目: neutral = 地 `background.neutral.default` + `text.default`（neutral.subtle は透明なので使わない）、brand = `background.brand.subtle` + `text.brand`、accent = `background.accent.<hue>.subtle` + `text.accent.<hue>`。角丸 full（pill）、枠なし
-- 状態: 既定は状態なし。`href` があるときだけ hovered（地をそれぞれの .hovered に）/ pressed / focused。選んで絞り込む用途（フィルター）は Tag ではなく Chip（P3、README の一覧）
-- 色を意味に使わない（accent は装飾。status を表すときは Badge = P3）
-- レスポンシブ: なし。並びは `flex-wrap` + gap space.100
-- Figma: `Tag` セット `Variant = Neutral / Brand / Accent`（3）× `Size`（2）× `State = Default / Hovered / Focused`（3）= **18**。Accent の色相は variant にせず、インスタンスで塗りの変数を差し替える
+2026-12-24に決定し、実装した。正は [tag.md](tag.md)。この案の `variant`（neutral / brand / accent）はやめて `color` 1つにした（brandとaccentの青が同じ色のため）。
 
 ## 8. Card（作品カード）
 

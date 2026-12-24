@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { aristocraftCatalog, CATALOG_ID } from './catalog';
 import { STACK_GAPS } from './components/Stack';
 import { TEXT_VARIANTS } from './components/Text';
+import { allowedHref } from './href';
 import { icons } from './icons';
 import { createAristocraftProcessor } from './processor';
 
@@ -32,8 +33,10 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the six v1 components and no functions', () => {
-    expect(Object.keys(json.components).sort()).toEqual(['BrandIcon', 'Button', 'Icon', 'Spinner', 'Stack', 'Text']);
+  it('holds exactly the nine v1 components and no functions', () => {
+    expect(Object.keys(json.components).sort()).toEqual([
+      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Icon', 'Spinner', 'Stack', 'Tag', 'Text',
+    ]);
     expect(Object.keys(json.functions ?? {})).toEqual([]);
   });
 });
@@ -93,6 +96,18 @@ describe('icon names', () => {
   });
 });
 
+describe('allowedHref', () => {
+  it.each(['https://example.com/a', 'HTTP://example.com', 'mailto:a@example.com', '/works/a', '/', '#top', '?page=2'])(
+    'keeps %s',
+    (href) => expect(allowedHref(href)).toBe(href),
+  );
+
+  it.each([
+    'javascript:alert(1)', ' javascript:alert(1)', 'java\tscript:alert(1)', 'data:text/html,x', 'tel:1',
+    '//example.com', '/\\example.com', 'works/a', '', undefined,
+  ])('drops %j', (href) => expect(allowedHref(href)).toBeUndefined());
+});
+
 describe('processor', () => {
   const errorsFor = (component: Record<string, unknown>, catalogId = CATALOG_ID) => {
     const errors: string[] = [];
@@ -112,6 +127,8 @@ describe('processor', () => {
     ['a value outside the enum', { component: 'Text', text: 'x', variant: 'huge' }],
     ['a negative space step', { component: 'Stack', children: [], gap: 'negative-100' }],
     ['an icon outside icons.json', { component: 'Icon', icon: 'rocket' }],
+    ['a Tag color outside the palette', { component: 'Tag', label: 'x', color: 'brand' }],
+    ['a Badge without a label', { component: 'Badge', status: 'error' }],
     ['a property that is not offered', { component: 'Text', text: 'x', className: 'mine' }],
     ['a function call', { component: 'Text', text: { '@call': 'formatString', args: { value: 'x' } } }],
   ])('rejects %s', (_, component) => {
