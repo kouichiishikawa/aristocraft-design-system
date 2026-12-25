@@ -203,7 +203,7 @@ MCP の import は URL の clone ではない。手元のプロジェクトを�
 2. 写す Markdown を作る。相対リンク（`../pf-10-figma.md` など）は GitHub の permalink（`https://github.com/kouichiishikawa/aristocraft-design-system/blob/<commit>/docs/...`）に直す（スキルの規則: 共有する Spec に手元のパスや localhost を書かない）。先頭は `# <部品名>` の H1 のままにし、その下に正本のリンクと「この Spec は写し」の 1 行を足す
 3. 部品ページで `SPEC_BLOCK`（`specBlockType === "DOCUMENT"`）をタイトルで探す。無ければ `figma.spec.createOnCanvasAsync({ title, content })` で作る
 4. 有れば、先に `figma.spec.getContent` で本文を読み、`[comment:<uuid>]` の印が付いたコメントがあれば内容を Linear の issue に移す（本文を置き換えるとコメントが外れる）。そのあと `figma.spec.setContent` で本文を丸ごと置き換える。写しなので Figma 側の差分は残さない
-5. `figma.spec.getContent` で読み直し、手元の Markdown と比べる。一致の基準は「両側の末尾の空白を除いた（`trimEnd`）本文が文字単位で同じ」（2026-11-12、Button で決定）。`getContent` は末尾の改行を落とすが、表・コード・強調・リンクは書いたとおりに返った（`button.md` で 6,592 文字、両側のハッシュが同じ）。大きいので本文を会話に出さず、`use_figma` の中と手元で同じハッシュ（FNV-1a）を取って比べてよい
+5. `figma.spec.getContent` で読み直し、手元の Markdown と比べる。一致の基準は「両側の末尾の空白を除いた（`trimEnd`）本文が文字単位で同じ」（2026-11-12、Button で決定）。`getContent` は末尾の改行を落とすが、表・コード・強調・リンクは書いたとおりに返った（`button.md` で 6,592 文字、両側のハッシュが同じ）。2026-12-25の時点では、`getContent` が `_` を `\_` に、空のセル `| |` を `|   |` に変えて返す。この2つは元の形に戻してから比べる。大きいので本文を会話に出さず、`use_figma` の中と手元で同じハッシュ（FNV-1a）を取って比べてよい
 6. 1 回の `use_figma` のコードは 50,000 文字まで。部品の文書は 10 KB 前後（`button.md` 約 9.4 KB）なので 1 回で足りる
 
 同期の時機: `docs/components/<部品>.md` を変えた PR をマージしたあと。§6 の完成条件（PF-01）を確かめるときに、全部品の Spec をもう一度比べる。
