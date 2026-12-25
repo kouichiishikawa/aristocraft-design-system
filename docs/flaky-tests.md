@@ -20,11 +20,18 @@ transitionと、終わりのあるanimationは、試験のあいだだけその�
 - 動きそのものを確かめる `play` は、先に `realMotion()` を呼ぶ。次のstoryからは元に戻る（例: `Button.stories.tsx` の `PressMotion`）
 - 終わらないanimation（Spinner）は止まらない。`element.animate()` などJavaScriptで付けた動きには効かない
 
+## 試験のあいだのポインタ
+
+本物のポインタは、試験のあいだだけ画面の外に置く（`packages/ui/src/pointer.testing.ts`。`packages/ui/vitest.config.ts` が読み込む）。`play` で本物のマウスを動かしても（`press.testing.ts`）、次のstoryの前に外へ戻る。storyには何も書かなくてよい。
+
+- Macでは起きないので、`:hover` を疑う失敗はLinuxで再現する。Playwrightの公式イメージ（`mcr.microsoft.com/playwright`、`playwright` と同じバージョン）で動かし、`play` の初めに100ミリ秒待つと、必ず落ちる
+- Storybook 11は同じ処理を自分で持つ。11に上げたら `pointer.testing.ts` と `movePointerOut` は消してよい
+
 ## 記録
 
 新しいものを上に足す。
 
 | 日付 | 試験 | 受け取った値 | 原因 | 直し方 |
 |---|---|---|---|---|
-| 2026-12-25 | Linkの `Variants`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51799323916)） | `link-default`（`rgb(28, 85, 224)`）のはずが、`link-hovered` ちょうど（`rgb(22, 62, 179)`） | 不明 | 未対応（`DEV-1297`） |
+| 2026-12-25 | Linkの `Variants`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51799323916)） | `link-default`（`rgb(28, 85, 224)`）のはずが、`link-hovered` ちょうど（`rgb(22, 62, 179)`） | LinuxのChromiumでは、マウスを動かしていなくてもポインタが `(0, 0)` にあるとみなされ、少し遅れてそこの要素に `:hover` が付く。`Variants` の先頭のリンクは左上の角にあり、色を読む前に `:hover` が付くと落ちる。Macでは起きない | 試験のときは、ポインタを画面の外へ動かしてからstoryを描く（`packages/ui/src/pointer.testing.ts`、`DEV-1297`） |
 | 2026-12-25 | Tagの `Colors Dark`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51613654588)、[2回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51705917744)）、IconButtonの `Pressed States Dark`（2回目） | Darkの色のはずが、Lightの色ちょうど | 部品を描いたあとに `data-theme` が付き、LightからDarkへのtransitionの始まりの値を読んだ | 試験のときは、描く前に `data-theme` を付ける（`DEV-1215`、[PR #35](https://github.com/kouichiishikawa/aristocraft-design-system/pull/35)） |
