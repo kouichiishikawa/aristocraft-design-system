@@ -242,7 +242,7 @@ export const primitives = {
       "050": "2px",
       "full": "9999px",
       "shape": {
-        "default": "squircle",
+        "default": "superellipse(1.8)",
         "round": "round",
         "continuous": "superellipse(2.32)"
       }

@@ -207,7 +207,7 @@
   --ac-dimension-radius-none: 0px;
   --ac-dimension-radius-050: 2px;
   --ac-dimension-radius-full: 9999px; /** 円・ピル */
-  --ac-dimension-radius-shape-default: squircle; /** CSS corner-shape の名前付き値（superellipse(2) = n 4）。Chromium 139+、非対応環境は円弧にフォールバック。Figma は Corner Smoothing 60% */
+  --ac-dimension-radius-shape-default: superellipse(1.8); /** FigmaのCorner Smoothing 60%に合わせた角の形。border-radiusを1.6倍にして使う（1.6倍しないと、Figmaより角ばって見える）。非対応の環境は円弧のまま、半径も1.6倍しない */
   --ac-dimension-radius-shape-round: round; /** 円弧。フォールバック */
   --ac-dimension-radius-shape-continuous: superellipse(2.32); /** Apple continuous corner（n≈5）の近似。代替候補 */
   --ac-dimension-border-0: 0px;

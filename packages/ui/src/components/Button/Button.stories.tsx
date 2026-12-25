@@ -184,7 +184,7 @@ export const AsLink: Story = {
   },
 };
 
-/** rounded: sm radius.200 (8) / md・lg radius.300 (12), squircle. pill: radius.full. */
+/** rounded: sm radius.200 (8) / md・lg radius.300 (12), drawn 1.6 times larger with corner-shape. pill: radius.full. */
 export const Shapes: Story = {
   render: (args) => (
     <div style={{ display: 'grid', gap: 'var(--ac-dimension-space-400)' }}>
@@ -199,10 +199,17 @@ export const Shapes: Story = {
   ),
   play: async ({ canvasElement }) => {
     const [sm, md, lg, pillSm] = within(canvasElement).getAllByRole('button');
-    await expect(getComputedStyle(sm!).borderTopLeftRadius).toBe('8px');
-    await expect(getComputedStyle(md!).borderTopLeftRadius).toBe('12px');
-    await expect(getComputedStyle(lg!).borderTopLeftRadius).toBe('12px');
-    await expect(getComputedStyle(pillSm!).borderTopLeftRadius).toBe('9999px');
+    // 1.6 times the token in browsers with corner-shape (styles/corner.module.css), the token itself elsewhere.
+    // superellipse(1) is how the browser reports `round`.
+    const smooth = CSS.supports('corner-shape', 'superellipse(1.8)');
+    const cornerOf = (button: HTMLElement) => {
+      const style = getComputedStyle(button);
+      return [style.borderTopLeftRadius, style.getPropertyValue('corner-top-left-shape')];
+    };
+    await expect(cornerOf(sm!)).toEqual(smooth ? ['12.8px', 'superellipse(1.8)'] : ['8px', '']);
+    await expect(cornerOf(md!)).toEqual(smooth ? ['19.2px', 'superellipse(1.8)'] : ['12px', '']);
+    await expect(cornerOf(lg!)).toEqual(smooth ? ['19.2px', 'superellipse(1.8)'] : ['12px', '']);
+    await expect(cornerOf(pillSm!)).toEqual(['9999px', smooth ? 'superellipse(1)' : '']);
   },
 };
 

@@ -9,7 +9,7 @@
 .iconButton[data-size='md'][data-shape] { width: var(--ac-dimension-size-1000); }
 .iconButton[data-size='lg'][data-shape] { width: var(--ac-dimension-size-1200); }
 
-/* A squircle cannot reach a circle, so this uses round corners, like Button's pill. */
+/* A superellipse cannot reach a circle, so this uses round corners, like Button's pill. */
 .iconButton[data-size][data-shape='circle'] {
   border-radius: var(--ac-dimension-radius-full);
   corner-shape: round;

@@ -1,5 +1,6 @@
 /* Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/pf-08-motion-state.md, pf-08-radius-border-shadow.md */
 .button {
+  composes: corner from '../../styles/corner.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -9,8 +10,7 @@
      inside stroke: each size's inline inset gives the border width back. In forced-colors mode backgrounds drop out
      and the browser paints this border in a system color, so every button keeps a visible edge. */
   border: var(--ac-border-width-default) solid transparent;
-  border-radius: var(--ac-dimension-radius-300);
-  corner-shape: squircle;
+  --corner-radius: var(--ac-dimension-radius-300);
   font-family: var(--ac-font-label-md-font-family);
   font-weight: var(--ac-font-label-md-font-weight);
   letter-spacing: var(--ac-font-label-md-letter-spacing);
@@ -29,7 +29,7 @@
   min-height: var(--ac-dimension-size-800);
   padding-inline: calc(var(--ac-dimension-space-300) - var(--ac-border-width-default));
   gap: var(--ac-dimension-space-100);
-  border-radius: var(--ac-dimension-radius-200);
+  --corner-radius: var(--ac-dimension-radius-200);
   font-size: var(--ac-font-label-md-font-size);
   line-height: var(--ac-font-label-md-line-height);
 }
@@ -49,7 +49,7 @@
 }
 
 /* shape: rounded = sm 8 / md・lg 12 (above), pill = full. The focus ring's radius follows via outline (focus-ring.md).
-   A squircle cannot reach a semicircle, so the pill uses round corners (Figma: radius 9999 leaves no room for smoothing). */
+   A superellipse cannot reach a semicircle, so the pill uses round corners (Figma: radius 9999 leaves no room for smoothing). */
 .button[data-shape='pill'] {
   border-radius: var(--ac-dimension-radius-full);
   corner-shape: round;

@@ -49,7 +49,7 @@ radius.200 = 8px（2026-12-24に本人が4pxと見比べて決定）。変える
 - コード: `Badge.module.css` の `border-radius`
 - Figma: `badge-stage.js` の `RADIUS`。直したら `node packages/ui/figma/badge-stage.js --radius` の出力を `use_figma` に渡す（セットは作り直さない）
 
-ほかの部品と違い、CSSの `corner-shape: squircle` は付けない。高さ20〜24pxの箱に付けると8pxの角が4pxほどに見え、承認したFigmaの見た目と変わるため。
+ほかの部品と違い、CSSの `corner-shape` は付けず、円弧のままにする。ほかの部品のように半径を1.6倍にすると12.8pxになり、高さ20〜24pxの半分を超えて形が変わる。1.6倍せずに形だけを変えると、角が小さく見える（`squircle` では8pxが4pxほどに見えた）。
 
 ## Badge Count
 
