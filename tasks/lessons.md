@@ -175,3 +175,11 @@
 **Rule**: 疑似要素で押せる範囲を広げた部品のstoryには、周りに余白を付ける。CIだけで失敗したら、流し直して済ませず、受け取った値がどの状態の色かを先に調べる
 **Verification**: CDPの `Input.dispatchMouseEvent` でポインターを（0,0）に動かしても、storyのテストが通ること
 **Applies to**: this project
+
+### [2026-12-25] [testing] 色を比べるstoryの前に、テーマを付け終えておく
+
+**Mistake**: 文書だけの変更で、CIの `Colors Dark` と `Pressed States Dark` がときどき落ちた。受け取った値は、Lightの色ちょうどだった
+**Root cause**: 確かめた事実は次のとおり。`withThemeByDataAttribute` は、描画のあとに `data-theme` を付ける。間に画面の更新が挟まると、LightからDarkへの `transition` が始まり、`play` が始まりの値を読む。手元でもCPUを6倍か20倍に絞ると毎回落ち、絞らないと落ちない
+**Rule**: 描画の前に決めておくこと（テーマなど）は、decoratorでなく `beforeEach` で付ける。CIだけで落ちるテストは、CDPの `Emulation.setCPUThrottlingRate` で絞って再現してから直す。テストのときだけ働かせる判定は `import.meta.env.MODE === 'test'` を使う（`import.meta.env.VITEST` はブラウザの中では `undefined` で、条件が常に偽になった）
+**Verification**: CPUを絞った同じ条件で、直す前は落ち、直したあとは落ちないこと。`data-theme` が変わったときに始まった `transition`（`document.getAnimations()`）が0件であること
+**Applies to**: all projects

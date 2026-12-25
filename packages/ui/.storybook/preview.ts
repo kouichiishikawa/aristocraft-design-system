@@ -4,6 +4,9 @@ import '@aristocraft/fonts/inter-display.css';
 import '@aristocraft/tokens/css';
 import './preview.css';
 
+const defaultTheme = 'light';
+const attributeName = 'data-theme';
+
 const preview: Preview = {
   parameters: {
     // Fail a story's test on any axe violation (WCAG 2.2 AA is the project's bar).
@@ -11,11 +14,18 @@ const preview: Preview = {
     backgrounds: { disable: true },
     controls: { matchers: { color: /(background|color)$/i } },
   },
+  // Tests only: set the theme before the story renders. The decorator below sets it after, so on a slow machine a
+  // frame can fall in between: the component is painted in the previous theme, and `play` reads the first value of
+  // its color transition. The published Storybook keeps the decorator's timing.
+  beforeEach: ({ globals }) => {
+    // Vitest's default mode. `import.meta.env.VITEST` is undefined in the browser.
+    if (import.meta.env.MODE === 'test') document.documentElement.setAttribute(attributeName, globals.theme || defaultTheme);
+  },
   decorators: [
     withThemeByDataAttribute({
       themes: { light: 'light', dark: 'dark' },
-      defaultTheme: 'light',
-      attributeName: 'data-theme',
+      defaultTheme,
+      attributeName,
     }),
   ],
 };
