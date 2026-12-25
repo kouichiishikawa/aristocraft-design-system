@@ -2,6 +2,7 @@ import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { Headphones, Menu, Play, Sun, X } from 'lucide-react';
 import { createRef, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { realMotion } from '../../motion.testing';
 import { canPress, press, settled, withReducedMotion } from '../Button/press.testing';
 import { IconButton } from './IconButton';
 
@@ -159,6 +160,7 @@ export const PressMotion: Story = {
     const elements = [...canvasElement.querySelectorAll<HTMLElement>('button, a')];
     for (const element of elements) await expect(getComputedStyle(element).transitionDuration).toBe('0.1s, 0.1s, 0.1s');
     if (!canPress) return;
+    realMotion();
     await document.fonts.ready; // the widths below change with the font
 
     let clicks = 0;

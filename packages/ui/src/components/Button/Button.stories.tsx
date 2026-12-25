@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from './Button';
+import { realMotion } from '../../motion.testing';
 import { canPress, press, settled, withReducedMotion } from './press.testing';
 
 const row = { display: 'flex', gap: 'var(--ac-dimension-space-400)', alignItems: 'center' } as const;
@@ -397,6 +398,13 @@ export const PressMotion: Story = {
     await expect(style.transitionProperty).toBe('background-color, color, scale');
     await expect(style.transitionDuration).toBe('0.1s, 0.1s, 0.1s');
     if (!canPress) return;
+    // Tests end every transition at once (endMotion): without that, this reads the first value of the transition.
+    const probe = get('Before');
+    probe.style.scale = '0.5';
+    await expect(getComputedStyle(probe).scale).toBe('0.5');
+    probe.style.scale = '';
+    await expect(getComputedStyle(probe).scale).toBe('none'); // back at its size before the motion returns
+    realMotion();
     await document.fonts.ready; // the widths below change with the font
 
     const boxes = () => ['Before', 'After'].map((name) => get(name).getBoundingClientRect().toJSON());
