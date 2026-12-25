@@ -4,6 +4,7 @@
  */
 
 :root {
+  color-scheme: light only;
   --ac-color-background-blanket: rgba(0, 0, 0, 0.4); /** モーダル背後の暗幕。neutral.1000 の 40% / 60% */
   --ac-color-background-neutral-subtle: rgba(18, 16, 13, 0); /** 面なしの二次ボタン・チップ（hover で初めて面が出る） */
   --ac-elevation-shadow-rest: 0px 1px 2px 0px #0000000A, 0px 1px 3px 0px #0000000F; /** 静止したカード、区切りの補助 */

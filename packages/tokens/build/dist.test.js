@@ -48,6 +48,18 @@ test('css counts: 271 primitives, light and dark declare the same names twice fo
   assert.match(css.dark, /@media \(prefers-color-scheme: dark\)/);
 });
 
+test('every theme block declares its color-scheme once, light with `only`', () => {
+  const schemes = (s) => [...s.matchAll(/^ *([^\s@/][^{}\n]*) \{\n([^{}]*)\}/gm)].map(([, selector, body]) => [
+    selector,
+    [...body.matchAll(/^ *color-scheme: ([^;]+);/gm)].map((m) => m[1]),
+  ]);
+  const light = [[':root', ['light only']]];
+  const dark = [['[data-theme="dark"]', ['dark']], [':root:not([data-theme="light"])', ['dark']]];
+  assert.deepEqual(schemes(css.light), light);
+  assert.deepEqual(schemes(css.dark), dark);
+  assert.deepEqual(schemes(css.all), [[':root', []], [':root', []], ...light, ...dark], 'primitives and semantic have no theme');
+});
+
 test('flat json: 591 public names (dark merged as a mode), themed entries carry light and dark', () => {
   const names = Object.keys(flat);
   assert.equal(names.length, 591);

@@ -41,7 +41,7 @@ const light = new StyleDictionary({
     css: cssPlatform([
       cssFile('primitives.css', /\/primitives\//),
       cssFile('semantic.css', /\/semantic\/(typography|layout|border)\.json$/),
-      cssFile('color.light.css', /color\.light/),
+      cssFile('color.light.css', /color\.light/, 'css/variables-light'),
     ]),
     raw: rawPlatform,
   },
