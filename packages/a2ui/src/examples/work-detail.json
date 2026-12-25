@@ -9,7 +9,7 @@
 
         { "id": "intro", "component": "Stack", "gap": "300", "children": ["labels", "title", "body"] },
         { "id": "labels", "component": "Stack", "direction": "row", "gap": "200", "children": ["field", "state"] },
-        { "id": "field", "component": "Tag", "label": { "@path": "/field" }, "color": "teal", "size": "sm" },
+        { "id": "field", "component": "Tag", "label": { "@path": "/field" }, "color": "teal" },
         { "id": "state", "component": "Badge", "label": { "@path": "/state" }, "status": "success" },
         {
           "id": "title", "component": "Text", "text": { "@path": "/title" },

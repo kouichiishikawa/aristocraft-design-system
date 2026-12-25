@@ -206,6 +206,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 - **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけなので、押せるアイコンは `IconButton` を使う
 - **入力欄**: まだ無い。`@checks` を付ける相手の入力欄は、Text Fieldなどを登録したときに加わる
+- **文字の入ったボタンのオンとオフ**: `Button` の `pressed` は書けない。切り替えには `IconButton` を使う
 - **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない
 - **カード**: 作品カードの例は、Cardができたときに足す
 - **関数の呼び出し**（`formatString` など）: 登録していないのでエラーになる

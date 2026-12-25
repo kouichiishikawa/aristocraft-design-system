@@ -185,7 +185,7 @@ export const IconButtonApi = component(
     .object({
       label: describe(
         DynamicString,
-        '読み上げる名前。画面には出ない。「閉じる」のように、押すと何が起きるかを書く。pressedを使うときは、オンとオフで変えない。',
+        '読み上げる名前。画面には出ない。操作なら「閉じる」、リンクなら「GitHub」のように、することや移る先を書く。pressedを使うときは「お気に入り」のように対象の名前を書き、オンとオフで変えない。',
       ),
       icon: describe(icon, 'アイコンの名前。iconかbrandの、どちらか1つだけを書く。').optional(),
       brand: describe(brand, 'ロゴにするサービスの名前。iconかbrandの、どちらか1つだけを書く。').optional(),

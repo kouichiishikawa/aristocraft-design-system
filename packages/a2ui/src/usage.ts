@@ -17,7 +17,7 @@ const USAGE = {
     summary: '送信や保存などの操作を始める、文字の入ったボタン。',
     use: '押すと何かが起きる操作。名前を文字で見せられる場所。',
     avoid:
-      'ほかのページやサイトへ移るだけならLink。文字を置く場所が無ければIconButton。オンとオフを切り替えるなら、IconButtonのpressed。',
+      'ほかのページやサイトへ移るだけならLink。文字を置く場所が無ければIconButton。このカタログのButtonはオンとオフの状態を持たないので、切り替えはIconButtonのpressed。',
   },
   Icon: {
     summary: '表示だけのアイコン。押せない。',
