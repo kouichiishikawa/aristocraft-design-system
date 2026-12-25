@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to a pull request stops its older run. Every run on main has a group of its own, so none is stopped or skipped.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,6 +27,10 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      # Package boundaries, raw CSS values, and components without a story, doc or A2UI registration (docs/rule-checks.md).
+      - name: Rule checks
+        run: npm run check:rules
 
       - name: Chromium for Storybook tests
         run: npx playwright install --with-deps chromium

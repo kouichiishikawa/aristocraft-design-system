@@ -16,6 +16,7 @@
   "scripts": {
     "build": "npm run build --ws --if-present",
     "test": "npm run test --ws --if-present",
+    "check:rules": "node --test scripts/check-rules/*.test.js && node scripts/check-rules/index.js",
     "check:color": "cd docs/reference && python3 semantic_color_check.py",
     "tokens": "npm run build -w @aristocraft/tokens",
     "gen:color": "cd docs/reference && python3 semantic_color_build.py"
