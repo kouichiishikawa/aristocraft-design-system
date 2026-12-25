@@ -12,6 +12,7 @@ Figma: `Button` ページの `Button` セット。部品ごとにページを分
 | `iconBefore` / `iconAfter` | Lucide のアイコン（Figma は boolean「Icon Before / Icon After」+ glyph 差し替え） | なし | 片側のみ推奨 |
 | `loading` | boolean | false | 幅を保ち、iconBefore の位置に `Spinner`（docs/components/spinner.md、アイコンと同じ径）、`aria-busy`、クリック不可。面の不透明度は変えない（2026-10-06、opacity.64 を廃止） |
 | `disabled` | boolean | false | 全 variant 共通の見た目 |
+| `focusableWhenDisabled` | boolean | false | `disabled` と一緒に渡すと、無効のままフォーカスできる（下の「無効の動き」）。Base UIのprop |
 | `fullWidth` | boolean | false | Figma ではインスタンスの幅を fill |
 | `pressed` | boolean | なし | オンとオフを切り替えるボタンだけに渡す。`aria-pressed` が付く（下の「オンの状態」） |
 | `label` | text | 必須 | icon-only は [IconButton](icon-button.md) |
@@ -53,6 +54,30 @@ lgのアイコンとSpinnerは、2026-12-25に24から20へ変えた（本人決
 | disabled | オフのdisabledと同じ | オフのdisabledと同じ | |
 
 オンとオフでラベルを変えない。面が地に紛れる場所と、使わない場面は [icon-button.md](icon-button.md) の「オンの状態」と同じ。
+
+## 無効の動き（2026-12-25、DEV-1242）
+
+いつ無効にするかは [README.md](README.md) の「無効の使い分け」。下の表はChromiumで測った値。
+
+| 渡すprop | 見た目 | フォーカス | 付く属性 | クリック・Enter・Space |
+|---|---|---|---|---|
+| `disabled` | 無効 | 受けない | `disabled` | 効かない |
+| `disabled` と `focusableWhenDisabled` | 無効 | 受ける。Focus Ringも出る | `aria-disabled="true"` | 効かない |
+| `loading` | 面は変えず、Spinner | 受ける。Focus Ringも出る | `aria-disabled="true"`、`aria-busy="true"` | 効かない |
+| `disabled` と `loading` | 無効とSpinner | 受けない（`focusableWhenDisabled` も渡せば受ける） | `disabled`、`aria-busy="true"` | 効かない |
+
+- `type="submit"` でも、上の4つはどれも送信しない。入力欄でEnterを押したときも同じ
+- `focusableWhenDisabled` だけを渡しても、無効にはならない
+
+今のButtonでできないこと:
+
+- 無効の理由を渡すpropは無い。理由の文は使う側が置き、`aria-describedby` でつなぐ
+- フォーカスできる無効を、見た目でふつうの無効と区別すること。違いはフォーカスしたときの輪だけ
+
+```tsx
+<Button disabled focusableWhenDisabled aria-describedby="apply-reason">申し込む</Button>
+<p id="apply-reason">受付は4月1日から</p>
+```
 
 ## 未決
 
