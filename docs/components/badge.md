@@ -47,7 +47,7 @@ import { Badge } from '@aristocraft/ui';
 radius.100 = 4px（2026-12-25に本人が8pxから変更）。変えるときは次の2か所を直す。
 
 - コード: `Badge.module.css` の `border-radius`
-- Figma: `badge-stage.js` の `RADIUS`。直したら `node packages/ui/figma/badge-stage.js --radius` の出力を `use_figma` に渡す（セットは作り直さない）
+- Figma: `badge-stage.js` の `RADIUS`。直したら `node packages/ui/figma/badge-stage.js --radius` の出力を `use_figma` に渡す（角丸だけを変える）
 
 ほかの部品と違い、CSSの `corner-shape` は付けず、円弧のままにする。8pxのときに、1.6倍した半径（12.8px）が高さ20〜24pxの半分を超えるため、こう決めた。4pxなら1.6倍しても6.4pxで収まるが、形は変えていない。
 
@@ -73,3 +73,9 @@ import { BadgeCount } from '@aristocraft/ui';
 
 1. `node packages/ui/figma/badge-stage.js` の出力を `use_figma` に渡す（BadgeのセットとBadge Count）
 2. `node packages/ui/figma/badge-doc-stage.js` の出力を `use_figma` に渡す（ページ）
+
+- 部品がすでにあれば、作り直さずにその場で直す。文書フレームの中にあっても、名前に `(old)` が付いていても見つける。部品・variant・レイヤーのidは変わらず、使っている側で変えた文字・アイコン・表示の切り替えも残る（共通処理は `packages/ui/figma/lib/label-set.js`）
+- 同じ名前の部品が2つ以上あるときは、書き込む前にエラーで止まる。使わないほうの名前を変えるか消してから、もう一度流す
+- variantを足したときと、Labelの文字の色やText Styleを変えたときだけ、`Label` プロパティを作り直す（idが変わる。使っている側の文字は、控えておいて戻す）。Figmaの不具合で、作り直さないと全variantのText Styleがそろってしまうため
+- 2は、ページがまだ無いときと、variantの数や並びが変わったときに流す
+- 試験: `node --test packages/ui/figma/lib/label-set.test.js`（手元の偽のFigmaで動かす。実物には書き込まない）

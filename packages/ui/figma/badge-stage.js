@@ -1,10 +1,12 @@
 // Prints the `use_figma` script that builds, on the "Badge" page, the Badge set (Status 5 × Emphasis 2 × Size 2 = 20
 // variants) and the separate Badge Count component.
 //   node figma/badge-stage.js → use_figma, then node figma/badge-doc-stage.js → use_figma
-//   node figma/badge-stage.js --radius → keep the existing set, only bind its corners to RADIUS (after editing it)
+//   node figma/badge-stage.js --radius → only bind the corners of the existing set to RADIUS (after editing it)
+// Existing components are updated in place and keep their ids (lib/label-set.js), so the page is only laid out again when variants
+// change.
 // Design: docs/components/badge.md. Every value is bound to a variable or Text Style.
 import { SIZE_WORDS, figmaName } from '@aristocraft/tokens/figma-name';
-import { LABEL_SET_LIB } from './lib/label-set.js';
+import { FIND_SET_LIB, LABEL_SET_LIB } from './lib/label-set.js';
 
 const RADIUS = 'dimension.radius.100'; // the one place to change the Badge corner (4px)
 
@@ -38,13 +40,14 @@ const COUNT = {
   groups: [{ name: 'Count', cols: { Default: STATUSES.error.bold.map((t) => figmaName(t)) } }],
   description: '未読数などの件数を示す赤いpill。99を超えたら「99+」と書く。押せない。実装: <BadgeCount count label>（labelは読み上げ用で、何の件数かを書く）',
 };
-const rebind = String.raw`
-const page = figma.root.children.find((p) => p.name === 'Badge'); await figma.setCurrentPageAsync(page);
-const radius = (await figma.variables.getLocalVariablesAsync()).find((x) => x.name === __RADIUS__);
-const set = page.findOne((n) => n.type === 'COMPONENT_SET' && n.name === 'Badge');
+const rebind = `${FIND_SET_LIB}
+const name = ${JSON.stringify(BADGE.radius)}, radius = (await figma.variables.getLocalVariablesAsync()).find((x) => x.name === name);
+if (!radius) throw new Error('variable missing: ' + name);
+const set = await findLabelSet(${JSON.stringify({ name: BADGE.name, variant: BADGE.variant })});
+if (!set) throw new Error('Badge set missing: run figma/badge-stage.js first');
 for (const c of set.children) for (const k of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']) c.setBoundVariable(k, radius);
-return { rebound: set.children.length, id: set.id };`;
+return { rebound: set.children.length, id: set.id, name: set.name };`;
 
 process.stdout.write(process.argv.includes('--radius')
-  ? rebind.replace('__RADIUS__', JSON.stringify(figmaName(RADIUS)))
-  : `${LABEL_SET_LIB}\nreturn [await buildLabelSet(${JSON.stringify(BADGE)}), await buildLabelSet(${JSON.stringify(COUNT)})];`);
+  ? rebind
+  : `${LABEL_SET_LIB}\nreturn await buildLabelSets(${JSON.stringify([BADGE, COUNT])});`);

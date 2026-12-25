@@ -1,5 +1,6 @@
 // Prints the `use_figma` script that builds the Tag set on the "Tag" page: Color 13 × Size 2 × State 3 = 78 variants.
 //   node figma/tag-stage.js → use_figma, then node figma/tag-doc-stage.js → use_figma
+// An existing set is updated in place and keeps its ids (lib/label-set.js), so the page is only laid out again when variants change.
 // Design: docs/components/tag.md. Every value is bound to a variable or Text Style.
 import { SIZE_WORDS, figmaName } from '@aristocraft/tokens/figma-name';
 import { LABEL_SET_LIB } from './lib/label-set.js';
@@ -31,4 +32,4 @@ const SPEC = {
   grid: { colW: 160, rowH: 48, pad: 32, groupGap: 16 }, // tag-doc-stage.js uses the same numbers
   description: '作品の分野や記事のカテゴリを示す。色は分類の見分けに使い、意味を持たせない（状態はBadge）。Colorは13（既定はNeutral）、SizeはSmall 24 / Medium 32（既定はMedium）。StateのHoveredとFocusedはリンクにしたときだけ使う。Removeは×で外せるとき。選んで絞り込む用途には使わない。実装: <Tag color size iconBefore href onRemove>',
 };
-process.stdout.write(`${LABEL_SET_LIB}\nreturn await buildLabelSet(${JSON.stringify(SPEC)});`);
+process.stdout.write(`${LABEL_SET_LIB}\nreturn await buildLabelSets([${JSON.stringify(SPEC)}]);`);
