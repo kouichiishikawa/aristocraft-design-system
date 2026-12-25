@@ -128,6 +128,8 @@ test('every way a CSS Module can point at another file is followed', () => {
   const cases = [`@import "${y}";`, `@import url("${y}");`, `@import url(${y}) layer(a);`, `@import URL( ${y} );`, `@value a, b from '${y}';`, `.x { background: URL(${y}); }`];
   for (const css of cases) assertOne(boundaries({ 'packages/ui/src/x.module.css': css }), /ui depend on a2ui/);
   assertOne(boundaries({ 'packages/ui/src/x.module.css': '@import url(tailwindcss);' }), /Tailwind/);
+  // A constant in quotes points at nothing.
+  assert.deepEqual(boundaries({ 'packages/ui/src/x.module.css': '@value suffix: "Loading"; @value word: "from \'x\'";' }), []);
 });
 
 test('raw colors and dimensions are found', () => {
