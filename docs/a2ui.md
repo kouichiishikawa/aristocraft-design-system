@@ -94,6 +94,44 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ## 4. 使える部品とプロパティ
 
+### どの部品を使うか
+
+| 部品 | ひとことで言うと |
+|---|---|
+| `Button` | 送信や保存などの操作を始める、文字の入ったボタン。 |
+| `Icon` | 表示だけのアイコン。押せない。 |
+| `BrandIcon` | 表示だけの、サービスのロゴ。押せない。 |
+| `Spinner` | 読み込み中や処理中を示す、回る印。 |
+| `Tag` | 作品の分野や記事のカテゴリなど、分類を示す札。 |
+| `Badge` | 公開中や失敗などの状態を、文字で示す印。押せない。 |
+| `BadgeCount` | 未読数などの件数を示す、小さな数字。押せない。 |
+| `Link` | 別のページや外のサイトへ移る、文字のリンク。 |
+| `IconButton` | アイコンだけのボタン。hrefを書くとリンクになる。 |
+| `Text` | 見出しや本文などの文字。 |
+| `Stack` | 部品を縦か横に、決まった間隔で並べる入れ物。 |
+
+この一覧と、部品ごとの「使う」「使わない」、プロパティごとの説明は、カタログのJSON（`aristocraftCatalog.toJson()`）にも入っている。部品を選ぶAIには、このJSONを渡す。
+
+- 部品の説明: `components.<部品>.description`（書く場所は `packages/a2ui/src/usage.ts`）
+- プロパティの説明: `components.<部品>.properties.<プロパティ>.description`（書く場所は `packages/a2ui/src/schemas.ts`）
+- 1行の一覧と、部品をまたぐ決まり: `instructions`（書く場所は `packages/a2ui/src/usage.ts`）
+
+### フォームの送信
+
+**フォームの送信の `Button` と `IconButton` には `@checks` を付けず、入力欄の側に付ける。** 送信のボタンが押せないままだと、何が足りないかを伝えるきっかけが無くなるため。送信は無効にせず、押したあとに足りない所を文字で伝える（[無効の使い分け](components/README.md#無効の使い分け2026-12-25dev-1242)）。
+
+ボタンの `@checks` は、押せない理由がまわりを見れば分かるときだけに使う。例は、最初のページにいるときの「前へ」（`packages/a2ui/src/catalog.stories.tsx` の `Checks`）。`message` に書いた文は、ボタンでは画面に出ない。
+
+### 画面の見本
+
+| 見本 | 見どころ | JSON | 表示 |
+|---|---|---|---|
+| 作品の詳細 | 分類・状態・移動・操作・オンとオフの、部品の使い分け | `packages/a2ui/src/examples/work-detail.json` | [Work Detail](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--work-detail) |
+| 事例の一覧 | データの項目の数だけ、同じ部品を繰り返す。「事例Aを見る」は、アプリに知らせて開くのでButton。URLで別のページへ移るならLinkにする | `packages/a2ui/src/examples/works.json` | [Works](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--works) |
+| お問い合わせ | 見出し・本文・主要な操作。ロゴは表示だけなので、押せるようにするなら `IconButton` に替える | `packages/a2ui/src/examples/contact.json` | [Contact](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--contact) |
+
+### プロパティと値
+
 太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`。
 
 | 部品 | プロパティ | 値 | 既定 |
@@ -112,7 +150,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `iconBefore`、`iconAfter` | アイコン名 | 無し |
 | | `fullWidth` | `true`、`false` | `false` |
 | | `loading`、`disabled` | `true`、`false`（データ可） | `false` |
-| | `@checks` | 条件の配列。満たさない間は押せない | 無し |
+| | `@checks` | 条件の配列。満たさない間は押せない。フォームの送信には付けない（上の「フォームの送信」） | 無し |
 | `Icon` | **`icon`** | アイコン名 | |
 | | `size` | `xs`、`sm`、`md`、`lg`、`xl`、`xxl`（12、16、20、24、32、48px） | `lg` |
 | | `label` | 読み上げる名前（データ可） | 無し（飾りになる） |
@@ -167,6 +205,8 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 ### まだできないこと
 
 - **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけなので、押せるアイコンは `IconButton` を使う
+- **入力欄**: まだ無い。`@checks` を付ける相手の入力欄は、Text Fieldなどを登録したときに加わる
+- **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない
 - **カード**: 作品カードの例は、Cardができたときに足す
 - **関数の呼び出し**（`formatString` など）: 登録していないのでエラーになる
 - **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）
@@ -175,11 +215,12 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 `packages/ui` に共通部品を作ったら、カタログへの登録までを1つの作業にする。どの部品をどんな形で入れるかは [ADR 0005](adr/0005-a2ui-catalog.md) §3、プロパティの決まりは §2にある。
 
-1. `packages/a2ui/src/schemas.ts` に、名前とプロパティの定義を足す。名前と値は `packages/ui` のpropsに合わせ、見た目の値は `z.enum`、データで変わる値だけを `Dynamic*` にして、`.strict()` を付ける
-2. `packages/a2ui/src/catalog.tsx` に、定義と `packages/ui` の部品をつなぐ実装を書き、`aristocraftCatalog` の配列に足す。操作できる部品では、実際のボタンや入力欄に `accessibilityRef` を渡す
-3. `packages/a2ui/src/catalog.test.ts` の部品名の一覧に足す
-4. `packages/a2ui/src/catalog.stories.tsx` の `AllComponents` に足し、動きがあればstoryも書く。`A2uiSurface` の中身は少し遅れて出るので、`play` の最初の確認は `findBy` で待つ
-5. この文書の §4の表に足す
-6. ルートで `npm test` を実行する。storyの描画・`play`・a11yの検査もここで走る
+1. `packages/a2ui/src/schemas.ts` に、名前とプロパティの定義を足す。名前と値は `packages/ui` のpropsに合わせ、見た目の値は `z.enum`、データで変わる値だけを `Dynamic*` にして、`.strict()` を付ける。プロパティの全部に、`describe` で説明を書く。zodの `.describe()` をそのまま使うと、A2UIの共通の型への参照が消える
+2. `packages/a2ui/src/usage.ts` に、1行の要約と「使う」「使わない」を書く。中身は `docs/components/` の文書に合わせる。説明が無いと、型検査か `catalog.test.ts` が失敗する
+3. `packages/a2ui/src/catalog.tsx` に、定義と `packages/ui` の部品をつなぐ実装を書き、`aristocraftCatalog` の配列に足す。操作できる部品では、実際のボタンや入力欄に `accessibilityRef` を渡す
+4. `packages/a2ui/src/catalog.test.ts` の部品名の一覧に足す
+5. `packages/a2ui/src/catalog.stories.tsx` の `AllComponents` に足し、動きがあればstoryも書く。`A2uiSurface` の中身は少し遅れて出るので、`play` の最初の確認は `findBy` で待つ
+6. この文書の§4の、要約とプロパティの2つの表に足す。画面の見本を足したときは、見本の表にも足す
+7. ルートで `npm test` を実行する。storyの描画・`play`・a11yの検査もここで走る
 
-部品やプロパティを消すとき、意味を変えるときは、`CATALOG_ID` の番号を1つ上げる（今は `/v2/`。2026-12-25に、`Icon`・`BrandIcon`・`Spinner` の `size` の名前を付け直したため）。`packages/a2ui/src/examples/` のJSONも合わせる。
+部品やプロパティを消すとき、意味を変えるときは、`CATALOG_ID` の番号を1つ上げる（今は `/v2/`。2026-12-25に、`Icon`・`BrandIcon`・`Spinner` の `size` の名前を付け直したため）。`packages/a2ui/src/examples/` のJSONも合わせる。説明の文だけを直すときは、番号を上げない。

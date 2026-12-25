@@ -4,6 +4,7 @@ import type { ActionListener, RendererErrorMessage } from '@a2ui/web_core';
 import type { CSSProperties } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import contact from './examples/contact.json?raw';
+import workDetail from './examples/work-detail.json?raw';
 import works from './examples/works.json?raw';
 import { createAristocraftProcessor } from './processor';
 
@@ -94,6 +95,26 @@ export const Works: Story = {
     await userEvent.click(surface.getByRole('button', { name: '事例Bを見る' }));
     await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
     await expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ name: 'open_work', context: { id: 'b' } }));
+
+    await expect(shownJson(canvasElement)).toBe(args.json);
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** Detail section: each component used for what its description says (kind, state, move, action, toggle). */
+export const WorkDetail: Story = {
+  args: { json: workDetail },
+  play: async ({ args, canvasElement }) => {
+    const surface = within(within(canvasElement).getByTestId('surface'));
+    await expect(await surface.findByRole('heading', { level: 2, name: '見本の事例A' })).toBeVisible();
+    await expect(surface.getByText('公開中')).toHaveAttribute('data-status', 'success');
+    await expect(surface.getByRole('link', { name: '制作の過程を読む' })).toHaveAttribute('href', '/works/a');
+    await expect(surface.getByRole('link', { name: 'GitHub （新しいタブで開く）' })).toHaveAttribute('target', '_blank');
+    await expect(surface.getByRole('button', { name: 'お気に入り' })).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(surface.getByRole('button', { name: 'この作品について相談する' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ name: 'contact', context: { id: 'a' } }));
 
     await expect(shownJson(canvasElement)).toBe(args.json);
     await expect(args.onError).not.toHaveBeenCalled();

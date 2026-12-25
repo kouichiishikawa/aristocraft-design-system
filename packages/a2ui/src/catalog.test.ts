@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ProcessableMessage, RendererErrorMessage } from '@a2ui/web_core';
+import { CommonSchemas } from '@a2ui/web_core/v1_0';
 import Ajv from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 import { aristocraftCatalog, CATALOG_ID } from './catalog';
@@ -38,6 +39,68 @@ describe('catalog JSON', () => {
       'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Icon', 'IconButton', 'Link', 'Spinner', 'Stack', 'Tag', 'Text',
     ]);
     expect(Object.keys(json.functions ?? {})).toEqual([]);
+  });
+});
+
+describe('descriptions', () => {
+  type Property = { $ref?: string; description?: string };
+  const json = JSON.parse(JSON.stringify(aristocraftCatalog.toJson())) as {
+    instructions: string;
+    components: Record<string, { description?: string; properties: Record<string, Property> }>;
+  };
+  const components = Object.entries(json.components);
+  const summaryOf = (description = '') => description.split('\n')[0]!;
+
+  // A2UI's common types come with a general text ("Represents a string"), which says nothing about our property.
+  const textOf = (schema: { description?: string }) => schema.description?.replace(/^REF:[^|]*\|?/, '');
+  const inherited = new Set(
+    [...Object.values(CommonSchemas), CommonSchemas.Checkable.shape['@checks']].map((schema) => textOf(schema)),
+  );
+
+  it.each(components)('%s says what it is, when to use it and when not to', (_, { description }) => {
+    expect(description).toMatch(/^.+\n使う: .+\n使わない: .+$/);
+  });
+
+  it.each(components)('every property of %s has a description of its own', (_, { properties }) => {
+    const names = Object.keys(properties).filter((name) => name !== 'component');
+    expect(names).not.toEqual([]);
+    const missing = names.filter((name) => !properties[name]!.description || inherited.has(properties[name]!.description));
+    expect(missing).toEqual([]);
+  });
+
+  it('keep the reference to the common type', () => {
+    const ref = (component: string, property: string) => json.components[component]!.properties[property]!.$ref;
+    expect(ref('Button', 'label')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('Button', 'action')).toBe('common_types.json#/$defs/Action');
+    expect(ref('IconButton', 'pressed')).toBe('common_types.json#/$defs/DynamicBoolean');
+    expect(ref('BadgeCount', 'count')).toBe('common_types.json#/$defs/DynamicNumber');
+    expect(ref('Stack', 'children')).toBe('common_types.json#/$defs/ChildList');
+  });
+
+  it.each(components)('the summary of %s is in the instructions and in docs/a2ui.md', (name, { description }) => {
+    expect(json.instructions).toContain(`- ${name}: ${summaryOf(description)}\n`);
+    expect(read(path.join(here, '../../../docs/a2ui.md'))).toContain(`| \`${name}\` | ${summaryOf(description)} |`);
+  });
+
+  it('say that the button of a form takes no @checks', () => {
+    const rule = 'フォームの送信のButtonとIconButtonには@checksを付けず、入力欄の側に付ける';
+    expect(json.instructions).toContain(rule);
+    for (const name of ['Button', 'IconButton']) {
+      expect(json.components[name]!.properties['@checks']!.description).toContain(rule);
+    }
+  });
+});
+
+describe('examples', () => {
+  const folder = path.join(here, 'examples');
+  const doc = read(path.join(here, '../../../docs/a2ui.md'));
+
+  it.each(readdirSync(folder))('%s is accepted and listed in docs/a2ui.md', (file) => {
+    const errors: string[] = [];
+    const processor = createAristocraftProcessor({ onError: (e: RendererErrorMessage) => errors.push(e.error.code) });
+    processor.processMessages(JSON.parse(read(path.join(folder, file))));
+    expect(errors).toEqual([]);
+    expect(doc).toContain(`packages/a2ui/src/examples/${file}`);
   });
 });
 
