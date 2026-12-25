@@ -74,7 +74,7 @@ const A2uiButton = createComponentImplementation(ButtonApi, ({ props, accessibil
   </Button>
 ));
 
-export const CATALOG_ID = 'https://kouichiishikawa.github.io/aristocraft-design-system/a2ui/v1/catalog.json';
+export const CATALOG_ID = 'https://kouichiishikawa.github.io/aristocraft-design-system/a2ui/v2/catalog.json';
 export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [A2uiButton]);
 ```
 
@@ -124,7 +124,8 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 | Tag | `DEV-1202` | `children` → `label`、`onRemove` → `removeAction`。`href` は下の行と同じ決まりで通す |
 | Badge、BadgeCount | `DEV-1202` | Badgeは `children` → `label`。BadgeCountは `count` と、読み上げ用の `label`。P3だが、部品と一緒に登録した |
 | Link | `DEV-1205` | `children` → `label`。`href`（必須）は下の行と同じ決まりで通し、通らないものはリンクの無い文字にする。ほかに `variant`・`external`・`externalLabel` |
-| IconButton、Card | 部品ができたとき | `href` は `https:`・`http:`・`mailto:`・サイト内のパスだけを通す。Cardの `media` は画像のURLと代替テキストで受ける |
+| IconButton | `DEV-1206` | `label`（必須）と、`icon` か `brand` のどちらか。`action` か `href`（下の行と同じ決まりで通す）。ほかに `variant`・`size`・`shape`・`pressed`・`loading`・`disabled`・`external`・`externalLabel` |
+| Card | 部品ができたとき | `href` は `https:`・`http:`・`mailto:`・サイト内のパスだけを通す。Cardの `media` は画像のURLと代替テキストで受ける |
 | TextField、Select、Checkbox、Radio、SegmentedControl | 部品ができたとき | `value`・`checked` を双方向にし、`@checks` のエラーを部品の `error` に渡す |
 | LanguageSwitcher | 部品ができたとき | 言語ごとの `href` を持つ項目の一覧 |
 | Focus Ring | 入れない | 部品ではなくCSSの規則 |

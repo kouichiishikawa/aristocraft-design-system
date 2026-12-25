@@ -6,7 +6,7 @@
 // Component property values are spelled out instead (Small / Medium / Large / Extra Large), see SIZE_WORDS.
 
 const ABBREVIATIONS = new Set(['xs', 'sm', 'md', 'lg', 'xl', 'xxl', 'xxxl']);
-export const SIZE_WORDS = { xs: 'Extra Small', sm: 'Small', md: 'Medium', lg: 'Large', xl: 'Extra Large', xxl: '2X Large', xxxl: '3X Large' };
+export const SIZE_WORDS = { xs: 'Extra Small', sm: 'Small', md: 'Medium', lg: 'Large', xl: 'Extra Large', xxl: 'Extra Extra Large', xxxl: '3X Large' };
 export const BRAND_TITLES = {
   github: 'GitHub', x: 'X', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn', spotify: 'Spotify',
   soundcloud: 'SoundCloud', applemusic: 'Apple Music', bandcamp: 'Bandcamp', note: 'Note',
