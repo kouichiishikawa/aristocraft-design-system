@@ -152,6 +152,6 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiStack,
 ], [], {
   title: 'Aristocraft Design System',
-  description: 'Aristocraftの部品とトークンだけで画面を組み立てるカタログ。',
+  description: 'A catalog for building screens with only the components and tokens of Aristocraft.',
   instructions: INSTRUCTIONS,
 });

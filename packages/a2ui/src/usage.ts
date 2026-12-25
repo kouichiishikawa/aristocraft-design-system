@@ -4,6 +4,7 @@ import type { z } from 'zod';
 /*
  * What the catalog tells an agent about choosing a component. The published JSON carries it as `description` and
  * `instructions`; nothing here changes what is rendered. The source of the content is docs/components/*.md.
+ * It is in English. Japanese appears only as sample UI text inside 「」 (catalog.test.ts).
  */
 interface Usage {
   /** One line. Also listed in `instructions` and in docs/a2ui.md §4 (catalog.test.ts compares them). */
@@ -14,60 +15,60 @@ interface Usage {
 
 const USAGE = {
   Button: {
-    summary: '送信や保存などの操作を始める、文字の入ったボタン。',
-    use: '押すと何かが起きる操作。名前を文字で見せられる場所。',
+    summary: 'A button with a text label that starts an action, such as submit or save.',
+    use: 'An action that makes something happen when pressed, where there is room to show its name as text.',
     avoid:
-      'ほかのページやサイトへ移るだけならLink。文字を置く場所が無ければIconButton。このカタログのButtonはオンとオフの状態を持たないので、切り替えはIconButtonのpressed。',
+      'To only go to another page or site, use Link. With no room for text, use IconButton. Button in this catalog has no on/off state; for a toggle, use pressed of IconButton.',
   },
   Icon: {
-    summary: '表示だけのアイコン。押せない。',
-    use: '文字に添える飾り、または、labelを付けて意味を伝える印。',
-    avoid: '押せるアイコンはIconButton。サービスのロゴはBrandIcon。読み込み中はSpinner。',
+    summary: 'A display-only icon. It cannot be pressed.',
+    use: 'Decoration next to text, or, with a label, a mark that carries meaning.',
+    avoid: 'For an icon that can be pressed, use IconButton. For the logo of a service, use BrandIcon. For loading, use Spinner.',
   },
   BrandIcon: {
-    summary: '表示だけの、サービスのロゴ。押せない。',
-    use: 'GitHubやSpotifyなど、サービスの名前をロゴで示すとき。',
-    avoid: 'ロゴを押してサービスのページへ移るなら、IconButtonのbrandとhref。',
+    summary: 'A display-only logo of a service. It cannot be pressed.',
+    use: 'Showing the name of a service, such as GitHub or Spotify, by its logo.',
+    avoid: 'If pressing the logo goes to a page of the service, use IconButton with brand and href.',
   },
   Spinner: {
-    summary: '読み込み中や処理中を示す、回る印。',
-    use: '画面の一部を読み込んでいる間。',
-    avoid: '押したボタンの処理中は、ButtonやIconButtonのloading。終わった、失敗したなどの結果はBadge。',
+    summary: 'A spinning mark that shows loading or processing.',
+    use: 'While a part of the screen is loading.',
+    avoid: 'While a pressed button is processing, use loading of Button or IconButton. For a result, such as done or failed, use Badge.',
   },
   Tag: {
-    summary: '作品の分野や記事のカテゴリなど、分類を示す札。',
-    use: '分類の名前を短く見せるとき。hrefで分類のページへのリンクに、removeActionで外せる札になる。',
-    avoid: '公開中や失敗などの状態はBadge。選んで絞り込む機能は無い。',
+    summary: 'A tag that shows a classification, such as the field of a work or the category of an article.',
+    use: 'Showing the name of a classification briefly. With href it links to the page of the classification; with removeAction it can be removed.',
+    avoid: 'For a status, such as published or failed, use Badge. Tag cannot be selected to filter a list.',
   },
   Badge: {
-    summary: '公開中や失敗などの状態を、文字で示す印。押せない。',
-    use: '項目が今どの状態かを示すとき。',
-    avoid: '分類はTag。件数はBadgeCount。押せるものはButtonかLink。',
+    summary: 'A mark that shows a status, such as published or failed, in words. It cannot be pressed.',
+    use: 'Showing which status an item is in now.',
+    avoid: 'For a classification, use Tag. For a count, use BadgeCount. For something that can be pressed, use Button or Link.',
   },
   BadgeCount: {
-    summary: '未読数などの件数を示す、小さな数字。押せない。',
-    use: '確認してほしいものの件数を示すとき。',
-    avoid: '0件のときは部品を置かない。状態はBadge。',
+    summary: 'A small number that shows a count, such as unread items. It cannot be pressed.',
+    use: 'Showing how many things need the attention of the user.',
+    avoid: 'When the count is 0, leave the component out. For a status, use Badge.',
   },
   Link: {
-    summary: '別のページや外のサイトへ移る、文字のリンク。',
-    use: '押すと場所が移るとき。',
-    avoid: '送信や開閉などの操作はButton。移れないときは、リンクにせずText。無効の状態は無い。',
+    summary: 'A text link that goes to another page or an external site.',
+    use: 'When pressing it takes the user to another place.',
+    avoid: 'For an action, such as submit or open and close, use Button. When there is nowhere to go, use Text, not a link. Link has no disabled state.',
   },
   IconButton: {
-    summary: 'アイコンだけのボタン。hrefを書くとリンクになる。',
-    use: 'メニューの開閉、閉じる、再生、SNSへのリンクなど、アイコンだけで分かるもの。',
-    avoid: '文字を入れられる場所ではButton。表示だけならIconかBrandIcon。',
+    summary: 'A button with only an icon. With href it becomes a link.',
+    use: 'Things that the icon alone makes clear, such as opening and closing a menu, close, play, or a link to social media.',
+    avoid: 'Where text fits, use Button. For display only, use Icon or BrandIcon.',
   },
   Text: {
-    summary: '見出しや本文などの文字。',
-    use: '見出し、本文、日付や注記などの短い文字。',
-    avoid: '押して移る文字はLink、操作はButton、状態はBadge。',
+    summary: 'Text, such as headings and body text.',
+    use: 'Headings, body text, and short text such as dates and notes.',
+    avoid: 'For text that goes somewhere when pressed, use Link. For an action, use Button. For a status, use Badge.',
   },
   Stack: {
-    summary: '部品を縦か横に、決まった間隔で並べる入れ物。',
-    use: '2つ以上の部品を並べるとき。データの項目の数だけ、同じ部品を繰り返すとき。',
-    avoid: '面・枠・余白を付ける目的では使えない。並べる部品が1つだけなら不要。',
+    summary: 'A container that lays out components in a column or a row with a fixed gap.',
+    use: 'Laying out two or more components. Repeating the same component for each item in the data.',
+    avoid: 'It cannot add a background, a border or padding. It is not needed for a single component.',
   },
 } satisfies Record<string, Usage>;
 
@@ -78,7 +79,7 @@ const USAGE = {
  */
 export function component<N extends keyof typeof USAGE, T extends z.ZodTypeAny>(name: N, schema: T) {
   const { summary, use, avoid } = USAGE[name];
-  return { name, schema: spec(schema.describe(`${summary}\n使う: ${use}\n使わない: ${avoid}`) as T, { mixins: [] }) };
+  return { name, schema: spec(schema.describe(`${summary}\nWhen to use: ${use}\nWhen not to use: ${avoid}`) as T, { mixins: [] }) };
 }
 
 /**
@@ -90,24 +91,24 @@ export function describe<T extends z.ZodTypeAny>(schema: T, text: string): T {
   return schema.describe(ref ? `${ref}|${text}` : text);
 }
 
-/** The rule of docs/components/README.md §2.2, in the words decided on 2026-12-25. */
+/** The rule of docs/components/README.md §2.2, decided on 2026-12-25. */
 export const SUBMIT_RULE =
-  'フォームの送信のButtonとIconButtonには@checksを付けず、入力欄の側に付ける。送信は無効にせず、押したあとに足りない所を文字で伝える。';
+  'Do not put @checks on the Button or IconButton that submits a form; put them on the input fields. Do not disable submit; after it is pressed, say in text what is missing.';
 
 /** The `instructions` of the catalog: every component in one line, and the rules that span components. */
-export const INSTRUCTIONS = `## 部品
+export const INSTRUCTIONS = `## Components
 
 ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).join('\n')}
 
-## 選び方
+## Choosing a component
 
-- 操作はButton、場所の移動はLink。どちらも、アイコンだけにするならIconButton。
-- 分類はTag、状態はBadge、件数はBadgeCount。
-- primaryのButtonは、1つの画面に1つだけ。
+- For an action, use Button; to go to another place, use Link. For either with only an icon, use IconButton.
+- For a classification, use Tag; for a status, Badge; for a count, BadgeCount.
+- Use only one primary Button per screen.
 - ${SUBMIT_RULE}
 
-## 組み立て方
+## Composing a screen
 
-- idがrootの部品から描く。部品は入れ子にせず、Stackのchildrenにidを並べてつなぐ。
-- 見出しは、TextのheadingLevelで段を、variantで見た目を決める。
+- Rendering starts from the component whose id is root. Do not nest components; connect them by listing their ids in children of Stack.
+- For a heading, set its level with headingLevel of Text and its look with variant.
 `;

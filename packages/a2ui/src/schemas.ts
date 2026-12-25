@@ -16,33 +16,34 @@ const keysOf = <K extends string>(record: Record<K, unknown>) => Object.keys(rec
 const { Action, ChildList, DynamicBoolean, DynamicNumber, DynamicString } = CommonSchemas;
 
 // Properties that mean the same in more than one component.
-const icon = z.enum(keysOf<IconName>(icons)).describe('アイコンの名前。');
-const brand = z.enum(keysOf<BrandName>(brands)).describe('サービスの名前。');
-const iconBefore = describe(icon, '文字の前に置く飾りのアイコン。読み上げない。文字だけで伝わるなら省く。');
+const icon = z.enum(keysOf<IconName>(icons)).describe('The name of the icon.');
+const brand = z.enum(keysOf<BrandName>(brands)).describe('The name of the service.');
+const iconBefore = describe(icon, 'A decorative icon before the text. Screen readers skip it. Leave it out if the text alone is enough.');
 const glyphSize = z
   .enum(['xs', 'sm', 'md', 'lg', 'xl', 'xxl'])
-  .describe('大きさ。12、16、20、24、32、48px。省くとlg。');
-const labelSize = z.enum(['sm', 'md']).describe('大きさ。省くとmd。smは、表のような密な場面に使う。');
+  .describe('The size: 12, 16, 20, 24, 32 or 48px. Defaults to lg.');
+const labelSize = z.enum(['sm', 'md']).describe('The size. Defaults to md. Use sm in dense places, such as a table.');
 const buttonVariant = z.enum(['default', 'primary', 'secondary', 'tertiary', 'danger']);
 const buttonSize = z
   .enum(['sm', 'md', 'lg'])
-  .describe('高さ。32、40、48px。省くとmd。lgはスマホで主要な操作に、smは表やツールバーのような密な場面に使う。');
+  .describe('The height: 32, 40 or 48px. Defaults to md. Use lg for main actions on a phone, and sm in dense places, such as a table or a toolbar.');
 const loading = describe(
   DynamicBoolean,
-  '処理中かどうか。送信してから結果が出るまでtrueにして、二重の送信を防ぐ。その間は押せない。',
+  'Whether it is processing. Keep it true from submit until the result arrives, to prevent submitting twice. It cannot be pressed meanwhile.',
 );
 const disabled = describe(
   DynamicBoolean,
-  '押せないかどうか。最初のページの「前へ」のように、押せない理由がまわりを見れば分かるときだけtrueにする。フォームの送信は無効にしない。',
+  'Whether it cannot be pressed. Set it to true only when the reason is clear from the surroundings, like "Previous" (「前へ」 in a Japanese UI) on the first page. Do not disable the submit of a form.',
 );
 const checks = describe(
   CommonSchemas.Checkable.shape['@checks'].unwrap(),
-  `条件の一覧。1つでも満たさない間は押せない。messageは画面に出ないので、押せない理由がまわりを見れば分かるときだけ使う。${SUBMIT_RULE}`,
+  `A list of conditions. It cannot be pressed while any of them fails. message is not shown on the screen, so use this only when the reason it cannot be pressed is clear from the surroundings. ${SUBMIT_RULE}`,
 );
-const HREF = '移る先。https://、http://、mailto:と、サイト内の/、#、?で始まる場所だけがリンクになる。';
-const EXTERNAL = '外のサイトを新しいタブで開くならtrue。サイト内の移動では省く。';
+const HREF_RULE = 'Only https://, http://, mailto: and places in the site that start with /, # or ? become a link.';
+const HREF = `Where it goes. ${HREF_RULE}`;
+const EXTERNAL = 'true to open an external site in a new tab. Leave it out for a place in the same site.';
 const EXTERNAL_LABEL =
-  'externalのときに、名前の後ろで読み上げる文字。画面には出ない。省くと英語になるので、日本語の画面では「（新しいタブで開く）」のように書く。';
+  'Text that screen readers say after the name when external is true. Not shown on the screen. It defaults to English, so in a Japanese UI write something like 「（新しいタブで開く）」 (opens in a new tab).';
 const href = describe(DynamicString, HREF);
 const external = z.boolean().describe(EXTERNAL);
 const externalLabel = describe(DynamicString, EXTERNAL_LABEL);
@@ -51,18 +52,18 @@ export const ButtonApi = component(
   'Button',
   z
     .object({
-      label: describe(DynamicString, 'ボタンの文字。「相談する」のように、押すと何が起きるかを書く。'),
-      action: describe(Action, '押したときにアプリへ知らせる操作。'),
+      label: describe(DynamicString, 'The text of the button. Say what happens when it is pressed, like 「相談する」 (ask for a consultation) in a Japanese UI.'),
+      action: describe(Action, 'The action sent to the app when it is pressed.'),
       variant: buttonVariant
         .describe(
-          '目立ち方。primaryは1つの画面に1つだけの、いちばん大事な操作。secondaryは枠つき、tertiaryは面なし。dangerは削除などの破壊的な操作。省くとdefault。',
+          'How much it stands out. primary is the most important action, only one per screen. secondary has a border; tertiary has no background. danger is for a destructive action, such as delete. Defaults to default.',
         )
         .optional(),
       size: buttonSize.optional(),
-      shape: z.enum(['rounded', 'pill']).describe('角の形。省くとrounded。pillは両端が半円になる。').optional(),
-      iconBefore: describe(icon, '文字の前に置く飾りのアイコン。付けるのは、前か後ろの片側だけがよい。').optional(),
-      iconAfter: describe(icon, '文字の後ろに置く飾りのアイコン。付けるのは、前か後ろの片側だけがよい。').optional(),
-      fullWidth: z.boolean().describe('親の幅いっぱいに広げるならtrue。ふだんは省く。').optional(),
+      shape: z.enum(['rounded', 'pill']).describe('The shape of the corners. Defaults to rounded. pill has semicircular ends.').optional(),
+      iconBefore: describe(icon, 'A decorative icon before the text. Preferably put an icon on only one side, before or after.').optional(),
+      iconAfter: describe(icon, 'A decorative icon after the text. Preferably put an icon on only one side, before or after.').optional(),
+      fullWidth: z.boolean().describe('true to fill the width of the parent. Usually left out.').optional(),
       loading: loading.optional(),
       disabled: disabled.optional(),
       '@checks': checks.optional(),
@@ -78,7 +79,7 @@ export const IconApi = component(
       size: glyphSize.optional(),
       label: describe(
         DynamicString,
-        '読み上げる名前。アイコンだけで意味を伝えるときに書く。隣の文字と同じ意味の飾りなら省く。',
+        'The name for screen readers. Write it when the icon alone carries the meaning. Leave it out for decoration that means the same as the text next to it.',
       ).optional(),
     })
     .strict(),
@@ -90,7 +91,7 @@ export const BrandIconApi = component(
     .object({
       brand,
       size: glyphSize.optional(),
-      label: describe(DynamicString, '読み上げる名前。省くとブランド名になるので、ふだんは省く。').optional(),
+      label: describe(DynamicString, 'The name for screen readers. Defaults to the brand name, so it is usually left out.').optional(),
     })
     .strict(),
 );
@@ -102,7 +103,7 @@ export const SpinnerApi = component(
       size: glyphSize.optional(),
       label: describe(
         DynamicString,
-        '読み上げる文字。画面には出ない。省くと「Loading」なので、日本語の画面では「読み込み中」のように書く。',
+        'The text for screen readers. Not shown on the screen. Defaults to "Loading", so in a Japanese UI write something like 「読み込み中」 (loading).',
       ).optional(),
     })
     .strict(),
@@ -112,24 +113,24 @@ export const TagApi = component(
   'Tag',
   z
     .object({
-      label: describe(DynamicString, '分類の名前。'),
+      label: describe(DynamicString, 'The name of the classification.'),
       color: z
         .enum([
           'neutral', 'blue', 'sky', 'cyan', 'teal', 'green', 'lime',
           'amber', 'orange', 'red', 'pink', 'purple', 'violet',
         ])
-        .describe('分類を見分けるための色。赤は失敗、のような意味は持たせない。省くとneutral。')
+        .describe('A color to tell classifications apart. Do not give it a meaning, such as red for failure. Defaults to neutral.')
         .optional(),
       size: labelSize.optional(),
       iconBefore: iconBefore.optional(),
-      href: describe(href, `分類のページなど、${HREF}`).optional(),
+      href: describe(href, `Where it goes, such as the page of the classification. ${HREF_RULE}`).optional(),
       removeAction: describe(
         Action,
-        '×を押したときにアプリへ知らせる操作。書くと×が出る。その場で外せる分類にだけ書く。',
+        'The action sent to the app when × is pressed. Writing it shows the ×. Write it only for a classification that can be removed on the spot.',
       ).optional(),
       removeLabel: describe(
         DynamicString,
-        '×の読み上げの名前。省くと英語になるので、日本語の画面では「『音楽』を外す」のように、何を外すかを入れて書く。',
+        'The name of the × for screen readers. It defaults to English, so in a Japanese UI write it with what is removed, like 「『音楽』を外す」 (remove "Music").',
       ).optional(),
     })
     .strict(),
@@ -139,12 +140,12 @@ export const BadgeApi = component(
   'Badge',
   z
     .object({
-      label: describe(DynamicString, '状態を表す文字。色だけでは伝わらないので、「公開中」のように必ず言葉で書く。'),
+      label: describe(DynamicString, 'The text of the status. Color alone does not convey it, so always write it in words, like 「公開中」 (published) in a Japanese UI.'),
       status: z
         .enum(['neutral', 'success', 'warning', 'error', 'info'])
-        .describe('状態の種類。色が変わる。labelの意味に合うものを選ぶ。省くとneutral。')
+        .describe('The kind of status. It changes the color. Choose the one that fits the meaning of label. Defaults to neutral.')
         .optional(),
-      emphasis: z.enum(['subtle', 'bold']).describe('面の濃さ。省くと薄いsubtle。boldは濃い面になる。').optional(),
+      emphasis: z.enum(['subtle', 'bold']).describe('The strength of the background. Defaults to subtle, which is light. bold gives a strong background.').optional(),
       size: labelSize.optional(),
       iconBefore: iconBefore.optional(),
     })
@@ -155,8 +156,8 @@ export const BadgeCountApi = component(
   'BadgeCount',
   z
     .object({
-      count: describe(DynamicNumber, '件数。実際の数をそのまま書く。99を超えると「99+」と表示する。'),
-      label: describe(DynamicString, '「未読のメッセージ」のように、何の件数か。読み上げだけに使い、画面には出ない。'),
+      count: describe(DynamicNumber, 'The count. Write the actual number as it is. Above 99 it is shown as "99+".'),
+      label: describe(DynamicString, 'What is counted, like 「未読のメッセージ」 (unread messages) in a Japanese UI. Only for screen readers; not shown on the screen.'),
     })
     .strict(),
 );
@@ -165,12 +166,12 @@ export const LinkApi = component(
   'Link',
   z
     .object({
-      label: describe(DynamicString, 'リンクの文字。「こちら」ではなく、移る先が分かる言葉で書く。'),
+      label: describe(DynamicString, 'The text of the link. Use words that tell where it goes, not "here" (「こちら」 in a Japanese UI).'),
       href,
       variant: z
         .enum(['default', 'subtle', 'standalone'])
         .describe(
-          '置く場所で選ぶ。defaultは下線つきで、本文に使う。subtleは下線なしで、フッターや日付のまわりに使う。standaloneは矢印つきで、段落の外に1つだけ置く「詳しく見る」に使う。省くとdefault。',
+          'Choose by where it is placed. default is underlined, for body text. subtle has no underline, for a footer or around a date. standalone has an arrow, for a single "See details" (「詳しく見る」 in a Japanese UI) outside a paragraph. Defaults to default.',
         )
         .optional(),
       external: external.optional(),
@@ -185,35 +186,35 @@ export const IconButtonApi = component(
     .object({
       label: describe(
         DynamicString,
-        '読み上げる名前。画面には出ない。操作なら「閉じる」、リンクなら「GitHub」のように、することや移る先を書く。pressedを使うときは「お気に入り」のように対象の名前を書き、オンとオフで変えない。',
+        'The name for screen readers. Not shown on the screen. Write what it does or where it goes: like 「閉じる」 (close) in a Japanese UI for an action, or "GitHub" for a link. With pressed, write the name of the thing, like 「お気に入り」 (favorite) in a Japanese UI, and keep it the same for on and off.',
       ),
-      icon: describe(icon, 'アイコンの名前。iconかbrandの、どちらか1つだけを書く。').optional(),
-      brand: describe(brand, 'ロゴにするサービスの名前。iconかbrandの、どちらか1つだけを書く。').optional(),
+      icon: describe(icon, 'The name of the icon. Write exactly one of icon and brand.').optional(),
+      brand: describe(brand, 'The name of the service whose logo is shown. Write exactly one of icon and brand.').optional(),
       action: describe(
         Action,
-        '押したときにアプリへ知らせる操作。操作ならaction、移動ならhrefの、どちらか1つだけを書く。',
+        'The action sent to the app when it is pressed. Write exactly one of action and href: action for an action, href to go somewhere.',
       ).optional(),
       href: describe(
         href,
-        `${HREF}actionかhrefの、どちらか1つだけを書く。pressed・loading・disabled・@checksとは一緒に書けない。`,
+        `${HREF} Write exactly one of action and href. It cannot be combined with pressed, loading, disabled or @checks.`,
       ).optional(),
       variant: buttonVariant
-        .describe('目立ち方。値の意味はButtonと同じ。省くと、面の無いtertiary。')
+        .describe('How much it stands out. The values mean the same as in Button. Defaults to tertiary, which has no background.')
         .optional(),
       size: describe(
         buttonSize,
-        '箱の大きさ。32、40、48px。省くとmd。並べるときは、Stackのgapをmdなら200以上、smなら400以上にして、押せる範囲を重ねない。',
+        'The size of the box: 32, 40 or 48px. Defaults to md. When placing several side by side, set gap of Stack to 200 or more for md and 400 or more for sm, so that the pressable areas do not overlap.',
       ).optional(),
-      shape: z.enum(['rounded', 'circle']).describe('箱の形。省くとrounded。').optional(),
+      shape: z.enum(['rounded', 'circle']).describe('The shape of the box. Defaults to rounded.').optional(),
       pressed: describe(
         DynamicBoolean,
-        'オンかどうか。お気に入りやミュートのように、オンとオフを切り替えるボタンにだけ書く。開くと×に替わるメニューのように、アイコンと名前が替わるボタンには書かない。押しても自動では変わらない。',
+        'Whether it is on. Write it only for a button that switches between on and off, such as favorite or mute. Do not write it for a button whose icon and name change, such as a menu that turns into × when open. Pressing it does not change the value by itself.',
       ).optional(),
       loading: loading.optional(),
       disabled: disabled.optional(),
       '@checks': checks.optional(),
-      external: describe(external, `${EXTERNAL}hrefと一緒にだけ書ける。`).optional(),
-      externalLabel: describe(externalLabel, `${EXTERNAL_LABEL}hrefと一緒にだけ書ける。`).optional(),
+      external: describe(external, `${EXTERNAL} Allowed only with href.`).optional(),
+      externalLabel: describe(externalLabel, `${EXTERNAL_LABEL} Allowed only with href.`).optional(),
     })
     .strict()
     // The same combinations that the props of IconButton allow. The published JSON cannot say this; the processor checks it.
@@ -233,16 +234,16 @@ export const TextApi = component(
   'Text',
   z
     .object({
-      text: describe(DynamicString, '表示する文字。'),
+      text: describe(DynamicString, 'The text to show.'),
       variant: z
         .enum(TEXT_VARIANTS)
         .describe(
-          '見た目だけを決める。displayは1つの画面に1つの大きな見出し、headingは見出し、bodyは本文、labelは短い文字、label-monoは数値・年・コード片。省くとbody-md。',
+          'Sets only the look. display is a large heading, one per screen; heading is for headings, body for body text, label for short text, and label-mono for numbers, years and pieces of code. Defaults to body-md.',
         )
         .optional(),
       headingLevel: z
         .enum(HEADING_LEVELS)
-        .describe('見出しの段。見出しには必ず書き、画面の構成の順に合わせる。見た目は変わらない。省くと段落になる。')
+        .describe('The level of the heading. Always write it for a heading, following the structure of the screen. It does not change the look. Without it the text is a paragraph.')
         .optional(),
     })
     .strict(),
@@ -252,14 +253,14 @@ export const StackApi = component(
   'Stack',
   z
     .object({
-      children: describe(ChildList, '並べる部品のidの配列。データから繰り返すときは、配列の場所と部品のidを書く。'),
+      children: describe(ChildList, 'An array of the ids of the components to lay out. To repeat over data, write the path of the array and the id of the component.'),
       direction: z
         .enum(STACK_DIRECTIONS)
-        .describe('並べる向き。省くと縦のcolumn。rowは横で、入りきらないと折り返す。')
+        .describe('The direction. Defaults to column, which is vertical. row is horizontal and wraps when it does not fit.')
         .optional(),
       gap: z
         .enum(STACK_GAPS)
-        .describe('間隔。100が4px。省くと400（16px）。関係の近いものほど狭くする。')
+        .describe('The gap. 100 is 4px. Defaults to 400 (16px). Use a smaller gap for things that are more closely related.')
         .optional(),
     })
     .strict(),

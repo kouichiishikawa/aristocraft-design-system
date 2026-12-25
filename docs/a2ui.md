@@ -96,21 +96,21 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### どの部品を使うか
 
-| 部品 | ひとことで言うと |
-|---|---|
-| `Button` | 送信や保存などの操作を始める、文字の入ったボタン。 |
-| `Icon` | 表示だけのアイコン。押せない。 |
-| `BrandIcon` | 表示だけの、サービスのロゴ。押せない。 |
-| `Spinner` | 読み込み中や処理中を示す、回る印。 |
-| `Tag` | 作品の分野や記事のカテゴリなど、分類を示す札。 |
-| `Badge` | 公開中や失敗などの状態を、文字で示す印。押せない。 |
-| `BadgeCount` | 未読数などの件数を示す、小さな数字。押せない。 |
-| `Link` | 別のページや外のサイトへ移る、文字のリンク。 |
-| `IconButton` | アイコンだけのボタン。hrefを書くとリンクになる。 |
-| `Text` | 見出しや本文などの文字。 |
-| `Stack` | 部品を縦か横に、決まった間隔で並べる入れ物。 |
+| 部品 | カタログの要約 | 日本語で言うと |
+|---|---|---|
+| `Button` | A button with a text label that starts an action, such as submit or save. | 送信や保存などの操作を始める、文字の入ったボタン。 |
+| `Icon` | A display-only icon. It cannot be pressed. | 表示だけのアイコン。押せない。 |
+| `BrandIcon` | A display-only logo of a service. It cannot be pressed. | 表示だけの、サービスのロゴ。押せない。 |
+| `Spinner` | A spinning mark that shows loading or processing. | 読み込み中や処理中を示す、回る印。 |
+| `Tag` | A tag that shows a classification, such as the field of a work or the category of an article. | 作品の分野や記事のカテゴリなど、分類を示す札。 |
+| `Badge` | A mark that shows a status, such as published or failed, in words. It cannot be pressed. | 公開中や失敗などの状態を、文字で示す印。押せない。 |
+| `BadgeCount` | A small number that shows a count, such as unread items. It cannot be pressed. | 未読数などの件数を示す、小さな数字。押せない。 |
+| `Link` | A text link that goes to another page or an external site. | 別のページや外のサイトへ移る、文字のリンク。 |
+| `IconButton` | A button with only an icon. With href it becomes a link. | アイコンだけのボタン。hrefを書くとリンクになる。 |
+| `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
+| `Stack` | A container that lays out components in a column or a row with a fixed gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
 
-この一覧と、部品ごとの「使う」「使わない」、プロパティごとの説明は、カタログのJSON（`aristocraftCatalog.toJson()`）にも入っている。部品を選ぶAIには、このJSONを渡す。
+この要約と、部品ごとの「いつ使う（When to use）」「いつ使わない（When not to use）」、プロパティごとの説明は、カタログのJSON（`aristocraftCatalog.toJson()`）に英語で入っている。部品を選ぶAIには、このJSONを渡す。「日本語で言うと」の列は人が読むためのもので、JSONには入らない。
 
 - 部品の説明: `components.<部品>.description`（書く場所は `packages/a2ui/src/usage.ts`）
 - プロパティの説明: `components.<部品>.properties.<プロパティ>.description`（書く場所は `packages/a2ui/src/schemas.ts`）
@@ -216,12 +216,12 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 `packages/ui` に共通部品を作ったら、カタログへの登録までを1つの作業にする。どの部品をどんな形で入れるかは [ADR 0005](adr/0005-a2ui-catalog.md) §3、プロパティの決まりは §2にある。
 
-1. `packages/a2ui/src/schemas.ts` に、名前とプロパティの定義を足す。名前と値は `packages/ui` のpropsに合わせ、見た目の値は `z.enum`、データで変わる値だけを `Dynamic*` にして、`.strict()` を付ける。プロパティの全部に、`describe` で説明を書く。zodの `.describe()` をそのまま使うと、A2UIの共通の型への参照が消える
-2. `packages/a2ui/src/usage.ts` に、1行の要約と「使う」「使わない」を書く。中身は `docs/components/` の文書に合わせる。説明が無いと、型検査か `catalog.test.ts` が失敗する
+1. `packages/a2ui/src/schemas.ts` に、名前とプロパティの定義を足す。名前と値は `packages/ui` のpropsに合わせ、見た目の値は `z.enum`、データで変わる値だけを `Dynamic*` にして、`.strict()` を付ける。プロパティの全部に、`describe` で説明を英語で書く。日本語は、画面に出す文字の例だけを「」で囲んで書く。zodの `.describe()` をそのまま使うと、A2UIの共通の型への参照が消える
+2. `packages/a2ui/src/usage.ts` に、1行の要約（`summary`）、いつ使う（`use`）、いつ使わない（`avoid`）を英語で書く。中身は `docs/components/` の文書に合わせる。説明が無いと、型検査か `catalog.test.ts` が失敗する
 3. `packages/a2ui/src/catalog.tsx` に、定義と `packages/ui` の部品をつなぐ実装を書き、`aristocraftCatalog` の配列に足す。操作できる部品では、実際のボタンや入力欄に `accessibilityRef` を渡す
 4. `packages/a2ui/src/catalog.test.ts` の部品名の一覧に足す
 5. `packages/a2ui/src/catalog.stories.tsx` の `AllComponents` に足し、動きがあればstoryも書く。`A2uiSurface` の中身は少し遅れて出るので、`play` の最初の確認は `findBy` で待つ
-6. この文書の§4の、要約とプロパティの2つの表に足す。画面の見本を足したときは、見本の表にも足す
+6. この文書の§4の、要約とプロパティの2つの表に足す。要約の表には、日本語の訳も書く。画面の見本を足したときは、見本の表にも足す
 7. ルートで `npm test` を実行する。storyの描画・`play`・a11yの検査もここで走る
 
 部品やプロパティを消すとき、意味を変えるときは、`CATALOG_ID` の番号を1つ上げる（今は `/v2/`。2026-12-25に、`Icon`・`BrandIcon`・`Spinner` の `size` の名前を付け直したため）。`packages/a2ui/src/examples/` のJSONも合わせる。説明の文だけを直すときは、番号を上げない。

@@ -58,7 +58,7 @@ describe('descriptions', () => {
   );
 
   it.each(components)('%s says what it is, when to use it and when not to', (_, { description }) => {
-    expect(description).toMatch(/^.+\n使う: .+\n使わない: .+$/);
+    expect(description).toMatch(/^.+\nWhen to use: .+\nWhen not to use: .+$/);
   });
 
   it.each(components)('every property of %s has a description of its own', (_, { properties }) => {
@@ -66,6 +66,12 @@ describe('descriptions', () => {
     expect(names).not.toEqual([]);
     const missing = names.filter((name) => !properties[name]!.description || inherited.has(properties[name]!.description));
     expect(missing).toEqual([]);
+  });
+
+  it('are in English, with Japanese only as sample UI text inside 「」', () => {
+    const { catalogId: _, ...texts } = json as Record<string, unknown>;
+    const outside = JSON.stringify(texts).replace(/「[^「」]*」/g, '');
+    expect(outside.match(/[^"]*[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー、。「」『』（）・][^"]*/gu) ?? []).toEqual([]);
   });
 
   it('keep the reference to the common type', () => {
@@ -83,7 +89,7 @@ describe('descriptions', () => {
   });
 
   it('say that the button of a form takes no @checks', () => {
-    const rule = 'フォームの送信のButtonとIconButtonには@checksを付けず、入力欄の側に付ける';
+    const rule = 'Do not put @checks on the Button or IconButton that submits a form; put them on the input fields.';
     expect(json.instructions).toContain(rule);
     for (const name of ['Button', 'IconButton']) {
       expect(json.components[name]!.properties['@checks']!.description).toContain(rule);
