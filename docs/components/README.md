@@ -69,7 +69,7 @@
 | hovered | ポインタが乗っている | `@media (hover: hover) { :hover }`。`[data-disabled]` と `[data-loading]` では当てない | background.*.hovered（1 段濃く）。タッチでは出さない |
 | pressed | 押している最中 | `:active` | background.*.pressed（2 段濃く）。scale 0.98 は未決 |
 | focused | キーボードの現在地 | `:focus-visible`（入力欄だけは `:focus`、proposals §3） | Focus Ring（2px 空けて 2px、角丸 +2px） |
-| disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed / focus を持たない |
+| disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けてFocus Ringを出す（下の「無効の使い分け」） |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
 | selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビと LanguageSwitcher は `[aria-current]` | background.selected + border.selected + text.selected |
 | highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.hovered |
@@ -93,6 +93,41 @@
 | SegmentedControl | ○ | ○ | ○ | ○ | — | ○ | — | — | — | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
 | Card | ○ | — | ○ | — | ○（skeleton） | — | — | — | — | — |
+
+#### 無効の使い分け（2026-12-25、DEV-1242）
+
+押せないようにする前に、次の3つから選ぶ。
+
+| 場面 | 使うもの | 例 |
+|---|---|---|
+| 押せない理由が、まわりを見れば分かる | 無効にする（`disabled`） | 最初のページにいるときの「前へ」 |
+| 押せない理由を伝えたい | フォーカスできる無効にして（`disabled` と `focusableWhenDisabled` の両方）、理由の文を添える | 受付期間の前の「申し込む」と「受付は4月1日から」 |
+| フォームの送信 | 無効にしない。押したあとに、足りない所を伝える | Contactの「送信」 |
+
+- 理由の文はボタンの近くにいつも見せ、`aria-describedby` でボタンとつなぐ。乗せたときだけ出る文にはしない
+- 送信を押して足りない所があったら、その欄にエラーを文字で出し、最初の欄へフォーカスを移す。送っている間は `loading` にして、二重の送信を防ぐ
+- リンクに無効は無い（[link.md](link.md)）
+
+入力欄は、値を読ませたいか、送りたいかで選ぶ。
+
+| | `readOnly`（Read Only） | `disabled` |
+|---|---|---|
+| 使う場面 | 変えられないが、読ませたい・送りたい | 今はこの欄に入力する必要が無い（例: ほかの項目を選ぶまで要らない欄） |
+| フォーカス | 受ける | 受けない |
+| フォームの送信 | 値を送る | 値を送らない |
+
+HTMLの `readonly` は文字を入れる欄のためのもので、チェックボックスやラジオボタンには効かない。CheckboxとRadioを作るときは、Base UIの `readOnly` を使う。
+
+根拠:
+
+- **仕様や解説で確かめたこと**
+  - [ARIA APG](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#kbd_disabled_controls): フォーカスできない無効の要素は、スクリーンリーダーの利用者に見つけられにくい。あることを推測できるものはHTMLの `disabled` でフォーカスから外し、見つけてほしいものは `aria-disabled` でフォーカスを残す。義務ではなく、勧められている慣習
+  - [WCAG 2.2の3.3.1](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html): 入力の誤りを自動で見つけたら、誤りのある項目を示し、内容を文字で伝える
+  - [WCAG 2.2の1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html): 無効の部品の文字は、コントラストの基準の対象外。読みにくくてもよいという意味ではないので、理由の文は無効の色にしない
+  - [ARIA 1.2の `aria-readonly`](https://www.w3.org/TR/wai-aria-1.2/#aria-readonly): 読めるが変えられない値。そこへの移動を妨げない
+- **このデザインシステムの判断**（WCAGの要求ではない）
+  - 送信を無効にしないこと。上の3.3.1の解説に、送信ボタンを無効にするなとは書いていない。無効のままだと、何が足りないかを伝えるきっかけが無くなるので、こう決めた
+  - 理由をいつも見せること、最初の誤りの欄へフォーカスを移すこと
 
 ### 2.3 size の段
 
