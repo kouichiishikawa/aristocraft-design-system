@@ -83,7 +83,7 @@ export const Statuses: Story = {
 
 export const StatusesDark: Story = { ...Statuses, globals: { theme: 'dark' } };
 
-/** sm 20px / md 24px, both with radius.200 (8px). */
+/** sm 20px / md 24px, both with radius.100 (4px). */
 export const Sizes: Story = {
   render: (args) => (
     <div style={row}>
@@ -97,7 +97,7 @@ export const Sizes: Story = {
       const style = getComputedStyle(badge);
       await expect(badge.getBoundingClientRect().height).toBe(height);
       await expect(style.paddingLeft).toBe(inset);
-      await expect(style.borderTopLeftRadius).toBe('8px');
+      await expect(style.borderTopLeftRadius).toBe('4px');
     }
   },
 };
