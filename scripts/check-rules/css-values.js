@@ -92,7 +92,7 @@ export function checkCssValues(root, exceptions) {
     });
     // CSS variables do not work in a query, so a width there needs an exception that names its breakpoint token.
     css.walkAtRules(/^(media|container)$/, (rule) => check(file, rule.source.start.line, `@${rule.name}`, 'width', rule.params));
-    css.walkAtRules('value', (rule) => check(file, rule.source.start.line, '@value', 'value', rule.params));
+    css.walkAtRules('value', (rule) => check(file, rule.source.start.line, '@value', 'value', definedValue(rule.params)));
   }
 
   for (const e of exceptions) {
@@ -103,6 +103,12 @@ export function checkCssValues(root, exceptions) {
     }
   }
   return errors;
+}
+
+/** What a CSS Modules `@value name: value` defines, without the name. `@value a, b from "path"` defines nothing. */
+function definedValue(params) {
+  if (/^[^"':]*\sfrom\s*(["']|[\w-]+\s*$)/i.test(params)) return '';
+  return params.replace(/^\s*[\w-]+\s*:?/, '');
 }
 
 /** The selector around a declaration ("@keyframes name" inside keyframes) and whether it only applies in forced colors. */

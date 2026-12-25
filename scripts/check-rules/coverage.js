@@ -81,7 +81,7 @@ function hasStory(root, { name, folder }) {
       parseCode(root, file).body.some(
         (node) =>
           node.type === 'ImportDeclaration' &&
-          node.source.value.startsWith('.') &&
+          /^\.|^@aristocraft\/ui$/.test(node.source.value) && // a relative path or the public entry point
           node.specifiers.some((s) => s.type === 'ImportSpecifier' && (s.imported.name ?? s.imported.value) === name),
       ),
     );

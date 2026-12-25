@@ -163,7 +163,12 @@ test('raw values are reported with their place, and an exception covers only its
   assertOne(cssValues('.a {\n  gap: 7px;\n}'), /Button\.module\.css:2: \.a { gap: 7px } has 7px/);
   assertOne(cssValues('@media (min-width: 700px) { .a { gap: 0; } }'), /@media .* has 700px/);
   assertOne(cssValues('@value accent: #f00;'), /has #f00/);
-  assert.deepEqual(cssValues("@value accent from './a.module.css';"), []);
+  assertOne(cssValues('@value brand #ff0000;'), /has #ff0000/);
+  assertOne(cssValues('@value red: 7px;'), /has 7px/);
+  // The name of a @value is not a value, even when it is also the name of a color.
+  for (const css of ["white from './a.module.css'", "red, blue as navy from './a.module.css'", 'white from palette', 'red: var(--ac-color-text-default)']) {
+    assert.deepEqual(cssValues(`@value ${css};`), [], css);
+  }
   const exception = { file: `${BUTTON}.module.css`, where: '.a', values: { gap: ['7px'] } };
   assert.deepEqual(cssValues('.a { gap: 7px; }', [exception]), []);
   assertOne(cssValues('.a { gap: 7px; } .b { gap: 7px; }', [exception]), /\.b/);
@@ -178,6 +183,12 @@ test('a component without a story, a doc or an A2UI registration is found', () =
   const index = `${VALID['packages/ui/src/index.ts']}\nexport { ButtonGroup, GROUP_SIZE } from './components/Button/ButtonGroup';`;
   assert.equal(coverage({ 'packages/ui/src/index.ts': index }).length, 3);
   assertOne(coverage({ 'packages/ui/src/components/New/New.tsx': '' }), /New\/ exports no component/);
+});
+
+test('a story may import its component from the public entry point', () => {
+  const story = (from) => ({ [`${BUTTON}.stories.tsx`]: `import { Button } from '${from}';\nexport default { component: Button };` });
+  assert.deepEqual(coverage(story('@aristocraft/ui')), []);
+  assertOne(coverage(story('other-library')), /Button has no story/);
 });
 
 test('a component exported through the index file of its folder is found', () => {
