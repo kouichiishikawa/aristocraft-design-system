@@ -114,11 +114,11 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `loading`、`disabled` | `true`、`false`（データ可） | `false` |
 | | `@checks` | 条件の配列。満たさない間は押せない | 無し |
 | `Icon` | **`icon`** | アイコン名 | |
-| | `size` | `xs`、`sm`、`md`、`lg`、`xl` | `md`（24px） |
+| | `size` | `xs`、`sm`、`md`、`lg`、`xl`、`xxl`（12、16、20、24、32、48px） | `lg` |
 | | `label` | 読み上げる名前（データ可） | 無し（飾りになる） |
 | `BrandIcon` | **`brand`** | `github`、`x`、`instagram`、`youtube`、`linkedin`、`spotify`、`soundcloud`、`applemusic`、`bandcamp`、`note` | |
-| | `size`、`label` | `Icon` と同じ | `md`、ブランド名 |
-| `Spinner` | `size`、`label` | `Icon` と同じ | `md`、`Loading` |
+| | `size`、`label` | `Icon` と同じ | `lg`、ブランド名 |
+| `Spinner` | `size`、`label` | `Icon` と同じ | `lg`、`Loading` |
 | `Tag` | **`label`** | 文字（データ可） | |
 | | `color` | `neutral`、`blue`、`sky`、`cyan`、`teal`、`green`、`lime`、`amber`、`orange`、`red`、`pink`、`purple`、`violet` | `neutral` |
 | | `size` | `sm`、`md` | `md` |
@@ -138,11 +138,21 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `variant` | `default`（下線つき）、`subtle`（フッターなど。下線なし）、`standalone`（「詳しく見る」。矢印が付く） | `default` |
 | | `external` | `true`、`false`。外のサイトを新しいタブで開く | `false` |
 | | `externalLabel` | `external` のときに後ろで読み上げる文字（データ可） | `(opens in a new tab)` |
+| `IconButton` | **`label`** | 読み上げる名前（データ可）。画面には出ない | |
+| | **`icon` か `brand`** | アイコン名か、`BrandIcon` のロゴ名。どちらか1つだけ | |
+| | **`action` か `href`** | `Button` の `action` と同じ形か、リンク先（データ可。下）。どちらか1つだけ | |
+| | `variant` | `Button` と同じ | `tertiary` |
+| | `size` | `sm`、`md`、`lg` | `md` |
+| | `shape` | `rounded`、`circle` | `rounded` |
+| | `pressed` | `true`、`false`（データ可）。オンとオフを切り替えるボタンだけに書く | 無し |
+| | `loading`、`disabled`、`@checks` | `Button` と同じ | `Button` と同じ |
+| | `external`、`externalLabel` | `Link` と同じ。`href` のときだけ | `Link` と同じ |
 
 - **Text Style**: `display-`（`sm` `md` `lg` `xl` `xxl`）、`heading-`（`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`）、`body-`（`sm` `md` `lg` `xl`）、`label-` と `label-mono-`（`xs` `sm` `md` `lg`）
 - **`gap` の段**: `0` `050` `100` `150` `200` `300` `400` `500` `600` `800` `1000` `1200` `1600` `2000` `2400` `3200` `4000` `4800` `6400`（`100` が4px）。数字ではなく文字列で書く
 - **アイコン名**: `packages/ui/icons.json` の `lucide` にある名前
-- **`href` に書けるもの**: `https://`・`http://`・`mailto:` と、サイト内の `/` `#` `?` で始まる場所。ほかの値はエラーにならず、リンクの無いTagや文字として描く
+- **`href` に書けるもの**: `https://`・`http://`・`mailto:` と、サイト内の `/` `#` `?` で始まる場所。ほかの値はエラーにならず、リンクの無いTagや文字、アイコンとして描く
+- **`IconButton` の組み合わせ**: `href` と一緒に `pressed`・`loading`・`disabled`・`@checks` は書けない。`pressed` は押しても自動では変わらない。`action` を受けた側が `updateDataModel` で値を変える
 - **id**: 文字・数字・`_` だけを使い、数字で始めない（`send_button` は可、`send-button` は不可）
 
 ### データから繰り返す
@@ -156,7 +166,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### まだできないこと
 
-- **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけで、押せない
+- **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけなので、押せるアイコンは `IconButton` を使う
 - **カード**: 作品カードの例は、Cardができたときに足す
 - **関数の呼び出し**（`formatString` など）: 登録していないのでエラーになる
 - **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）
@@ -172,4 +182,4 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 5. この文書の §4の表に足す
 6. ルートで `npm test` を実行する。storyの描画・`play`・a11yの検査もここで走る
 
-部品やプロパティを消すとき、意味を変えるときは、`CATALOG_ID` の `/v1/` を `/v2/` にする。
+部品やプロパティを消すとき、意味を変えるときは、`CATALOG_ID` の番号を1つ上げる（今は `/v2/`。2026-12-25に、`Icon`・`BrandIcon`・`Spinner` の `size` の名前を付け直したため）。`packages/a2ui/src/examples/` のJSONも合わせる。

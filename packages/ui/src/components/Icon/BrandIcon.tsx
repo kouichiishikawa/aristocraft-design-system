@@ -13,7 +13,7 @@ export interface BrandIconProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
 }
 
 /** Filled logo at a token size, `currentColor`, optically matched to Lucide (20/24 of the box). */
-export function BrandIcon({ brand, size = 'md', label, className, ...rest }: BrandIconProps) {
+export function BrandIcon({ brand, size = 'lg', label, className, ...rest }: BrandIconProps) {
   const icon = brands[brand];
   const name = label ?? icon.title;
   const classes = className ? `${styles.icon} ${className}` : styles.icon;

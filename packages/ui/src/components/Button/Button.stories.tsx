@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { useState } from 'react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from './Button';
 
 const row = { display: 'flex', gap: 'var(--ac-dimension-space-400)', alignItems: 'center' } as const;
@@ -265,11 +266,11 @@ export const LoadingStates: Story = {
       </div>
     </div>
   ),
-  /* Figma 39:426 Loading vs Default widths: +20 / +22 / +32 (Spinner 16 + gap 4, 16 + 6, 24 + 8). */
+  /* Figma 39:426 Loading vs Default widths: +20 / +22 / +28 (Spinner 16 + gap 4, 16 + 6, 20 + 8). */
   play: async ({ canvasElement }) => {
     const buttons = within(within(canvasElement).getByTestId('growth')).getAllByRole('button');
     const growth = [0, 2, 4].map((i) => buttons[i + 1]!.getBoundingClientRect().width - buttons[i]!.getBoundingClientRect().width);
-    await expect(growth).toEqual([20, 22, 32]);
+    await expect(growth).toEqual([20, 22, 28]);
   },
 };
 
@@ -306,3 +307,56 @@ export const DisabledWhileLoading: Story = {
     }
   },
 };
+
+/** On and off: `pressed` sets aria-pressed, and the label does not change. Without it there is no aria-pressed. */
+export const Pressed: Story = {
+  args: { children: 'Mute', iconBefore: Plus },
+  render: function Render(args) {
+    const [on, setOn] = useState(false);
+    return (
+      <div style={row}>
+        <Button {...args} pressed={on} onClick={() => setOn(!on)} />
+        <Button {...args}>Plain</Button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Plain' })).not.toHaveAttribute('aria-pressed');
+    const mute = canvas.getByRole('button', { name: 'Mute' });
+    await expect(mute).toHaveAttribute('aria-pressed', 'false');
+    await expect(getComputedStyle(mute).color).toBe(tokenColor(canvasElement, '--ac-color-text-default'));
+    const width = mute.getBoundingClientRect().width;
+    await userEvent.click(mute);
+    await expect(mute).toHaveAttribute('aria-pressed', 'true');
+    const selected = tokenColor(canvasElement, '--ac-color-text-selected');
+    await waitFor(() => expect(getComputedStyle(mute).color).toBe(selected)); // after the transition
+    await expect(mute.getBoundingClientRect().width).toBe(width);
+  },
+};
+
+/** The selected look is one for every variant. Loading keeps it, disabled does not. The a11y check covers its contrast. */
+export const PressedStates: Story = {
+  args: { pressed: true, iconBefore: Plus },
+  render: (args) => (
+    <div style={row}>
+      {variants.map((variant) => <Button key={variant} {...args} variant={variant}>{variant}</Button>)}
+      <Button {...args} loading>loading</Button>
+      <Button {...args} disabled>disabled</Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of [...variants, 'loading']) {
+      const button = canvas.getByRole('button', { name });
+      const style = getComputedStyle(button);
+      await expect(style.backgroundColor).toBe(tokenColor(canvasElement, '--ac-color-background-selected-hovered'));
+      await expect(style.color).toBe(tokenColor(canvasElement, '--ac-color-text-selected'));
+      await expect(style.borderTopColor).toBe('rgba(0, 0, 0, 0)');
+      await expect(getComputedStyle(button.querySelector(glyphSelector)!).color).toBe(style.color);
+    }
+    await expectDisabledLook(canvasElement, canvas.getByRole('button', { name: 'disabled' }));
+  },
+};
+
+export const PressedStatesDark: Story = { ...PressedStates, globals: { theme: 'dark' } };

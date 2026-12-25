@@ -10,22 +10,7 @@
 
 ## 2. IconButton
 
-アイコンだけのボタン（メニュー開閉、テーマ切替、閉じる、再生）。button.md で「icon-only は IconButton」と決まっている。
-
-| prop | 値 | 既定 | 備考 |
-|---|---|---|---|
-| `variant` | Button と同じ 5 種 | **tertiary** | 道具として置くことが多いので面なしを既定にする（決定、README §5 の 4） |
-| `size` | `sm` / `md` / `lg` | md | 正方形 32 / 40 / 48、アイコン 16 / 20 / 24 |
-| `shape` | `rounded` / `circle` | rounded | rounded の角丸は Button と同じ、circle は radius.full |
-| `icon` | Lucide | 必須 | |
-| `label` | string | 必須 | `aria-label`。Tooltip にも同じ文字を出す（Tooltip 部品ができてから） |
-| `loading` / `disabled` | boolean | false | Button と同じ。loading はアイコンを Spinner に置き換える |
-
-- 寸法: 幅 = 高さ = size.800 / 1000 / 1200、アイコン size.400 / 500 / 600。md のアイコンを 20 にするのは、40 の箱に 16 では軽すぎるため（Button の md は 16、ここが違う）
-- 色・状態: Button と同じ表（button.md の「色」）。トグルとして使うとき（メニューが開いている、ミュート中など）は `pressed` prop → `aria-pressed`、見た目は selected（background.selected + icon は text.selected の色）
-- ターゲット: sm 32 は 48 の規則を下回る。疑似要素で当たり判定を 48 に広げる（見た目は 32 のまま）
-- レスポンシブ: なし
-- Figma: `Icon Button` セット。`Variant`（5）× `Size`（3）× `Shape`（2）× `State = Default / Hovered / Pressed / Focused / Disabled / Loading / Selected`（7）= 210 は多すぎるので、Variant を Default / Primary / Tertiary の 3 種に絞り **3 × 3 × 7 = 63** にする。secondary / danger はコードだけで持つ（決定、README §5 の 4）。63 は Shape を Variant プロパティに含まない数で、Figma での circle の表し方は未決
+2026-12-25に決定し、実装した。正は [icon-button.md](icon-button.md)。この案から変えたのは3点。`md` のアイコンをButtonと同じ16に、`lg` を20にした。SNSのロゴ（`brand`）とリンク（`href`）を足した。オンの状態はFigmaの `State` に混ぜず、独立した `Selected` にした。
 
 ## 3. TextField（Textarea を含む）
 

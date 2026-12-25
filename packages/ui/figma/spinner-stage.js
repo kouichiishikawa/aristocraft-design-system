@@ -1,17 +1,17 @@
 // Prints the `use_figma` script that builds the "Spinner" component set on the "Spinner" page (one page per component).
 //   node figma/spinner-stage.js → use_figma
-// Design: docs/components/spinner.md (loading-ui "dots-ring", MIT). 5 sizes = the Icon steps (12 / 16 / 24 / 32 / 48),
+// Design: docs/components/spinner.md (loading-ui "dots-ring", MIT). 6 sizes = the Icon steps (12 / 16 / 20 / 24 / 32 / 48),
 // width / height bound to Dimension/Size, dots filled with Color/Icon/Default, opacity = one frame of the pulse bound to
 // Opacity variables (brightest dot at the top, fading clockwise). Idempotent: an existing set is kept, renamed "(old)".
 import { SIZE_WORDS } from '@aristocraft/tokens/figma-name';
 
 const SPEC = {
-  sizes: [['xs', 300, 12], ['sm', 400, 16], ['md', 600, 24], ['lg', 800, 32], ['xl', 1200, 48]].map(([k, tok, px]) => [SIZE_WORDS[k], `Dimension/Size/${tok}`, px]),
+  sizes: [['xs', 300, 12], ['sm', 400, 16], ['md', 500, 20], ['lg', 600, 24], ['xl', 800, 32], ['xxl', 1200, 48]].map(([k, tok, px]) => [k === 'xxl' ? 'Extra Extra Large' : SIZE_WORDS[k], `Dimension/Size/${tok}`, px]),
   dots: 8, dotScale: 0.2, radiusScale: 0.34,
   // dot i (0 = top, clockwise) frozen at t = 0 of the CSS animation: dot 7 is at its brightest, then it fades clockwise
   opacity: { 7: 100, 6: 80, 5: 64, 4: 40, 3: 32, 2: 32, 1: 24, 0: 24 },
   fill: 'Color/Icon/Default',
-  description: 'ローディング表示。loading-ui の dots-ring（MIT）: 8 点の輪を 1 秒で脈が一周する。Size は Icon と同じ Extra Small 12 / Small 16 / Medium 24 / Large 32 / Extra Large 48（Dimension/Size 300 / 400 / 600 / 800 / 1200）。点の色は Color/Icon/Default、不透明度は脈の 1 コマ（Opacity 100 → 24）。コード: <Spinner size="md" label="Loading" />。Button の loading 状態は Icon Before の位置にこれを置く。',
+  description: 'ローディング表示。loading-ui の dots-ring（MIT）: 8 点の輪を 1 秒で脈が一周する。Size は Icon と同じ Extra Small 12 / Small 16 / Medium 20 / Large 24 / Extra Large 32 / Extra Extra Large 48（Dimension/Size 300 / 400 / 500 / 600 / 800 / 1200）。点の色は Color/Icon/Default、不透明度は脈の 1 コマ（Opacity 100 → 24）。コード: <Spinner size="lg" label="Loading" />。Button の loading 状態は Icon Before の位置にこれを置く。',
 };
 
 const script = String.raw`

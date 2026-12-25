@@ -13,9 +13,10 @@
 }
 .spinner[data-size='xs'] { --spinner-size: var(--ac-dimension-size-300); }
 .spinner[data-size='sm'] { --spinner-size: var(--ac-dimension-size-400); }
-.spinner[data-size='md'] { --spinner-size: var(--ac-dimension-size-600); }
-.spinner[data-size='lg'] { --spinner-size: var(--ac-dimension-size-800); }
-.spinner[data-size='xl'] { --spinner-size: var(--ac-dimension-size-1200); }
+.spinner[data-size='md'] { --spinner-size: var(--ac-dimension-size-500); }
+.spinner[data-size='lg'] { --spinner-size: var(--ac-dimension-size-600); }
+.spinner[data-size='xl'] { --spinner-size: var(--ac-dimension-size-800); }
+.spinner[data-size='xxl'] { --spinner-size: var(--ac-dimension-size-1200); }
 
 /* Dot i sits at 45° × i on the ring (rotate about the centre, then push outwards); the pulse scales the inner circle. */
 .dot {

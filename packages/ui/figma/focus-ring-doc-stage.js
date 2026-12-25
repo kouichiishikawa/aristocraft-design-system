@@ -5,7 +5,7 @@
 // Re-run after editing SPEC; the previous frame is kept as "Focus Ring (old)".
 import { PAGE_LIB } from './lib/page.js';
 
-const btn = (variant, sz, shape) => `Variant=${variant}, Size=${sz}, Shape=${shape}, State=Focused`;
+const btn = (variant, sz, shape) => `Variant=${variant}, Size=${sz}, Shape=${shape}, Selected=False, State=Focused`;
 const SPEC = {
   page: 'Focus Ring', set: 'Focus Ring', width: 1232,
   header: {

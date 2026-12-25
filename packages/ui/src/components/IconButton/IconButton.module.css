@@ -1,0 +1,27 @@
+/* Only what differs from Button.module.css, which gives the height, the corners, the colors and the states.
+   Two attributes in each selector outrank Button's one, whatever the order of the two files. */
+.iconButton[data-size][data-shape] {
+  position: relative; /* for the target below */
+  flex-shrink: 0;
+  padding: 0;
+}
+.iconButton[data-size='sm'][data-shape] { width: var(--ac-dimension-size-800); }
+.iconButton[data-size='md'][data-shape] { width: var(--ac-dimension-size-1000); }
+.iconButton[data-size='lg'][data-shape] { width: var(--ac-dimension-size-1200); }
+
+/* A squircle cannot reach a circle, so this uses round corners, like Button's pill. */
+.iconButton[data-size][data-shape='circle'] {
+  border-radius: var(--ac-dimension-radius-full);
+  corner-shape: round;
+}
+
+/* The target is 48px in every size (docs/pf-08-motion-state.md). Centered, so the border does not matter. */
+.iconButton::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ac-dimension-size-1200);
+  height: var(--ac-dimension-size-1200);
+  transform: translate(-50%, -50%);
+}

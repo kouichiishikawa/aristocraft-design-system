@@ -12,12 +12,12 @@
 
 | 優先 | 部品 | 使う画面・根拠 | Base UI | 状況 |
 |---|---|---|---|---|
-| P1 | Button | 全画面の操作、Contact の送信 | Button | 済（Figma 180・コード・docs） |
+| P1 | Button | 全画面の操作、Contact の送信 | Button | 済（Figma 210・コード・docs） |
 | P1 | Icon / BrandIcon | 全画面、SNS リンク | — | 済（Figma・コード・docs/icons.md） |
 | P1 | Spinner | Button の loading、送信中 | — | 済 |
 | P1 | Focus Ring | 全部品の focus | — | 済（Figma の部品。コードは CSS の規則） |
 | P1 | Link | 本文・フッター・「詳しく見る」。Button を `<a>` で描くと role=button になる（ADR 0002） | — | 済（2026-12-25。[link.md](link.md)） |
-| P1 | IconButton | メニュー開閉、テーマ切替、閉じる、再生。button.md で別部品と決定済み | Button | 案（§2） |
+| P1 | IconButton | メニュー開閉、テーマ切替、閉じる、再生。button.md で別部品と決定済み | Button | 済（2026-12-25。[icon-button.md](icon-button.md)） |
 | P1 | TextField（Textarea を含む） | Contact、補助 AI の入力 | Field + Input | 案（§3） |
 | P1 | Select | Contact の「ご相談の種類」 | Select | 案（§4） |
 | P1 | Checkbox / Radio | Contact の同意・選択 | Checkbox / Radio(Group) | 案（§5） |
@@ -46,10 +46,10 @@
 | color | `color` → `data-color` | `Color` | `neutral` → Neutral と12色相 | Tag |
 | status | `status` → `data-status` | `Status` | `neutral` / `success` / `warning` / `error` / `info` | Badge |
 | emphasis | `emphasis` → `data-emphasis` | `Emphasis` | `subtle` / `bold` | Badge |
-| size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon は xs → Extra Small、xl → Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
+| size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon は xs → Extra Small、xl → Extra Large、xxl → Extra Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
 | shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
-| 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / SegmentedControl / IconButton（トグル） |
+| 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / SegmentedControl / Button と IconButton（トグル） |
 | 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、横並びのグループ |
 | 要素の有無 | `iconBefore` / `iconAfter`、`description`、`error` など | boolean（`Icon Before`、`Show Description`）+ instance swap | — | |
 | 文字 | `label`、`title` など | text（`Label`、`Title`） | — | |
@@ -58,7 +58,7 @@
 
 1. Figma のプロパティは **Variant → Size → Shape → Orientation → 値の状態 → State** の順に並べる。格子は button.md と同じく、縦 = 種類（Variant、その中で Size × Shape）、横 = State。
 2. **値の状態は State に混ぜない**（§5 決定 9）。チェック済み + ホバーのように操作の状態と同時に起きるため。State の値は操作の状態だけにする。
-3. 1 つのセットの variant 数はおおむね **200 以内**。超えるときは軸を boolean か instance swap に逃がすか（Checkbox の Invalid）、セットを分ける（TextField と Text Area）。Button の 180 が上限の目安。
+3. 1 つのセットの variant 数はおおむね **200 以内**。超えるときは軸を boolean か instance swap に逃がすか（Checkbox の Invalid）、セットを分ける（TextField と Text Area）。Button はオンの状態を足して210になったが、これより増やさない。
 4. 状態の値を持つ部品は、Figma の State に **Default を必ず含める**（Figma で何も選ばないときの既定がその variant になるため）。
 
 ### 2.2 状態の語彙と CSS
@@ -71,7 +71,7 @@
 | focused | キーボードの現在地 | `:focus-visible`（入力欄だけは `:focus`、proposals §3） | Focus Ring（2px 空けて 2px、角丸 +2px） |
 | disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed / focus を持たない |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
-| selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、ナビと LanguageSwitcher は `[aria-current]` | background.selected + border.selected + text.selected |
+| selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビと LanguageSwitcher は `[aria-current]` | background.selected + border.selected + text.selected |
 | highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.hovered |
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
@@ -84,7 +84,7 @@
 
 | 部品 | hovered | pressed | focused | disabled | loading | selected | checked | invalid | readOnly | open |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Button | ○ | ○ | ○ | ○ | ○ | — | — | — | — | — |
+| Button | ○ | ○ | ○ | ○ | ○ | ○（トグル時） | — | — | — | — |
 | IconButton | ○ | ○ | ○ | ○ | ○ | ○（トグル時） | — | — | — | — |
 | Link | ○ | ○（hoveredと同じ） | ○ | — | — | ○（visited。defaultだけ） | — | — | — | — |
 | TextField | ○ | — | ○ | ○ | — | — | — | ○ | ○ | — |
@@ -101,8 +101,8 @@
 | size | 高さ | 左右余白 | 角丸 | ラベル文字 | アイコン |
 |---|---|---|---|---|---|
 | sm | size.800 = 32 | space.300 = 12 | radius.200 = 8 | label.md | 16 |
-| md | size.1000 = 40 | space.400 = 16（入力欄は space.300） | radius.300 = 12 | label.md | 16（IconButton は 20） |
-| lg | size.1200 = 48 | space.500 = 20（入力欄は space.400） | radius.300 = 12 | label.lg | 24 |
+| md | size.1000 = 40 | space.400 = 16（入力欄は space.300） | radius.300 = 12 | label.md | 16 |
+| lg | size.1200 = 48 | space.500 = 20（入力欄は space.400） | radius.300 = 12 | label.lg | 20 |
 
 - 入力欄の **入力値は全 size で body.md（16px）**。16px 未満だと iOS Safari がフォーカス時に画面を拡大する
 - 箱の小さい部品（Checkbox / Radio 16・20、Tag 24・32、Badge 20・24）は別の段を持つ。名前は sm / md を使い、値は部品ごとの表に書く
@@ -132,25 +132,26 @@
 
 | 部品 | Figma のページ（ID） | セット / 部品のノード ID | variant 数 | Variant プロパティ（値ごとの件数） | その他のプロパティ（docs による） | コード | docs |
 |---|---|---|---|---|---|---|---|
-| Button | Button（36:2） | セット 39:426（現行の文書フレーム 198:722 > Components > Grid の中） | 180 | Variant: Default / Primary / Secondary / Tertiary / Danger（各 36）、Size: Small / Medium / Large（各 60）、Shape: Rounded / Pill（各 90）、State: Default / Hovered / Pressed / Focused / Disabled / Loading（各 30）。5 × 3 × 2 × 6 で欠けなし | Label（text）、Icon Before / Icon After（boolean + Icon の instance swap） | `Button` | button.md |
-| Icon | Icons（16:2） | セット 22:413 | 5 | Size: Extra Small / Small / Medium / Large / Extra Large（12 / 16 / 24 / 32 / 48） | Glyph（instance swap） | `Icon` | icons.md |
+| Button | Button（36:2） | セット 39:426（現行の文書フレーム 198:722 > Components > Grid の中） | 210 | Variant: Default（66）/ Primary / Secondary / Tertiary / Danger（各 36）、Size: Small / Medium / Large（各 70）、Shape: Rounded / Pill（各 105）、Selected: False（180）/ True（30、Default のみ）、State: Default / Hovered / Pressed / Focused / Disabled（各 36）/ Loading（30）（2026-12-25に数え直した） | Label（text）、Icon Before / Icon After（boolean + Icon の instance swap） | `Button` | button.md |
+| Icon Button | Icon Button（346:273） | セット 346:1078 | 138 | Variant: Default / Primary（各 36）/ Tertiary（66）、Size: Small / Medium / Large（各 46）、Shape: Rounded / Circle（各 69）、Selected: False（108）/ True（30、Tertiary のみ）、State: Default / Hovered / Pressed / Focused / Disabled（各 24）/ Loading（18） | なし（アイコンは中の Icon の Glyph で差し替える） | `IconButton` | icon-button.md |
+| Icon | Icons（16:2） | セット 22:413 | 6 | Size: Extra Small / Small / Medium / Large / Extra Large / Extra Extra Large（12 / 16 / 20 / 24 / 32 / 48） | Glyph（instance swap） | `Icon` | icons.md |
 | Icon/*（Lucide） | Icons（16:2） | 単体 71 | — | — | — | `Icon` の glyph | icons.md |
 | Brand/*（Simple Icons + LinkedIn） | Icons（16:2） | 単体 10 | — | — | — | `BrandIcon` | icons.md |
-| Spinner | Spinner（70:2） | セット 70:48 | 5 | Size: Extra Small / Small / Medium / Large / Extra Large（12 / 16 / 24 / 32 / 48） | — | `Spinner` | spinner.md |
+| Spinner | Spinner（70:2） | セット 70:48 | 6 | Size: Extra Small / Small / Medium / Large / Extra Large / Extra Extra Large（12 / 16 / 20 / 24 / 32 / 48） | — | `Spinner` | spinner.md |
 | Focus Ring | Focus Ring（75:2） | 部品 77:2（40 × 40、セットではない） | — | — | — | なし（CSS の outline の規則） | focus-ring.md |
 | Tag | Tag（335:81） | セット 335:888 | 78 | Color: 13（各 6）、Size: Small / Medium（各 39）、State: Default / Hovered / Focused（各 26） | Label（text）、Icon Before（boolean + Icon の instance swap）、Remove（boolean） | `Tag` | tag.md |
 | Badge | Badge（335:889） | セット 335:1010 | 20 | Status: 5（各 4）、Emphasis: Subtle / Bold（各 10）、Size: Small / Medium（各 10） | Label（text）、Icon Before（boolean + Icon の instance swap） | `Badge` | badge.md |
 | Badge Count | Badge（335:889） | 部品 335:1011（セットではない） | — | — | Label（text） | `BadgeCount` | badge.md |
 | Link | Link（344:81） | セット 344:183 | 13 | Variant: Default（5）/ Subtle（4）/ Standalone（4）、State: Default / Hovered / Pressed / Focused（各 3）/ Visited（1、Default のみ） | Label（text）、External（boolean） | `Link` | link.md |
 | _Doc（文書用、内部） | _Doc（119:264） | v3: `_Doc/Page Header` 157:35（Status 3）、Section Head 157:36、Caption 157:39、Caption Strong 157:41 | 3 | Status: Draft / Ready / Deprecated | — | なし | pf-10-figma.md（テンプレート v3） |
-| P1 の Figma 未作成 6 部品 | — | なし | — | — | — | なし | proposals.md |
+| P1 の Figma 未作成 5 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:
 
 - （解消済み、2026-11-12）Button ページに古い文書フレームが残っている: frame `Axes (old)` 124:472・`Button (old)` 124:247・`Button (old)` 157:609、instance `Header (old)` 128:392・136:692、section `Example (old)` 128:400・136:710、`Components (old)` 128:474・136:718、`Parts (old)` 128:497。2026-11-12 に本人の指示で 10 個とも削除した（DEV-397）。今の Button ページにあるのは `Button` 198:722・`Button Spec` 227:870・`Code` 228:871 だけ
 - （解消済み、2026-11-12）_Doc ページに v1・v2 の部品が残っている: v1 `_Doc/Header (old)` 120:29、`_Doc/Note` 120:47、`_Doc/Table Row` 120:58 ほか単体 6、v2 `_Doc/Header` 135:56・Banner 135:57・Chip 135:60。どれも (old) のフレームからしか使われていなかった。DEV-24 で `_Archive` ページへ移し、2026-11-12 に (old) を消してインスタンスが 0 になったのを数えてから 12 個とも削除した（DEV-397、参照切れ 0）。今の `_Doc` には v3 の 4 部品だけがある
 - pf-10-figma.md「Focus Ring ページ」は `Focus Ring (old)` が残っていると書くが、Focus Ring ページにあるのは 77:2 だけ（2026-10-06 に削除済み、todo.md 47 行目）
-- pf-10-figma.md「Icons ページ」は Icon セットの Size を Small / Medium / Large / Extra Large の 4 段と書くが、実物は Extra Small を含む 5 段
+- pf-10-figma.md「Icons ページ」は Icon セットの Size を Small / Medium / Large / Extra Large の 4 段と書くが、実物は Extra Small を含む 5 段（2026-12-25に20を足して6段）
 - Cover / Getting Started / Typography / Spacing & Layout / Elevation の 5 ページは空。Palette（61:2）は部品を持たない
 - Button セットが使う変数は 48 件（color 20、dimension 14、opacity 6、typography 3、border 2、font 1、Text Style `Font/Label/MD`・`LG`）
 
@@ -170,7 +171,7 @@ DEV-129 で「判断待ち」として出した 9 点は、2026-10-24 にユー�
 1. **一覧**: P1 は 12 部品（決定時は済 4 + 案 8）。言語切替の `LanguageSwitcher` は SegmentedControl の行に同居させ、12 部品のまま数える。Header / Dialog / MediaPlayer は P1 がそろってから P2 で設計する
 2. **sm 32 とターゲット 48**: sm は見た目 32 のまま、当たり判定を疑似要素で 48 に広げる。WCAG 2.2 AA（2.5.8）の最小 24 は sm でも満たしている
 3. **TextField / Select の fullWidth 既定**: true（フォームは親の幅で組む）。Button は false のまま
-4. **IconButton**: 既定 variant は tertiary。Figma の Variant は Default / Primary / Tertiary の 3 種で 63 件、secondary / danger はコードだけで持つ
+4. **IconButton**: 既定 variant は tertiary。Figma の Variant は Default / Primary / Tertiary の 3 種で、secondary / danger はコードだけで持つ（件数は、形とオンの状態を足して138件になった。2026-12-25）
 5. **Select**: Base UI（見た目と Field の検証をそろえる）。選択肢が 10 を超える入力が出たらネイティブを再検討する
 6. **Link の size**: 持たない（親の文字を継承）。standalone も親の文字に合わせる
 7. **言語切替**: SegmentedControl と同じ見た目で、中身は Link を並べる別部品 `LanguageSwitcher`（`<nav>` + `aria-current`）。ToggleGroup（SegmentedControl）はテーマ切替にだけ使う

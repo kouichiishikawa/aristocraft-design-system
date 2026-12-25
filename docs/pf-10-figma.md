@@ -67,7 +67,7 @@
 
 ## Icons ページ（2026-09-29 追加）
 
-`packages/ui/icons.json` から `packages/ui/figma/icons-stage.js` で生成。`Icon/*` 71（Lucide）、`Brand/*` 10（Simple Icons + LinkedIn）、`Icon` コンポーネントセット（Size Extra Small / Small / Medium / Large / Extra Large の 5 段 = 12 / 16 / 24 / 32 / 48 を `Dimension/Size/300 / 400 / 600 / 800 / 1200` に束縛、`Glyph` は instance swap）。当初は Small〜Extra Large の 4 段で、2026-09-30 に Extra Small を足して 5 段にした（同じ ID のまま更新）。方針は `docs/icons.md`。
+`packages/ui/icons.json` から `packages/ui/figma/icons-stage.js` で生成。`Icon/*` 71（Lucide）、`Brand/*` 10（Simple Icons + LinkedIn）、`Icon` コンポーネントセット（Size Extra Small / Small / Medium / Large / Extra Large の 5 段 = 12 / 16 / 24 / 32 / 48 を `Dimension/Size/300 / 400 / 600 / 800 / 1200` に束縛、`Glyph` は instance swap）。当初は Small〜Extra Large の 4 段で、2026-09-30 に Extra Small を足して 5 段にした（同じ ID のまま更新）。2026-12-25に20（`Dimension/Size/500`）をMediumとして足し、24・32・48の名前をLarge・Extra Large・Extra Extra Largeに替えて6段にした（ID は変えず、名前だけを替えた）。方針は `docs/icons.md`。
 
 2026-11-12（DEV-24）に Foundations ページのテンプレート（下）へ移した。今の文書フレームは `Icons`（225:7）で、節は Icon（`Icon` セット）と Glyphs（用途別 8 グループ）。見本は描き直さずに移したので、部品 87 個（`Icon` セット・`Icon/*`・`Brand/*`）の ID は変わらない。元の枠は `Library (old)`（24:197、ラベルだけが残る）として x −9000 に退避し、2026-11-12 に本人の指示で削除した（DEV-397）。今の Icons ページにある文書フレームは `Icons` だけ。`Library` の並びを作る生成器は無い（docs/icons.md）ので、アイコンを足したら `Icons` の該当グループの Grid に手で入れる。テンプレートを変えて包み直すときは、`foundation-doc-stage.js icons` が今の v3 の枠を元にする（グループは各節の `Groups` の下から名前で探す。Palette も、`palette-stage.js` で作り直していなければ同じ）。
 
@@ -87,9 +87,9 @@
 
 ## Spinner ページ（2026-10-05 追加）
 
-`node packages/ui/figma/spinner-stage.js` で生成。セット `Spinner`（Size 5 段を `Dimension/Size` に束縛、点 8 つは `Color/Icon/Default` と `Opacity/*` に束縛）。設計は `docs/components/spinner.md`。Button の Loading 6 variant は `node packages/ui/figma/button-stage.js --swap-spinner` で Icon Before の `Icon/Loader Circle` を `Spinner` インスタンスに差し替えた（セットは再生成せず、本人の手直しを保持）。
+`node packages/ui/figma/spinner-stage.js` で生成。セット `Spinner`（Size 6 段を `Dimension/Size` に束縛、点 8 つは `Color/Icon/Default` と `Opacity/*` に束縛）。設計は `docs/components/spinner.md`。Button の Loading 6 variant は `node packages/ui/figma/button-stage.js --swap-spinner` で Icon Before の `Icon/Loader Circle` を `Spinner` インスタンスに差し替えた（セットは再生成せず、本人の手直しを保持）。
 
-2026-11-12（DEV-24）に、テンプレート v3 の文書フレーム `Spinner`（222:873）を `node packages/ui/figma/spinner-doc-stage.js` で作った。Example は径 5 段と Button の Loading、Components は 5 variant に「xs · 12」から「xl · 48」のラベルを付けたもの。Parts は無い。セット本体は `Spinner > Components > Grid` の中に入るので、`spinner-stage.js` は入れ子の中まで探して `(old)` にする（`focus-ring-stage.js` も同じ）。部品を作り直したら、そのあとページも作り直す。
+2026-11-12（DEV-24）に、テンプレート v3 の文書フレーム `Spinner`（222:873）を `node packages/ui/figma/spinner-doc-stage.js` で作った。Example は径 6 段と Button の Loading、Components は 6 variant に「xs · 12」から「xxl · 48」のラベルを付けたもの。Parts は無い。セット本体は `Spinner > Components > Grid` の中に入るので、`spinner-stage.js` は入れ子の中まで探して `(old)` にする（`focus-ring-stage.js` も同じ）。部品を作り直したら、そのあとページも作り直す。
 
 ## Focus Ring ページ（2026-10-05 追加）
 
@@ -117,6 +117,14 @@
 - `External` を出すと `Standalone` の右の矢印が消えるのは、矢印の枠（`Arrow Slot`）が1つ分の幅で切り取り、右寄せにしているため。ブーリアンのプロパティは、層を出すことしかできない
 - Exampleの段落の見本だけは、インスタンスの文字を `Font/Body/MD` と下線に上書きしてある
 
+## Icon Buttonページ（2026-12-25追加）
+
+テンプレートv3のページ（346:273）。`Icon Button` セット（346:1078、138 variant）を `node packages/ui/figma/icon-button-stage.js` → `icon-button-doc-stage.js` で生成する。設計は `docs/components/icon-button.md`。変数とText Styleは足していない。
+
+- セットは、先頭のvariantが既定になる。既定を中（Medium）にするため、`Size` はMedium・Small・Largeの順に並べた
+- 同じ日に、`Button` セットへ `Selected`（False / True）を足した。今あるvariantは名前に `Selected=False` を足しただけなので、置いてあるインスタンスのリンクと上書きは外れていない。作り直すときは `button-stage.js` が210件を同じ名前と位置で作る
+- 今あるセットにvariantを手で足すときは、既存のvariantを複製して色を替え、`Label`・`Icon Before`・`Icon After` に結線し直す。複製すると結線は外れる。`Label` のプロパティを作り直すと、インスタンスの文字の上書きが消える
+
 ## コンポーネントページのテンプレート v3（2026-10-23 承認）
 
 1 ページ = 縦積みの文書フレーム 1 枚（幅 1360、padding `Space/1600`、節の間 `Space/2400`、Light モードを明示）。上から次の順に並べる。
@@ -127,7 +135,7 @@
 - Parts: 内部専用の部品があるときだけ置く。
 - （案、2026-11-09、未承認）Code（code layer の実装）と Spec（`docs/components/<部品>.md` の写し）を足す。中身は下の「Code layers と Specs（2026-11-09 案）」。承認されるまで v3 は上の 4 節のまま。
 
-部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,spinner,focus-ring,tag,badge,link}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
+部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,icon-button,spinner,focus-ring,tag,badge,link}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
 
 v2（3 列・Banner・Chip）は承認されなかった。2026-11-12（DEV-24）に、使われていない旧部品 12 個を `_Archive` ページ（Internal の末尾）へ名前を変えずに移した。対象は `_Doc/Header (old)`（v1）、`_Doc/Header`（v2）、Section、Axis、Note、Table Row、Banner、Chip、Label、Swatch、Specimen、Bar。インスタンス 72 個は Button ページの「(old)」フレームの中だけにあり、移したあとも参照は切れていない（読み戻しで 0 件）。
 
