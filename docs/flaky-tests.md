@@ -26,4 +26,5 @@ transitionと、終わりのあるanimationは、試験のあいだだけその�
 
 | 日付 | 試験 | 受け取った値 | 原因 | 直し方 |
 |---|---|---|---|---|
+| 2026-12-25 | Linkの `Variants`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51799323916)） | `link-default`（`rgb(28, 85, 224)`）のはずが、`link-hovered` ちょうど（`rgb(22, 62, 179)`） | 不明 | 未対応（`DEV-1297`） |
 | 2026-12-25 | Tagの `Colors Dark`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51613654588)、[2回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51705917744)）、IconButtonの `Pressed States Dark`（2回目） | Darkの色のはずが、Lightの色ちょうど | 部品を描いたあとに `data-theme` が付き、LightからDarkへのtransitionの始まりの値を読んだ | 試験のときは、描く前に `data-theme` を付ける（`DEV-1215`、[PR #35](https://github.com/kouichiishikawa/aristocraft-design-system/pull/35)） |
