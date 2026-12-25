@@ -7,7 +7,7 @@
   background: var(--tag-background);
   color: var(--tag-text);
   white-space: nowrap;
-  transition: background-color var(--ac-motion-duration-allegro) var(--ac-motion-easing-out-practical);
+  transition: background-color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
 }
 
 .tag[data-size='sm'] {

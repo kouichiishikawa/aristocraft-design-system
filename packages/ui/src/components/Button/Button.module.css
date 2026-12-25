@@ -18,10 +18,30 @@
   white-space: nowrap;
   cursor: pointer;
   --button-glyph-color: var(--ac-color-icon-default);
+  /* transition.feedback. Turning on and off uses it too: it is the same background-color as hovered and pressed. */
   transition:
-    background-color var(--ac-motion-duration-allegro) var(--ac-motion-easing-out-practical),
-    color var(--ac-motion-duration-allegro) var(--ac-motion-easing-out-practical);
+    background-color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical),
+    color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical),
+    scale var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+  /* The size while pressed. No token: the value is in the "pressed" row of docs/pf-08-motion-state.md. */
+  --button-press-scale: 0.98;
 }
+
+/* For the target below. :where() has no weight, so a class from outside can still set another position. */
+:where(.button) { position: relative; }
+
+/* The target keeps its size while the button shrinks. Without it, a press on the very edge ends outside the button and
+   the click is lost. It grows by as much as the button shrinks, at the same pace. */
+.button::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ac-border-width-default)); /* from inside the border to its outer edge */
+  border-radius: inherit;
+  corner-shape: inherit;
+  transition: scale var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+}
+.button:not([data-disabled]):active { scale: var(--button-press-scale); }
+.button:not([data-disabled]):active::after { scale: calc(1 / var(--button-press-scale)); }
 
 /* size: height from dimension.size, inset and icon gap from dimension.space, type from font.label (sm and md share label.md).
    Figma is the source for these values (2026-10-05): gap 4 / 6 / 8. */
@@ -166,5 +186,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button { transition-duration: var(--ac-motion-duration-instant); }
+  .button,
+  .button::after { transition-duration: var(--ac-motion-duration-instant); }
+  .button { --button-press-scale: 1; } /* a duration of 0 alone would still show the smaller size */
 }

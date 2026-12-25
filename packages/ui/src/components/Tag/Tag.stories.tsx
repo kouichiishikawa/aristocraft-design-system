@@ -111,6 +111,7 @@ export const AsLink: Story = {
     await expect(link).toHaveFocus();
     await expect(getComputedStyle(tag).outlineWidth).toBe('2px');
     await expect(getComputedStyle(tag).outlineStyle).toBe('solid');
+    await expect(getComputedStyle(tag).transitionDuration).toBe('0.1s'); // transition.feedback, like Button and Link
   },
 };
 

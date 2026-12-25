@@ -1,7 +1,6 @@
 /* Only what differs from Button.module.css, which gives the height, the corners, the colors and the states.
    Two attributes in each selector outrank Button's one, whatever the order of the two files. */
 .iconButton[data-size][data-shape] {
-  position: relative; /* for the target below */
   flex-shrink: 0;
   padding: 0;
 }
@@ -15,13 +14,12 @@
   corner-shape: round;
 }
 
-/* The target is 48px in every size (docs/pf-08-motion-state.md). Centered, so the border does not matter. */
-.iconButton::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
+/* The target is 48px in every size (docs/pf-08-motion-state.md), also while pressed: Button's ::after gives the rest.
+   Centered, so the border does not matter. `translate`, not `transform`: `scale` would shrink a transform's offset. */
+.iconButton[data-size][data-shape]::after {
+  inset: 50% auto auto 50%;
   width: var(--ac-dimension-size-1200);
   height: var(--ac-dimension-size-1200);
-  transform: translate(-50%, -50%);
+  border-radius: 0;
+  translate: -50% -50%;
 }

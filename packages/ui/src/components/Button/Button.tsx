@@ -21,9 +21,9 @@ export interface ButtonProps extends ComponentProps<typeof BaseButton> {
   size?: ButtonSize;
   /** `rounded` = radius.200 (sm) / radius.300 (md, lg), squircle. `pill` = radius.full. */
   shape?: ButtonShape;
-  /** Lucide icon before the label, e.g. `ArrowLeft`. 16px (sm, md) / 24px (lg). Prefer one side only. */
+  /** Lucide icon before the label, e.g. `ArrowLeft`. 16px (sm, md) / 20px (lg). Prefer one side only. */
   iconBefore?: LucideIcon;
-  /** Lucide icon after the label, e.g. `ArrowRight`. */
+  /** Lucide icon after the label, e.g. `ArrowRight`. Same sizes as `iconBefore`. */
   iconAfter?: LucideIcon;
   /** Shows a Spinner in the iconBefore slot, sets aria-busy and blocks clicks while staying focusable. */
   loading?: boolean;
