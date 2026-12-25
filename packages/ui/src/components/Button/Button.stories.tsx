@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from './Button';
+import { canPress, press, settled, withReducedMotion } from './press.testing';
 
 const row = { display: 'flex', gap: 'var(--ac-dimension-space-400)', alignItems: 'center' } as const;
 const variants = ['default', 'primary', 'secondary', 'tertiary', 'danger'] as const;
@@ -215,7 +216,7 @@ export const Shapes: Story = {
 
 export const Pill: Story = { args: { shape: 'pill', variant: 'primary' } };
 
-/** Icons are 16px for sm / md and 24px for lg; icon.inverse on primary / danger, icon.default elsewhere. */
+/** Icons are 16px for sm / md and 20px for lg; icon.inverse on primary / danger, icon.default elsewhere. */
 export const WithIcons: Story = {
   render: (args) => (
     <div style={{ display: 'grid', gap: 'var(--ac-dimension-space-400)' }}>
@@ -367,3 +368,72 @@ export const PressedStates: Story = {
 };
 
 export const PressedStatesDark: Story = { ...PressedStates, globals: { theme: 'dark' } };
+
+/** Hovered and pressed take 100ms (transition.feedback). While pressed the button shrinks to 0.98, except when it is
+    disabled or loading, or the visitor asked for reduced motion. Nothing around it moves, and a press on the very edge
+    still clicks. Hold a button down to see it. */
+export const PressMotion: Story = {
+  render: (args) => (
+    // The link stays here: Storybook opens links in the parent page, which would close the test.
+    <div style={{ display: 'grid', gap: 'var(--ac-dimension-space-400)', width: 480 }} onClick={(event) => event.preventDefault()}>
+      <div style={row}>
+        <Button {...args}>Before</Button>
+        <Button {...args} variant="primary" iconBefore={Plus}>Button</Button>
+        <Button {...args} variant="secondary" shape="pill" render={<a href="#press" />}>Link</Button>
+        <Button {...args}>After</Button>
+      </div>
+      <Button {...args} fullWidth size="lg">Wide</Button>
+      <div style={row}>
+        <Button {...args} disabled>Disabled</Button>
+        <Button {...args} disabled focusableWhenDisabled>Focusable</Button>
+        <Button {...args} loading>Loading</Button>
+      </div>
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const get = (name: string) => canvas.getByRole('button', { name });
+    const style = getComputedStyle(get('Button'));
+    await expect(style.transitionProperty).toBe('background-color, color, scale');
+    await expect(style.transitionDuration).toBe('0.1s, 0.1s, 0.1s');
+    if (!canPress) return;
+    await document.fonts.ready; // the widths below change with the font
+
+    const boxes = () => ['Before', 'After'].map((name) => get(name).getBoundingClientRect().toJSON());
+    const around = boxes();
+    let clicks = 0;
+    for (const name of ['Button', 'Link', 'Wide']) {
+      const button = get(name);
+      const { left, right, top, height, width } = button.getBoundingClientRect();
+      for (const x of [left + 0.5, right - 0.5]) {
+        const release = await press(x, top + height / 2);
+        await settled(button);
+        await expect(getComputedStyle(button).scale).toBe('0.98');
+        await expect(button.getBoundingClientRect().width).toBeCloseTo(width * 0.98, 1);
+        await expect(boxes()).toEqual(around);
+        await release();
+        await expect(args.onClick).toHaveBeenCalledTimes(++clicks);
+        await settled(button);
+        await expect(button.getBoundingClientRect().width).toBe(width);
+      }
+    }
+    for (const name of ['Disabled', 'Focusable', 'Loading']) {
+      const button = get(name);
+      const { left, top, height, width } = button.getBoundingClientRect();
+      const release = await press(left + width / 2, top + height / 2);
+      await settled(button);
+      await expect(button.getBoundingClientRect().width).toBe(width);
+      await release();
+    }
+    await expect(args.onClick).toHaveBeenCalledTimes(clicks);
+    await withReducedMotion(async () => {
+      const button = get('Button');
+      const { left, top, height, width } = button.getBoundingClientRect();
+      const release = await press(left + width / 2, top + height / 2);
+      await expect(button.matches(':active')).toBe(true);
+      await expect(button.getBoundingClientRect().width).toBe(width);
+      await expect(getComputedStyle(button).backgroundColor).toBe(tokenColor(canvasElement, '--ac-color-background-brand-bold-pressed'));
+      await release();
+    });
+  },
+};

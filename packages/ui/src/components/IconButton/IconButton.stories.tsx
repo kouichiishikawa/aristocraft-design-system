@@ -2,6 +2,7 @@ import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { Headphones, Menu, Play, Sun, X } from 'lucide-react';
 import { createRef, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { canPress, press, settled, withReducedMotion } from '../Button/press.testing';
 import { IconButton } from './IconButton';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--ac-dimension-space-400)', alignItems: 'center' } as const;
@@ -139,6 +140,50 @@ export const Target: Story = {
       await expect([hits(23, 0), hits(-23, 0), hits(0, 23), hits(0, -23)]).toEqual([true, true, true, true]);
       await expect([hits(25, 0), hits(-25, 0), hits(0, 25), hits(0, -25)]).toEqual([false, false, false, false]);
     }
+  },
+};
+
+/** Shrinks to 0.98 while pressed, like Button, also as a link. The 48px target does not shrink: a press 0.5px inside its
+    edge still clicks. */
+export const PressMotion: Story = {
+  render: (args) => (
+    // The link stays here: Storybook opens links in the parent page, which would close the test.
+    <div style={{ ...row, gap: 48, padding: 48 }} onClick={(event) => event.preventDefault()}>
+      {sizes.map(([size]) => <IconButton key={size} label={size} icon={X} size={size} variant="default" onClick={args.onClick as () => void} />)}
+      <IconButton label="link" icon={X} size="sm" shape="circle" href="#press" onClick={args.onClick as () => void} />
+      <IconButton label="disabled" icon={X} disabled onClick={args.onClick as () => void} />
+      <IconButton label="loading" icon={X} loading onClick={args.onClick as () => void} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const elements = [...canvasElement.querySelectorAll<HTMLElement>('button, a')];
+    for (const element of elements) await expect(getComputedStyle(element).transitionDuration).toBe('0.1s, 0.1s, 0.1s');
+    if (!canPress) return;
+    await document.fonts.ready; // the widths below change with the font
+
+    let clicks = 0;
+    for (const element of elements) {
+      const still = element.hasAttribute('data-disabled');
+      const { left, top, width, height } = element.getBoundingClientRect();
+      for (const dx of [-23.5, 23.5]) {
+        const release = await press(left + width / 2 + dx, top + height / 2);
+        await settled(element);
+        await expect(element.getBoundingClientRect().width).toBeCloseTo(still ? width : width * 0.98, 1);
+        await release();
+        if (!still) clicks += 1;
+        await expect(args.onClick).toHaveBeenCalledTimes(clicks);
+        await settled(element);
+      }
+    }
+    await withReducedMotion(async () => {
+      for (const element of elements.slice(0, 4)) {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        const release = await press(left + width / 2, top + height / 2);
+        await expect(element.matches(':active')).toBe(true);
+        await expect(element.getBoundingClientRect().width).toBe(width);
+        await release();
+      }
+    });
   },
 };
 

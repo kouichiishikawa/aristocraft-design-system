@@ -21,7 +21,7 @@
 規則:
 1. 動かすのは transform と opacity だけ。height は grid-template-rows の 0fr → 1fr で。
 2. 退場は入場より短い。同じ役割で 2 つの組を使わない。
-3. `prefers-reduced-motion: reduce` では duration を `motion.duration.instant` にし、opacity のクロスフェード（100ms）だけ残す。進捗表示は止めない。
+3. `prefers-reduced-motion: reduce` では duration を `motion.duration.instant` にし、opacity のクロスフェード（100ms）だけ残す。進捗表示は止めない。押したときの縮み（scale 0.98）は付けない。durationを0にするだけでは、縮んだ形が一瞬で出るため（2026-12-25、DEV-1243）。
 4. スクロール出現（reveal）は 1 回だけ。Intersection Observer で観測し、出現後は解除。初期状態は表示（opacity 0 で待たせない。artifact-design の「ページは静止状態で読める」と同じ）。
 5. 連続出現の間隔は部品側で 30〜50ms、合計 500ms を超えない（stagger トークンは持たない）。
 
@@ -30,9 +30,9 @@
 | 状態 | 見た目 | 動き | 規則 |
 |---|---|---|---|
 | hover | background.*.hovered（1 段濃く）。カードは plain / outlined が画像 scale 1.02 + タイトルの下線、lift（translateY −2px + shadow.lifted）は elevated だけ（2026-10-24 決定） | transition.feedback | `@media (hover: hover)` のみ。タッチでは適用しない |
-| pressed | background.*.pressed（2 段濃く）。ボタンは scale 0.98 | transition.feedback | 「沈まないボタン」にしない（本人の言葉） |
+| pressed | background.*.pressed（2 段濃く）。ボタンは scale 0.98 | transition.feedback | 「沈まないボタン」にしない（本人の言葉）。ButtonとIconButtonに実装した。押せる範囲は縮めない（2026-12-25、DEV-1243） |
 | focus-visible | outline: border.width.focused（2px）color.border.focused、outline-offset 2px（空白 2px → リング 2px、リングの角丸は要素 + 2px） | transition.feedback | マウス操作では出さない。決して消さない。box-shadow ではなく outline（角形状に追従）。Figma は `Focus Ring` 部品を絶対配置（docs/components/focus-ring.md、2026-10-05） |
-| selected | background.selected + border.selected（2px）+ text.selected | transition.state | ナビの現在地、タブ、選択行 |
+| selected | background.selected + border.selected（2px）+ text.selected | transition.state | ナビの現在地、タブ、選択行。ButtonとIconButtonのオン・オフだけはtransition.feedback。hover・pressedと同じ `background-color` を動かすので、押した手応えを優先して100msにそろえた（2026-12-25、DEV-1243） |
 | disabled | text.disabled / background.disabled / border.disabled。画像・アイコンは opacity.40 | なし | hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けて輪を出す（使い分けは [components/README.md](components/README.md) の「無効の使い分け」）。cursor: not-allowed。文字に opacity を重ねない |
 | loading | 面の不透明度は変えず Spinner を置く（2026-10-06。それまでは opacity.64）、skeleton は background.neutral.subtlest | なし | 高さを確保して CLS を出さない |
 | target | 最小 48 × 48（size.1200） | — | タッチ・クリック対象。文字リンクは padding か line-height で確保 |

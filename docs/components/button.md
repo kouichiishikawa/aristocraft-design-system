@@ -43,6 +43,13 @@ lgのアイコンとSpinnerは、2026-12-25に24から20へ変えた（本人決
 
 共通: focused = 要素から 2px 空けて 2px のリング、角丸は要素 + 2px（docs/components/focus-ring.md。CSS は outline + outline-offset、Figma は `Focus Ring` 部品を絶対配置。2026-10-05 に影 2 段から置き換え）。disabled = 背景 background.disabled + 文字 text.disabled、枠と下線なし、cursor not-allowed。hover は `@media (hover: hover)` のみ。
 
+## 動き（2026-12-25、DEV-1243）
+
+- hover・pressed・オンとオフの色は、100msで変わる（[pf-08-motion-state.md](../pf-08-motion-state.md) のtransition.feedback）
+- 押している間は、全体が0.98に縮む。リンクとして使うときも同じ。Figmaに表現は無く、コードだけにある
+- 縮まないとき: `disabled`、フォーカスできる無効、`loading`、動きを減らす設定（`prefers-reduced-motion: reduce`）
+- 周りの配置は動かない。押せる範囲も元の大きさのままなので、端を押してもクリックが効く
+
 ## オンの状態（`pressed`、2026-12-25）
 
 見た目はどの `variant` でも同じ。枠は無い。処理中は面を変えず、アイコンの位置をSpinnerにする。
@@ -81,7 +88,6 @@ lgのアイコンとSpinnerは、2026-12-25に24から20へ変えた（本人決
 
 ## 未決
 
-- pressed の scale 0.98（PF-08 の未決）。Figma には表現がないので実装時に決める
 - 既定の shape は rounded（2026-09-30 本人了承）
 
 ## Figma の構造
