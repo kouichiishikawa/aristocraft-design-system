@@ -8,7 +8,7 @@ Figma: `Button` ページの `Button` セット。部品ごとにページを分
 |---|---|---|---|
 | `variant` | `default` / `primary` / `secondary` / `tertiary` / `danger` | default | primary は画面に 1 つ。secondary は枠つき、tertiary は面なし（2026-10-06 に link から改名）。danger は破壊的操作 |
 | `size` | `sm` / `md` / `lg` | md | 高さ 32 / 40 / 48。TextField / Select と同じ段 |
-| `shape` | `rounded` / `pill` | rounded | rounded = sm 8px（radius.200）、md・lg 12px（radius.300）、squircle。pill = radius.full |
+| `shape` | `rounded` / `pill` | rounded | rounded = sm 8px（radius.200）、md・lg 12px（radius.300）。角の形はFigmaのCorner Smoothing 60%に合わせる（`corner-shape` に対応するブラウザでは、半径を1.6倍にして `superellipse(1.8)`）。pill = radius.full |
 | `iconBefore` / `iconAfter` | Lucide のアイコン（Figma は boolean「Icon Before / Icon After」+ glyph 差し替え） | なし | 片側のみ推奨 |
 | `loading` | boolean | false | 幅を保ち、iconBefore の位置に `Spinner`（docs/components/spinner.md、アイコンと同じ径）、`aria-busy`、クリック不可。面の不透明度は変えない（2026-10-06、opacity.64 を廃止） |
 | `disabled` | boolean | false | 全 variant 共通の見た目 |
@@ -105,7 +105,7 @@ Figma のセットと本書は一致している。`packages/ui/src/components/B
 | secondary | neutral.subtle（透明）+ 枠 border.default（内側ストローク、寸法に含まない） | 一致（DEV-109。全 variant が 1px の透明な border を持ち、左右の余白から枠の幅を引く（DEV-167 → DEV-226 で全 variant に広げた）。secondary は枠の色 border.default だけを持ち、disabled は枠を透明にして幅を保つ。forced-colors では全 variant の枠をブラウザが描く） |
 | tertiary | neutral.subtle、文字 text.default | 一致（DEV-109。透明な枠 1px（forced-colors 用、DEV-226）） |
 | danger | status.error.bold、文字 text.inverse | 一致（DEV-109。透明な枠 1px（forced-colors 用、DEV-226）） |
-| shape | rounded（sm 8 / md・lg 12）/ pill（radius.full） | 一致（DEV-111。pill は squircle では半円にならないので corner-shape: round） |
+| shape | rounded（sm 8 / md・lg 12）/ pill（radius.full） | 一致（DEV-111、角の形はDEV-1258。pill は superellipse では半円にならないので corner-shape: round） |
 | disabled | 地 background.disabled + 文字 text.disabled + アイコン icon.disabled（全 variant）、枠なし | 一致（DEV-110。opacity は使わない。hover / pressed は disabled・loading では効かない。loading だけのときは面を変えない） |
 | loading | Spinner を iconBefore の位置に、aria-busy、面は変えない | 一致（DEV-111。Base UI の disabled + focusableWhenDisabled でクリック不可・フォーカス可、hover / pressed も止める。Spinner は aria-hidden で、名前はラベルのまま） |
 | iconBefore / iconAfter | Lucide アイコン。primary / danger は icon.inverse | 一致（DEV-111。`LucideIcon` を渡し、径 16 / 16 / 20 と色は Button が決める） |

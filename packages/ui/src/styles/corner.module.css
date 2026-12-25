@@ -1,0 +1,15 @@
+/* The rounded corner of every box that is not a pill, a circle or a Badge. Use it from a component's CSS Module:
+     .field { composes: corner from '../../styles/corner.module.css'; --corner-radius: var(--ac-dimension-radius-300); }
+   --corner-radius is the radius in Figma. Always set it: without it, the value of a parent component is inherited.
+   A superellipse bends later than a circle, so at the same radius it looks sharper. Figma's outline (Corner Smoothing 60%)
+   starts to bend at 1.6 times the radius, so browsers with corner-shape get 1.6 times (docs/pf-08-primitive-tokens.md §7).
+   The others keep the plain radius. */
+.corner {
+  border-radius: var(--corner-radius);
+}
+@supports (corner-shape: superellipse(1.8)) {
+  .corner {
+    border-radius: calc(var(--corner-radius) * 1.6);
+    corner-shape: var(--ac-dimension-radius-shape-default);
+  }
+}

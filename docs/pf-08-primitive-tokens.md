@@ -98,8 +98,8 @@ tokens/
 | space | `dimension.space.{0, 050 … 6400}` | 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 160, 192, 256 | 19 段。出力は rem。1px（025）は持たない（下記） |
 | space.negative | `dimension.space.negative.{050 … 800}` | −2, −4, −6, −8, −12, −16, −24, −32 | 8 段（2026-09-29 追加）。用途は bleed / overlap / optical nudge に限定 |
 | size | `dimension.size.{300 … 12000}` | 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 240, 480 | 13 段。12〜24 アイコン、32〜48 コントロール（タッチ最小は 48 で代替、44 は持たない）、64〜480 メディア・カラム幅。2〜8px は space に任せる |
-| radius | `dimension.radius.{none, 050, 100, 200, 300, 400, 600, 800, 1200, full}` | 0, 2, 4, 8, 12, 16, 24, 32, 48, 9999 | 10 段。既定の角形状は continuous（下記 shape） |
-| radius.shape | `dimension.radius.shape.{default, continuous, round}` + `figmaSmoothing` | default = `squircle`、continuous = `superellipse(2.32)`、round、0.6 | 角の形状。DTCG に型がないため string。`figmaSmoothing`（0.6、Figma の Corner Smoothing）は Figma 専用で、CSS / TS / フラット JSON には出さない（2026-10-24、DEV-124。pf-08-token-naming.md §2） |
+| radius | `dimension.radius.{none, 050, 100, 200, 300, 400, 600, 800, 1200, full}` | 0, 2, 4, 8, 12, 16, 24, 32, 48, 9999 | 10 段。値はFigmaと同じ。角の形は下の「角形状」 |
+| radius.shape | `dimension.radius.shape.{default, continuous, round}` + `figmaSmoothing` | default = `superellipse(1.8)`、continuous = `superellipse(2.32)`、round、0.6 | 角の形状。DTCG に型がないため string。`figmaSmoothing`（0.6、Figma の Corner Smoothing）は Figma 専用で、CSS / TS / フラット JSON には出さない（2026-10-24、DEV-124。pf-08-token-naming.md §2） |
 | border | `dimension.border.{0, 025, 050, 075, 100}` | 0, 1, 2, 3, 4 | Polaris と同じ 025 / 050 / 100 |
 | breakpoint | `dimension.breakpoint.{xs, sm, md, lg, xl, xxl}` | 0 / 480 / 768 / 1024 / 1440 / 1768 | 6 段。当初は `sm–xxl` の 5 段（480 / 768 / 1024 / 1280 / 1536）。2026-09-29 の工程 9 で Atlassian と同じ 6 段に変更（pf-08-layout.md） |
 
@@ -125,8 +125,10 @@ tokens/
 #### 角形状（continuous corner）の扱い
 
 - Figma: Corner Smoothing 60%（iOS の continuous と同等）を既定にする。
-- Web: `corner-shape` は Chromium 139+ のみで、Safari / Firefox は円弧に自動フォールバックする。CSS の `squircle` は superellipse n=4 で、Figma / Apple の曲線（円弧 + ベジェ肩）とは族が異なる。本人判断で既定は `squircle`（CSS 名前付き値）。Apple 近似の `superellipse(2.32)` は `shape.continuous` として残す。
-- 実装は `corner-shape: var(--ac-dimension-radius-shape-default)` を全 radius 使用箇所に付与し、非対応環境は round のまま許容する（主要ブラウザで揃わないため、角形状はブランドの主要な識別要素にしない）。
+- Web: `corner-shape` に対応するのは Chromium 139+ と Safari 27.3+（2026-12-25に確認）。Firefox 155 など非対応のブラウザは円弧になる。既定は `superellipse(1.8)` で、半径を1.6倍にして使う（2026-12-25に本人決定、DEV-1258）。それまでの `squircle`（`superellipse(2)`）は、半径12pxの角が約6.5pxの丸さに見えた。Apple 近似の `superellipse(2.32)` は `shape.continuous` として残す。
+- 1.6倍の理由: FigmaのButton（Corner Smoothing 60%）の輪郭は、半径8の角が12.8px、12の角が19.2pxの所から曲がり始める。Figmaの輪郭とのずれは、角1つで小0.88px²、中と大2.00px²（`squircle` のときは9.73と21.78。Chromium 153で実測。WebKitでもほぼ同じ）。
+- 実装は `packages/ui/src/styles/corner.module.css` の `corner` を `composes` で使い、`--corner-radius` にFigmaと同じ半径を入れる。1.6倍と `corner-shape` は、対応するブラウザだけに `@supports` で当たる。部品に `superellipse` や1.6倍の計算を書かない（pillや円に戻すときの `corner-shape: round` だけは部品に書く）。非対応の環境は円弧で、半径もそのまま（全部のブラウザでは揃わないため、角形状はブランドの主要な識別要素にしない）。
+- **使える大きさ**: 1.6倍した半径が、箱の短い辺の半分を超えないこと（8pxなら高さ26px以上、12pxなら39px以上、16pxなら52px以上）。超えると、ブラウザが半径を縮めて形が変わる。ButtonとIconButtonは収まる（小12.8 < 16、中19.2 < 20、大19.2 < 24）。収まらない箱は、Badgeのように `border-radius` だけにする。
 ### typography（31、2026-09-28 本人指定）
 
 | グループ | 命名 | 値 | 備考 |

@@ -103,7 +103,9 @@ export const SizesAndShapes: Story = {
           const button = within(canvasElement).getByRole('button', { name: `${shape} ${size}${suffix}` });
           const { width, height } = button.getBoundingClientRect();
           await expect([width, height]).toEqual([side, side]);
-          const radius = shape === 'circle' ? '9999px' : size === 'sm' ? '8px' : '12px';
+          // The rounded corners are Button's: 1.6 times the token in browsers with corner-shape.
+          const rounded = (size === 'sm' ? 8 : 12) * (CSS.supports('corner-shape', 'superellipse(1.8)') ? 1.6 : 1);
+          const radius = shape === 'circle' ? '9999px' : `${Number(rounded.toFixed(1))}px`;
           await expect(getComputedStyle(button).borderTopLeftRadius).toBe(radius);
           // The glyph (or the Spinner) is 16 / 16 / 20 and stays in the center.
           const glyph = button.querySelector('svg, [role="status"]')!.getBoundingClientRect();
