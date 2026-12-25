@@ -49,6 +49,7 @@ import { Tag } from '@aristocraft/ui';
 
 hoverとfocusは、`href` があるときだけ付く。
 
+- 色は100msで変わる（[pf-08-motion-state.md](../pf-08-motion-state.md) のtransition.feedback）。押しても縮まない（Tagにも縮みを使うかは未決）
 - 押している間は、hoverと同じ面にする。`.pressed` の面では、文字のコントラストが最低3.4まで下がるため
 - focusのリングはTag全体を囲む（[focus-ring.md](focus-ring.md)）
 - ×のリングは、×のアイコンのすぐ外に描く（すき間0）。外径は `sm` が16、`md` が20で、文字との間は2px空く

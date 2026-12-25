@@ -67,7 +67,7 @@
 |---|---|---|---|
 | default | 何もしていない | — | |
 | hovered | ポインタが乗っている | `@media (hover: hover) { :hover }`。`[data-disabled]` と `[data-loading]` では当てない | background.*.hovered（1 段濃く）。タッチでは出さない |
-| pressed | 押している最中 | `:active` | background.*.pressed（2 段濃く）。scale 0.98 は未決 |
+| pressed | 押している最中 | `:active` | background.*.pressed（2 段濃く）。ButtonとIconButtonは0.98に縮む（2026-12-25、DEV-1243）。Tagとカードにも使うかは未決 |
 | focused | キーボードの現在地 | `:focus-visible`（入力欄だけは `:focus`、proposals §3） | Focus Ring（2px 空けて 2px、角丸 +2px） |
 | disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けてFocus Ringを出す（下の「無効の使い分け」） |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
