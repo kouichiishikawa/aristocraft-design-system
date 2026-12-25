@@ -68,9 +68,10 @@ def make_subset(source, characters):
     options = subset.Options()
     options.flavor = 'woff2'
     options.layout_features = ['*']  # the default drops tnum, zero, ss01–ss08, cv01–cv14 …
-    options.name_IDs = ['*']  # the default drops the licence records (13, 14)
+    options.name_IDs = ['*']  # every name record, with the copyright and the licence
     options.name_languages = ['*']
     options.notdef_outline = True
+    options.glyph_names = True  # without the names, macOS draws text of 18px and below slightly differently
     font = subset.load_font(source, options)
     subsetter = subset.Subsetter(options)
     subsetter.populate(unicodes=characters)
@@ -97,6 +98,8 @@ def verify(name, source, parts):
         for key, value in before.items():
             if key[0] in NAME_IDS_THAT_MUST_STAY and kept.get(key) != value:
                 sys.exit(f'{name}-{part}: name record {key[0]} (copyright or licence) was lost')
+        if font['post'].formatType != original['post'].formatType:
+            sys.exit(f'{name}-{part}: glyph names were lost')
         for table, field in [('head', 'unitsPerEm'), ('hhea', 'ascent'), ('hhea', 'descent'), ('hhea', 'lineGap'),
                              ('OS/2', 'sTypoAscender'), ('OS/2', 'sTypoDescender'), ('OS/2', 'usWinAscent'), ('OS/2', 'usWinDescent')]:
             if getattr(font[table], field) != getattr(original[table], field):
