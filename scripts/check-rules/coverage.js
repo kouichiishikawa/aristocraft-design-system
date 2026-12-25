@@ -23,7 +23,7 @@ export function checkCoverage(root, exceptions) {
   };
   const hints = {
     story: ({ name, folder }) => `no *.stories.tsx in ${folder}/ imports ${name}`,
-    doc: ({ name, folder }) => `neither ${kebab(name)}.md nor ${kebab(path.posix.basename(folder))}.md in ${DOCS}/ names it`,
+    doc: (component) => `${docsFor(component).join(' or ')} must be there and name it`,
     a2ui: ({ name }) => `A2ui${name} is not in the Catalog of ${CATALOG}`,
   };
 
@@ -84,8 +84,10 @@ function hasStory(root, { name, folder }) {
     );
 }
 
-const hasDoc = (root, { name, folder }) =>
-  [name, path.posix.basename(folder)].some((base) => names(root, `${DOCS}/${kebab(base)}.md`, name));
+/** A component may have its own doc or share the one of its folder (BadgeCount is in badge.md). */
+const docsFor = ({ name, folder }) => [...new Set([name, path.posix.basename(folder)])].map((base) => `${DOCS}/${kebab(base)}.md`);
+
+const hasDoc = (root, component) => docsFor(component).some((file) => names(root, file, component.name));
 
 const names = (root, file, name) => existsSync(path.join(root, file)) && new RegExp(`\\b${name}\\b`).test(read(root, file));
 
