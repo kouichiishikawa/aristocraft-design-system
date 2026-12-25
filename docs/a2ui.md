@@ -108,7 +108,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Link` | A text link that goes to another page or an external site. | 別のページや外のサイトへ移る、文字のリンク。 |
 | `IconButton` | A button with only an icon. With href it becomes a link. | アイコンだけのボタン。hrefを書くとリンクになる。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
-| `Stack` | A container that lays out components in a column or a row with a fixed gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
+| `Stack` | A container that lays out components in a column or a row with an even gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
 
 この要約と、部品ごとの「いつ使う（When to use）」「いつ使わない（When not to use）」、プロパティごとの説明は、カタログのJSON（`aristocraftCatalog.toJson()`）に英語で入っている。部品を選ぶAIには、このJSONを渡す。「日本語で言うと」の列は人が読むためのもので、JSONには入らない。
 

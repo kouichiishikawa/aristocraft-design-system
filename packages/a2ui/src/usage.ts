@@ -53,11 +53,11 @@ const USAGE = {
   Link: {
     summary: 'A text link that goes to another page or an external site.',
     use: 'When pressing it takes the user to another place.',
-    avoid: 'For an action, such as submit or open and close, use Button. When there is nowhere to go, use Text, not a link. Link has no disabled state.',
+    avoid: 'For an action, such as submitting, or opening and closing something, use Button. When the user cannot go there, use Text, not a link. Link has no disabled state.',
   },
   IconButton: {
     summary: 'A button with only an icon. With href it becomes a link.',
-    use: 'Things that the icon alone makes clear, such as opening and closing a menu, close, play, or a link to social media.',
+    use: 'Things that the icon alone makes clear, such as opening and closing a menu, closing, playing, or a link to social media.',
     avoid: 'Where text fits, use Button. For display only, use Icon or BrandIcon.',
   },
   Text: {
@@ -66,7 +66,7 @@ const USAGE = {
     avoid: 'For text that goes somewhere when pressed, use Link. For an action, use Button. For a status, use Badge.',
   },
   Stack: {
-    summary: 'A container that lays out components in a column or a row with a fixed gap.',
+    summary: 'A container that lays out components in a column or a row with an even gap.',
     use: 'Laying out two or more components. Repeating the same component for each item in the data.',
     avoid: 'It cannot add a background, a border or padding. It is not needed for a single component.',
   },

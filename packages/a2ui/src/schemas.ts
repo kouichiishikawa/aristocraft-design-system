@@ -29,15 +29,15 @@ const buttonSize = z
   .describe('The height: 32, 40 or 48px. Defaults to md. Use lg for main actions on a phone, and sm in dense places, such as a table or a toolbar.');
 const loading = describe(
   DynamicBoolean,
-  'Whether it is processing. Keep it true from submit until the result arrives, to prevent submitting twice. It cannot be pressed meanwhile.',
+  'Whether the button is processing. Keep it true from submit until the result arrives, to prevent submitting twice. The button cannot be pressed meanwhile.',
 );
 const disabled = describe(
   DynamicBoolean,
-  'Whether it cannot be pressed. Set it to true only when the reason is clear from the surroundings, like "Previous" (「前へ」 in a Japanese UI) on the first page. Do not disable the submit of a form.',
+  'Whether the button cannot be pressed. Set it to true only when the reason is clear from the surroundings, like "Previous" (「前へ」 in a Japanese UI) on the first page. Do not disable the submit of a form.',
 );
 const checks = describe(
   CommonSchemas.Checkable.shape['@checks'].unwrap(),
-  `A list of conditions. It cannot be pressed while any of them fails. message is not shown on the screen, so use this only when the reason it cannot be pressed is clear from the surroundings. ${SUBMIT_RULE}`,
+  `A list of conditions. The button cannot be pressed while any of them fails. message is not shown on the screen, so use this only when the reason the button cannot be pressed is clear from the surroundings. ${SUBMIT_RULE}`,
 );
 const HREF_RULE = 'Only https://, http://, mailto: and places in the site that start with /, # or ? become a link.';
 const HREF = `Where it goes. ${HREF_RULE}`;
@@ -52,8 +52,8 @@ export const ButtonApi = component(
   'Button',
   z
     .object({
-      label: describe(DynamicString, 'The text of the button. Say what happens when it is pressed, like 「相談する」 (ask for a consultation) in a Japanese UI.'),
-      action: describe(Action, 'The action sent to the app when it is pressed.'),
+      label: describe(DynamicString, 'The text of the button. Say what happens when the button is pressed, like 「相談する」 (ask for a consultation) in a Japanese UI.'),
+      action: describe(Action, 'The action sent to the app when the button is pressed.'),
       variant: buttonVariant
         .describe(
           'How much it stands out. primary is the most important action, only one per screen. secondary has a border; tertiary has no background. danger is for a destructive action, such as delete. Defaults to default.',
@@ -192,7 +192,7 @@ export const IconButtonApi = component(
       brand: describe(brand, 'The name of the service whose logo is shown. Write exactly one of icon and brand.').optional(),
       action: describe(
         Action,
-        'The action sent to the app when it is pressed. Write exactly one of action and href: action for an action, href to go somewhere.',
+        'The action sent to the app when the button is pressed. Write exactly one of action and href: action for an action, href to go somewhere.',
       ).optional(),
       href: describe(
         href,
@@ -203,12 +203,12 @@ export const IconButtonApi = component(
         .optional(),
       size: describe(
         buttonSize,
-        'The size of the box: 32, 40 or 48px. Defaults to md. When placing several side by side, set gap of Stack to 200 or more for md and 400 or more for sm, so that the pressable areas do not overlap.',
+        'The size of the box: 32, 40 or 48px. Defaults to md. When placing several in a row or a column, set gap of Stack to 200 or more for md and 400 or more for sm, so that the pressable areas do not overlap.',
       ).optional(),
       shape: z.enum(['rounded', 'circle']).describe('The shape of the box. Defaults to rounded.').optional(),
       pressed: describe(
         DynamicBoolean,
-        'Whether it is on. Write it only for a button that switches between on and off, such as favorite or mute. Do not write it for a button whose icon and name change, such as a menu that turns into × when open. Pressing it does not change the value by itself.',
+        'Whether the button is on. Write it only for a button that switches between on and off, such as favorite or mute. Do not write it for a button whose icon and name change, such as a menu that turns into × when open. Pressing it does not change the value by itself.',
       ).optional(),
       loading: loading.optional(),
       disabled: disabled.optional(),
@@ -243,7 +243,7 @@ export const TextApi = component(
         .optional(),
       headingLevel: z
         .enum(HEADING_LEVELS)
-        .describe('The level of the heading. Always write it for a heading, following the structure of the screen. It does not change the look. Without it the text is a paragraph.')
+        .describe('The level of the heading. Always write it for a heading, following the order of the structure of the screen. It does not change the look. Without it the text is a paragraph.')
         .optional(),
     })
     .strict(),
