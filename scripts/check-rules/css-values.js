@@ -92,6 +92,7 @@ export function checkCssValues(root, exceptions) {
     });
     // CSS variables do not work in a query, so a width there needs an exception that names its breakpoint token.
     css.walkAtRules(/^(media|container)$/, (rule) => check(file, rule.source.start.line, `@${rule.name}`, 'width', rule.params));
+    css.walkAtRules('value', (rule) => check(file, rule.source.start.line, '@value', 'value', rule.params));
   }
 
   for (const e of exceptions) {

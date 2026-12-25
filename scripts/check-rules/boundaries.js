@@ -126,11 +126,15 @@ function cssReferences(css, file) {
   const root = postcss.parse(css, { from: file });
   root.walkAtRules((rule) => {
     if (TAILWIND_AT_RULES.has(rule.name)) tailwind.add(rule.name);
-    if (rule.name === 'import') for (const [, , text] of rule.params.matchAll(/(["'])(.*?)\1/g)) specifiers.add(text);
+    // @value is how CSS Modules import a constant.
+    if (/^(import|value)$/i.test(rule.name)) {
+      for (const [, , text] of rule.params.matchAll(/(["'])(.*?)\1/g)) specifiers.add(text);
+      for (const [, text] of rule.params.matchAll(/url\(\s*([^"')\s]+)/gi)) specifiers.add(text);
+    }
   });
   root.walkDecls((decl) => {
     if (decl.prop === 'composes') for (const [, , text] of decl.value.matchAll(/(["'])(.*?)\1/g)) specifiers.add(text);
-    for (const [, text] of decl.value.matchAll(/url\(\s*["']?([^"')]+)/g)) assets.add(text);
+    for (const [, text] of decl.value.matchAll(/url\(\s*["']?([^"')]+)/gi)) assets.add(text);
   });
   return { specifiers, assets, tailwind };
 }

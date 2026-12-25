@@ -123,6 +123,13 @@ test('a URL, an asset and a Node module are not npm packages', () => {
   assertOne(boundaries(css('@import "new-css-library";')), /not in the list/);
 });
 
+test('every way a CSS Module can point at another file is followed', () => {
+  const y = '../../a2ui/src/y.module.css';
+  const cases = [`@import "${y}";`, `@import url("${y}");`, `@import url(${y}) layer(a);`, `@import URL( ${y} );`, `@value a, b from '${y}';`, `.x { background: URL(${y}); }`];
+  for (const css of cases) assertOne(boundaries({ 'packages/ui/src/x.module.css': css }), /ui depend on a2ui/);
+  assertOne(boundaries({ 'packages/ui/src/x.module.css': '@import url(tailwindcss);' }), /Tailwind/);
+});
+
 test('raw colors and dimensions are found', () => {
   const cases = [
     ['color', '#fff', ['#fff']],
@@ -153,6 +160,8 @@ test('values that are not design decisions pass', () => {
 test('raw values are reported with their place, and an exception covers only its own', () => {
   assertOne(cssValues('.a {\n  gap: 7px;\n}'), /Button\.module\.css:2: \.a { gap: 7px } has 7px/);
   assertOne(cssValues('@media (min-width: 700px) { .a { gap: 0; } }'), /@media .* has 700px/);
+  assertOne(cssValues('@value accent: #f00;'), /has #f00/);
+  assert.deepEqual(cssValues("@value accent from './a.module.css';"), []);
   const exception = { file: `${BUTTON}.module.css`, where: '.a', values: { gap: ['7px'] } };
   assert.deepEqual(cssValues('.a { gap: 7px; }', [exception]), []);
   assertOne(cssValues('.a { gap: 7px; } .b { gap: 7px; }', [exception]), /\.b/);
