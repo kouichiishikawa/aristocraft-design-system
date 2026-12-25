@@ -128,7 +128,7 @@ tokens/
 - Web: `corner-shape` に対応するのは Chromium 139+ と Safari 27.3+（2026-12-25に確認）。Firefox 155 など非対応のブラウザは円弧になる。既定は `superellipse(1.8)` で、半径を1.6倍にして使う（2026-12-25に本人決定、DEV-1258）。それまでの `squircle`（`superellipse(2)`）は、半径12pxの角が約6.5pxの丸さに見えた。Apple 近似の `superellipse(2.32)` は `shape.continuous` として残す。
 - 1.6倍の理由: FigmaのButton（Corner Smoothing 60%）の輪郭は、半径8の角が12.8px、12の角が19.2pxの所から曲がり始める。Figmaの輪郭とのずれは、角1つで小0.88px²、中と大2.00px²（`squircle` のときは9.73と21.78。Chromium 153で実測。WebKitでもほぼ同じ）。
 - 実装は `packages/ui/src/styles/corner.module.css` の `corner` を `composes` で使い、`--corner-radius` にFigmaと同じ半径を入れる。1.6倍と `corner-shape` は、対応するブラウザだけに `@supports` で当たる。部品に `superellipse` や1.6倍の計算を書かない（pillや円に戻すときの `corner-shape: round` だけは部品に書く）。非対応の環境は円弧で、半径もそのまま（全部のブラウザでは揃わないため、角形状はブランドの主要な識別要素にしない）。
-- **使える大きさ**: 1.6倍した半径が、箱の短い辺の半分を超えないこと（8pxなら高さ26px以上、12pxなら39px以上、16pxなら52px以上）。超えると、ブラウザが半径を縮めて形が変わる。ButtonとIconButtonは収まる（小12.8 < 16、中19.2 < 20、大19.2 < 24）。収まらない箱は、Badgeのように `border-radius` だけにする。
+- **使える大きさ**: 1.6倍した半径が、箱の短い辺の半分を超えないこと（8pxなら高さ26px以上、12pxなら39px以上、16pxなら52px以上）。超えると、ブラウザが半径を縮めて形が変わる。ButtonとIconButtonは収まる（小12.8 < 16、中19.2 < 20、大19.2 < 24）。収まらない箱は、`border-radius` だけにする。
 ### typography（31、2026-09-28 本人指定）
 
 | グループ | 命名 | 値 | 備考 |

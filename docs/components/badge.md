@@ -44,12 +44,12 @@ import { Badge } from '@aristocraft/ui';
 
 ### 角丸
 
-radius.200 = 8px（2026-12-24に本人が4pxと見比べて決定）。変えるときは次の2か所を直す。
+radius.100 = 4px（2026-12-25に本人が8pxから変更）。変えるときは次の2か所を直す。
 
 - コード: `Badge.module.css` の `border-radius`
 - Figma: `badge-stage.js` の `RADIUS`。直したら `node packages/ui/figma/badge-stage.js --radius` の出力を `use_figma` に渡す（セットは作り直さない）
 
-ほかの部品と違い、CSSの `corner-shape` は付けず、円弧のままにする。ほかの部品のように半径を1.6倍にすると12.8pxになり、高さ20〜24pxの半分を超えて形が変わる。1.6倍せずに形だけを変えると、角が小さく見える（`squircle` では8pxが4pxほどに見えた）。
+ほかの部品と違い、CSSの `corner-shape` は付けず、円弧のままにする。8pxのときに、1.6倍した半径（12.8px）が高さ20〜24pxの半分を超えるため、こう決めた。4pxなら1.6倍しても6.4pxで収まるが、形は変えていない。
 
 ## Badge Count
 

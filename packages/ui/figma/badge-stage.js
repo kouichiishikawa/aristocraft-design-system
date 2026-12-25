@@ -6,7 +6,7 @@
 import { SIZE_WORDS, figmaName } from '@aristocraft/tokens/figma-name';
 import { LABEL_SET_LIB } from './lib/label-set.js';
 
-const RADIUS = 'dimension.radius.200'; // the one place to change the Badge corner (8px; 4px = dimension.radius.100)
+const RADIUS = 'dimension.radius.100'; // the one place to change the Badge corner (4px)
 
 const status = (s, bold = 'color.text.inverse') => ({ subtle: [`color.background.status.${s}.subtle`, `color.text.status.${s}.bold`], bold: [`color.background.status.${s}.bold`, bold] });
 const STATUSES = {

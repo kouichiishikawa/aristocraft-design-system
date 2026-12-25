@@ -1,8 +1,8 @@
 /* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/badge.md */
 .badge {
-  /* The one place to change the corner (8px; 4px = radius-100). Figma: RADIUS in figma/badge-stage.js */
-  border-radius: var(--ac-dimension-radius-200);
-  /* No corner-shape: on a box this small a CSS squircle turns 8px into what looks like 4px, unlike the approved Figma. */
+  /* The one place to change the corner (4px). Figma: RADIUS in figma/badge-stage.js */
+  border-radius: var(--ac-dimension-radius-100);
+  /* A plain arc, without corner-shape: see 角丸 in docs/components/badge.md */
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
