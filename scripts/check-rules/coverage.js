@@ -1,6 +1,6 @@
 // Every component of packages/ui has a story, a doc and an A2UI registration.
 // The components are read from packages/ui/src/index.ts, so a new one is checked without touching this file.
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { filesIn, parseCode, read, resolveFrom, walk } from './lib.js';
 
@@ -53,7 +53,10 @@ function exportedComponents(root) {
       problems.push(`${INDEX}: "export *" from ${node.source.value} hides the names. Export them one by one.`);
     }
     if (node.type !== 'ExportNamedDeclaration' || node.exportKind === 'type' || !node.source) continue;
-    const folder = path.posix.dirname(resolveFrom(INDEX, node.source.value));
+    // './components/Button' may be the folder itself, through its index file.
+    const source = resolveFrom(INDEX, node.source.value);
+    const isFolder = statSync(path.join(root, source), { throwIfNoEntry: false })?.isDirectory();
+    const folder = isFolder ? source : path.posix.dirname(source);
     for (const { exported, exportKind } of node.specifiers) {
       const name = exported.name ?? exported.value;
       if (exportKind !== 'type' && /^[A-Z](?=.*[a-z])/.test(name)) components.push({ name, folder });

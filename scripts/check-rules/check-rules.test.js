@@ -108,6 +108,21 @@ test('Base UI is the only headless library in packages/ui', () => {
   assertOne(boundaries({ 'packages/ui/src/x.ts': "import 'storybook/test';" }), /not in the list/);
 });
 
+test('a URL, an asset and a Node module are not npm packages', () => {
+  const css = (value) => ({ 'packages/ui/src/x.module.css': value });
+  const valid = [
+    css('.x { mask-image: url("data:image/svg+xml,%3Csvg/%3E"); }'),
+    css('.x { background: url(https://example.com/a.png); }'),
+    css('.x { background: url(logo.png); }'),
+    css('.x { fill: url(#gradient); }'),
+    css('@import "https://example.com/a.css";'),
+    { 'packages/ui/src/x.test.ts': "import fs from 'node:fs';" },
+  ];
+  for (const files of valid) assert.deepEqual(boundaries(files), [], JSON.stringify(files));
+  assertOne(boundaries(css('.x { background: url("../../a2ui/src/a.png"); }')), /ui depend on a2ui/);
+  assertOne(boundaries(css('@import "new-css-library";')), /not in the list/);
+});
+
 test('raw colors and dimensions are found', () => {
   const cases = [
     ['color', '#fff', ['#fff']],
@@ -152,6 +167,15 @@ test('a component without a story, a doc or an A2UI registration is found', () =
   const index = `${VALID['packages/ui/src/index.ts']}\nexport { ButtonGroup, GROUP_SIZE } from './components/Button/ButtonGroup';`;
   assert.equal(coverage({ 'packages/ui/src/index.ts': index }).length, 3);
   assertOne(coverage({ 'packages/ui/src/components/New/New.tsx': '' }), /New\/ exports no component/);
+});
+
+test('a component exported through the index file of its folder is found', () => {
+  const files = {
+    'packages/ui/src/index.ts': "export { Button } from './components/Button';",
+    'packages/ui/src/components/Button/index.ts': "export { Button } from './Button';",
+  };
+  assert.deepEqual(coverage(files), []);
+  assertOne(coverage({ ...files, [`${BUTTON}.stories.tsx`]: null }), /Button has no story/);
 });
 
 test('a coverage exception needs an existing doc and a component that still lacks it', () => {

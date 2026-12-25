@@ -37,7 +37,8 @@ export function checkBoundaries(root, { crossPackage, uiPackages, uiTestPackages
       if (!css) errors.push(`${file}: "${specifier}" reads the JS of tokens. packages/ui/src may only use the CSS variables (--ac-*).`);
       return;
     }
-    if (/^[./#]/.test(specifier)) return;
+    // Paths, and anything with a scheme: https:, data:, node:.
+    if (/^[./#]|^[a-z][a-z0-9+.-]*:/i.test(specifier)) return;
     const name = packageOf(specifier);
     if (names.has(name)) return;
     if (uiPackages.includes(name)) return;
@@ -57,7 +58,8 @@ export function checkBoundaries(root, { crossPackage, uiPackages, uiTestPackages
         for (const text of new Set(stringsIn(program))) checkDirection(area, file, text);
         if (inUiSrc) for (const specifier of importsIn(program)) checkUiImport(file, specifier);
       } else if (file.endsWith('.css')) {
-        const { specifiers, tailwind } = cssReferences(read(root, file), file);
+        const { specifiers, assets, tailwind } = cssReferences(read(root, file), file);
+        for (const asset of assets) checkDirection(area, file, asset);
         for (const specifier of specifiers) {
           checkDirection(area, file, specifier);
           if (inUiSrc) checkUiImport(file, specifier);
@@ -119,6 +121,7 @@ const isRequire = (callee) => callee.name === 'require' || (callee.object?.name 
 
 function cssReferences(css, file) {
   const specifiers = new Set();
+  const assets = new Set(); // url(…) is a file or an address, never an npm package to check against uiPackages
   const tailwind = new Set();
   const root = postcss.parse(css, { from: file });
   root.walkAtRules((rule) => {
@@ -127,7 +130,7 @@ function cssReferences(css, file) {
   });
   root.walkDecls((decl) => {
     if (decl.prop === 'composes') for (const [, , text] of decl.value.matchAll(/(["'])(.*?)\1/g)) specifiers.add(text);
-    for (const [, text] of decl.value.matchAll(/url\(\s*["']?([^"')]+)/g)) specifiers.add(text);
+    for (const [, text] of decl.value.matchAll(/url\(\s*["']?([^"')]+)/g)) assets.add(text);
   });
-  return { specifiers, tailwind };
+  return { specifiers, assets, tailwind };
 }
