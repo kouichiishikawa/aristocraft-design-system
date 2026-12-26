@@ -119,7 +119,7 @@ import { Search } from 'lucide-react';
 
 ## Figmaの生成
 
-`node packages/ui/figma/<名前>.js` の出力を、この順に `use_figma` へ渡す。流し直すと、今ある部品をその場で直す（IDと、使っている側で上書きした文字は変わらない）。
+`node packages/ui/figma/<名前>.js` の出力を、この順に `use_figma` へ渡す。流し直すと、今ある部品をその場で直す（IDと、使っている側で上書きした文字は変わらない）。部品のスクリプトは、`--check` を付けると差だけを返す。ページは、前のフレームを「(old)」に改名して作り直す。
 
 1. `field-parts-stage.js`（Field LabelとSupport Text）
 2. `text-field-stage.js`（セット）

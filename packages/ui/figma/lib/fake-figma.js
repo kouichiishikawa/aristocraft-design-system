@@ -5,6 +5,8 @@
 //   - Text Style bug: a write on a linked text is copied to all texts of the property; a text linked in a later run (after
 //     `commit()`) takes the property's style
 //   - instances mirror their main component by layer id, so a removed layer loses its overrides
+//   - a description is returned with < and > escaped
+//   - a slot belongs to a property of the component; combineAsVariants makes one property of those with the same name
 // It is not proof of how Figma itself behaves.
 import variablesJson from '@aristocraft/tokens/figma' with { type: 'json' };
 
@@ -59,13 +61,17 @@ export function createFakeFigma() {
   }
 
   class Component extends Node {
-    constructor(type, name) { super(type, name); this.defs = {}; }
+    constructor(type, name) { super(type, name); this.defs = {}; this.about = ''; }
+    get description() { return this.about.replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    set description(x) { this.about = x; }
     get componentPropertyDefinitions() {
       if (this.parent?.type === 'COMPONENT_SET') throw new Error('Can only get component property definitions of a component set or non-variant component');
       return structuredClone(this.defs);
     }
     addComponentProperty(name, type, defaultValue) { const key = `${name}#${id()}`; this.defs[key] = { type, defaultValue }; return key; }
-    editComponentProperty(key, { defaultValue }) { if (!this.defs[key]) throw new Error(`no property ${key}`); this.defs[key].defaultValue = defaultValue; return key; }
+    editComponentProperty(key, change) { if (!this.defs[key]) throw new Error(`no property ${key}`); Object.assign(this.defs[key], change); return key; }
+    createSlot() { const n = new Node('SLOT'); this.appendChild(n); n.componentPropertyReferences = { slotContentId: this.addComponentProperty('Slot', 'SLOT') }; return n; }
+    get key() { return `key:${this.id}`; }
     deleteComponentProperty(key) {
       for (const n of this.findAll((m) => Object.values(m.refs ?? {}).includes(key))) {
         n.text = n.characters; n.shown = n.visible;
@@ -136,7 +142,15 @@ export function createFakeFigma() {
     createFrame: () => { const n = new Node('FRAME'); figma.currentPage.appendChild(n); return n; },
     createText: () => { const n = new Node('TEXT'); n.text = ''; figma.currentPage.appendChild(n); return n; },
     createComponent: () => { const n = new Component('COMPONENT'); figma.currentPage.appendChild(n); return n; },
-    combineAsVariants: (list, parent) => { const s = new Component('COMPONENT_SET'); parent.appendChild(s); for (const c of list) s.appendChild(c); return s; },
+    createAutoLayout: (dir, props) => Object.assign(figma.createFrame(), { layoutMode: dir }, props),
+    combineAsVariants: (list, parent) => {
+      const s = new Component('COMPONENT_SET'), keys = {}; parent.appendChild(s);
+      for (const c of list) {
+        s.appendChild(c);
+        for (const n of c.findAll((x) => x.refs?.slotContentId)) n.componentPropertyReferences = { ...n.refs, slotContentId: (keys[n.name] ??= s.addComponentProperty(n.name, 'SLOT')) };
+      }
+      return s;
+    },
   };
   const page = async (name) => { const p = figma.createPage(); p.name = name; await figma.setCurrentPageAsync(p); return p; };
 
@@ -162,6 +176,13 @@ export function createFakeFigma() {
       await page('Focus Ring');
       figma.createComponent().name = 'Focus Ring';
       await page('——— Internal ———');
+    },
+    /** A set of another script, on a page of its own: variants without layers, with text and boolean properties. */
+    async seedSet(name, variantNames, properties = {}) {
+      await page(name);
+      const set = figma.combineAsVariants(variantNames.map((v) => { const c = figma.createComponent(); c.name = v; return c; }), figma.currentPage); set.name = name;
+      for (const [k, [type, value]] of Object.entries(properties)) set.addComponentProperty(k, type, value);
+      return set;
     },
     propKey: (owner, name) => Object.keys(owner.componentPropertyDefinitions).find((k) => plain(k) === name),
   };
