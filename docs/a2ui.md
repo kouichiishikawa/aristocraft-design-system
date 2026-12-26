@@ -206,7 +206,6 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `pressed` | `true`、`false`（データ可）。オンとオフを切り替えるボタンだけに書く | 無し |
 | | `loading`、`disabled`、`@checks` | `Button` と同じ | `Button` と同じ |
 | | `external`、`externalLabel` | `Link` と同じ。`href` のときだけ | `Link` と同じ |
-
 | `TextField` と `TextArea` | **`label`** | 欄の名前（データ可） | |
 | | **`value`** | `{ "@path": "…" }`（上の「入力欄の値とエラー」） | |
 | | `hideLabel`、`required`、`showCount` | `true`、`false` | `false` |
