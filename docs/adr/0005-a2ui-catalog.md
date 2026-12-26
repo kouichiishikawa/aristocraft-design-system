@@ -1,7 +1,7 @@
 # ADR 0005: A2UIのカタログ
 
 - 日付: 2026-12-24（DEV-610）
-- 状態: 採用（実装は `DEV-611`、Storybookの例とCIは `DEV-612`）
+- 状態: 採用（実装は `DEV-611`、Storybookの例とCIは `DEV-612`）。2026-12-26に、入力欄の登録で分かったことを追記（`DEV-1214`）
 
 ## 文脈
 
@@ -95,18 +95,18 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 
 - JSONに `{"@path": "/title"}` と書くと、データモデルの値に置き換わって `props` に届く。`updateDataModel` で値を変えると、画面も変わった（実測）
 - `/` で始まれば全体から、始まらなければ繰り返しの項目の中から探す。`children: {"path": "/works", "componentId": "work"}` で配列を繰り返せた（実測）
-- 入力部品は双方向。`DynamicString` の `value` があると、`props.setValue()` が自動で付く。書き込みは手元のデータだけで、送信はアクションのときに起きる（文書。入力部品がまだ無いので試していない）
+- 入力部品は双方向。`DynamicString` の `value` があると、`props.setValue()` が自動で付く。書き込みは手元のデータだけで、送信はアクションのときに起きる（2026-12-26に、TextFieldで実測）。行き先の無い文字が黙って消えないように、`value` は `@path` だけを通す
 
 ### アクション
 
 - `Action` のプロパティは、呼ぶだけの関数になって届く。`onClick={props.action}` と直接渡すと、クリックのイベントが引数に入って型エラーになるので、`() => void props.action?.()` と書く（実測）
 - クリックすると `MessageProcessor` の第2引数に `{name, surfaceId, sourceComponentId, timestamp, context, userMessage}` が1回届いた。`context` の `@path` は、クリックした時点の値に置き換わっていた（実測）
 - `@checks` の条件を満たさない間は `props.isValid` が `false` になる。`disabled` に渡すと、条件を満たした時点で押せるようになった（実測）
-- `functionCall`（受け取る側で関数を動かす書き方）は、v1のカタログでは関数を登録しないので使えない。`formatString` などを呼ぶと `VALIDATION_FAILED` になる（実測）。入力部品を足すときに、`required` や `email` などの検証用の関数だけを足す。`openUrl` は足さず、移動は `Link` で行う
+- `functionCall`（受け取る側で関数を動かす書き方）は、登録した関数だけが使える。登録していない `formatString` などを呼ぶと `VALIDATION_FAILED` になる（実測）。登録したのは、入力欄の値を調べる5つ（`required`・`email`・`length`・`numeric`・`regex`、2026-12-26）だけ。`openUrl` は足さず、移動は `Link` で行う
 
 ### アクセシビリティ
 
-- `@accessibility.label` は、`accessibilityRef` を渡した要素の `aria-label` になる（実測）。操作できる部品では、実際のボタンや入力欄に必ず渡す
+- `@accessibility.label` は、`accessibilityRef` を渡した要素の `aria-label` になる（実測）。操作できる部品では、実際のボタンやリンクに必ず渡す。`@checks` を持つ入力欄には渡さない。渡すと、触る前の空の欄まで「無効」と読まれる（2026-12-26に実測。名前は必須の `label` が付ける）
 - レンダラーは各部品を `<a2ui-react-button>` のような要素で包む。`display: contents` なので、`fullWidth` は親の幅いっぱいに広がった（実測）。CSSの `>` や `:first-child` は間に入る要素の影響を受けるので、`Stack` の余白は `gap` で付ける
 
 ## 3. カタログに入れる部品
@@ -126,7 +126,8 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 | Link | `DEV-1205` | `children` → `label`。`href`（必須）は下の行と同じ決まりで通し、通らないものはリンクの無い文字にする。ほかに `variant`・`external`・`externalLabel` |
 | IconButton | `DEV-1206` | `label`（必須）と、`icon` か `brand` のどちらか。`action` か `href`（下の行と同じ決まりで通す）。ほかに `variant`・`size`・`shape`・`pressed`・`loading`・`disabled`・`external`・`externalLabel` |
 | Card | 部品ができたとき | `href` は `https:`・`http:`・`mailto:`・サイト内のパスだけを通す。Cardの `media` は画像のURLと代替テキストで受ける |
-| TextField、Select、Checkbox、Radio、SegmentedControl | 部品ができたとき | `value`・`checked` を双方向にし、`@checks` のエラーを部品の `error` に渡す |
+| TextField、TextArea | `DEV-1214` | `value`（必須、`@path` だけ）は双方向。エラーは、アプリの `error` を先に出し、無ければ `@checks` の文を、欄からフォーカスが外れたあとに出す。スロットの `before`・`after`・`top`・`bottom` は部品のidで受ける |
+| Select、Checkbox、Radio、SegmentedControl | 部品ができたとき | `value`・`checked` を双方向にし、`@checks` のエラーを部品の `error` に渡す |
 | LanguageSwitcher | 部品ができたとき | 言語ごとの `href` を持つ項目の一覧 |
 | Focus Ring | 入れない | 部品ではなくCSSの規則 |
 | P2・P3 | 今は決めない | P1がそろい、公開画面で使うと決まったときに足す |
@@ -198,7 +199,7 @@ new MessageProcessor([aristocraftCatalog], onAction, {
 
 - `DEV-611` で変えるもの: `packages/a2ui`（新規）、ルートの `package.json`（`workspaces` の順番と `overrides`）、`packages/ui/.storybook/main.ts` と `packages/ui/vite.config.ts`、`AGENTS.md` とADR 0001の依存の向き
 - PF-01 §6の完成条件とは食い違わない。`Text` と `Stack` は §6の「共通部品」には数えない
-- 試していないこと: 入力部品の双方向、Astroでの描画、スクリーンリーダーでの読み上げ、エージェントとの実際の通信
+- 試していないこと: Astroでの描画、スクリーンリーダーでの読み上げ、エージェントとの実際の通信
 
 ## 出典（2026-12-24に確認）
 

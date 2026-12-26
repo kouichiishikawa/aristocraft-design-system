@@ -14,7 +14,7 @@ const card = (name, meta) => ({ card: name, meta, radius: 'Dimension/Radius/400'
 const SPEC = {
   page: 'Text Area', set: 'Text Area', width: 1856,
   header: {
-    status: 'Draft', title: 'Text Area', updated: '2026-12-26',
+    status: 'Ready', title: 'Text Area', updated: '2026-12-26', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/components-textarea--states',
     summary: '複数行の入力欄。3行から始まり、書いた分だけ伸びる。フォームはRounded、チャットの入力欄はPillで、1行から始められる。上下のスロットに、添付のカードや送信ボタンを置ける。',
   },
   example: { description: '上から、Contactの相談内容（左）とチャットの入力欄（右）、状態。チャットはPillで、1行から始まり、書いた分だけ伸びる。LightとDarkは同じ構成。', rows: [] },

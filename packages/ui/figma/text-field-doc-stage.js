@@ -11,7 +11,7 @@ const button = (label, shape) => ({ slots: { After: [{ button: label, variant: `
 const SPEC = {
   page: 'Text Field', set: 'Text Field', width: 1856,
   header: {
-    status: 'Draft', title: 'Text Field', updated: '2026-12-26',
+    status: 'Ready', title: 'Text Field', updated: '2026-12-26', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/components-textfield--states',
     summary: '1行の入力欄。ラベルは必ず付ける。フォームはRounded、検索のように単独で置く欄はPill。左右のスロットに、アイコン・単位・ボタンを置ける。長い文を書く欄にはText Areaを使う。',
   },
   example: { description: '上から、フォーム（左）とスロットの例（右）、Pillの例、大きさ、状態。LightとDarkは同じ構成。', rows: [] },
