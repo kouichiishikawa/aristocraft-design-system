@@ -1,14 +1,15 @@
 import { createComponentImplementation } from '@a2ui/react';
 import { Catalog } from '@a2ui/web_core';
-import { Badge, BadgeCount, BrandIcon, Button, Icon, IconButton, Link, Spinner, Tag } from '@aristocraft/ui';
-import { Fragment } from 'react';
+import { V10_VALIDATION_FUNCTION_IMPLEMENTATIONS } from '@a2ui/web_core/v1_0';
+import { Badge, BadgeCount, BrandIcon, Button, Icon, IconButton, Link, Spinner, Tag, TextArea, TextField } from '@aristocraft/ui';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Stack } from './components/Stack';
 import { Text } from './components/Text';
 import { allowedHref } from './href';
 import { icons } from './icons';
 import {
   BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, IconApi, IconButtonApi, LinkApi, SpinnerApi, StackApi, TagApi,
-  TextApi,
+  TextApi, TextAreaApi, TextFieldApi,
 } from './schemas';
 import { INSTRUCTIONS } from './usage';
 
@@ -120,17 +121,85 @@ const A2uiIconButton = createComponentImplementation(IconButtonApi, ({ props, ac
   );
 });
 
+// A list of ids gives strings; a template ({ path, componentId }) gives one id with the data path of each item.
+type ChildRef = string | { id: string; basePath?: string };
+function renderChildren(children: readonly ChildRef[] | undefined, buildChild: (id: string, basePath?: string) => ReactNode) {
+  if (!children?.length) return undefined;
+  return children.map((child) => {
+    const { id, basePath } = typeof child === 'string' ? { id: child, basePath: undefined } : child;
+    return <Fragment key={`${id}:${basePath ?? ''}`}>{buildChild(id, basePath)}</Fragment>;
+  });
+}
+
+/**
+ * The part of TextField and TextArea that is the same: the value goes both ways, and the first failing check is the
+ * error. Checks fail from the start on an empty required field, so they stay quiet until the user leaves the field.
+ * That is also why neither gets accessibilityRef: the renderer would set aria-invalid on it while any check fails, before
+ * there is an error to read. Their label is required and names the control already.
+ */
+function useFieldProps(props: {
+  value?: unknown;
+  setValue: (value: string) => void;
+  error?: string;
+  validationErrors?: string[];
+}) {
+  const [left, setLeft] = useState(false);
+  return {
+    value: String(props.value ?? ''),
+    onValueChange: props.setValue,
+    onBlur: () => setLeft(true),
+    error: props.error || (left ? props.validationErrors?.[0] : undefined),
+  };
+}
+
+const A2uiTextField = createComponentImplementation(TextFieldApi, ({ props, buildChild }) => (
+  <TextField
+    label={props.label}
+    hideLabel={props.hideLabel}
+    description={props.description}
+    placeholder={props.placeholder}
+    required={props.required}
+    disabled={props.disabled}
+    readOnly={props.readOnly}
+    maxLength={props.maxLength}
+    showCount={props.showCount}
+    type={props.type}
+    size={props.size}
+    shape={props.shape}
+    before={renderChildren(props.before, buildChild)}
+    after={renderChildren(props.after, buildChild)}
+    clearable={props.clearable}
+    clearLabel={props.clearLabel}
+    {...useFieldProps(props)}
+  />
+));
+
+const A2uiTextArea = createComponentImplementation(TextAreaApi, ({ props, buildChild }) => (
+  <TextArea
+    label={props.label}
+    hideLabel={props.hideLabel}
+    description={props.description}
+    placeholder={props.placeholder}
+    required={props.required}
+    disabled={props.disabled}
+    readOnly={props.readOnly}
+    maxLength={props.maxLength}
+    showCount={props.showCount}
+    shape={props.shape}
+    minRows={props.minRows}
+    top={renderChildren(props.top, buildChild)}
+    bottom={renderChildren(props.bottom, buildChild)}
+    {...useFieldProps(props)}
+  />
+));
+
 const A2uiText = createComponentImplementation(TextApi, ({ props }) => (
   <Text text={props.text} variant={props.variant} headingLevel={props.headingLevel} />
 ));
 
 const A2uiStack = createComponentImplementation(StackApi, ({ props, buildChild }) => (
   <Stack direction={props.direction} gap={props.gap}>
-    {props.children?.map((child) => {
-      // A list of ids gives strings; a template ({ path, componentId }) gives one id with the data path of each item.
-      const { id, basePath } = typeof child === 'string' ? { id: child, basePath: undefined } : child;
-      return <Fragment key={`${id}:${basePath ?? ''}`}>{buildChild(id, basePath)}</Fragment>;
-    })}
+    {renderChildren(props.children, buildChild)}
   </Stack>
 ));
 
@@ -148,9 +217,11 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiBadgeCount,
   A2uiLink,
   A2uiIconButton,
+  A2uiTextField,
+  A2uiTextArea,
   A2uiText,
   A2uiStack,
-], [], {
+], [...V10_VALIDATION_FUNCTION_IMPLEMENTATIONS], {
   title: 'Aristocraft Design System',
   description: 'A catalog for building screens with only the components and tokens of Aristocraft.',
   instructions: INSTRUCTIONS,

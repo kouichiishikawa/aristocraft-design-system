@@ -1,0 +1,79 @@
+/* Only the size, the shape and the slots. The line, the colors and the states are in Field.module.css. */
+.box {
+  align-items: center;
+  gap: var(--ac-dimension-space-200);
+  padding-inline: var(--field-inset);
+}
+.box[data-size='sm'] {
+  height: var(--ac-dimension-size-800);
+  --field-inset: var(--ac-dimension-space-300);
+  --corner-radius: var(--ac-dimension-radius-200);
+}
+.box[data-size='md'] {
+  height: var(--ac-dimension-size-1000);
+  --field-inset: var(--ac-dimension-space-300);
+  --corner-radius: var(--ac-dimension-radius-300);
+}
+.box[data-size='lg'] {
+  height: var(--ac-dimension-size-1200);
+  --field-inset: var(--ac-dimension-space-400);
+  --corner-radius: var(--ac-dimension-radius-300);
+}
+
+/* A superellipse cannot reach a semicircle, so the pill uses round corners, like Button's. */
+.box[data-shape='pill'] {
+  --field-inset: var(--ac-dimension-space-400);
+  border-radius: var(--ac-dimension-radius-full);
+  corner-shape: round;
+}
+.box[data-size='lg'][data-shape='pill'] { --field-inset: var(--ac-dimension-space-500); }
+
+.control {
+  align-self: stretch;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+/* `clearable` draws its own × in every browser. */
+.control::-webkit-search-cancel-button { display: none; }
+
+.slot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ac-dimension-space-100);
+  white-space: nowrap;
+}
+
+/* A Button or IconButton at the end sits 4px from the line on three sides, so its corners run along those of the box
+   (12 - 4 = 8). `data-size` tells them from a plain link. */
+.box:has(.before :is(button, a)[data-size]:first-child) { padding-inline-start: var(--ac-dimension-space-100); }
+.box:has(.after :is(button, a)[data-size]:last-child) { padding-inline-end: var(--ac-dimension-space-100); }
+
+/* The × is drawn 16px (20px in lg) wide, but can be pressed over the full height and 8px to each side. */
+.clear {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  align-self: stretch;
+  margin-block: 0;
+  margin-inline: var(--ac-dimension-space-negative-200);
+  border: 0;
+  padding-block: 0;
+  padding-inline: var(--ac-dimension-space-200);
+  background: none;
+  color: var(--ac-color-icon-subtle);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .clear:hover { color: var(--ac-color-icon-default); }
+}
+.box:has(.control:disabled) .clear { display: none; } /* <fieldset disabled> */
+.clearIcon {
+  display: inline-flex;
+  border-radius: var(--ac-dimension-radius-full);
+}
+.clear:focus-visible { outline: none; }
+.clear:focus-visible .clearIcon {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}

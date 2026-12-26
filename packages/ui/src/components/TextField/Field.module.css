@@ -1,0 +1,168 @@
+/* Shared by TextField and TextArea. Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/text-field.md */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-150);
+  min-width: 0;
+  max-width: 100%;
+}
+.root:not([data-full-width]) { width: fit-content; }
+
+.label {
+  align-self: flex-start;
+  color: var(--ac-color-text-default);
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+.required {
+  margin-inline-start: var(--ac-dimension-space-050);
+  color: var(--ac-color-text-status-error);
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.support {
+  display: flex;
+  gap: var(--ac-dimension-space-300);
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  line-height: var(--ac-font-body-sm-line-height);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}
+.description,
+.errorText {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.error {
+  display: flex;
+  gap: var(--ac-dimension-space-100);
+  min-width: 0;
+  color: var(--ac-color-text-status-error);
+}
+/* 16px in the middle of the first line, which is 24px high */
+.errorIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+  padding-block: var(--ac-dimension-space-100);
+  color: var(--ac-color-icon-status-error);
+}
+.count {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The box. Its line is drawn on ::before, so 1px and 2px take no room and nothing inside moves. */
+.box {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-300);
+  --field-line-width: var(--ac-border-width-default);
+  --field-line-color: var(--ac-color-border-default);
+  --field-icon-color: var(--ac-color-icon-subtle);
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-body-md-font-family);
+  font-size: var(--ac-font-body-md-font-size); /* 16px in every size: below that, iOS zooms in on focus */
+  font-weight: var(--ac-font-body-md-font-weight);
+  line-height: var(--ac-font-body-md-line-height);
+  letter-spacing: var(--ac-font-body-md-letter-spacing);
+  cursor: text;
+  transition: background-color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+}
+.box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--field-line-width) solid var(--field-line-color);
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+
+.control {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  outline: none; /* the line of the box shows the focus */
+  background: none;
+  color: var(--ac-color-text-default);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: inherit;
+}
+.control::placeholder {
+  color: var(--ac-color-text-subtlest);
+  opacity: 1;
+}
+/* The browser's own background for autofilled text would be a square inside the round box. */
+.control:autofill {
+  background-clip: text;
+  -webkit-text-fill-color: var(--ac-color-text-default);
+}
+
+/* An icon that is not in a button takes the color of the field. No weight, so a class on the icon still wins. */
+:where(.box svg:not(button svg, a svg)) { color: var(--field-icon-color); }
+
+/* States. All read from the control, so <fieldset disabled> works too. Order: the later one wins.
+   :read-only also matches a disabled control. */
+@media (hover: hover) {
+  .box:hover:not(:has(.control:is(:focus, :read-only))) { background: var(--ac-color-background-neutral-subtle-hovered); }
+}
+.box:has(.control:read-only) {
+  --field-line-color: transparent; /* still there in forced-colors mode */
+  background: var(--ac-color-background-neutral-subtlest);
+}
+.box:has(.control[aria-invalid='true']) { --field-line-color: var(--ac-color-border-status-error); }
+.box:has(.control:disabled) {
+  --field-line-color: var(--ac-color-border-disabled);
+  --field-icon-color: var(--ac-color-icon-disabled);
+  background: var(--ac-color-background-disabled);
+  color: var(--ac-color-text-disabled);
+  cursor: not-allowed;
+}
+.control:disabled,
+.control:disabled::placeholder {
+  color: var(--ac-color-text-disabled);
+  opacity: 1;
+}
+/* :focus, not :focus-visible: with the mouse too, it shows where the text goes. No Focus Ring outside. */
+.box:has(.control:focus) {
+  --field-line-width: var(--ac-border-width-focused);
+  --field-line-color: var(--ac-color-border-focused);
+}
+
+/* Forced colors: backgrounds drop out and every line gets the same color. Focus is thicker and Highlight, an error is
+   dashed, disabled is GrayText. The browser does not adjust a color set on an <svg>, so icons follow the text. */
+@media (forced-colors: active) {
+  :where(.box svg:not(button svg, a svg)),
+  .errorIcon { color: inherit; }
+  .box:has(.control[aria-invalid='true'])::before { border-style: dashed; }
+  .box:has(.control:disabled)::before { border-color: GrayText; }
+  .box:has(.control:focus)::before { border-color: Highlight; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box { transition-duration: var(--ac-motion-duration-instant); }
+}

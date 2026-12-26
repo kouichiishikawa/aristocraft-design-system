@@ -18,3 +18,7 @@ export { Link } from './components/Link/Link';
 export type { LinkProps, LinkVariant } from './components/Link/Link';
 export { IconButton } from './components/IconButton/IconButton';
 export type { IconButtonProps, IconButtonShape } from './components/IconButton/IconButton';
+export { TextField } from './components/TextField/TextField';
+export type { TextFieldProps, TextFieldShape, TextFieldSize, TextFieldType } from './components/TextField/TextField';
+export { TextArea } from './components/TextArea/TextArea';
+export type { TextAreaProps, TextAreaShape } from './components/TextArea/TextArea';

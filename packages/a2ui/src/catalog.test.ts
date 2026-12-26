@@ -34,11 +34,12 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the eleven v1 components and no functions', () => {
+  it('holds exactly the thirteen v1 components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
       'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Icon', 'IconButton', 'Link', 'Spinner', 'Stack', 'Tag', 'Text',
+      'TextArea', 'TextField',
     ]);
-    expect(Object.keys(json.functions ?? {})).toEqual([]);
+    expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
   });
 });
 
@@ -80,6 +81,8 @@ describe('descriptions', () => {
     expect(ref('Button', 'action')).toBe('common_types.json#/$defs/Action');
     expect(ref('IconButton', 'pressed')).toBe('common_types.json#/$defs/DynamicBoolean');
     expect(ref('BadgeCount', 'count')).toBe('common_types.json#/$defs/DynamicNumber');
+    expect(ref('TextField', 'value')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('TextArea', 'bottom')).toBe('common_types.json#/$defs/ChildList');
     expect(ref('Stack', 'children')).toBe('common_types.json#/$defs/ChildList');
   });
 
@@ -194,6 +197,11 @@ describe('processor', () => {
     ['a Text', { component: 'Text', text: 'ok', variant: 'heading-md' }],
     ['an IconButton with an action', { component: 'IconButton', label: 'x', icon: 'x', action, pressed: true }],
     ['an IconButton with an href', { component: 'IconButton', label: 'x', brand: 'github', href: '/', external: true }],
+    ['a TextField with checks', {
+      component: 'TextField', label: 'x', value: { '@path': '/x' },
+      '@checks': [{ condition: { '@call': 'required', args: { value: { '@path': '/x' } } }, message: 'x' }],
+    }],
+    ['a TextArea', { component: 'TextArea', label: 'x', value: { '@path': '/x' }, minRows: 1, bottom: [] }],
   ])('accepts %s', (_, component) => {
     expect(errorsFor(component)).toEqual([]);
   });
@@ -211,6 +219,9 @@ describe('processor', () => {
     ['an IconButton with an action and an href', { component: 'IconButton', label: 'x', icon: 'x', href: '/', action }],
     ['a pressed link', { component: 'IconButton', label: 'x', icon: 'x', href: '/', pressed: false }],
     ['external without an href', { component: 'IconButton', label: 'x', icon: 'x', action, external: true }],
+    ['a TextField without a label', { component: 'TextField', value: { '@path': '/x' } }],
+    ['a TextField whose value has no path', { component: 'TextField', label: 'x', value: 'typed text would be lost' }],
+    ['a TextArea without a value', { component: 'TextArea', label: 'x' }],
     ['a property that is not offered', { component: 'Text', text: 'x', className: 'mine' }],
     ['a function call', { component: 'Text', text: { '@call': 'formatString', args: { value: 'x' } } }],
   ])('rejects %s', (_, component) => {

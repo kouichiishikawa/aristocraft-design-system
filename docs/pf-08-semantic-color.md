@@ -14,7 +14,7 @@
 2. **色つき文字**: `text.{brand | status.* | accent.*}`（700 / 400）は neutral 面と `{role}.subtlest` 上で使う。`{role}.subtle`（hovered / pressed 含む）の面には `.bold`（800 / 200。dark は subtle.pressed = 800 の上でも AA になる 200）。`{role}.default` の面には `text.default`。
 3. **bold 塗りの文字**: `text.inverse`（light = neutral.0 の白、dark = neutral.950。アイコンは `icon.inverse`）。light の amber / lime だけ `static.black`。bold の塗りは light 600（amber / lime 400）、dark 500（amber / lime 400）で、hovered / pressed は地から離れる向き（light は濃く、dark は明るく。Atlassian 式、2026-10-06）。boldest は light で static.white、dark で static.black。
 4. **inverse**: `neutral.boldest`（反転面）の上でだけ使う。写真・スクリム・固定色の面には static を使う。
-5. **境界線**: subtlest / subtle / default は装飾（3:1 の要件なし）。機能的な境界は `border.bold`、フォーカスは `border.focused`。
+5. **境界線**: subtlest / subtle / default は装飾（3:1 の要件なし）。機能的な境界は `border.bold`、フォーカスは `border.focused`。**例外**: TextFieldとTextAreaの枠は `border.default`（標準の面で1.65 / 1.55）。WCAG 1.4.11の解説が枠に求める3:1に届かず、欄の場所に気づけない人が増えることを伝えたうえで、本人がSecondaryのButtonと同じ薄さを選んだ（2026-12-25、[text-field.md](components/text-field.md)）。
 6. **影**: rest / lifted / floating / overlay。surface の種類とは対応させず、部品側で強さを選ぶ。dark は同じ 4 段を濃くして持つが、階層の主役は surface の明度。
 
 ## 対応表（light / dark）

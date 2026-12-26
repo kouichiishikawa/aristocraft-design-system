@@ -56,19 +56,21 @@ type Story = StoryObj<typeof meta>;
 const errorCodes = (onError: Args['onError']) =>
   (onError as ReturnType<typeof fn>).mock.calls.map(([error]) => (error as RendererErrorMessage).error.code);
 
-/** One message with all eleven components of the catalog. */
+/** One message with all thirteen components of the catalog. */
 export const AllComponents: Story = {
   args: {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'actions', 'links', 'detail', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'email', 'message', 'actions', 'links', 'detail', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
           { id: 'kind', component: 'Tag', label: 'ブランディング', color: 'teal', iconBefore: 'tag' },
           { id: 'state', component: 'Badge', label: '公開中', status: 'success', iconBefore: 'circle-check' },
           { id: 'unread', component: 'BadgeCount', count: 120, label: '未読のメッセージ' },
+          { id: 'email', component: 'TextField', label: 'メールアドレス', type: 'email', value: { '@path': '/email' }, required: true },
+          { id: 'message', component: 'TextArea', label: 'ご相談の内容', value: { '@path': '/message' } },
           { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'close'] },
           {
             id: 'contact', component: 'Button', label: '相談する', variant: 'primary', iconAfter: 'arrow-right',
@@ -82,7 +84,7 @@ export const AllComponents: Story = {
           { id: 'detail', component: 'Link', label: '制作の過程を読む', href: '/works/a', variant: 'standalone' },
           { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
         ],
-        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。' },
+        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', email: 'hanako@example.com' },
       ),
     ],
   },
@@ -99,6 +101,9 @@ export const AllComponents: Story = {
     await expect(canvas.getByText('公開中')).toHaveAttribute('data-status', 'success');
     await expect(canvas.getByText('99+')).toBeVisible();
     await expect(canvas.getByText('未読のメッセージ 120')).toBeInTheDocument();
+    await expect(canvas.getByRole('textbox', { name: 'メールアドレス' })).toHaveValue('hanako@example.com');
+    await expect(canvas.getByRole('textbox', { name: 'メールアドレス' })).toBeRequired();
+    await expect(canvas.getByRole('textbox', { name: 'ご相談の内容' })).toHaveValue(''); // no value in the data yet
     await expect(canvas.getByRole('img', { name: 'メール' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: '閉じる' })).toHaveAttribute('data-variant', 'tertiary');
@@ -318,6 +323,108 @@ export const IconButtons: Story = {
     await expect(github).toHaveAttribute('data-shape', 'circle');
     await expect(canvas.getByRole('img', { name: '開けないリンク' })).toBeVisible();
     await expect(canvas.getAllByRole('link')).toHaveLength(1);
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/**
+ * What the user types goes to the data, a change of the data goes to the field, and the action sends the data. A check
+ * speaks up only after the user has left the field; an error from the app is shown at once, before that of a check.
+ */
+export const Fields: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['note', 'email', 'send'] },
+          { id: 'note', component: 'Text', text: '* は必須の項目', variant: 'body-sm' },
+          {
+            id: 'email', component: 'TextField', label: 'メールアドレス', type: 'email', value: { '@path': '/email' }, required: true,
+            description: '返信の宛先に使います。', error: { '@path': '/emailError' }, before: ['icon'], clearable: true, clearLabel: '入力を消す',
+            '@checks': [
+              { condition: { '@call': 'required', args: { value: { '@path': '/email' } } }, message: 'メールアドレスを入力してください。' },
+              { condition: { '@call': 'email', args: { value: { '@path': '/email' } } }, message: '「@」を含めて入力してください。' },
+            ],
+          },
+          { id: 'icon', component: 'Icon', icon: 'mail', size: 'sm' },
+          {
+            id: 'send', component: 'Button', label: '送信', variant: 'primary',
+            action: { event: { name: 'send', context: { email: { '@path': '/email' } } } },
+          },
+        ],
+        {},
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    const processor = loaded.processor as Processor;
+    const input = await canvas.findByRole('textbox', { name: 'メールアドレス' });
+    await expect(input).toHaveValue('');
+    await expect(canvas.getByText('返信の宛先に使います。')).toBeVisible();
+    await expect(input).not.toHaveAttribute('aria-invalid');
+
+    await userEvent.type(input, 'hanako');
+    await expect(input).toHaveValue('hanako');
+    await expect(input).not.toHaveAttribute('aria-invalid');
+    await userEvent.tab();
+    await expect(await canvas.findByText('「@」を含めて入力してください。')).toBeVisible();
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(canvas.queryByText('返信の宛先に使います。')).toBeNull();
+
+    await userEvent.type(input, '@example.com');
+    await waitFor(() => expect(input).not.toHaveAttribute('aria-invalid'));
+    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'send', context: { email: 'hanako@example.com' } }),
+    );
+
+    processor.processMessages([updateDataModel('/emailError', 'このメールアドレスには送れません。')]);
+    await expect(await canvas.findByText('このメールアドレスには送れません。')).toBeVisible();
+    processor.processMessages([updateDataModel('/emailError', ''), updateDataModel('/email', 'taro@example.com')]);
+    await waitFor(() => expect(input).toHaveValue('taro@example.com'));
+    await expect(input).not.toHaveAttribute('aria-invalid');
+
+    await userEvent.click(canvas.getByRole('button', { name: '入力を消す' }));
+    await expect(await canvas.findByText('メールアドレスを入力してください。')).toBeVisible();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** The input of a chat. Components in the slots sit as they do in TextArea, through the renderer's wrappers. */
+export const Chat: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          {
+            id: 'root', component: 'TextArea', label: '質問', hideLabel: true, shape: 'pill', minRows: 1, value: { '@path': '/question' },
+            placeholder: '作品や進め方について質問できます。', top: { path: '/files', componentId: 'file' }, bottom: ['attach', 'send'],
+          },
+          { id: 'file', component: 'Tag', label: { '@path': 'name' } },
+          { id: 'attach', component: 'IconButton', label: 'ファイルを添付', icon: 'plus', size: 'sm', action: { event: { name: 'attach' } } },
+          {
+            id: 'send', component: 'Button', label: '送信', size: 'sm', shape: 'pill', variant: 'primary',
+            action: { event: { name: 'ask', context: { question: { '@path': '/question' } } } },
+          },
+        ],
+        { question: '', files: [{ name: '提案依頼書.pdf' }] },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const area = await canvas.findByRole('textbox', { name: '質問' });
+    await expect(canvas.getByText('提案依頼書.pdf')).toBeVisible();
+    await expect(area.getBoundingClientRect().height).toBe(40);
+    await userEvent.type(area, '近い作品は？');
+    const send = canvas.getByRole('button', { name: '送信' });
+    const box = area.closest('[data-shape]')!.getBoundingClientRect();
+    await expect(box.right - send.getBoundingClientRect().right).toBe(8);
+    await userEvent.click(send);
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ context: { question: '近い作品は？' } }));
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };
