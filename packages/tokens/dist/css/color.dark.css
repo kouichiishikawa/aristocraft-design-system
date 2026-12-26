@@ -4,6 +4,7 @@
  */
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --ac-color-background-blanket: rgba(0, 0, 0, 0.6); /** モーダル背後の暗幕。neutral.1000 の 40% / 60% */
   --ac-color-background-neutral-subtle: rgba(248, 246, 244, 0); /** 面なしの二次ボタン・チップ（hover で初めて面が出る） */
   --ac-elevation-shadow-rest: 0px 1px 2px 0px #0000004D, 0px 1px 3px 0px #00000033; /** 静止したカード、区切りの補助 */
@@ -267,6 +268,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --ac-color-background-blanket: rgba(0, 0, 0, 0.6); /** モーダル背後の暗幕。neutral.1000 の 40% / 60% */
     --ac-color-background-neutral-subtle: rgba(248, 246, 244, 0); /** 面なしの二次ボタン・チップ（hover で初めて面が出る） */
     --ac-elevation-shadow-rest: 0px 1px 2px 0px #0000004D, 0px 1px 3px 0px #00000033; /** 静止したカード、区切りの補助 */

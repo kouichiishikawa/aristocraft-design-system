@@ -17,6 +17,7 @@
 | TypeScript の入れ子 | `$root` は `DEFAULT` キー（`color.light.color.text.brand.DEFAULT`） | 入れ子オブジェクトは値と子を同時に持てない。Tailwind の慣習に合わせた |
 | typography の CSS | `font` 短縮形ではなくプロパティごとに展開（`--ac-font-heading-md-font-size` など 5 本） | 短縮形は letter-spacing を持てない（SD が警告して落とす） |
 | dark の CSS | `[data-theme="dark"]` と `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` の両方 | 明示切替と OS 設定の両対応 |
+| `color-scheme` | 色のCSSのテーマごとのブロックに、Lightは `light only`、Darkは `dark` を出す（2026-12-26、DEV-1256）。値は `build/hooks.js` の `COLOR_SCHEME` | 入力欄やスクロールバーなど、ブラウザが描く部分もテーマに合わせる。`only` は、明るいページをブラウザが自動で暗くするのを断る指定（[CSS Color Adjust](https://drafts.csswg.org/css-color-adjust-1/)、[WebKit](https://webkit.org/blog/18541/introducing-adaptive-dark-mode/)） |
 | 参照 | CSS は `var(--…)` を保持（`outputReferences: true`）。TS / JSON は解決済みの値 + `$ref` に元の参照 | CSS は primitive を差し替えれば semantic が追従。TS は値で使えるのが実用的 |
 | 単位付き値 | 自前の `unit/css`（`{value, unit}` → `4px`） | 組み込み `size/px` は em / % を px に書き換えてしまう |
 | shadow の offset | `{value, unit}` の dimension オブジェクトに変更 | 数値のままだと CSS に単位なしで出る |

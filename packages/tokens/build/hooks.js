@@ -51,6 +51,19 @@ const cssVariables = StyleDictionary.hooks.formats[formats.cssVariables];
 export const stripHeader = (css) => css.replace(/^\/\*\*[\s\S]*?\*\/\n+/, '');
 export const cssHeader = () => `/**\n${HEADER.map((l) => ` * ${l}`).join('\n')}\n */\n\n`;
 
+/**
+ * `color-scheme` tells the browser which theme the page is in, so the parts it draws itself (form controls, scrollbars)
+ * match, and Safari's Adaptive Dark Mode leaves the page alone. Light needs `only`: without it the browser may still
+ * turn a light page dark (CSS Color Adjust, §2).
+ */
+const COLOR_SCHEME = { light: 'light only', dark: 'dark' };
+
+/** cssVariables output with `color-scheme` as the first declaration of its block. */
+const themedVariables = async (args, theme, selector) => {
+  const css = await cssVariables({ ...args, options: { ...args.options, selector } });
+  return css.replace(/^( *)--/m, `$1color-scheme: ${COLOR_SCHEME[theme]};\n$1--`);
+};
+
 export const hooks = {
   transforms: {
     // Style Dictionary 5.5 leaks `$root` into names (issue #1757); this drops it.
@@ -67,19 +80,11 @@ export const hooks = {
     },
   },
   formats: {
+    'css/variables-light': (args) => themedVariables(args, 'light', ':root'),
     // Dark theme: explicit opt-in via data-theme, plus OS preference unless light is forced.
     'css/variables-dark': async (args) => {
-      const attr = await cssVariables({
-        ...args,
-        options: { ...args.options, selector: '[data-theme="dark"]' },
-      });
-      const media = await cssVariables({
-        ...args,
-        options: {
-          ...args.options,
-          selector: ['@media (prefers-color-scheme: dark)', ':root:not([data-theme="light"])'],
-        },
-      });
+      const attr = await themedVariables(args, 'dark', '[data-theme="dark"]');
+      const media = await themedVariables(args, 'dark', ['@media (prefers-color-scheme: dark)', ':root:not([data-theme="light"])']);
       return attr + '\n' + stripHeader(media);
     },
   },
