@@ -24,7 +24,7 @@ const glyphSize = z
   .describe('The size: 12, 16, 20, 24, 32 or 48px. Defaults to lg.');
 const labelSize = z.enum(['sm', 'md']).describe('The size. Defaults to md. Use sm in dense places, such as a table.');
 const buttonVariant = z.enum(['default', 'primary', 'secondary', 'tertiary', 'danger']);
-const buttonSize = z
+export const buttonSize = z
   .enum(['sm', 'md', 'lg'])
   .describe('The height: 32, 40 or 48px. Defaults to md. Use lg for main actions on a phone, and sm in dense places, such as a table or a toolbar.');
 const loading = describe(

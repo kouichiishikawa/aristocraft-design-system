@@ -14,25 +14,9 @@
 
 ## 3. TextField（Textarea を含む）
 
-Contact フォームと補助 AI の入力欄。Base UI の `Field`（Root / Label / Description / Error）+ `Input`。Textarea は `Input render={<textarea />}` で同じ部品の `multiline` として持つ。
+作成済み。1行の欄は [text-field.md](text-field.md)、複数行の欄は [text-area.md](text-area.md)。
 
-| prop | 値 | 既定 | 備考 |
-|---|---|---|---|
-| `size` | `sm` / `md` / `lg` | md | 高さ 32 / 40 / 48（Button と同じ段、button.md の決定）。multiline は最小高さ = 3 行 |
-| `label` | string | 必須 | 見た目で隠すときも `visuallyHidden` で残す |
-| `description` | string | なし | ラベルの下（入力欄の上）に置く |
-| `error` | string | なし | 入力欄の下。`Field.Error`、あると `data-invalid` |
-| `required` / `disabled` / `readOnly` | boolean | false | 必須はラベルの後ろに「必須 / Required」の文字（色だけで示さない） |
-| `iconBefore` / `suffix` | Lucide / node | なし | 検索アイコン、単位、文字数など |
-| `multiline` | boolean | false | `rows`、`autoResize`（field-sizing: content。未対応ブラウザは rows のまま） |
-| `fullWidth` | boolean | **true** | 入力欄は親の幅いっぱいが既定（決定、README §5 の 3） |
-
-- 寸法: 左右余白 space.300 / 300 / 400、角丸 sm radius.200 / md・lg radius.300（Button と同じ）、枠 border.width.default
-- 文字: 入力値は **body.md（16px）を全 size で使う**。16px 未満だと iOS Safari がフォーカス時に拡大するため。ラベルは label.md、説明とエラーは body.sm
-- 色: 地 `color.background.input`（hover で `.hovered`）、枠 `color.border.bold`（入力欄用の 3:1）、プレースホルダー `color.text.subtlest`、エラーの枠・文字 `color.border.status.error` / `color.text.status.error` + アイコン（色だけにしない）
-- 状態: default / hovered / focused / disabled / readOnly / invalid。focused は Focus Ring（`:focus-visible` ではなく **入力欄は常に `:focus`** でリングを出す。キーボードでもマウスでも入力位置を示すため。Base UI の `data-focused` は Field.Root に付くので、ラベル側の色変えに使える）。readOnly は地を `color.background.neutral.subtle`（透明）にして枠を border.default に下げる。invalid + focused は Focus Ring（黒と白）を優先し、枠は赤のまま
-- レスポンシブ: 部品は変えない。フォームの段組（xs は 1 列、md 以上で名前とメールを 2 列）はパターン側
-- Figma: `Text Field` セット。`Size`（3）× `State = Default / Hovered / Focused / Disabled / Read Only / Invalid`（6）= 18、`Multiline`（boolean ではなく別セット `Text Area`、Size 1 × State 6 = 6）。合計 **24**。プロパティ `Label` / `Value` / `Description` / `Error`（text）、`Show Description` / `Show Error` / `Icon Before`（boolean）
+2026-12-25と26に本人が決めて、ここにあった案から変えたところ: 地の色は付けない。枠は薄い線（border.default）。フォーカスは枠そのものを太くし、外にリングを出さない。説明は欄の下に置き、エラーと入れ替える。必須の印は赤い `*`。複数行は `multiline` ではなく別の部品にする。`iconBefore` と `suffix` は、何でも置けるスロットに替える。検索とチャットのために、丸い形（pill）を足す。
 
 ## 4. Select
 

@@ -60,6 +60,16 @@ const USAGE = {
     use: 'Things that the icon alone makes clear, such as opening and closing a menu, closing, playing, or a link to social media.',
     avoid: 'Where text fits, use Button. For display only, use Icon or BrandIcon.',
   },
+  TextField: {
+    summary: 'A field for one line of text, such as a name, an email address or a search.',
+    use: 'When the user types a short text. Its label, help and error are part of it, so do not add a Text for them.',
+    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use pressed of IconButton.',
+  },
+  TextArea: {
+    summary: 'A field for text of more than one line, such as an inquiry or a message in a chat.',
+    use: 'When the user writes sentences. It grows with the text. With shape pill, minRows 1 and bottom, it is the input of a chat.',
+    avoid: 'For a short text, use TextField.',
+  },
   Text: {
     summary: 'Text, such as headings and body text.',
     use: 'Headings, body text, and short text such as dates and notes.',
@@ -106,6 +116,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - For a classification, use Tag; for a status, Badge; for a count, BadgeCount.
 - Use only one primary Button per screen.
 - ${SUBMIT_RULE}
+- For one line of text from the user, use TextField; for more, TextArea.
 
 ## Composing a screen
 

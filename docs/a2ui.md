@@ -107,6 +107,8 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `BadgeCount` | A small number that shows a count, such as unread items. It cannot be pressed. | 未読数などの件数を示す、小さな数字。押せない。 |
 | `Link` | A text link that goes to another page or an external site. | 別のページや外のサイトへ移る、文字のリンク。 |
 | `IconButton` | A button with only an icon. With href it becomes a link. | アイコンだけのボタン。hrefを書くとリンクになる。 |
+| `TextField` | A field for one line of text, such as a name, an email address or a search. | 名前・メールアドレス・検索など、1行の文字を入れる欄。 |
+| `TextArea` | A field for text of more than one line, such as an inquiry or a message in a chat. | 相談の内容やチャットなど、複数行の文字を入れる欄。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
 | `Stack` | A container that lays out components in a column or a row with an even gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
 
@@ -122,6 +124,25 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ボタンの `@checks` は、押せない理由がまわりを見れば分かるときだけに使う。例は、最初のページにいるときの「前へ」（`packages/a2ui/src/catalog.stories.tsx` の `Checks`）。`message` に書いた文は、ボタンでは画面に出ない。
 
+### 入力欄の値とエラー
+
+```json
+{
+  "id": "email", "component": "TextField", "label": "メールアドレス", "type": "email", "required": true,
+  "value": { "@path": "/email" }, "error": { "@path": "/emailError" },
+  "@checks": [
+    { "condition": { "@call": "required", "args": { "value": { "@path": "/email" } } }, "message": "メールアドレスを入力してください。" }
+  ]
+}
+```
+
+- **`value` は `@path` で書く。**打った文字は、その場所に書き込まれる。文字を直接書くと、打った文字の行き先が無いのでエラーになる
+- 書き込みは手元のデータだけで起きる。アプリに届くのは、`action` の `context` に同じ `@path` を書いたボタンを押したとき
+- `@checks` のエラーは、その欄からフォーカスが外れたあとに出る。空の必須の欄が、触る前から赤くならないようにするため。欄に触らずに送信されたときは出ないので、**`onAction` を受けたアプリが値を調べ、`updateDataModel` で `error` の場所に文を書く**
+- `error` と `@checks` の両方があるときは、`error` を出す。アプリの側で、直ったら空に戻す
+- `@checks` に使える関数は `required`・`email`・`length`・`numeric`・`regex`。`message` を省くと英語の文が出るので、必ず書く
+- `required: true` は、印を付けて読み上げに伝えるだけ。調べるには `@checks` の `required` も書く
+
 ### 画面の見本
 
 | 見本 | 見どころ | JSON | 表示 |
@@ -132,7 +153,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### プロパティと値
 
-太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`。
+太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`）。
 
 | 部品 | プロパティ | 値 | 既定 |
 |---|---|---|---|
@@ -185,6 +206,20 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `pressed` | `true`、`false`（データ可）。オンとオフを切り替えるボタンだけに書く | 無し |
 | | `loading`、`disabled`、`@checks` | `Button` と同じ | `Button` と同じ |
 | | `external`、`externalLabel` | `Link` と同じ。`href` のときだけ | `Link` と同じ |
+| `TextField` と `TextArea` | **`label`** | 欄の名前（データ可） | |
+| | **`value`** | `{ "@path": "…" }`（上の「入力欄の値とエラー」） | |
+| | `hideLabel`、`required`、`showCount` | `true`、`false` | `false` |
+| | `description`、`placeholder`、`error` | 文字（データ可） | 無し |
+| | `disabled`、`readOnly` | `true`、`false`（データ可） | `false` |
+| | `maxLength` | 文字数の上限 | 無し |
+| | `shape` | `rounded`、`pill` | `rounded` |
+| | `@checks` | 条件の配列。上の「入力欄の値とエラー」 | 無し |
+| `TextField` だけ | `type` | `text`、`email`、`tel`、`url`、`search`、`password` | `text` |
+| | `size` | `sm`、`md`、`lg` | `md` |
+| | `before`、`after` | 欄の中に置く部品のidの配列 | 無し |
+| | `clearable`、`clearLabel` | `true`・`false`、×の読み上げの名前（データ可） | `false`、`Clear` |
+| `TextArea` だけ | `minRows` | 始まりの行数。チャットは1 | `3` |
+| | `top`、`bottom` | 欄の中の上と下に置く部品のidの配列、または繰り返し | 無し |
 
 - **Text Style**: `display-`（`sm` `md` `lg` `xl` `xxl`）、`heading-`（`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`）、`body-`（`sm` `md` `lg` `xl`）、`label-` と `label-mono-`（`xs` `sm` `md` `lg`）
 - **`gap` の段**: `0` `050` `100` `150` `200` `300` `400` `500` `600` `800` `1000` `1200` `1600` `2000` `2400` `3200` `4000` `4800` `6400`（`100` が4px）。数字ではなく文字列で書く
@@ -205,11 +240,12 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 ### まだできないこと
 
 - **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけなので、押せるアイコンは `IconButton` を使う
-- **入力欄**: まだ無い。`@checks` を付ける相手の入力欄は、Text Fieldなどを登録したときに加わる
+- **選ぶ欄**: Select・Checkbox・Radioはまだ無い
+- **送信のときにまとめて調べる**: Buttonを押しても、触っていない欄の `@checks` は出ない。アプリが `error` に書く
 - **文字の入ったボタンのオンとオフ**: `Button` の `pressed` は書けない。切り替えには `IconButton` を使う
 - **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない
 - **カード**: 作品カードの例は、Cardができたときに足す
-- **関数の呼び出し**（`formatString` など）: 登録していないのでエラーになる
+- **値を調べる以外の関数**（`formatString` など）: 登録していないのでエラーになる
 - **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）
 
 ## 5. 部品を足す手順
@@ -218,7 +254,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 1. `packages/a2ui/src/schemas.ts` に、名前とプロパティの定義を足す。名前と値は `packages/ui` のpropsに合わせ、見た目の値は `z.enum`、データで変わる値だけを `Dynamic*` にして、`.strict()` を付ける。プロパティの全部に、`describe` で説明を英語で書く。日本語は、画面に出す文字の例だけを「」で囲んで書く。zodの `.describe()` をそのまま使うと、A2UIの共通の型への参照が消える
 2. `packages/a2ui/src/usage.ts` に、1行の要約（`summary`）、いつ使う（`use`）、いつ使わない（`avoid`）を英語で書く。中身は `docs/components/` の文書に合わせる。説明が無いと、型検査か `catalog.test.ts` が失敗する
-3. `packages/a2ui/src/catalog.tsx` に、定義と `packages/ui` の部品をつなぐ実装を書き、`aristocraftCatalog` の配列に足す。操作できる部品では、実際のボタンや入力欄に `accessibilityRef` を渡す
+3. `packages/a2ui/src/catalog.tsx` に、定義と `packages/ui` の部品をつなぐ実装を書き、`aristocraftCatalog` の配列に足す。操作できる部品では、実際のボタンやリンクに `accessibilityRef` を渡す。`@checks` を持つ入力欄には渡さない。渡すと、レンダラーが条件を満たさない間ずっと `aria-invalid` を付け、触る前の空の欄まで「無効」と読まれる
 4. `packages/a2ui/src/catalog.test.ts` の部品名の一覧に足す
 5. `packages/a2ui/src/catalog.stories.tsx` の `AllComponents` に足し、動きがあればstoryも書く。`A2uiSurface` の中身は少し遅れて出るので、`play` の最初の確認は `findBy` で待つ
 6. この文書の§4の、要約とプロパティの2つの表に足す。要約の表には、日本語の訳も書く。画面の見本を足したときは、見本の表にも足す

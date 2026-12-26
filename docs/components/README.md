@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -18,7 +18,7 @@
 | P1 | Focus Ring | 全部品の focus | — | 済（Figma の部品。コードは CSS の規則） |
 | P1 | Link | 本文・フッター・「詳しく見る」。Button を `<a>` で描くと role=button になる（ADR 0002） | — | 済（2026-12-25。[link.md](link.md)） |
 | P1 | IconButton | メニュー開閉、テーマ切替、閉じる、再生。button.md で別部品と決定済み | Button | 済（2026-12-25。[icon-button.md](icon-button.md)） |
-| P1 | TextField（Textarea を含む） | Contact、補助 AI の入力 | Field + Input | 案（§3） |
+| P1 | TextField / TextArea | Contact、補助 AI の入力 | Field + Input | 済（2026-12-26。[text-field.md](text-field.md)、[text-area.md](text-area.md)） |
 | P1 | Select | Contact の「ご相談の種類」 | Select | 案（§4） |
 | P1 | Checkbox / Radio | Contact の同意・選択 | Checkbox / Radio(Group) | 案（§5） |
 | P1 | SegmentedControl / LanguageSwitcher | SegmentedControl = テーマ切替。LanguageSwitcher = 言語切替（pf-01 §5）。見た目は共有し、LanguageSwitcher は Link を並べる別部品（§5 決定 7） | ToggleGroup + Toggle / —（Link） | 案（§6） |
@@ -47,7 +47,7 @@
 | status | `status` → `data-status` | `Status` | `neutral` / `success` / `warning` / `error` / `info` | Badge |
 | emphasis | `emphasis` → `data-emphasis` | `Emphasis` | `subtle` / `bold` | Badge |
 | size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon は xs → Extra Small、xl → Extra Large、xxl → Extra Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
-| shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton |
+| shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
 | 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / SegmentedControl / Button と IconButton（トグル） |
 | 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、横並びのグループ |
@@ -68,14 +68,14 @@
 | default | 何もしていない | — | |
 | hovered | ポインタが乗っている | `@media (hover: hover) { :hover }`。`[data-disabled]` と `[data-loading]` では当てない | background.*.hovered（1 段濃く）。タッチでは出さない |
 | pressed | 押している最中 | `:active` | background.*.pressed（2 段濃く）。ButtonとIconButtonは0.98に縮む（2026-12-25、DEV-1243）。Tagとカードにも使うかは未決 |
-| focused | キーボードの現在地 | `:focus-visible`（入力欄だけは `:focus`、proposals §3） | Focus Ring（2px 空けて 2px、角丸 +2px） |
+| focused | キーボードの現在地 | `:focus-visible`（入力欄だけは `:focus`） | Focus Ring（2px 空けて 2px、角丸 +2px）。入力欄だけは、リングを出さずに枠そのものを2pxのborder.focusedにする（2026-12-25、[text-field.md](text-field.md)） |
 | disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けてFocus Ringを出す（下の「無効の使い分け」） |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
 | selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビと LanguageSwitcher は `[aria-current]` | background.selected + border.selected + text.selected |
 | highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.hovered |
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
-| readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 地を透明、枠を border.default に下げる。focus は持つ |
+| readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 枠なし、地はbackground.neutral.subtlest（2026-12-25）。focus は持つ |
 | open | ポップアップが開いている | Trigger の `[data-popup-open]`、Popup の `[data-open]`、出入りは `[data-starting-style]` / `[data-ending-style]` | transition.enter / exit |
 
 **名前の衝突に注意**: Base UI の Toggle の `data-pressed` は「オン（選択中）」の意味で、本書の pressed（押している最中 = `:active`）とは違う。CSS では `[data-pressed]` を selected として読む。Tabs の選択中も `data-selected` ではなく `data-active`。
@@ -177,9 +177,12 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Tag | Tag（335:81） | セット 335:888 | 78 | Color: 13（各 6）、Size: Small / Medium（各 39）、State: Default / Hovered / Focused（各 26） | Label（text）、Icon Before（boolean + Icon の instance swap）、Remove（boolean） | `Tag` | tag.md |
 | Badge | Badge（335:889） | セット 335:1010 | 20 | Status: 5（各 4）、Emphasis: Subtle / Bold（各 10）、Size: Small / Medium（各 10） | Label（text）、Icon Before（boolean + Icon の instance swap） | `Badge` | badge.md |
 | Badge Count | Badge（335:889） | 部品 335:1011（セットではない） | — | — | Label（text） | `BadgeCount` | badge.md |
+| Text Field | Text Field（380:2023） | セット 384:1873 | 72 | Size: Small / Medium / Large（各 24）、Shape: Rounded / Pill（各 36）、Filled: False / True（各 36）、State: Default / Hovered / Focused / Invalid / Disabled / Read Only（各 12） | Placeholder / Value（text）、Show Label / Show Before / Show After / Clear Button / Show Support Text（boolean）、Before / After（slot） | `TextField` | text-field.md |
+| Field Label、Support Text | Text Field（380:2023）のParts | 部品 383:57、セット 383:73 | 1、2 | Support TextのState: Default / Invalid | Field Label: Label（text）、Required（boolean）。Support Text: Text / Count（text）、Show Count（boolean） | なし（`TextField/Field.tsx`。外に出していない） | text-field.md |
+| Text Area | Text Area（384:2166） | セット 384:2587 | 24 | Shape: Rounded / Pill（各 12）、Filled: False / True（各 12）、State: 6（各 4） | Placeholder / Value（text）、Show Label / Show Top / Show Bottom / Show Support Text / Min 3 Rows（boolean）、Top / Bottom（slot） | `TextArea` | text-area.md |
 | Link | Link（344:81） | セット 344:183 | 13 | Variant: Default（5）/ Subtle（4）/ Standalone（4）、State: Default / Hovered / Pressed / Focused（各 3）/ Visited（1、Default のみ） | Label（text）、External（boolean） | `Link` | link.md |
 | _Doc（文書用、内部） | _Doc（119:264） | v3: `_Doc/Page Header` 157:35（Status 3）、Section Head 157:36、Caption 157:39、Caption Strong 157:41 | 3 | Status: Draft / Ready / Deprecated | — | なし | pf-10-figma.md（テンプレート v3） |
-| P1 の Figma 未作成 5 部品 | — | なし | — | — | — | なし | proposals.md |
+| P1 の Figma 未作成 4 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:
 

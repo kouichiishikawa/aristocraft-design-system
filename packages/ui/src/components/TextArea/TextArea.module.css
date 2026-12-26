@@ -1,0 +1,32 @@
+/* Only the height, the shape and the slots. The line, the colors and the states are in ../TextField/Field.module.css. */
+.box {
+  flex-direction: column;
+  --text-area-inset: var(--ac-dimension-space-300);
+  --text-area-slot-inset: var(--ac-dimension-space-100);
+}
+/* 24px whatever the height: a full radius would grow with the lines. A pill Button (16) sits 8px from the line. */
+.box[data-shape='pill'] {
+  --text-area-inset: var(--ac-dimension-space-400);
+  --text-area-slot-inset: var(--ac-dimension-space-200);
+  border-radius: var(--ac-dimension-radius-600);
+  corner-shape: round;
+}
+
+.control {
+  flex: none;
+  width: 100%;
+  min-height: calc(var(--text-area-min-rows) * var(--ac-font-body-md-line-height) + var(--ac-dimension-space-150) + var(--ac-dimension-space-150));
+  padding-block: var(--ac-dimension-space-150);
+  padding-inline: var(--text-area-inset);
+  field-sizing: content;
+  resize: none;
+}
+
+.slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-dimension-space-100);
+  padding: var(--text-area-slot-inset);
+}
+.bottom { justify-content: space-between; }
