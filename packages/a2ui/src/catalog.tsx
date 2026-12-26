@@ -9,8 +9,9 @@ import { allowedHref } from './href';
 import { icons } from './icons';
 import {
   BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, IconApi, IconButtonApi, LinkApi, SpinnerApi, StackApi, TagApi,
-  TextApi, TextAreaApi, TextFieldApi,
+  TextApi,
 } from './schemas';
+import { TextAreaApi, TextFieldApi } from './field-schemas';
 import { INSTRUCTIONS } from './usage';
 
 const A2uiButton = createComponentImplementation(ButtonApi, ({ props, accessibilityRef }) => (

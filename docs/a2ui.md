@@ -153,7 +153,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### プロパティと値
 
-太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`。
+太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`）。
 
 | 部品 | プロパティ | 値 | 既定 |
 |---|---|---|---|
