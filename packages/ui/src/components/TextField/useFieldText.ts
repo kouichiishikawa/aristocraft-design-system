@@ -13,8 +13,8 @@ export function useFieldText(control: RefObject<Control | null>, value: string |
     const { ownerDocument } = control.current!;
     setTyped(control.current!.value);
     const onReset = (event: Event) => {
-      // Fires before the values change, so this reads the value they change to.
-      if (event.target === control.current?.form) setTyped(control.current!.defaultValue);
+      // Fires before the values change, so this reads the value they change to. A canceled reset changes nothing.
+      if (!event.defaultPrevented && event.target === control.current?.form) setTyped(control.current!.defaultValue);
     };
     ownerDocument.addEventListener('reset', onReset);
     return () => ownerDocument.removeEventListener('reset', onReset);

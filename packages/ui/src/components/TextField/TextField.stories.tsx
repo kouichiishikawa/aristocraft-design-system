@@ -267,6 +267,26 @@ export const Count: Story = {
   },
 };
 
+/** A form that cancels the reset keeps the text, so the count and the clear button stay too. */
+export const CanceledReset: Story = {
+  render: () => (
+    <form onReset={(event) => event.preventDefault()}>
+      <TextField label="件名" maxLength={8} showCount clearable />
+      <button type="reset">reset</button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: '件名' });
+    await userEvent.type(input, 'abc');
+    const buttons = canvas.getAllByRole('button').length;
+    await userEvent.click(canvas.getByRole('button', { name: 'reset' }));
+    await expect(input).toHaveValue('abc');
+    await expect(canvas.getByText('3 / 8')).toBeVisible();
+    await expect(canvas.getAllByRole('button')).toHaveLength(buttons);
+  },
+};
+
 const ref = createRef<HTMLInputElement>();
 
 /** `className` and `style` go to the root; `ref`, `id`, `name`, `aria-describedby` and the rest to the input. */
