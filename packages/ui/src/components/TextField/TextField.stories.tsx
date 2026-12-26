@@ -349,7 +349,8 @@ export const InAForm: Story = {
 /** As wide as the parent even when the parent aligns its items to the start. Only `fullWidth={false}` is as wide as its content. */
 export const FullWidth: Story = {
   render: () => (
-    <div data-testid="parent" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+    // Much wider than an <input> is by itself: that width depends on the fonts of the system (195px on a Mac, over 240px on Linux).
+    <div data-testid="parent" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: 'var(--ac-layout-container-prose)' }}>
       <TextField label="full" />
       <TextField label="content" fullWidth={false} />
     </div>
