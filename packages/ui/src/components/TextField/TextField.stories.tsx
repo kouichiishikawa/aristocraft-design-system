@@ -345,3 +345,20 @@ export const InAForm: Story = {
     );
   },
 };
+
+/** As wide as the parent even when the parent aligns its items to the start. Only `fullWidth={false}` is as wide as its content. */
+export const FullWidth: Story = {
+  render: () => (
+    <div data-testid="parent" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+      <TextField label="full" />
+      <TextField label="content" fullWidth={false} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const width = (name: string) => boxOf(canvas.getByRole('textbox', { name })).getBoundingClientRect().width;
+    const parent = canvas.getByTestId('parent').getBoundingClientRect().width;
+    await expect(width('full')).toBe(parent);
+    await expect(width('content')).toBeLessThan(parent);
+  },
+};

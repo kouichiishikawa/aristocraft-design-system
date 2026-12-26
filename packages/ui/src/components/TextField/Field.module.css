@@ -6,6 +6,8 @@
   min-width: 0;
   max-width: 100%;
 }
+/* Not left to stretch: a flex or grid parent may align its items to the start (Stack of packages/a2ui does). */
+.root[data-full-width] { width: 100%; }
 .root:not([data-full-width]) { width: fit-content; }
 
 .label {

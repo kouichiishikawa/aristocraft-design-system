@@ -361,6 +361,9 @@ export const Fields: Story = {
     const processor = loaded.processor as Processor;
     const input = await canvas.findByRole('textbox', { name: 'メールアドレス' });
     await expect(input).toHaveValue('');
+    // As wide as the parent, though a column Stack does not stretch its children.
+    const box = input.closest<HTMLElement>('[data-shape]')!, stack = box.closest<HTMLElement>('[data-direction]')!;
+    await expect(box.getBoundingClientRect().width).toBe(stack.getBoundingClientRect().width);
     await expect(canvas.getByText('返信の宛先に使います。')).toBeVisible();
     await expect(input).not.toHaveAttribute('aria-invalid');
 
