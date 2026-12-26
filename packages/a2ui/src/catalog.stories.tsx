@@ -177,25 +177,32 @@ export const Action: Story = {
   },
 };
 
-/** A Button is disabled while one of its @checks fails. */
+/**
+ * A Button is disabled while one of its @checks fails. Only for a reason that the screen already shows, such as
+ * "previous" on the first page. The button that submits a form takes no @checks (docs/components/README.md §2.2).
+ */
 export const Checks: Story = {
   args: {
     messages: [
       createSurface(
         [
+          { id: 'root', component: 'Stack', direction: 'row', gap: '200', children: ['previous', 'page'] },
           {
-            id: 'root', component: 'Button', label: '送信', action: { event: { name: 'send' } },
-            '@checks': [{ condition: { '@path': '/agreed' }, message: '同意が必要です' }],
+            id: 'previous', component: 'Button', label: '前へ', action: { event: { name: 'previous_page' } },
+            '@checks': [{ condition: { '@path': '/hasPrevious' }, message: '最初のページです' }],
           },
+          { id: 'page', component: 'Text', text: { '@path': '/page' } },
         ],
-        { agreed: false },
+        { hasPrevious: false, page: '1 / 3ページ' },
       ),
     ],
   },
   play: async ({ args, canvasElement, loaded }) => {
-    const button = await within(canvasElement).findByRole('button', { name: '送信' });
+    const button = await within(canvasElement).findByRole('button', { name: '前へ' });
     await waitFor(() => expect(button).toBeDisabled());
-    (loaded.processor as Processor).processMessages([updateDataModel('/agreed', true)]);
+    (loaded.processor as Processor).processMessages([
+      updateDataModel('/hasPrevious', true), updateDataModel('/page', '2 / 3ページ'),
+    ]);
     await waitFor(() => expect(button).toBeEnabled());
     await expect(args.onError).not.toHaveBeenCalled();
   },

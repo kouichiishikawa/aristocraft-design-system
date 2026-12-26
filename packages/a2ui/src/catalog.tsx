@@ -10,6 +10,7 @@ import {
   BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, IconApi, IconButtonApi, LinkApi, SpinnerApi, StackApi, TagApi,
   TextApi,
 } from './schemas';
+import { INSTRUCTIONS } from './usage';
 
 const A2uiButton = createComponentImplementation(ButtonApi, ({ props, accessibilityRef }) => (
   <Button
@@ -136,6 +137,7 @@ const A2uiStack = createComponentImplementation(StackApi, ({ props, buildChild }
 /** Identifier only; nothing is served at this URL. Removing or redefining a component or property needs a new version (v2: the sizes of Icon, BrandIcon and Spinner were renamed). */
 export const CATALOG_ID = 'https://kouichiishikawa.github.io/aristocraft-design-system/a2ui/v2/catalog.json';
 
+/** The descriptions of the components are in schemas.ts and usage.ts. They do not change what is rendered. */
 export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiButton,
   A2uiIcon,
@@ -148,4 +150,8 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiIconButton,
   A2uiText,
   A2uiStack,
-]);
+], [], {
+  title: 'Aristocraft Design System',
+  description: 'A catalog for building screens with only the components and tokens of Aristocraft.',
+  instructions: INSTRUCTIONS,
+});

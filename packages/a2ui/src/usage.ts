@@ -1,0 +1,114 @@
+import { spec } from '@a2ui/web_core';
+import type { z } from 'zod';
+
+/*
+ * What the catalog tells an agent about choosing a component. The published JSON carries it as `description` and
+ * `instructions`; nothing here changes what is rendered. The source of the content is docs/components/*.md.
+ * It is in English. Japanese appears only as sample UI text inside 「」 (catalog.test.ts).
+ */
+interface Usage {
+  /** One line. Also listed in `instructions` and in docs/a2ui.md §4 (catalog.test.ts compares them). */
+  summary: string;
+  use: string;
+  avoid: string;
+}
+
+const USAGE = {
+  Button: {
+    summary: 'A button with a text label that starts an action, such as submit or save.',
+    use: 'An action that makes something happen when pressed, where there is room to show its name as text.',
+    avoid:
+      'To only go to another page or site, use Link. With no room for text, use IconButton. Button in this catalog has no on/off state; for a toggle, use pressed of IconButton.',
+  },
+  Icon: {
+    summary: 'A display-only icon. It cannot be pressed.',
+    use: 'Decoration next to text, or, with a label, a mark that carries meaning.',
+    avoid: 'For an icon that can be pressed, use IconButton. For the logo of a service, use BrandIcon. For loading, use Spinner.',
+  },
+  BrandIcon: {
+    summary: 'A display-only logo of a service. It cannot be pressed.',
+    use: 'Showing the name of a service, such as GitHub or Spotify, by its logo.',
+    avoid: 'If pressing the logo goes to a page of the service, use IconButton with brand and href.',
+  },
+  Spinner: {
+    summary: 'A spinning mark that shows loading or processing.',
+    use: 'While a part of the screen is loading.',
+    avoid: 'While a pressed button is processing, use loading of Button or IconButton. For a result, such as done or failed, use Badge.',
+  },
+  Tag: {
+    summary: 'A tag that shows a classification, such as the field of a work or the category of an article.',
+    use: 'Showing the name of a classification briefly. With href it links to the page of the classification; with removeAction it can be removed.',
+    avoid: 'For a status, such as published or failed, use Badge. Tag cannot be selected to filter a list.',
+  },
+  Badge: {
+    summary: 'A mark that shows a status, such as published or failed, in words. It cannot be pressed.',
+    use: 'Showing which status an item is in now.',
+    avoid: 'For a classification, use Tag. For a count, use BadgeCount. For something that can be pressed, use Button or Link.',
+  },
+  BadgeCount: {
+    summary: 'A small number that shows a count, such as unread items. It cannot be pressed.',
+    use: 'Showing how many things need the attention of the user.',
+    avoid: 'When the count is 0, leave the component out. For a status, use Badge.',
+  },
+  Link: {
+    summary: 'A text link that goes to another page or an external site.',
+    use: 'When pressing it takes the user to another place.',
+    avoid: 'For an action, such as submitting, or opening and closing something, use Button. When the user cannot go there, use Text, not a link. Link has no disabled state.',
+  },
+  IconButton: {
+    summary: 'A button with only an icon. With href it becomes a link.',
+    use: 'Things that the icon alone makes clear, such as opening and closing a menu, closing, playing, or a link to social media.',
+    avoid: 'Where text fits, use Button. For display only, use Icon or BrandIcon.',
+  },
+  Text: {
+    summary: 'Text, such as headings and body text.',
+    use: 'Headings, body text, and short text such as dates and notes.',
+    avoid: 'For text that goes somewhere when pressed, use Link. For an action, use Button. For a status, use Badge.',
+  },
+  Stack: {
+    summary: 'A container that lays out components in a column or a row with an even gap.',
+    use: 'Laying out two or more components. Repeating the same component for each item in the data.',
+    avoid: 'It cannot add a background, a border or padding. It is not needed for a single component.',
+  },
+} satisfies Record<string, Usage>;
+
+/**
+ * A component of the catalog. Its description is the summary, then when to use it and when not to.
+ * `toJson` of @a2ui/web_core 0.17.0 leaves out the description of a plain Zod schema. It writes the one of a schema
+ * annotated with mixins, so the list is there on purpose, though empty. The annotation does not change validation.
+ */
+export function component<N extends keyof typeof USAGE, T extends z.ZodTypeAny>(name: N, schema: T) {
+  const { summary, use, avoid } = USAGE[name];
+  return { name, schema: spec(schema.describe(`${summary}\nWhen to use: ${use}\nWhen not to use: ${avoid}`) as T, { mixins: [] }) };
+}
+
+/**
+ * Adds a description to a property. A2UI's common types carry a `REF:<ref>|<text>` description, from which it
+ * recognizes the type and writes `$ref`; a plain `.describe()` would erase it, so only the text is replaced.
+ */
+export function describe<T extends z.ZodTypeAny>(schema: T, text: string): T {
+  const ref = /^REF:[^|]*/.exec(schema.description ?? '')?.[0];
+  return schema.describe(ref ? `${ref}|${text}` : text);
+}
+
+/** The rule of docs/components/README.md §2.2, decided on 2026-12-25. */
+export const SUBMIT_RULE =
+  'Do not put @checks on the Button or IconButton that submits a form; put them on the input fields. Do not disable submit; after it is pressed, say in text what is missing.';
+
+/** The `instructions` of the catalog: every component in one line, and the rules that span components. */
+export const INSTRUCTIONS = `## Components
+
+${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).join('\n')}
+
+## Choosing a component
+
+- For an action, use Button; to go to another place, use Link. For either with only an icon, use IconButton.
+- For a classification, use Tag; for a status, Badge; for a count, BadgeCount.
+- Use only one primary Button per screen.
+- ${SUBMIT_RULE}
+
+## Composing a screen
+
+- Rendering starts from the component whose id is root. Do not nest components; connect them by listing their ids in children of Stack.
+- For a heading, set its level with headingLevel of Text and its look with variant.
+`;

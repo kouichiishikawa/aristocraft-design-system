@@ -1,0 +1,46 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://kouichiishikawa.github.io/aristocraft-design-system/a2ui/v2/catalog.json",
+      "components": [
+        { "id": "root", "component": "Stack", "gap": "800", "children": ["intro", "more", "actions"] },
+
+        { "id": "intro", "component": "Stack", "gap": "300", "children": ["labels", "title", "body"] },
+        { "id": "labels", "component": "Stack", "direction": "row", "gap": "200", "children": ["field", "state"] },
+        { "id": "field", "component": "Tag", "label": { "@path": "/field" }, "color": "teal" },
+        { "id": "state", "component": "Badge", "label": { "@path": "/state" }, "status": "success" },
+        {
+          "id": "title", "component": "Text", "text": { "@path": "/title" },
+          "variant": "heading-xxl", "headingLevel": "h2"
+        },
+        { "id": "body", "component": "Text", "text": { "@path": "/body" }, "variant": "body-lg" },
+
+        { "id": "more", "component": "Link", "label": "制作の過程を読む", "href": "/works/a", "variant": "standalone" },
+
+        { "id": "actions", "component": "Stack", "direction": "row", "gap": "200", "children": ["contact", "save", "github"] },
+        {
+          "id": "contact", "component": "Button", "label": "この作品について相談する", "variant": "primary",
+          "action": { "event": { "name": "contact", "context": { "id": { "@path": "/id" } } } }
+        },
+        {
+          "id": "save", "component": "IconButton", "label": "お気に入り", "icon": "star", "pressed": { "@path": "/saved" },
+          "action": { "event": { "name": "toggle_saved", "context": { "id": { "@path": "/id" } } } }
+        },
+        {
+          "id": "github", "component": "IconButton", "label": "GitHub", "brand": "github", "href": "https://github.com/",
+          "external": true, "externalLabel": "（新しいタブで開く）"
+        }
+      ],
+      "dataModel": {
+        "id": "a",
+        "field": "デザインシステム",
+        "state": "公開中",
+        "title": "見本の事例A",
+        "body": "ここに事例Aの概要が入ります。",
+        "saved": false
+      }
+    }
+  }
+]
