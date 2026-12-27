@@ -72,7 +72,7 @@ export const Secondary: Story = { args: { variant: 'secondary' } };
 
 export const Tertiary: Story = { args: { variant: 'tertiary' } };
 
-export const Danger: Story = { args: { variant: 'danger', children: 'Delete' } };
+export const Danger: Story = { args: { variant: 'danger', children: 'Delete work' } };
 
 export const Variants: Story = {
   render: (args) => (
@@ -178,9 +178,9 @@ export const BorderEdges: Story = {
 
 /** Rendered as <a>: Base UI keeps button semantics (role="button", keyboard) while the element navigates. */
 export const AsLink: Story = {
-  args: { render: <a href="#contact" />, children: 'Contact' },
+  args: { render: <a href="#contact" />, children: 'Get in touch' },
   play: async ({ canvasElement }) => {
-    const button = within(canvasElement).getByRole('button', { name: 'Contact' });
+    const button = within(canvasElement).getByRole('button', { name: 'Get in touch' });
     await expect(button.tagName).toBe('A');
     await expect(button).toHaveAttribute('href', '#contact');
   },
@@ -223,7 +223,7 @@ export const WithIcons: Story = {
     <div style={{ display: 'grid', gap: 'var(--ac-dimension-space-400)' }}>
       {(['default', 'primary', 'secondary', 'tertiary', 'danger'] as const).map((variant) => (
         <div key={variant} style={row}>
-          <Button {...args} variant={variant} size="sm" iconBefore={Plus}>Add</Button>
+          <Button {...args} variant={variant} size="sm" iconBefore={Plus}>Add work</Button>
           <Button {...args} variant={variant} size="md" iconBefore={ArrowLeft}>Back</Button>
           <Button {...args} variant={variant} size="lg" iconAfter={ArrowRight}>Next</Button>
         </div>

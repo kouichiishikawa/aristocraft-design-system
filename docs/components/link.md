@@ -9,7 +9,7 @@ Figma: `Link` ページの `Link` セット（344:183、13 variant）。コー�
 ```tsx
 import { Link } from '@aristocraft/ui';
 
-<p>色の決め方は<Link href="/notes/color">別の記事</Link>にまとめました。</p>
+<p>色の決め方は<Link href="/notes/color">配色の記事</Link>にまとめました。</p>
 <Link variant="subtle" href="/about">About</Link>
 <Link variant="standalone" href="/works/a">制作の過程を読む</Link>
 <Link external externalLabel="（新しいタブで開く）" href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</Link>
@@ -31,7 +31,7 @@ import { Link } from '@aristocraft/ui';
 |---|---|---|---|
 | `default` | 本文の途中 | link.default、下線あり | link.hovered、下線はそのまま |
 | `subtle` | フッター、日付のまわり | text.subtle、下線なし | text.default、下線が出る |
-| `standalone` | 段落の外に1つだけ（「詳しく見る」） | link.default、下線なし、後ろに右の矢印 | link.hovered、下線が出る。矢印は動かない |
+| `standalone` | 段落の外に1つだけ（「制作の過程を読む」） | link.default、下線なし、後ろに右の矢印 | link.hovered、下線が出る。矢印は動かない |
 
 - 訪問済みの色（link.visited）は `default` だけが持つ。訪問済みでも、乗せている間はlink.hovered
 - `subtle` と `standalone` は下線が無いので、文の途中では使わない。色だけではリンクと分からない

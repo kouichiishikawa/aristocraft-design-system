@@ -12,7 +12,7 @@ Figma: `Text Area` ページの `Text Area` セット（384:2587、24 variant）
 import { Button, IconButton, TextArea } from '@aristocraft/ui';
 import { Plus } from 'lucide-react';
 
-<TextArea label="ご相談の内容" name="message" required maxLength={1000} showCount description="1000文字まで。" />
+<TextArea label="ご相談の内容" name="message" required maxLength={1000} showCount description="1000文字まで" />
 
 <TextArea label="質問" hideLabel shape="pill" minRows={1} value={question} onValueChange={setQuestion}
   top={files.map((file) => <Attachment key={file.id} file={file} />)}

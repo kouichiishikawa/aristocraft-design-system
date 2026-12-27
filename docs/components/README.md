@@ -16,7 +16,7 @@
 | P1 | Icon / BrandIcon | 全画面、SNS リンク | — | 済（Figma・コード・docs/icons.md） |
 | P1 | Spinner | Button の loading、送信中 | — | 済 |
 | P1 | Focus Ring | 全部品の focus | — | 済（Figma の部品。コードは CSS の規則） |
-| P1 | Link | 本文・フッター・「詳しく見る」。Button を `<a>` で描くと role=button になる（ADR 0002） | — | 済（2026-12-25。[link.md](link.md)） |
+| P1 | Link | 本文・フッター・「制作の過程を読む」。Button を `<a>` で描くと role=button になる（ADR 0002） | — | 済（2026-12-25。[link.md](link.md)） |
 | P1 | IconButton | メニュー開閉、テーマ切替、閉じる、再生。button.md で別部品と決定済み | Button | 済（2026-12-25。[icon-button.md](icon-button.md)） |
 | P1 | TextField / TextArea | Contact、補助 AI の入力 | Field + Input | 済（2026-12-26。[text-field.md](text-field.md)、[text-area.md](text-area.md)） |
 | P1 | Select | Contact の「ご相談の種類」 | Select | 案（§4） |
@@ -106,6 +106,7 @@
 
 - 理由の文はボタンの近くにいつも見せ、`aria-describedby` でボタンとつなぐ。乗せたときだけ出る文にはしない
 - 送信を押して足りない所があったら、その欄にエラーを文字で出し、最初の欄へフォーカスを移す。送っている間は `loading` にして、二重の送信を防ぐ
+- 理由の文とエラーの言葉は、[画面の言葉の決まり](../ui-writing.md)に合わせる
 - リンクに無効は無い（[link.md](link.md)）
 
 入力欄は、値を読ませたいか、送りたいかで選ぶ。

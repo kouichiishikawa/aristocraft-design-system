@@ -45,7 +45,7 @@ export const Default: Story = {
 };
 
 const values = { Off: {}, On: { defaultChecked: true }, Mixed: { indeterminate: true } };
-const states = { Default: {}, Invalid: { error: '確認してください。' }, Disabled: { disabled: true }, 'Read only': { readOnly: true } };
+const states = { Default: {}, Invalid: { error: '続けるには同意が必要です。' }, Disabled: { disabled: true }, 'Read only': { readOnly: true } };
 
 /** Every value in every state. */
 export const States: Story = {
@@ -132,7 +132,7 @@ export const PressOnText: Story = {
 export const Consent: Story = {
   args: {
     label: <><Link href="#privacy">プライバシーポリシー</Link>に同意する</>,
-    description: '送信の前に読んでください。',
+    description: '次へ進む前に読んでください。',
     required: true,
   },
   render: function Consent(args) {
@@ -149,7 +149,7 @@ export const Consent: Story = {
     const canvas = within(canvasElement);
     const box = canvas.getByRole('checkbox', { name: 'プライバシーポリシーに同意する' });
     await expect(box).toHaveAttribute('aria-required', 'true');
-    await expect(descriptionOf(box)).toBe('送信の前に読んでください。');
+    await expect(descriptionOf(box)).toBe('次へ進む前に読んでください。');
     const link = canvas.getByRole('link', { name: 'プライバシーポリシー' });
     link.addEventListener('click', (event) => event.preventDefault(), { once: true });
     await userEvent.click(link);
@@ -166,7 +166,7 @@ export const Consent: Story = {
     await userEvent.click(canvas.getByText(/に同意する/));
     await expect(box).toBeChecked();
     await expect(box).not.toHaveAttribute('aria-invalid');
-    await expect(descriptionOf(box)).toBe('送信の前に読んでください。');
+    await expect(descriptionOf(box)).toBe('次へ進む前に読んでください。');
   },
 };
 
