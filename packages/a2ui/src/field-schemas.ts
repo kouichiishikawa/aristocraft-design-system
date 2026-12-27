@@ -40,8 +40,8 @@ const fieldProperties = {
     'A list of conditions on the value. After the user leaves the field, the message of the first one that fails is shown as the error. The functions are required, email, length, numeric and regex; always write message in the language of the UI.',
   ).optional(),
 };
-/** Typed text has nowhere to go without a path, so it would be lost without a sign. The published JSON cannot say this. */
-const hasPath = (p: { value?: unknown }) => typeof p.value === 'object' && p.value !== null && '@path' in p.value;
+/** What the user enters has nowhere to go without a path, so it would be lost without a sign. The published JSON cannot say this. */
+export const hasPath = (value: unknown) => typeof value === 'object' && value !== null && '@path' in value;
 const NEEDS_PATH = 'value needs a path: { "@path": "/…" }';
 
 export const TextFieldApi = component(
@@ -64,7 +64,7 @@ export const TextFieldApi = component(
       ).optional(),
     })
     .strict()
-    .refine(hasPath, NEEDS_PATH),
+    .refine((p) => hasPath(p.value), NEEDS_PATH),
 );
 
 export const TextAreaApi = component(
@@ -78,5 +78,5 @@ export const TextAreaApi = component(
       bottom: describe(ChildList, 'The same, below the text. The first is on the left and the last on the right, such as an IconButton to attach a file and a Button to send. Use size sm.').optional(),
     })
     .strict()
-    .refine(hasPath, NEEDS_PATH),
+    .refine((p) => hasPath(p.value), NEEDS_PATH),
 );

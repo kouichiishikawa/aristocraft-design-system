@@ -18,7 +18,7 @@ const USAGE = {
     summary: 'A button with a text label that starts an action, such as submit or save.',
     use: 'An action that makes something happen when pressed, where there is room to show its name as text.',
     avoid:
-      'To only go to another page or site, use Link. With no room for text, use IconButton. Button in this catalog has no on/off state; for a toggle, use pressed of IconButton.',
+      'To only go to another page or site, use Link. With no room for text, use IconButton. Button in this catalog has no on/off state; for a toggle, use pressed of IconButton, or Checkbox in a form.',
   },
   Icon: {
     summary: 'A display-only icon. It cannot be pressed.',
@@ -63,12 +63,27 @@ const USAGE = {
   TextField: {
     summary: 'A field for one line of text, such as a name, an email address or a search.',
     use: 'When the user types a short text. Its label, help and error are part of it, so do not add a Text for them.',
-    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use pressed of IconButton.',
+    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox. To choose from a list, use RadioGroup or CheckboxGroup.',
   },
   TextArea: {
     summary: 'A field for text of more than one line, such as an inquiry or a message in a chat.',
     use: 'When the user writes sentences. It grows with the text. With shape pill, minRows 1 and bottom, it is the input of a chat.',
     avoid: 'For a short text, use TextField.',
+  },
+  Checkbox: {
+    summary: 'One box that is on or off, such as a consent.',
+    use: 'A single yes or no in a form. The user can leave it off.',
+    avoid: 'For two or more boxes about the same question, use CheckboxGroup. For something that happens at once when pressed, use Button or IconButton.',
+  },
+  CheckboxGroup: {
+    summary: 'A question with a list of boxes, where any number can be chosen.',
+    use: 'When more than one answer is possible, such as the kinds of work the user needs. Its name, help and error are part of it, so do not add a Text for them.',
+    avoid: 'When only one can be chosen, use RadioGroup. For a single consent, use Checkbox.',
+  },
+  RadioGroup: {
+    summary: 'A question with a list of circles, where only one can be chosen.',
+    use: 'When the options exclude each other and the user should see all of them, such as how to be contacted.',
+    avoid: 'When more than one can be chosen, use CheckboxGroup. For a yes or no, use Checkbox. A chosen option cannot be taken back, so add one like 「どちらでも」 (either) if the user may not want to decide.',
   },
   Text: {
     summary: 'Text, such as headings and body text.',
@@ -117,6 +132,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - Use only one primary Button per screen.
 - ${SUBMIT_RULE}
 - For one line of text from the user, use TextField; for more, TextArea.
+- To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no.
 
 ## Composing a screen
 

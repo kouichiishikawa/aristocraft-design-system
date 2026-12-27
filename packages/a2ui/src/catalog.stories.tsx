@@ -62,7 +62,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'email', 'message', 'actions', 'links', 'detail', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'email', 'message', 'help', 'reply', 'consent', 'actions', 'links', 'detail', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -71,6 +71,15 @@ export const AllComponents: Story = {
           { id: 'unread', component: 'BadgeCount', count: 120, label: '未読のメッセージ' },
           { id: 'email', component: 'TextField', label: 'メールアドレス', type: 'email', value: { '@path': '/email' }, required: true },
           { id: 'message', component: 'TextArea', label: 'ご相談の内容', value: { '@path': '/message' } },
+          {
+            id: 'help', component: 'CheckboxGroup', label: 'お手伝いできること', value: { '@path': '/help' }, orientation: 'horizontal',
+            options: [{ value: 'logo', label: 'ロゴ' }, { value: 'site', label: 'サイト' }],
+          },
+          {
+            id: 'reply', component: 'RadioGroup', label: '連絡の方法', value: { '@path': '/reply' },
+            options: [{ value: 'mail', label: 'メール' }, { value: 'phone', label: '電話' }],
+          },
+          { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
           { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'close'] },
           {
             id: 'contact', component: 'Button', label: '相談する', variant: 'primary', iconAfter: 'arrow-right',
@@ -84,7 +93,7 @@ export const AllComponents: Story = {
           { id: 'detail', component: 'Link', label: '制作の過程を読む', href: '/works/a', variant: 'standalone' },
           { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
         ],
-        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', email: 'hanako@example.com' },
+        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', email: 'hanako@example.com', help: ['site'] },
       ),
     ],
   },
@@ -104,6 +113,10 @@ export const AllComponents: Story = {
     await expect(canvas.getByRole('textbox', { name: 'メールアドレス' })).toHaveValue('hanako@example.com');
     await expect(canvas.getByRole('textbox', { name: 'メールアドレス' })).toBeRequired();
     await expect(canvas.getByRole('textbox', { name: 'ご相談の内容' })).toHaveValue(''); // no value in the data yet
+    await expect(canvas.getByRole('group', { name: 'お手伝いできること' })).toBeVisible();
+    await expect(canvas.getByRole('checkbox', { name: 'サイト' })).toBeChecked();
+    for (const radio of canvas.getAllByRole('radio')) await expect(radio).not.toBeChecked(); // no value in the data yet
+    await expect(canvas.getByRole('checkbox', { name: 'お知らせを受け取る' })).not.toBeChecked();
     await expect(canvas.getByRole('img', { name: 'メール' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: '閉じる' })).toHaveAttribute('data-variant', 'tertiary');
@@ -391,6 +404,86 @@ export const Fields: Story = {
 
     await userEvent.click(canvas.getByRole('button', { name: '入力を消す' }));
     await expect(await canvas.findByText('メールアドレスを入力してください。')).toBeVisible();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/**
+ * What the user chooses goes to the data, a change of the data goes to the screen, and the action sends the data. A check
+ * speaks up only after the user has left the whole group. A consent is checked by its own value, not by `required`.
+ */
+export const Choices: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['help', 'reply', 'consent', 'send'] },
+          {
+            id: 'help', component: 'CheckboxGroup', label: 'お手伝いできること', value: { '@path': '/help' }, required: true, requiredLabel: '必須',
+            description: 'いくつでも選べます。', options: [{ value: 'logo', label: 'ロゴ' }, { value: 'site', label: 'サイト' }],
+            '@checks': [{ condition: { '@call': 'required', args: { value: { '@path': '/help' } } }, message: '1つ以上選んでください。' }],
+          },
+          {
+            id: 'reply', component: 'RadioGroup', label: '連絡の方法', value: { '@path': '/reply' }, required: true, error: { '@path': '/replyError' },
+            options: [{ value: 'mail', label: 'メール', description: { '@path': '/note' } }, { value: 'phone', label: '電話', disabled: true }],
+          },
+          {
+            id: 'consent', component: 'Checkbox', label: '決まりに同意する', checked: { '@path': '/consent' }, required: true,
+            '@checks': [{ condition: { '@path': '/consent' }, message: '続けるには同意が必要です。' }],
+          },
+          {
+            id: 'send', component: 'Button', label: '送信',
+            action: { event: { name: 'send', context: { help: { '@path': '/help' }, reply: { '@path': '/reply' }, consent: { '@path': '/consent' } } } },
+          },
+        ],
+        { consent: false, note: '2日のうちに返します。' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const help = await canvas.findByRole('group', { name: 'お手伝いできること 必須' });
+    const [logo, site, consent] = ['ロゴ', 'サイト', '決まりに同意する'].map((name) => canvas.getByRole('checkbox', { name })) as [HTMLElement, HTMLElement, HTMLElement];
+    const [mail, phone] = canvas.getAllByRole('radio') as [HTMLElement, HTMLElement];
+    await expect(help.getBoundingClientRect().width).toBe(help.closest<HTMLElement>('[data-direction]')!.getBoundingClientRect().width);
+    await expect(phone).toHaveAttribute('aria-disabled', 'true');
+    await expect(canvas.getByText('2日のうちに返します。')).toBeVisible();
+
+    // Nothing is red before the user leaves: the group as a whole, not one of its boxes.
+    await userEvent.tab();
+    await expect(logo).toHaveFocus();
+    await userEvent.tab();
+    await expect(site).toHaveFocus();
+    await expect(site).not.toHaveAttribute('aria-invalid');
+    await userEvent.tab();
+    await expect(await canvas.findByText('1つ以上選んでください。')).toBeVisible();
+    await expect(mail).toHaveFocus();
+    await userEvent.tab();
+    await expect(consent).toHaveFocus();
+    await expect(canvas.queryByText('続けるには同意が必要です。')).toBeNull();
+    await userEvent.tab();
+    await expect(await canvas.findByText('続けるには同意が必要です。')).toBeVisible();
+
+    await userEvent.click(site);
+    await userEvent.click(logo);
+    await userEvent.click(consent);
+    await waitFor(() => expect(canvas.queryByText('続けるには同意が必要です。')).toBeNull());
+    await expect(canvas.getByText('いくつでも選べます。')).toBeVisible();
+    processor.processMessages([updateDataModel('/replyError', '1つ選んでください。')]);
+    await expect(await canvas.findByText('1つ選んでください。')).toBeVisible();
+    processor.processMessages([updateDataModel('/replyError', '')]);
+    await userEvent.click(mail);
+    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenCalledWith(
+      expect.objectContaining({ context: { help: ['site', 'logo'], reply: 'mail', consent: true } }),
+    );
+
+    processor.processMessages([updateDataModel('/help', ['logo']), updateDataModel('/consent', false), updateDataModel('/reply', '')]);
+    await waitFor(() => expect(site).not.toBeChecked());
+    await expect(logo).toBeChecked();
+    await expect(consent).not.toBeChecked();
+    await expect(mail).not.toBeChecked();
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

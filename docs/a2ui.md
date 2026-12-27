@@ -109,6 +109,9 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `IconButton` | A button with only an icon. With href it becomes a link. | アイコンだけのボタン。hrefを書くとリンクになる。 |
 | `TextField` | A field for one line of text, such as a name, an email address or a search. | 名前・メールアドレス・検索など、1行の文字を入れる欄。 |
 | `TextArea` | A field for text of more than one line, such as an inquiry or a message in a chat. | 相談の内容やチャットなど、複数行の文字を入れる欄。 |
+| `Checkbox` | One box that is on or off, such as a consent. | 同意のように、オンとオフを選ぶ1つの四角。 |
+| `CheckboxGroup` | A question with a list of boxes, where any number can be chosen. | いくつでも選べる項目のまとまり。 |
+| `RadioGroup` | A question with a list of circles, where only one can be chosen. | 1つだけ選ぶ項目のまとまり。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
 | `Stack` | A container that lays out components in a column or a row with an even gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
 
@@ -143,6 +146,24 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - `@checks` に使える関数は `required`・`email`・`length`・`numeric`・`regex`。`message` を省くと英語の文が出るので、必ず書く
 - `required: true` は、印を付けて読み上げに伝えるだけ。調べるには `@checks` の `required` も書く
 
+### 選ぶ項目の値とエラー
+
+```json
+{
+  "id": "reply", "component": "RadioGroup", "label": "連絡の方法", "required": true,
+  "value": { "@path": "/reply" }, "error": { "@path": "/replyError" },
+  "options": [{ "value": "mail", "label": "メール" }, { "value": "phone", "label": "電話" }],
+  "@checks": [
+    { "condition": { "@call": "required", "args": { "value": { "@path": "/reply" } } }, "message": "1つ選んでください。" }
+  ]
+}
+```
+
+- 値の行き先・`error`・`@checks` の決まりは、上の入力欄と同じ。データに入るのは、`RadioGroup` は選んだ `value` の文字、`CheckboxGroup` は選んだ順の文字の配列、`Checkbox` は `true` か `false`
+- `@checks` のエラーは、まとまりの全体からフォーカスが外れたあとに出る。項目から項目へ移っただけでは出ない
+- **同意の `Checkbox` には、関数の `required` を使わない。**`false` も「値がある」とみなすので、オフのままでもエラーにならない。`"condition": { "@path": "/consent" }` のように、`checked` と同じ場所をそのまま条件にする
+- `RadioGroup` の初めの値は、データに入れない。選び忘れに気づけなくなる
+
 ### 画面の見本
 
 | 見本 | 見どころ | JSON | 表示 |
@@ -153,7 +174,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### プロパティと値
 
-太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`）。
+太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`、選ぶ項目は `choice-schemas.ts`）。
 
 | 部品 | プロパティ | 値 | 既定 |
 |---|---|---|---|
@@ -220,6 +241,18 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `clearable`、`clearLabel` | `true`・`false`、×の読み上げの名前（データ可） | `false`、`Clear` |
 | `TextArea` だけ | `minRows` | 始まりの行数。チャットは1 | `3` |
 | | `top`、`bottom` | 欄の中の上と下に置く部品のidの配列、または繰り返し | 無し |
+| `Checkbox`・`CheckboxGroup`・`RadioGroup` | **`label`** | 項目の文、まとまりの名前（データ可） | |
+| | `description`、`error` | 文字（データ可） | 無し |
+| | `disabled`、`readOnly` | `true`、`false`（データ可） | `false` |
+| | `required` | `true`、`false` | `false` |
+| | `size` | `sm`、`md` | `md` |
+| | `@checks` | 条件の配列。上の「選ぶ項目の値とエラー」 | 無し |
+| `Checkbox` だけ | **`checked`** | `{ "@path": "…" }`。データは `true` か `false` | |
+| `CheckboxGroup` と `RadioGroup` | **`value`** | `{ "@path": "…" }`。データは文字の配列か、文字 | |
+| | **`options`** | `{ "value": "…", "label": "…" }` の配列。`description`（データ可）と `disabled`（データ可）も書ける。`label` もデータ可 | |
+| | `orientation` | `vertical`、`horizontal` | `vertical` |
+| | `hideLabel` | `true`、`false` | `false` |
+| `CheckboxGroup` だけ | `requiredLabel` | `required` のときに名前の後ろで読み上げる文字（データ可） | `Required` |
 
 - **Text Style**: `display-`（`sm` `md` `lg` `xl` `xxl`）、`heading-`（`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`）、`body-`（`sm` `md` `lg` `xl`）、`label-` と `label-mono-`（`xs` `sm` `md` `lg`）
 - **`gap` の段**: `0` `050` `100` `150` `200` `300` `400` `500` `600` `800` `1000` `1200` `1600` `2000` `2400` `3200` `4000` `4800` `6400`（`100` が4px）。数字ではなく文字列で書く
@@ -240,7 +273,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 ### まだできないこと
 
 - **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけなので、押せるアイコンは `IconButton` を使う
-- **選ぶ欄**: Select・Checkbox・Radioはまだ無い
+- **選ぶ欄**: Selectはまだ無い。`CheckboxGroup` の「すべて選ぶ」と、`Checkbox` の文字の中のリンクも書けない。規約へのリンクは、`Link` を隣に置く
 - **送信のときにまとめて調べる**: Buttonを押しても、触っていない欄の `@checks` は出ない。アプリが `error` に書く
 - **文字の入ったボタンのオンとオフ**: `Button` の `pressed` は書けない。切り替えには `IconButton` を使う
 - **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない
