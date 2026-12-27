@@ -43,7 +43,7 @@ const messages = [
           action: { event: { name: 'contact' } },
         },
       ],
-      dataModel: { title: 'お問い合わせ' },
+      dataModel: { title: 'ご相談' },
     },
   },
 ] as unknown as ProcessableMessage[]; // 中身は、型ではなくprocessorが検査する
@@ -170,7 +170,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 |---|---|---|---|
 | 作品の詳細 | 分類・状態・移動・操作・オンとオフの、部品の使い分け | `packages/a2ui/src/examples/work-detail.json` | [Work Detail](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--work-detail) |
 | 事例の一覧 | データの項目の数だけ、同じ部品を繰り返す。「事例Aを見る」は、アプリに知らせて開くのでButton。URLで別のページへ移るならLinkにする | `packages/a2ui/src/examples/works.json` | [Works](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--works) |
-| お問い合わせ | 見出し・本文・主要な操作。ロゴは表示だけなので、押せるようにするなら `IconButton` に替える | `packages/a2ui/src/examples/contact.json` | [Contact](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--contact) |
+| ご相談 | 見出し・本文・主要な操作。ロゴは表示だけなので、押せるようにするなら `IconButton` に替える | `packages/a2ui/src/examples/contact.json` | [Contact](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--contact) |
 
 ### プロパティと値
 

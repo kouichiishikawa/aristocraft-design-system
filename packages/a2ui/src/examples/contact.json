@@ -26,7 +26,7 @@
         { "id": "x", "component": "BrandIcon", "brand": "x" }
       ],
       "dataModel": {
-        "title": "お問い合わせ（見本）",
+        "title": "ご相談（見本）",
         "body": "ここに、相談できる内容と返信の目安が入ります。",
         "buttonLabel": "相談する"
       }

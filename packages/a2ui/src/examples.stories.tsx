@@ -69,7 +69,7 @@ export const Contact: Story = {
   play: async ({ args, canvasElement }) => {
     const surface = within(within(canvasElement).getByTestId('surface'));
     // A2uiSurface shows its content shortly after it mounts, so the first query waits.
-    await expect(await surface.findByRole('heading', { level: 2, name: 'お問い合わせ（見本）' })).toBeVisible();
+    await expect(await surface.findByRole('heading', { level: 2, name: 'ご相談（見本）' })).toBeVisible();
     await expect(surface.getByText(/相談できる内容/)).toBeVisible();
     await expect(surface.getAllByRole('img').map((icon) => icon.getAttribute('aria-label'))).toEqual(['GitHub', 'LinkedIn', 'X']);
 
