@@ -19,7 +19,7 @@ const SPEC = {
   arrow: { Standalone: 'Icon/Arrow Right' }, external: 'Icon/Arrow Up Right', icon: SIZE_WORDS.sm, iconSize: T('dimension.size.400'),
   gap: T('dimension.space.100'), radius: T('dimension.radius.050'), ringRadius: T('dimension.radius.100'), // ring = link radius + 2px gap
   grid: { colW: 160, rowH: 72, pad: 32 }, // link-doc-stage.js uses the same numbers
-  description: '本文・フッター・「詳しく見る」で使うテキストリンク。Defaultは本文の途中、Subtleはフッターや日付のまわり、Standaloneは段落の外に1つだけ置く。Externalは外のサイトへ新しいタブで開くとき。大きさはまわりの文字に合わせる（この部品は16px）。操作のきっかけにはButtonを使う。実装: <Link href variant external>',
+  description: '本文・フッター・「制作の過程を読む」で使うテキストリンク。Defaultは本文の途中、Subtleはフッターや日付のまわり、Standaloneは段落の外に1つだけ置く。Externalは外のサイトへ新しいタブで開くとき。大きさはまわりの文字に合わせる（この部品は16px）。操作のきっかけにはButtonを使う。実装: <Link href variant external>',
 };
 
 const script = String.raw`

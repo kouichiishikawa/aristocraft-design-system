@@ -171,7 +171,7 @@ export const LinkApi = component(
       variant: z
         .enum(['default', 'subtle', 'standalone'])
         .describe(
-          'Choose by where it is placed. default is underlined, for body text. subtle has no underline, for a footer or around a date. standalone has an arrow, for a single "See details" (「詳しく見る」 in a Japanese UI) outside a paragraph. Defaults to default.',
+          'Choose by where it is placed. default is underlined, for body text. subtle has no underline, for a footer or around a date. standalone has an arrow, for a single link that says where it goes, like "Read the making-of" (「制作の過程を読む」 in a Japanese UI), outside a paragraph. Defaults to default.',
         )
         .optional(),
       external: external.optional(),
