@@ -218,7 +218,7 @@ export const Slots: Story = {
       <TextField label="予算" inputMode="numeric" after="万円" defaultValue="80" />
       <TextField label="お知らせ" type="email" before={<Icon icon={Mail} size="sm" />} after={<Button size="sm" variant="primary">登録</Button>} />
       <TextField label="作品を探す" size="lg" shape="pill" after={<IconButton icon={Search} label="探す" shape="circle" variant="primary" />} />
-      <TextField label="招待コード" after={<IconButton icon={Info} label="招待コードについて" size="sm" />} disabled />
+      <TextField label="招待コード" after={<IconButton icon={Info} label="招待コードの説明を開く" size="sm" />} disabled />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -228,7 +228,7 @@ export const Slots: Story = {
     // A press on the unit goes to the field; a press on a button does not.
     await userEvent.click(canvas.getByText('万円'));
     await expect(budget).toHaveFocus();
-    for (const [field, name] of [['お知らせ', '登録'], ['作品を探す', '探す'], ['招待コード', '招待コードについて']] as const) {
+    for (const [field, name] of [['お知らせ', '登録'], ['作品を探す', '探す'], ['招待コード', '招待コードの説明を開く']] as const) {
       const box = boxOf(canvas.getByRole('textbox', { name: field })).getBoundingClientRect();
       const button = canvas.getByRole('button', { name }).getBoundingClientRect();
       await expect([box.right - button.right, button.top - box.top, box.bottom - button.bottom]).toEqual([4, 4, 4]);

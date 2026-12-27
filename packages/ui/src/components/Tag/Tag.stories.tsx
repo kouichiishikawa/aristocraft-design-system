@@ -120,13 +120,13 @@ export const Removable: Story = {
   args: { onRemove: fn() },
   render: (args) => (
     <div style={row}>
-      <Tag {...args} size="sm" color="purple">Music</Tag>
+      <Tag {...args} size="sm" color="purple" removeLabel="「写真」を外す">写真</Tag>
       <Tag {...args} size="md" removeLabel="「音楽」を外す">音楽</Tag>
     </div>
   ),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const small = canvas.getByRole('button', { name: 'Remove Music' });
+    const small = canvas.getByRole('button', { name: '「写真」を外す' });
     const medium = canvas.getByRole('button', { name: '「音楽」を外す' });
     for (const [button, side] of [[small, 24], [medium, 32]] as const) {
       const { width, height } = button.getBoundingClientRect();
@@ -144,7 +144,7 @@ export const Removable: Story = {
 export const RemoveFocus: Story = {
   ...Removable,
   play: async ({ canvasElement }) => {
-    for (const [index, label, icon] of [[0, 'Music', 12], [1, '音楽', 16]] as const) {
+    for (const [index, label, icon] of [[0, '写真', 12], [1, '音楽', 16]] as const) {
       await userEvent.tab();
       const button = within(canvasElement).getAllByRole('button')[index]!;
       await expect(button).toHaveFocus();

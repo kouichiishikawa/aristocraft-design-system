@@ -236,9 +236,9 @@ export const Disabled: Story = {
 
 /** The Spinner replaces the icon. The name stays, clicks are blocked and the button keeps its focus. */
 export const Loading: Story = {
-  args: { loading: true, label: 'Play', icon: Play },
+  args: { loading: true, label: 'Play background music', icon: Play },
   play: async ({ args, canvasElement }) => {
-    const button = within(canvasElement).getByRole('button', { name: 'Play' });
+    const button = within(canvasElement).getByRole('button', { name: 'Play background music' });
     await expect(button).toHaveAttribute('aria-busy', 'true');
     await expect(button.querySelector('svg')).toBeNull();
     await expect(button.querySelectorAll('[role="status"]')).toHaveLength(1);
@@ -256,7 +256,7 @@ export const AsLink: Story = {
   render: () => (
     <div style={row}>
       <IconButton label="Menu" icon={Menu} href="#menu" />
-      <IconButton label="GitHub" brand="github" href="https://github.com/" external externalLabel="（新しいタブで開く）" />
+      <IconButton label="GitHub" brand="github" href="https://github.com/" external />
       <IconButton label="Router" icon={Menu} href="#works" className="mine" ref={routerRef} render={<a data-router="true" />} />
     </div>
   ),
@@ -268,7 +268,7 @@ export const AsLink: Story = {
     await expect(menu).toHaveAttribute('href', '#menu');
     await expect(menu).not.toHaveAttribute('target');
     await expect(getComputedStyle(menu).color).toBe(tokenColor(canvasElement, '--ac-color-text-default'));
-    const github = canvas.getByRole('link', { name: 'GitHub （新しいタブで開く）' });
+    const github = canvas.getByRole('link', { name: 'GitHub (opens in a new tab)' });
     await expect(github).toHaveAttribute('target', '_blank');
     await expect(github).toHaveAttribute('rel', 'noopener noreferrer');
     // The logo is decorative: the name is not read twice.

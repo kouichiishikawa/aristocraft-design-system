@@ -43,7 +43,7 @@ const messages = [
           action: { event: { name: 'contact' } },
         },
       ],
-      dataModel: { title: 'お問い合わせ' },
+      dataModel: { title: 'ご相談' },
     },
   },
 ] as unknown as ProcessableMessage[]; // 中身は、型ではなくprocessorが検査する
@@ -143,7 +143,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - 書き込みは手元のデータだけで起きる。アプリに届くのは、`action` の `context` に同じ `@path` を書いたボタンを押したとき
 - `@checks` のエラーは、その欄からフォーカスが外れたあとに出る。空の必須の欄が、触る前から赤くならないようにするため。欄に触らずに送信されたときは出ないので、**`onAction` を受けたアプリが値を調べ、`updateDataModel` で `error` の場所に文を書く**
 - `error` と `@checks` の両方があるときは、`error` を出す。アプリの側で、直ったら空に戻す
-- `@checks` に使える関数は `required`・`email`・`length`・`numeric`・`regex`。`message` を省くと英語の文が出るので、必ず書く
+- `@checks` に使える関数は `required`・`email`・`length`・`numeric`・`regex`。`message` を省くと英語の文が出るので、必ず書く。書き方は[画面の言葉の決まり](ui-writing.md)の「エラー」に合わせる
 - `required: true` は、印を付けて読み上げに伝えるだけ。調べるには `@checks` の `required` も書く
 
 ### 選ぶ項目の値とエラー
@@ -170,7 +170,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 |---|---|---|---|
 | 作品の詳細 | 分類・状態・移動・操作・オンとオフの、部品の使い分け | `packages/a2ui/src/examples/work-detail.json` | [Work Detail](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--work-detail) |
 | 事例の一覧 | データの項目の数だけ、同じ部品を繰り返す。「事例Aを見る」は、アプリに知らせて開くのでButton。URLで別のページへ移るならLinkにする | `packages/a2ui/src/examples/works.json` | [Works](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--works) |
-| お問い合わせ | 見出し・本文・主要な操作。ロゴは表示だけなので、押せるようにするなら `IconButton` に替える | `packages/a2ui/src/examples/contact.json` | [Contact](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--contact) |
+| ご相談 | 見出し・本文・主要な操作。ロゴは表示だけなので、押せるようにするなら `IconButton` に替える | `packages/a2ui/src/examples/contact.json` | [Contact](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--contact) |
 
 ### プロパティと値
 
@@ -215,7 +215,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | **`label`** | 何の件数か（データ可）。読み上げだけに使う | |
 | `Link` | **`label`** | 文字（データ可） | |
 | | **`href`** | リンク先（データ可。下） | |
-| | `variant` | `default`（下線つき）、`subtle`（フッターなど。下線なし）、`standalone`（「詳しく見る」。矢印が付く） | `default` |
+| | `variant` | `default`（下線つき）、`subtle`（フッターなど。下線なし）、`standalone`（「制作の過程を読む」。矢印が付く） | `default` |
 | | `external` | `true`、`false`。外のサイトを新しいタブで開く | `false` |
 | | `externalLabel` | `external` のときに後ろで読み上げる文字（データ可） | `(opens in a new tab)` |
 | `IconButton` | **`label`** | 読み上げる名前（データ可）。画面には出ない | |

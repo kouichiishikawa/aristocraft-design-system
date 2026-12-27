@@ -85,7 +85,7 @@ export const AllComponents: Story = {
             id: 'contact', component: 'Button', label: '相談する', variant: 'primary', iconAfter: 'arrow-right',
             action: { event: { name: 'contact' } },
           },
-          { id: 'more', component: 'Button', label: '制作事例', action: { event: { name: 'works' } } },
+          { id: 'more', component: 'Button', label: '制作事例を見る', action: { event: { name: 'works' } } },
           { id: 'close', component: 'IconButton', label: '閉じる', icon: 'x', action: { event: { name: 'close' } } },
           { id: 'links', component: 'Stack', direction: 'row', gap: '300', children: ['mail', 'github'] },
           { id: 'mail', component: 'Icon', icon: 'mail', label: 'メール' },
@@ -174,7 +174,7 @@ export const Action: Story = {
       createSurface(
         [
           {
-            id: 'root', component: 'Button', label: '選ぶ',
+            id: 'root', component: 'Button', label: 'このプランを選ぶ',
             action: { event: { name: 'select', context: { plan: { '@path': '/plan' } } } },
           },
         ],
@@ -183,7 +183,7 @@ export const Action: Story = {
     ],
   },
   play: async ({ args, canvasElement, loaded }) => {
-    const button = await within(canvasElement).findByRole('button', { name: '選ぶ' });
+    const button = await within(canvasElement).findByRole('button', { name: 'このプランを選ぶ' });
     (loaded.processor as Processor).processMessages([updateDataModel('/plan', 'b')]);
     await userEvent.click(button);
     await waitFor(() => expect(args.onAction).toHaveBeenCalled());
@@ -356,7 +356,7 @@ export const Fields: Story = {
             description: '返信の宛先に使います。', error: { '@path': '/emailError' }, before: ['icon'], clearable: true, clearLabel: '入力を消す',
             '@checks': [
               { condition: { '@call': 'required', args: { value: { '@path': '/email' } } }, message: 'メールアドレスを入力してください。' },
-              { condition: { '@call': 'email', args: { value: { '@path': '/email' } } }, message: '「@」を含めて入力してください。' },
+              { condition: { '@call': 'email', args: { value: { '@path': '/email' } } }, message: '「@」を含むメールアドレスを入力してください。' },
             ],
           },
           { id: 'icon', component: 'Icon', icon: 'mail', size: 'sm' },
@@ -384,7 +384,7 @@ export const Fields: Story = {
     await expect(input).toHaveValue('hanako');
     await expect(input).not.toHaveAttribute('aria-invalid');
     await userEvent.tab();
-    await expect(await canvas.findByText('「@」を含めて入力してください。')).toBeVisible();
+    await expect(await canvas.findByText('「@」を含むメールアドレスを入力してください。')).toBeVisible();
     await expect(input).toHaveAttribute('aria-invalid', 'true');
     await expect(canvas.queryByText('返信の宛先に使います。')).toBeNull();
 
@@ -396,8 +396,8 @@ export const Fields: Story = {
       expect.objectContaining({ name: 'send', context: { email: 'hanako@example.com' } }),
     );
 
-    processor.processMessages([updateDataModel('/emailError', 'このメールアドレスには送れません。')]);
-    await expect(await canvas.findByText('このメールアドレスには送れません。')).toBeVisible();
+    processor.processMessages([updateDataModel('/emailError', 'このメールアドレスには送れません。別のメールアドレスを入力してください。')]);
+    await expect(await canvas.findByText('このメールアドレスには送れません。別のメールアドレスを入力してください。')).toBeVisible();
     processor.processMessages([updateDataModel('/emailError', ''), updateDataModel('/email', 'taro@example.com')]);
     await waitFor(() => expect(input).toHaveValue('taro@example.com'));
     await expect(input).not.toHaveAttribute('aria-invalid');
