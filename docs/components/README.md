@@ -20,7 +20,7 @@
 | P1 | IconButton | メニュー開閉、テーマ切替、閉じる、再生。button.md で別部品と決定済み | Button | 済（2026-12-25。[icon-button.md](icon-button.md)） |
 | P1 | TextField / TextArea | Contact、補助 AI の入力 | Field + Input | 済（2026-12-26。[text-field.md](text-field.md)、[text-area.md](text-area.md)） |
 | P1 | Select | Contact の「ご相談の種類」 | Select | 案（§4） |
-| P1 | Checkbox / Radio | Contact の同意・選択 | Checkbox / Radio(Group) | 案（§5） |
+| P1 | Checkbox / Radio | Contact の同意・選択 | Checkbox / Radio(Group) | 済（2026-12-27。[checkbox.md](checkbox.md)、[radio.md](radio.md)） |
 | P1 | SegmentedControl / LanguageSwitcher | SegmentedControl = テーマ切替。LanguageSwitcher = 言語切替（pf-01 §5）。見た目は共有し、LanguageSwitcher は Link を並べる別部品（§5 決定 7） | ToggleGroup + Toggle / —（Link） | 案（§6） |
 | P1 | Tag | 作品カードの分野 | — | 済（2026-12-24。[tag.md](tag.md)） |
 | P1 | Card | 作品カード（pf-01 §5）、Music のメディア一覧 | — | 案（§8） |
@@ -50,7 +50,7 @@
 | shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
 | 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / SegmentedControl / Button と IconButton（トグル） |
-| 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、横並びのグループ |
+| 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、CheckboxGroup / RadioGroup |
 | 要素の有無 | `iconBefore` / `iconAfter`、`description`、`error` など | boolean（`Icon Before`、`Show Description`）+ instance swap | — | |
 | 文字 | `label`、`title` など | text（`Label`、`Title`） | — | |
 
@@ -58,7 +58,7 @@
 
 1. Figma のプロパティは **Variant → Size → Shape → Orientation → 値の状態 → State** の順に並べる。格子は button.md と同じく、縦 = 種類（Variant、その中で Size × Shape）、横 = State。
 2. **値の状態は State に混ぜない**（§5 決定 9）。チェック済み + ホバーのように操作の状態と同時に起きるため。State の値は操作の状態だけにする。
-3. 1 つのセットの variant 数はおおむね **200 以内**。超えるときは軸を boolean か instance swap に逃がすか（Checkbox の Invalid）、セットを分ける（TextField と Text Area）。Button はオンの状態を足して210になったが、これより増やさない。
+3. 1 つのセットの variant 数はおおむね **200 以内**。超えるときは軸を boolean か instance swap に逃がすか、セットを分ける（TextField と Text Area）。Button はオンの状態を足して210になったが、これより増やさない。
 4. 状態の値を持つ部品は、Figma の State に **Default を必ず含める**（Figma で何も選ばないときの既定がその variant になるため）。
 
 ### 2.2 状態の語彙と CSS
@@ -116,7 +116,7 @@
 | フォーカス | 受ける | 受けない |
 | フォームの送信 | 値を送る | 値を送らない |
 
-HTMLの `readonly` は文字を入れる欄のためのもので、チェックボックスやラジオボタンには効かない。CheckboxとRadioを作るときは、Base UIの `readOnly` を使う。
+HTMLの `readonly` は文字を入れる欄のためのもので、チェックボックスやラジオボタンには効かない。CheckboxとRadioの `readOnly` は、値を変えられないようにしたうえで、読み上げに伝える。
 
 根拠:
 
@@ -142,7 +142,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 - 入力欄の **入力値は全 size で body.md（16px）**。16px 未満だと iOS Safari がフォーカス時に画面を拡大する
 - 箱の小さい部品（Checkbox / Radio 16・20、Tag 24・32、Badge 20・24）は別の段を持つ。名前は sm / md を使い、値は部品ごとの表に書く
 - 既定は md。lg はスマホで主要な操作に、sm は表やツールバーのような密な場面に使う
-- **ターゲット 48 の規則**（pf-08-motion-state.md）と sm 32 は合わないので、sm は見た目 32 のまま疑似要素で当たり判定を 48 に広げる（§5 決定 2）
+- **ターゲット 48 の規則**（pf-08-motion-state.md）と sm 32 は合わないので、sm は見た目 32 のまま疑似要素で当たり判定を 48 に広げる（§5 決定 2）。CheckboxとRadioは項目の間が12なので、隣と重ならない36・40まで（[checkbox.md](checkbox.md#寸法)）
 
 ### 2.4 レスポンシブ
 
@@ -180,9 +180,14 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Text Field | Text Field（380:2023） | セット 384:1873 | 72 | Size: Small / Medium / Large（各 24）、Shape: Rounded / Pill（各 36）、Filled: False / True（各 36）、State: Default / Hovered / Focused / Invalid / Disabled / Read Only（各 12） | Placeholder / Value（text）、Show Label / Show Before / Show After / Clear Button / Show Support Text（boolean）、Before / After（slot） | `TextField` | text-field.md |
 | Field Label、Support Text | Text Field（380:2023）のParts | 部品 383:57、セット 383:73 | 1、2 | Support TextのState: Default / Invalid | Field Label: Label（text）、Required（boolean）。Support Text: Text / Count（text）、Show Count（boolean） | なし（`TextField/Field.tsx`。外に出していない） | text-field.md |
 | Text Area | Text Area（384:2166） | セット 384:2587 | 24 | Shape: Rounded / Pill（各 12）、Filled: False / True（各 12）、State: 6（各 4） | Placeholder / Value（text）、Show Label / Show Top / Show Bottom / Show Support Text / Min 3 Rows（boolean）、Top / Bottom（slot） | `TextArea` | text-area.md |
+| Checkbox | Checkbox（413:2） | セット 414:4239 | 42 | Size: Medium / Small（各 21）、Checked: Off / On / Mixed（各 14）、State: Default / Hovered / Pressed / Focused / Invalid / Disabled / Read Only（各 6） | Label（text）、Required / Show Support Text（boolean） | `Checkbox` | checkbox.md |
+| Checkbox Group | Checkbox（413:2） | セット 414:4646 | 8 | Size: 2（各 4）、Orientation: Vertical / Horizontal（各 4）、State: Default / Invalid（各 4） | Options（slot）、Show Support Text（boolean） | `CheckboxGroup` | checkbox.md |
+| Radio | Radio（414:4647） | セット 414:4997 | 28 | Size: 2（各 14）、Checked: Off / On（各 14）、State: 7（各 4） | Label（text）、Show Support Text（boolean） | `Radio` | radio.md |
+| Radio Group | Radio（414:4647） | セット 414:5314 | 8 | Checkbox Groupと同じ | Checkbox Groupと同じ | `RadioGroup` | radio.md |
+| Checkbox Control、Radio Control | それぞれのページのParts | セット 414:3658、414:4696 | 42、28 | CheckboxとRadioと同じ | — | なし（`CheckboxControl.tsx`、`RadioControl.tsx`。外に出していない） | checkbox.md |
 | Link | Link（344:81） | セット 344:183 | 13 | Variant: Default（5）/ Subtle（4）/ Standalone（4）、State: Default / Hovered / Pressed / Focused（各 3）/ Visited（1、Default のみ） | Label（text）、External（boolean） | `Link` | link.md |
 | _Doc（文書用、内部） | _Doc（119:264） | v3: `_Doc/Page Header` 157:35（Status 3）、Section Head 157:36、Caption 157:39、Caption Strong 157:41 | 3 | Status: Draft / Ready / Deprecated | — | なし | pf-10-figma.md（テンプレート v3） |
-| P1 の Figma 未作成 4 部品 | — | なし | — | — | — | なし | proposals.md |
+| P1 の Figma 未作成 3 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:
 

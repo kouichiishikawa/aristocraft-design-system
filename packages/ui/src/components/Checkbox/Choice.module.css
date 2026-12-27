@@ -1,0 +1,179 @@
+/* Shared by Checkbox and Radio. Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/checkbox.md */
+
+/* The box and the circle. They read only the data attributes, which Base UI sets on the real ones and CheckboxControl and
+   RadioControl set on the ones that are only a picture. The colors of the three grounds are variables, so the part that is
+   hovered or pressed (the row here, an item of a list elsewhere) does not have to know the state. */
+.box {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-100);
+}
+.circle {
+  --corner-radius: var(--ac-dimension-radius-full);
+  border-radius: var(--corner-radius);
+}
+.control {
+  --choice-ground: transparent;
+  --choice-ground-hovered: var(--ac-color-background-neutral-subtle-hovered);
+  --choice-ground-pressed: var(--ac-color-background-neutral-subtle-pressed);
+  --choice-line: var(--ac-color-border-default);
+  --choice-size: var(--ac-dimension-size-500);
+  --choice-dot: var(--ac-dimension-space-200);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--choice-size);
+  height: var(--choice-size);
+  border: var(--ac-border-width-default) solid var(--choice-line);
+  background: var(--choice-ground);
+  color: var(--ac-color-icon-inverse);
+  transition: background-color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+}
+.control[data-size='sm'] {
+  --choice-size: var(--ac-dimension-size-400);
+  --choice-dot: var(--ac-dimension-space-150);
+}
+
+/* Both marks are always there, and only the one that fits the state is shown. */
+.check, .minus, .dot { display: none; }
+.control[data-checked] > .check,
+.control[data-indeterminate] > .minus { display: inline-flex; }
+.control[data-checked] > .dot {
+  display: block;
+  width: var(--choice-dot);
+  height: var(--choice-dot);
+  border-radius: var(--ac-dimension-radius-full);
+  background: currentColor;
+}
+
+/* States. Order: the later one wins. */
+.control:is([data-checked], [data-indeterminate]) {
+  --choice-ground: var(--ac-color-background-brand-bold);
+  --choice-ground-hovered: var(--ac-color-background-brand-bold-hovered);
+  --choice-ground-pressed: var(--ac-color-background-brand-bold-pressed);
+  --choice-line: transparent; /* the ground is under it. Still there in forced-colors mode */
+}
+.control[data-readonly] {
+  --choice-ground: var(--ac-color-background-neutral-subtlest);
+  --choice-ground-hovered: var(--choice-ground);
+  --choice-ground-pressed: var(--choice-ground);
+  --choice-line: transparent;
+  color: var(--ac-color-icon-default);
+}
+.option[data-error] .control:not([data-checked], [data-indeterminate]) { --choice-line: var(--ac-color-border-status-error); }
+/* A chosen one stays blue. The red line goes around it, without a gap. An outline: its corners grow with it, or the ground
+   would show in them. It is on ::after because the outline of the box itself is the focus ring. */
+.option[data-error]:not([data-disabled]) .control:is([data-checked], [data-indeterminate])::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ac-border-width-default)); /* the edge of the box, outside its border */
+  outline: var(--ac-border-width-default) solid var(--ac-color-border-status-error);
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+.control[data-disabled][data-disabled] {
+  --choice-ground: var(--ac-color-background-disabled);
+  --choice-ground-hovered: var(--choice-ground);
+  --choice-ground-pressed: var(--choice-ground);
+  --choice-line: var(--ac-color-border-disabled);
+  color: var(--ac-color-icon-disabled);
+}
+.control:focus-visible {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}
+
+/* The row */
+.option {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ac-color-text-default);
+  font-family: var(--ac-font-body-md-font-family);
+  font-size: var(--ac-font-body-md-font-size);
+  font-weight: var(--ac-font-body-md-font-weight);
+  line-height: var(--ac-font-body-md-line-height);
+  letter-spacing: var(--ac-font-body-md-letter-spacing);
+}
+.option[data-size='sm'] {
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  line-height: var(--ac-font-body-sm-line-height);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}
+.label {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-self: flex-start;
+  gap: var(--ac-dimension-space-200);
+  max-width: 100%;
+  cursor: pointer;
+}
+/* Half of the gap to the next row can be pressed too. More would overlap the row above and the one below. */
+.label::before {
+  content: '';
+  position: absolute;
+  z-index: -1; /* below a link in the text */
+  inset-block: calc(-1 * var(--ac-dimension-space-150));
+  inset-inline: 0;
+}
+.label > .control { margin-block-start: var(--ac-dimension-space-100); } /* in the middle of the first line */
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.support {
+  position: relative; /* above the part of the label that reaches down here */
+  padding-inline-start: calc(var(--ac-dimension-size-500) + var(--ac-dimension-space-200));
+}
+.option[data-size='sm'] > .support { padding-inline-start: calc(var(--ac-dimension-size-400) + var(--ac-dimension-space-200)); }
+
+/* The text of the row counts as the box. A link in it does not: it goes somewhere else. */
+@media (hover: hover) {
+  .label:hover:not(:has(a:hover)) > .control { background: var(--choice-ground-hovered); }
+}
+.label:active:not(:has(a:active)) > .control { background: var(--choice-ground-pressed); }
+.option:has(> .label > .control[data-readonly]) > .label { cursor: default; }
+.option[data-disabled] > .label {
+  color: var(--ac-color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* The group */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-150);
+  min-width: 0;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-300);
+}
+.options[data-orientation='horizontal'] {
+  flex-flow: row wrap;
+  column-gap: var(--ac-dimension-space-600);
+}
+
+/* Forced colors: grounds drop out and every line gets the same color. The mark says what is chosen, focus is Highlight, an
+   error is dashed, disabled is GrayText. */
+@media (forced-colors: active) {
+  .control { border-color: CanvasText; color: CanvasText; }
+  .control[data-checked] > .dot { background: CanvasText; }
+  .control:focus-visible { outline-color: Highlight; }
+  .option[data-error] .control { border-style: dashed; }
+  .option[data-error]:not([data-disabled]) .control:is([data-checked], [data-indeterminate])::after { content: none; }
+  .option[data-disabled] > .label,
+  .control[data-disabled][data-disabled] { border-color: GrayText; color: GrayText; }
+  .control[data-disabled][data-disabled] > .dot { background: GrayText; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control { transition-duration: var(--ac-motion-duration-instant); }
+}
