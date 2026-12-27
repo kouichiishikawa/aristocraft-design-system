@@ -132,7 +132,7 @@
 - 部品は `field-parts-stage.js` → `text-field-stage.js` → `text-area-stage.js`、ページは `text-field-doc-stage.js` と `text-area-doc-stage.js` で生成する（共通処理は `figma/lib/field.js` と `lib/field-example.js`）
 - 部品がすでにあれば、作り直さずにその場で直す。IDと、使っている側で上書きした文字・表示・スロットの中身は残る。variantかレイヤーが足りないときは、何も書かずに止まる
 - **`--check` を付けると、何も書き込まず、Figmaの実物と生成スクリプトの値の差だけを返す。**流し直す前と、手で直したあとに使う
-- 部品の `Field Label` と `Support Text` は、Text FieldのページのPartsに実物がある。Text Areaと、このあと作るSelect・Checkbox・Radioでも同じものを使う
+- 部品の `Field Label` と `Support Text` は、Text FieldのページのPartsに実物がある。Text Area・Checkbox・Radioでも同じものを使っている。このあと作るSelectでも使う
 - 試験: `node --test packages/ui/figma/lib/*.test.js`（手元の偽のFigmaで動かす。実物には書き込まない）
 
 Figmaの癖（2026-12-25と26に実物で確認した）:
@@ -144,6 +144,15 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - 説明文の `<` と `>` は、読み出すと `&lt;` と `&gt;` になる。比べる前に戻す
 - 半透明の変数をつないだ塗りは、`opacity` に変数の透明度が入って読まれる
 
+## CheckboxページとRadioページ（2026-12-27承認）
+
+どちらもテンプレートv3のページ（413:2、414:4647）。変数とText Styleは足していない。設計は `docs/components/checkbox.md` と `radio.md`。
+
+- 部品は `checkbox-stage.js` に `control`・`option`・`group` を順に渡して作り、ページは `checkbox-doc-stage.js` で作る。Radioは `radio-` に読み替える（共通処理は `figma/lib/choice.js` と `lib/choice-doc.js`）。流し直しと `--check` は、上のText Fieldと同じ
+- 四角と丸だけの部品（`Checkbox Control`、`Radio Control`）を、文字付きの部品の中に置いた。このあと作るSelectの選択肢にも、これをそのまま置く
+- Checkboxの `Focus Ring` の角丸6（4 + 2）は変数が無いので、数で上書きしている（Buttonのリングと同じ扱い）
+- スロットの向きを縦に変えると、高さが固定になる。`layoutSizingVertical` をHUGに戻す
+
 ## コンポーネントページのテンプレート v3（2026-10-23 承認）
 
 1 ページ = 縦積みの文書フレーム 1 枚（幅 1360、padding `Space/1600`、節の間 `Space/2400`、Light モードを明示）。上から次の順に並べる。
@@ -154,7 +163,7 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - Parts: 内部専用の部品があるときだけ置く。
 - （案、2026-11-09、未承認）Code（code layer の実装）と Spec（`docs/components/<部品>.md` の写し）を足す。中身は下の「Code layers と Specs（2026-11-09 案）」。承認されるまで v3 は上の 4 節のまま。
 
-部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,icon-button,spinner,focus-ring,tag,badge,link,text-field,text-area}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
+部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,icon-button,spinner,focus-ring,tag,badge,link,text-field,text-area,checkbox,radio}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
 
 v2（3 列・Banner・Chip）は承認されなかった。2026-11-12（DEV-24）に、使われていない旧部品 12 個を `_Archive` ページ（Internal の末尾）へ名前を変えずに移した。対象は `_Doc/Header (old)`（v1）、`_Doc/Header`（v2）、Section、Axis、Note、Table Row、Banner、Chip、Label、Swatch、Specimen、Bar。インスタンス 72 個は Button ページの「(old)」フレームの中だけにあり、移したあとも参照は切れていない（読み戻しで 0 件）。
 

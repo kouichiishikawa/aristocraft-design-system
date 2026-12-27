@@ -2,7 +2,8 @@ import { createComponentImplementation } from '@a2ui/react';
 import { Catalog } from '@a2ui/web_core';
 import { V10_VALIDATION_FUNCTION_IMPLEMENTATIONS } from '@a2ui/web_core/v1_0';
 import { Badge, BadgeCount, BrandIcon, Button, Icon, IconButton, Link, Spinner, Tag, TextArea, TextField } from '@aristocraft/ui';
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
+import { A2uiCheckbox, A2uiCheckboxGroup, A2uiRadioGroup } from './choices';
 import { Stack } from './components/Stack';
 import { Text } from './components/Text';
 import { allowedHref } from './href';
@@ -13,6 +14,7 @@ import {
 } from './schemas';
 import { TextAreaApi, TextFieldApi } from './field-schemas';
 import { INSTRUCTIONS } from './usage';
+import { useChecks } from './use-checks';
 
 const A2uiButton = createComponentImplementation(ButtonApi, ({ props, accessibilityRef }) => (
   <Button
@@ -132,25 +134,15 @@ function renderChildren(children: readonly ChildRef[] | undefined, buildChild: (
   });
 }
 
-/**
- * The part of TextField and TextArea that is the same: the value goes both ways, and the first failing check is the
- * error. Checks fail from the start on an empty required field, so they stay quiet until the user leaves the field.
- * That is also why neither gets accessibilityRef: the renderer would set aria-invalid on it while any check fails, before
- * there is an error to read. Their label is required and names the control already.
- */
+/** The part of TextField and TextArea that is the same: the value goes both ways, and the first failing check is the error. */
 function useFieldProps(props: {
   value?: unknown;
   setValue: (value: string) => void;
   error?: string;
   validationErrors?: string[];
 }) {
-  const [left, setLeft] = useState(false);
-  return {
-    value: String(props.value ?? ''),
-    onValueChange: props.setValue,
-    onBlur: () => setLeft(true),
-    error: props.error || (left ? props.validationErrors?.[0] : undefined),
-  };
+  const { leave, error } = useChecks(props);
+  return { value: String(props.value ?? ''), onValueChange: props.setValue, onBlur: leave, error };
 }
 
 const A2uiTextField = createComponentImplementation(TextFieldApi, ({ props, buildChild }) => (
@@ -220,6 +212,9 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiIconButton,
   A2uiTextField,
   A2uiTextArea,
+  A2uiCheckbox,
+  A2uiCheckboxGroup,
+  A2uiRadioGroup,
   A2uiText,
   A2uiStack,
 ], [...V10_VALIDATION_FUNCTION_IMPLEMENTATIONS], {

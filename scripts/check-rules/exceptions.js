@@ -105,5 +105,7 @@ export const coverage = {
     Icon: { file: 'docs/icons.md', reason: 'The icon set and both components are described together.' },
     BrandIcon: { file: 'docs/icons.md', reason: 'The icon set and both components are described together.' },
   },
-  a2ui: {},
+  a2ui: {
+    Radio: { reason: 'RadioGroup draws it from its options. It does not work outside a RadioGroup.' },
+  },
 };

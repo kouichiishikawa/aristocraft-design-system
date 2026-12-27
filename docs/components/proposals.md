@@ -38,20 +38,12 @@
 
 ## 5. Checkbox / Radio
 
-同意（プライバシーポリシー）と、複数・単一の選択。Base UI の `Checkbox` / `CheckboxGroup` / `RadioGroup` + `Radio`。2 つは同じ規則で作るので 1 項にまとめる。
+2026-12-27に決定し、実装した。正は [checkbox.md](checkbox.md) と [radio.md](radio.md)。この案から変えたのは次の点。
 
-| prop | 値 | 既定 | 備考 |
-|---|---|---|---|
-| `size` | `sm` / `md` | md | 箱 16 / 20（size.400 / 500）。lg は持たない |
-| `label` / `description` | string / node | | ラベルを押しても切り替わる（当たり判定を 48 にする手段を兼ねる） |
-| `checked` / `indeterminate` | boolean | false | indeterminate は Checkbox のみ |
-| `disabled` / `readOnly` / `required` / `invalid` | boolean | false | invalid は Field の検証から |
-
-- 見た目: 未選択 = 地 background.input + 枠 border.bold、選択 = 地 `background.brand.bold` + 白い `check`（icon.inverse）/ Radio は中の丸。Checkbox の角丸は radius.100（4）、Radio は full
-- 状態: interaction（default / hovered / pressed / focused / disabled）と値（off / on / mixed）を **別の軸**にする（決定、README §5 の 9）。hovered は枠を border.bold のまま地を background.input.hovered、選択時は brand.bold.hovered
-- ラベルとの間 space.200、選択肢どうしの間 space.300（縦）/ space.600（横並び）
-- レスポンシブ: 横並びのグループは xs で縦に折り返す（`flex-wrap`）。部品は変えない
-- Figma: `Checkbox` セット `Size`（2）× `Checked = Off / On / Mixed`（3）× `State = Default / Hovered / Pressed / Focused / Disabled`（5）= 30、`Radio` セット 2 × 2 × 5 = 20。Invalid は State に足すと +12、枠の色だけなので **インスタンスで上書き**にする案。合計 **50**
+- 未選択の枠はborder.bold（濃い線）ではなく、入力欄と同じborder.default
+- まとまりを `CheckboxGroup` と `RadioGroup` の部品にし、名前・説明・エラーを持たせた。`invalid` はやめ、`error` に文を渡す
+- InvalidとRead Onlyを、上書きにせずFigmaの `State` に入れた。四角と丸だけの部品を分けた
+- 押せる高さは48ではなく、`sm` 36・`md` 40
 
 ## 6. SegmentedControl / LanguageSwitcher（テーマ切替・言語切替）
 

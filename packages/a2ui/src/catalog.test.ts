@@ -34,10 +34,10 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the thirteen v1 components and the functions that check a value', () => {
+  it('holds exactly the sixteen components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Icon', 'IconButton', 'Link', 'Spinner', 'Stack', 'Tag', 'Text',
-      'TextArea', 'TextField',
+      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Checkbox', 'CheckboxGroup', 'Icon', 'IconButton', 'Link', 'RadioGroup',
+      'Spinner', 'Stack', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
   });
@@ -83,6 +83,9 @@ describe('descriptions', () => {
     expect(ref('BadgeCount', 'count')).toBe('common_types.json#/$defs/DynamicNumber');
     expect(ref('TextField', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('TextArea', 'bottom')).toBe('common_types.json#/$defs/ChildList');
+    expect(ref('Checkbox', 'checked')).toBe('common_types.json#/$defs/DynamicBoolean');
+    expect(ref('CheckboxGroup', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
+    expect(ref('RadioGroup', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Stack', 'children')).toBe('common_types.json#/$defs/ChildList');
   });
 
@@ -202,6 +205,9 @@ describe('processor', () => {
       '@checks': [{ condition: { '@call': 'required', args: { value: { '@path': '/x' } } }, message: 'x' }],
     }],
     ['a TextArea', { component: 'TextArea', label: 'x', value: { '@path': '/x' }, minRows: 1, bottom: [] }],
+    ['a Checkbox', { component: 'Checkbox', label: 'x', checked: { '@path': '/x' }, required: true }],
+    ['a CheckboxGroup', { component: 'CheckboxGroup', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: { '@path': '/a' } }] }],
+    ['a RadioGroup', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a', disabled: true }] }],
   ])('accepts %s', (_, component) => {
     expect(errorsFor(component)).toEqual([]);
   });
@@ -222,6 +228,10 @@ describe('processor', () => {
     ['a TextField without a label', { component: 'TextField', value: { '@path': '/x' } }],
     ['a TextField whose value has no path', { component: 'TextField', label: 'x', value: 'typed text would be lost' }],
     ['a TextArea without a value', { component: 'TextArea', label: 'x' }],
+    ['a Checkbox whose checked has no path', { component: 'Checkbox', label: 'x', checked: true }],
+    ['a CheckboxGroup whose value has no path', { component: 'CheckboxGroup', label: 'x', value: ['a'], options: [{ value: 'a', label: 'a' }] }],
+    ['a RadioGroup without options', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [] }],
+    ['an option without a value', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [{ label: 'a' }] }],
     ['a property that is not offered', { component: 'Text', text: 'x', className: 'mine' }],
     ['a function call', { component: 'Text', text: { '@call': 'formatString', args: { value: 'x' } } }],
   ])('rejects %s', (_, component) => {

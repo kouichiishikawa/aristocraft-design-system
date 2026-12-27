@@ -46,14 +46,6 @@ export function Field({
   count,
   children,
 }: FrameProps) {
-  const message = error ? (
-    <BaseField.Error match className={styles.error}>
-      <span className={styles.errorIcon}><Icon icon={CircleAlert} size="sm" /></span>
-      <span className={styles.errorText}>{error}</span>
-    </BaseField.Error>
-  ) : (
-    description && <BaseField.Description className={styles.description}>{description}</BaseField.Description>
-  );
   return (
     <BaseField.Root
       disabled={disabled}
@@ -64,16 +56,33 @@ export function Field({
     >
       <BaseField.Label className={hideLabel ? styles.visuallyHidden : styles.label}>
         {label}
-        {required && <span aria-hidden="true" className={styles.required}>*</span>}
+        {required && <RequiredMark />}
       </BaseField.Label>
       {children}
-      {(message || count) && (
-        <div className={styles.support}>
-          {message}
-          {count && <span className={styles.count}>{count}</span>}
-        </div>
-      )}
+      <SupportText {...{ description, error, count }} />
     </BaseField.Root>
+  );
+}
+
+/** The red * after a label. Screen readers do not read it: the control tells them. */
+export const RequiredMark = () => <span aria-hidden="true" className={styles.required}>*</span>;
+
+/** The text below a field, a group or an option: the error, or else the help. */
+export function SupportText({ description, error, count, className }: Pick<FrameProps, 'description' | 'error' | 'count' | 'className'>) {
+  const message = error ? (
+    <BaseField.Error match className={styles.error}>
+      <span className={styles.errorIcon}><Icon icon={CircleAlert} size="sm" /></span>
+      <span className={styles.errorText}>{error}</span>
+    </BaseField.Error>
+  ) : (
+    description && <BaseField.Description className={styles.description}>{description}</BaseField.Description>
+  );
+  if (!message && !count) return null;
+  return (
+    <div className={className ? `${styles.support} ${className}` : styles.support}>
+      {message}
+      {count && <span className={styles.count}>{count}</span>}
+    </div>
   );
 }
 
