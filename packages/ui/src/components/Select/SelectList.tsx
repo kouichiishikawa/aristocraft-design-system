@@ -1,6 +1,6 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
-import { useId } from 'react';
+import { useId, type Ref } from 'react';
 import { isChosen, isGroup, type SelectOption, type SelectOptions } from './options';
 import type { SelectSize } from './Select';
 import { CheckboxControl } from '../Checkbox/CheckboxControl';
@@ -14,15 +14,16 @@ interface ListProps {
   size: SelectSize;
   multiple: boolean;
   value: string | string[];
+  popup: Ref<HTMLDivElement>;
 }
 
 /** The list that opens; not exported from the package. */
-export function SelectList({ label, options, size, multiple, value }: ListProps) {
+export function SelectList({ label, options, size, multiple, value, popup }: ListProps) {
   const item = (option: SelectOption) => <Item key={option.value} {...{ option, size, multiple }} chosen={isChosen(value, option)} />;
   return (
     <BaseSelect.Portal>
       <BaseSelect.Positioner className={styles.positioner} alignItemWithTrigger={false} sideOffset={4 /* space.100 */}>
-        <BaseSelect.Popup className={styles.popup} data-size={size}>
+        <BaseSelect.Popup ref={popup} className={styles.popup} data-size={size}>
           <BaseSelect.ScrollUpArrow className={`${styles.arrow} ${styles.up}`}><Icon icon={ChevronUp} size="sm" /></BaseSelect.ScrollUpArrow>
           <BaseSelect.List className={styles.list} aria-label={label}>
             {options.map((entry, i) =>

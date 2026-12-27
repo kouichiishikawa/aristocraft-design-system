@@ -94,7 +94,12 @@ export function Select({
   const [wantsOpen, setOpen] = useState(false);
   const open = wantsOpen && !readOnly; // Base UI would open it, to look at the options
   const inList = useRef(false); // the focus went from the field to the list, and has not come back
-  const tabbed = useRef(false);
+  const popup = useRef<HTMLDivElement>(null);
+  /** Tab in the list, or a press while it closes, goes on to another control. Otherwise the focus is on its way back here. */
+  const isElsewhere = () => {
+    const active = document.activeElement;
+    return !!active && active !== document.body && !popup.current?.contains(active);
+  };
   const leave = () => { inList.current = false; onBlur?.(); };
   const all = flatten(options);
   const chosen = all.filter((option) => isChosen(current, option));
@@ -116,12 +121,8 @@ export function Select({
           (onValueChange as ((value: string | string[]) => void) | undefined)?.(next);
         }}
         open={open}
-        onOpenChange={(next, { reason }) => {
-          setOpen(next);
-          tabbed.current = !next && reason === 'focus-out'; // every other way to close brings the focus back
-        }}
-        // Tab goes from the list to the next field, Shift+Tab to this one.
-        onOpenChangeComplete={(next) => { if (!next && tabbed.current && inList.current) leave(); }}
+        onOpenChange={setOpen}
+        onOpenChangeComplete={(next) => { if (!next && inList.current && isElsewhere()) leave(); }}
       >
         <BaseSelect.Trigger
           {...rest}
@@ -143,7 +144,7 @@ export function Select({
           </span>
           <span className={styles.chevron}>{!readOnly && <Icon icon={ChevronDown} size="sm" />}</span>
         </BaseSelect.Trigger>
-        <SelectList {...{ label, options, size, multiple }} value={current} />
+        <SelectList {...{ label, options, size, multiple, popup }} value={current} />
       </BaseSelect.Root>
     </Field>
   );

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { closed, highlighted, list, open, option, options, StorySelect } from './select.testing';
 import { Select } from './Select';
+import { realMotion } from '../../motion.testing';
 import { canPress } from '../Button/press.testing';
 import { formValues, pressReally } from '../Checkbox/choice.testing';
 import { boxOf, descriptionOf, expectStates, tokenColor } from '../TextField/field.testing';
@@ -107,6 +108,15 @@ export const Leaving: Story = {
     await closed();
     await expect(within(canvasElement).getByRole('button', { name: '次' })).toHaveFocus();
     await waitFor(() => expect(onBlur).toHaveBeenCalledTimes(2));
+    // While the list closes, the user can already go on to the next field.
+    realMotion();
+    const popup = (await open(field)).parentElement!;
+    popup.style.transitionDuration = '0.5s'; // time enough on a slow machine
+    await userEvent.keyboard('{Escape}');
+    await expect(popup).toHaveAttribute('data-ending-style');
+    within(canvasElement).getByRole('button', { name: '次' }).focus();
+    await closed();
+    await waitFor(() => expect(onBlur).toHaveBeenCalledTimes(3));
   },
 };
 
