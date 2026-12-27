@@ -132,7 +132,7 @@
 - 部品は `field-parts-stage.js` → `text-field-stage.js` → `text-area-stage.js`、ページは `text-field-doc-stage.js` と `text-area-doc-stage.js` で生成する（共通処理は `figma/lib/field.js` と `lib/field-example.js`）
 - 部品がすでにあれば、作り直さずにその場で直す。IDと、使っている側で上書きした文字・表示・スロットの中身は残る。variantかレイヤーが足りないときは、何も書かずに止まる
 - **`--check` を付けると、何も書き込まず、Figmaの実物と生成スクリプトの値の差だけを返す。**流し直す前と、手で直したあとに使う
-- 部品の `Field Label` と `Support Text` は、Text FieldのページのPartsに実物がある。Text Area・Checkbox・Radioでも同じものを使っている。このあと作るSelectでも使う
+- 部品の `Field Label` と `Support Text` は、Text FieldのページのPartsに実物がある。Text Area・Checkbox・Radioでも同じものを使っている。Selectでも同じ
 - 試験: `node --test packages/ui/figma/lib/*.test.js`（手元の偽のFigmaで動かす。実物には書き込まない）
 
 Figmaの癖（2026-12-25と26に実物で確認した）:
@@ -149,9 +149,17 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 どちらもテンプレートv3のページ（413:2、414:4647）。変数とText Styleは足していない。設計は `docs/components/checkbox.md` と `radio.md`。
 
 - 部品は `checkbox-stage.js` に `control`・`option`・`group` を順に渡して作り、ページは `checkbox-doc-stage.js` で作る。Radioは `radio-` に読み替える（共通処理は `figma/lib/choice.js` と `lib/choice-doc.js`）。流し直しと `--check` は、上のText Fieldと同じ
-- 四角と丸だけの部品（`Checkbox Control`、`Radio Control`）を、文字付きの部品の中に置いた。このあと作るSelectの選択肢にも、これをそのまま置く
+- 四角と丸だけの部品（`Checkbox Control`、`Radio Control`）を、文字付きの部品の中に置いた。Selectの選択肢にも、`Checkbox Control` をそのまま置いている
 - Checkboxの `Focus Ring` の角丸6（4 + 2）は変数が無いので、数で上書きしている（Buttonのリングと同じ扱い）
 - スロットの向きを縦に変えると、高さが固定になる。`layoutSizingVertical` をHUGに戻す
+
+## Selectページ（2026-12-27承認）
+
+テンプレートv3のページ（422:4972）。変数とText Styleは足していない。設計は `docs/components/select.md`。
+
+- 部品は `select-stage.js` に `all`（か `item`・`label`・`popup`・`select` を順に）を渡して作り、ページは `select-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ
+- 中身の無いAuto Layoutの枠は、高さをHUGにしても100のまま残る。チェックを置く場所は、選んでいないときも空けておくので、幅と高さを変数につないで決めた
+- スロットの項目を増やしたときに高さが240で止まるように、`Select Popup` に `maxHeight` をつないだ。はみ出た分は切れる
 
 ## コンポーネントページのテンプレート v3（2026-10-23 承認）
 

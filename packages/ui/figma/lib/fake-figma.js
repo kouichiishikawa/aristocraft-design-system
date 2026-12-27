@@ -109,8 +109,21 @@ export function createFakeFigma() {
     get main() { return this.ownMain ?? this.base.main; }
     get defsOwner() { return this.main.parent?.type === 'COMPONENT_SET' ? this.main.parent : this.main; }
     values2(key) { return this.values[key] ?? this.base?.values2(key) ?? this.defsOwner.defs[key]?.defaultValue; }
-    get componentProperties() { return Object.fromEntries(Object.entries(this.defsOwner.defs).map(([k, d]) => [k, { type: d.type, value: this.values2(k) }])); }
-    setProperties(props) { for (const [k, x] of Object.entries(props)) { if (!this.defsOwner.defs[k]) throw new Error(`no property ${k}`); this.values[k] = x; } }
+    get variant() { return this.defsOwner === this.main ? {} : Object.fromEntries(this.main.name.split(', ').map((p) => p.split('='))); }
+    get componentProperties() {
+      const own = Object.entries(this.defsOwner.defs).map(([k, d]) => [k, { type: d.type, value: this.values2(k) }]);
+      return Object.fromEntries([...own, ...Object.entries(this.variant).map(([k, value]) => [k, { type: 'VARIANT', value }])]);
+    }
+    setProperties(props) {
+      for (const [k, x] of Object.entries(props)) {
+        if (k in this.variant) {
+          const name = Object.entries({ ...this.variant, [k]: x }).map((p) => p.join('=')).join(', '), main = this.defsOwner.children.find((c) => c.name === name);
+          if (!main) throw new Error(`no variant ${name}`);
+          this.ownMain = main;
+        } else if (this.defsOwner.defs[k]) this.values[k] = x;
+        else throw new Error(`no property ${k}`);
+      }
+    }
     async getMainComponentAsync() { return this.main; }
     get mainComponent() { return this.main; }
     swapComponent(main) { this.ownMain = main; }
@@ -136,6 +149,7 @@ export function createFakeFigma() {
       setBoundVariableForPaint: (paint, field, variable) => ({ ...paint, boundVariables: { [field]: { type: 'VARIABLE_ALIAS', id: variable.id } } }),
     },
     getLocalTextStylesAsync: async () => variablesJson.textStyles.map((s) => ({ id: `S:${s.name}`, name: s.name, fontName: s.figmaFont })),
+    getLocalEffectStylesAsync: async () => [{ id: 'S:Elevation/Shadow/Floating', name: 'Elevation/Shadow/Floating' }],
     loadFontAsync: async () => {},
     setCurrentPageAsync: async (p) => { if (p?.type !== 'PAGE') throw new Error('not a page'); figma.currentPage = p; },
     createPage: () => { const p = new Node('PAGE', 'Page'); root.appendChild(p); return p; },
