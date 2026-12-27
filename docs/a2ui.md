@@ -112,6 +112,8 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Checkbox` | One box that is on or off, such as a consent. | 同意のように、オンとオフを選ぶ1つの四角。 |
 | `CheckboxGroup` | A question with a list of boxes, where any number can be chosen. | いくつでも選べる項目のまとまり。 |
 | `RadioGroup` | A question with a list of circles, where only one can be chosen. | 1つだけ選ぶ項目のまとまり。 |
+| `Select` | A field that opens a list, where only one can be chosen. | 一覧を開いて、1つだけ選ぶ欄。 |
+| `MultiSelect` | A field that opens a list with boxes, where any number can be chosen. | 一覧を開いて、いくつでも選べる欄。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
 | `Stack` | A container that lays out components in a column or a row with an even gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
 
@@ -159,8 +161,9 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 }
 ```
 
-- 値の行き先・`error`・`@checks` の決まりは、上の入力欄と同じ。データに入るのは、`RadioGroup` は選んだ `value` の文字、`CheckboxGroup` は選んだ順の文字の配列、`Checkbox` は `true` か `false`
-- `@checks` のエラーは、まとまりの全体からフォーカスが外れたあとに出る。項目から項目へ移っただけでは出ない
+- `RadioGroup`・`CheckboxGroup` と、`Select`・`MultiSelect` は、選ぶ数で使い分ける。項目が7つくらいより多いときや場所が狭いときは `Select`・`MultiSelect` にする
+- 値の行き先・`error`・`@checks` の決まりは、上の入力欄と同じ。データに入るのは、`RadioGroup` と `Select` は選んだ `value` の文字、`CheckboxGroup` と `MultiSelect` は選んだ順の文字の配列、`Checkbox` は `true` か `false`
+- `@checks` のエラーは、まとまりの全体からフォーカスが外れたあとに出る。項目から項目へ移っただけでは出ない。`Select` と `MultiSelect` では、一覧を開いただけでは出ない
 - **同意の `Checkbox` には、関数の `required` を使わない。**`false` も「値がある」とみなすので、オフのままでもエラーにならない。`"condition": { "@path": "/consent" }` のように、`checked` と同じ場所をそのまま条件にする
 - `RadioGroup` の初めの値は、データに入れない。選び忘れに気づけなくなる
 
@@ -174,7 +177,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### プロパティと値
 
-太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`、選ぶ項目は `choice-schemas.ts`）。
+太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`、選ぶ項目は `choice-schemas.ts`、一覧から選ぶ欄は `select-schemas.ts`）。
 
 | 部品 | プロパティ | 値 | 既定 |
 |---|---|---|---|
@@ -253,6 +256,17 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `orientation` | `vertical`、`horizontal` | `vertical` |
 | | `hideLabel` | `true`、`false` | `false` |
 | `CheckboxGroup` だけ | `requiredLabel` | `required` のときに名前の後ろで読み上げる文字（データ可） | `Required` |
+| `Select` と `MultiSelect` | **`label`** | 欄の名前（データ可） | |
+| | **`value`** | `{ "@path": "…" }`。データは、`Select` は文字、`MultiSelect` は文字の配列 | |
+| | **`options`** | `{ "value": "…", "label": "…" }` の配列。`description`・`group`（見出し）・`disabled` も書ける。`value` のほかはデータ可。同じ `value` は2つ書けない | |
+| | `placeholder`、`description`、`error` | 文字（データ可） | 無し |
+| | `disabled`、`readOnly` | `true`、`false`（データ可） | `false` |
+| | `hideLabel`、`required` | `true`、`false` | `false` |
+| | `size`、`shape` | `TextField` と同じ | `md`、`rounded` |
+| | `@checks` | 条件の配列。上の「選ぶ項目の値とエラー」 | 無し |
+| `Select` だけ | `options` の `icon` | アイコン名。全部の項目に付けるか、どれにも付けない | 無し |
+| | `options` の `value` を `""` | 「指定なし」の項目だけに使う | |
+| `MultiSelect` だけ | `separator` | 欄に並べる名前の間の文字。英語の画面では `, ` | `、` |
 
 - **Text Style**: `display-`（`sm` `md` `lg` `xl` `xxl`）、`heading-`（`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`）、`body-`（`sm` `md` `lg` `xl`）、`label-` と `label-mono-`（`xs` `sm` `md` `lg`）
 - **`gap` の段**: `0` `050` `100` `150` `200` `300` `400` `500` `600` `800` `1000` `1200` `1600` `2000` `2400` `3200` `4000` `4800` `6400`（`100` が4px）。数字ではなく文字列で書く
@@ -273,7 +287,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 ### まだできないこと
 
 - **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけなので、押せるアイコンは `IconButton` を使う
-- **選ぶ欄**: Selectはまだ無い。`CheckboxGroup` の「すべて選ぶ」と、`Checkbox` の文字の中のリンクも書けない。規約へのリンクは、`Link` を隣に置く
+- **選ぶ項目**: `CheckboxGroup` の「すべて選ぶ」と、`Checkbox` の文字の中のリンクも書けない。規約へのリンクは、`Link` を隣に置く
 - **送信のときにまとめて調べる**: Buttonを押しても、触っていない欄の `@checks` は出ない。アプリが `error` に書く
 - **文字の入ったボタンのオンとオフ**: `Button` の `pressed` は書けない。切り替えには `IconButton` を使う
 - **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない

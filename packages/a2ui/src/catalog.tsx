@@ -13,6 +13,7 @@ import {
   TextApi,
 } from './schemas';
 import { TextAreaApi, TextFieldApi } from './field-schemas';
+import { A2uiMultiSelect, A2uiSelect } from './selects';
 import { INSTRUCTIONS } from './usage';
 import { useChecks } from './use-checks';
 
@@ -215,6 +216,8 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiCheckbox,
   A2uiCheckboxGroup,
   A2uiRadioGroup,
+  A2uiSelect,
+  A2uiMultiSelect,
   A2uiText,
   A2uiStack,
 ], [...V10_VALIDATION_FUNCTION_IMPLEMENTATIONS], {

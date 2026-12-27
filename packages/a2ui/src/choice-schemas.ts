@@ -6,7 +6,7 @@ import { component, describe } from './usage';
 // The schemas of what the user chooses. The rules are the same as in schemas.ts.
 const { DynamicBoolean, DynamicString, DynamicStringList } = CommonSchemas;
 
-const choiceProperties = {
+export const choiceProperties = {
   description: describe(DynamicString, 'Help shown below. An error takes its place.').optional(),
   error: describe(
     DynamicString,
@@ -16,9 +16,9 @@ const choiceProperties = {
   readOnly: describe(DynamicBoolean, 'true to show a choice that cannot be changed.').optional(),
   size: z.enum(['sm', 'md']).describe('The size of the box or circle and its text: 16 and 14px, or 20 and 16px. Defaults to md.').optional(),
 };
-const checks = (text: string) => describe(CommonSchemas.Checkable.shape['@checks'].unwrap(), text).optional();
+export const checks = (text: string) => describe(CommonSchemas.Checkable.shape['@checks'].unwrap(), text).optional();
 
-const option = z
+export const option = z
   .object({
     value: z.string().min(1).describe('What is written to the data when this option is chosen. Different for every option, and not shown.'),
     label: describe(DynamicString, 'The text of the option.'),
@@ -41,7 +41,7 @@ const groupProperties = {
   ),
 };
 
-const needsPath = (name: string) => `${name} needs a path: { "@path": "/…" }`;
+export const needsPath = (name: string) => `${name} needs a path: { "@path": "/…" }`;
 
 export const CheckboxApi = component(
   'Checkbox',

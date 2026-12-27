@@ -7,7 +7,7 @@ import { component, describe } from './usage';
 const { ChildList, DynamicBoolean, DynamicString } = CommonSchemas;
 
 // TextField and TextArea share everything but the line they are written on.
-const fieldShape = z.enum(['rounded', 'pill']);
+export const fieldShape = z.enum(['rounded', 'pill']);
 const fieldProperties = {
   label: describe(DynamicString, 'The name of the field, shown above it. Always write it, even with hideLabel. The * of a required field is added by itself.'),
   value: describe(

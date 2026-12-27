@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { A2uiSurface } from '@a2ui/react';
 import type { ActionListener, ProcessableMessage, RendererErrorMessage } from '@a2ui/web_core';
 import { useEffect, useState } from 'react';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { CATALOG_ID } from './catalog';
 import { createAristocraftProcessor } from './processor';
 
@@ -62,7 +62,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'email', 'message', 'help', 'reply', 'consent', 'actions', 'links', 'detail', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'actions', 'links', 'detail', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -79,6 +79,8 @@ export const AllComponents: Story = {
             id: 'reply', component: 'RadioGroup', label: '連絡の方法', value: { '@path': '/reply' },
             options: [{ value: 'mail', label: 'メール' }, { value: 'phone', label: '電話' }],
           },
+          { id: 'year', component: 'Select', label: '作品の年', value: { '@path': '/year' }, placeholder: '選んでください', options: [{ value: '2026', label: '2026年' }, { value: '2025', label: '2025年' }] },
+          { id: 'fields', component: 'MultiSelect', label: '作品の分野', value: { '@path': '/fields' }, options: [{ value: 'web', label: 'Web' }, { value: 'music', label: '音楽' }] },
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
           { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'close'] },
           {
@@ -93,7 +95,7 @@ export const AllComponents: Story = {
           { id: 'detail', component: 'Link', label: '制作の過程を読む', href: '/works/a', variant: 'standalone' },
           { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
         ],
-        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', email: 'hanako@example.com', help: ['site'] },
+        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', email: 'hanako@example.com', help: ['site'], fields: ['music', 'web'] },
       ),
     ],
   },
@@ -116,6 +118,8 @@ export const AllComponents: Story = {
     await expect(canvas.getByRole('group', { name: 'お手伝いできること' })).toBeVisible();
     await expect(canvas.getByRole('checkbox', { name: 'サイト' })).toBeChecked();
     for (const radio of canvas.getAllByRole('radio')) await expect(radio).not.toBeChecked(); // no value in the data yet
+    await expect(canvas.getByRole('combobox', { name: '作品の年' })).toHaveTextContent('選んでください'); // no value in the data yet
+    await expect(canvas.getByRole('combobox', { name: '作品の分野' })).toHaveTextContent('Web、音楽');
     await expect(canvas.getByRole('checkbox', { name: 'お知らせを受け取る' })).not.toBeChecked();
     await expect(canvas.getByRole('img', { name: 'メール' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
@@ -125,7 +129,7 @@ export const AllComponents: Story = {
 
     // gap applies through the renderer's wrapper elements: space.600 in the column, space.200 in the row.
     await expect(body.getBoundingClientRect().top - heading.getBoundingClientRect().bottom).toBeCloseTo(24, 0);
-    const [contact, more] = canvas.getAllByRole('button').map((button) => button.getBoundingClientRect());
+    const [contact, more] = ['相談する', '制作事例を見る'].map((name) => canvas.getByRole('button', { name })).map((button) => button.getBoundingClientRect());
     await expect(more!.left - contact!.right).toBeCloseTo(8, 0);
     await expect(args.onError).not.toHaveBeenCalled();
   },
@@ -489,6 +493,73 @@ export const Choices: Story = {
 };
 
 /** The input of a chat. Components in the slots sit as they do in TextArea, through the renderer's wrappers. */
+/** Opening the list is not leaving the field, so nothing is red while the user chooses for the first time. */
+export const Selects: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['kind', 'fields', 'send'] },
+          {
+            id: 'kind', component: 'Select', label: 'ご相談の種類', value: { '@path': '/kind' }, required: true, placeholder: '選んでください', error: { '@path': '/kindError' },
+            options: [
+              { value: 'site', label: { '@path': '/site' }, icon: 'monitor', group: 'お仕事', description: 'デザインと実装' },
+              { value: 'system', label: 'デザインシステム', icon: 'layers', group: 'お仕事' },
+              { value: 'talk', label: '取材・登壇', icon: 'mic', group: 'そのほか', disabled: true },
+            ],
+            '@checks': [{ condition: { '@call': 'required', args: { value: { '@path': '/kind' } } }, message: '1つ選んでください。' }],
+          },
+          {
+            id: 'fields', component: 'MultiSelect', label: '作品の分野', value: { '@path': '/fields' }, separator: ' / ',
+            options: [{ value: 'web', label: 'Web' }, { value: 'app', label: 'アプリ' }, { value: 'music', label: '音楽' }],
+          },
+          { id: 'send', component: 'Button', label: '送信', action: { event: { name: 'send', context: { kind: { '@path': '/kind' }, fields: { '@path': '/fields' } } } } },
+        ],
+        { site: 'Webサイトの制作' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const kind = await canvas.findByRole('combobox', { name: 'ご相談の種類' }), fields = canvas.getByRole('combobox', { name: '作品の分野' });
+    const closed = () => waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('listbox');
+    await waitFor(() => expect(kind).not.toHaveFocus());
+    await expect(canvas.queryByText('1つ選んでください。')).toBeNull();
+    await expect(within(screen.getByRole('group', { name: 'お仕事' })).getAllByRole('option')).toHaveLength(2);
+    await expect(screen.getByRole('option', { name: '取材・登壇' })).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await userEvent.tab();
+    await expect(await canvas.findByText('1つ選んでください。')).toBeVisible();
+
+    await userEvent.click(kind);
+    await userEvent.click(await screen.findByRole('option', { name: 'Webサイトの制作' }));
+    await closed();
+    await waitFor(() => expect(canvas.queryByText('1つ選んでください。')).toBeNull());
+    await expect(kind).toHaveTextContent(/^Webサイトの制作$/);
+    await expect(kind.querySelector('.lucide-monitor')).toBeVisible();
+    await userEvent.click(fields);
+    await userEvent.click(await screen.findByRole('option', { name: '音楽' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Web' }));
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await expect(fields).toHaveTextContent('Web / 音楽');
+    processor.processMessages([updateDataModel('/kindError', '今は受け付けていません。')]);
+    await expect(await canvas.findByText('今は受け付けていません。')).toBeVisible();
+    processor.processMessages([updateDataModel('/kindError', '')]);
+    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ context: { kind: 'site', fields: ['music', 'web'] } }));
+    processor.processMessages([updateDataModel('/kind', 'system'), updateDataModel('/fields', ['app'])]);
+    await waitFor(() => expect(kind).toHaveTextContent('デザインシステム'));
+    await expect(fields).toHaveTextContent('アプリ');
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
 export const Chat: Story = {
   args: {
     messages: [
