@@ -6,7 +6,7 @@ import { choicePage } from './lib/choice-doc.js';
 const services = [{ label: 'ロゴ・ブランド', checked: 'On' }, { label: 'Webサイト', checked: 'On' }, { label: 'デザインシステム' }];
 const small = [{ label: 'ブランド', checked: 'On' }, { label: 'Web' }, { label: 'アプリ' }, { label: '印刷物' }];
 process.stdout.write(choicePage('Checkbox', {
-  header: { status: 'Draft', title: 'Checkbox', updated: '2026-12-27', summary: 'いくつでも選べる項目と、同意の1つだけの項目。2つ以上並べるときはCheckbox Groupに入れ、まとまりの名前を付ける。1つだけ選ぶときはRadioを使う。' },
+  header: { status: 'Ready', title: 'Checkbox', updated: '2026-12-27', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/components-checkbox--states', summary: 'いくつでも選べる項目と、同意の1つだけの項目。2つ以上並べるときはCheckbox Groupに入れ、まとまりの名前を付ける。1つだけ選ぶときはRadioを使う。' },
   example: '上から、縦に並べたまとまりと同意の1つ、横に並べた小さい大きさとエラー、箱だけの部品の全状態。LightとDarkは同じ構成。',
   components: '全42 variant（Size 2 × Checked 3 × State 7）。値や状態が変わっても、文字の位置と行の高さは動かない。選んだあとのInvalidは、青のまま外に赤い線を足す。',
   group: 'Field Label、選択肢を入れるスロット、Support Textでできている。縦が基本で、短い項目が少ないときは横にも並べられる。エラーが出たら、下の説明と入れ替える。',

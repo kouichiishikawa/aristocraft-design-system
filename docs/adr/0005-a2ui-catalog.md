@@ -88,6 +88,7 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 - **名前の置き換え**: 文字の `children` は `label` にする。`onClick`・`onRemove` は `action`・`removeAction` にする
 - **リンク先**: `href` は `https:`・`http:`・`mailto:`・サイト内のパスだけを通す。通らないときは、リンクの無い表示にする（Linkなら文字だけ）
 - **入力欄のエラー**: アプリの `error` を先に出す。無ければ `@checks` の文を、欄からフォーカスが外れたあとに出す
+- **選択肢**: 子の部品にせず、`options` の配列で受ける。`Radio` は単体で登録しない（2026-12-27）
 - **TextとStack**: `Text` の `variant` はText Style（`font.*`）から、`Stack` の `gap` は `space` トークンから選ぶ。見出しの段（h2など）は、見た目と分けて指定する
 - **BadgeとBadgeCount**: P3だが、部品を作ったときに一緒に登録した
 
@@ -96,7 +97,7 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 | 部品 | 入れる時期 | カタログでの形 |
 |---|---|---|
 | Card | 部品ができたとき | `href` は上の「リンク先」のとおり。`media` は画像のURLと代替テキストで受ける |
-| Select、Checkbox、Radio、SegmentedControl | 部品ができたとき | `value`・`checked` を双方向にし、`@checks` のエラーを部品の `error` に渡す |
+| Select、SegmentedControl | 部品ができたとき | `value`・`checked` を双方向にし、`@checks` のエラーを部品の `error` に渡す |
 | LanguageSwitcher | 部品ができたとき | 言語ごとの `href` を持つ項目の一覧 |
 | Focus Ring | 入れない | 部品ではなくCSSの規則 |
 | P2・P3 | 今は決めない | P1がそろい、公開画面で使うと決まったときに足す |
