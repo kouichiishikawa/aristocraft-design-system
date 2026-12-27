@@ -183,3 +183,13 @@
 **Rule**: 描画の前に決めておくこと（テーマなど）は、decoratorでなく `beforeEach` で付ける。CIだけで落ちるテストは、CDPの `Emulation.setCPUThrottlingRate` で絞って再現してから直す。テストのときだけ働かせる判定は `import.meta.env.MODE === 'test'` を使う（`import.meta.env.VITEST` はブラウザの中では `undefined` で、条件が常に偽になった）
 **Verification**: CPUを絞った同じ条件で、直す前は落ち、直したあとは落ちないこと。`data-theme` が変わったときに始まった `transition`（`document.getAnimations()`）が0件であること
 **Applies to**: all projects
+
+### [2026-12-28] [communication] 見本の絵に、ほかで使われていない工夫を黙って入れない
+
+**Mistake**: Avatarを重ねた絵で、隠れる分だけ文字を横に寄せた。本人に「気持ち悪い。一般的なの？」と聞かれ、調べると、読んだ6つのうち文字を重ねる4つ（MUI、Ant Design、shadcn/ui、Mantine）はどれも寄せていなかった。同じページで、印の中心の位置も種類ごとに違い（48pxで19.8〜29.7px）、「位置がおかしい」と言われた
+**Root cause**: 文字が欠けるのを避けるために自分で足した処理を、先行例と比べず、仕様の一部として見せた。印は1つずつ見た目で置き、決まりを1つにしていなかった
+**Copied from**: none
+**Rule**: 見本に自分の工夫を入れたら、先行例のソースで確認してから見せ、入れたことを言葉でも書く。同じ種類のものの位置は、1つの式で決める
+**Check that would have caught it**: 印の中心とAvatarの中心の距離を、絵から測って並べる（今回の `zoom2.mjs` で、直したあと8つとも24.0pxになった）。文字を寄せたことは機械では気づけない
+**Verification**: 比較ページを見せる前に、位置を測った値が1つにそろっていること
+**Applies to**: this project
