@@ -63,7 +63,7 @@ const USAGE = {
   TextField: {
     summary: 'A field for one line of text, such as a name, an email address or a search.',
     use: 'When the user types a short text. Its label, help and error are part of it, so do not add a Text for them.',
-    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox. To choose from a list, use RadioGroup or CheckboxGroup.',
+    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox. To choose from a list, use RadioGroup, CheckboxGroup, Select or MultiSelect.',
   },
   TextArea: {
     summary: 'A field for text of more than one line, such as an inquiry or a message in a chat.',
@@ -78,12 +78,22 @@ const USAGE = {
   CheckboxGroup: {
     summary: 'A question with a list of boxes, where any number can be chosen.',
     use: 'When more than one answer is possible, such as the kinds of work the user needs. Its name, help and error are part of it, so do not add a Text for them.',
-    avoid: 'When only one can be chosen, use RadioGroup. For a single consent, use Checkbox.',
+    avoid: 'When only one can be chosen, use RadioGroup. With about seven options or more, or little room, use MultiSelect. For a single consent, use Checkbox.',
   },
   RadioGroup: {
     summary: 'A question with a list of circles, where only one can be chosen.',
     use: 'When the options exclude each other and the user should see all of them, such as how to be contacted.',
-    avoid: 'When more than one can be chosen, use CheckboxGroup. For a yes or no, use Checkbox. A chosen option cannot be taken back, so add one like 「どちらでも」 (either) if the user may not want to decide.',
+    avoid: 'When more than one can be chosen, use CheckboxGroup. With about seven options or more, or little room, use Select. For a yes or no, use Checkbox. A chosen option cannot be taken back, so add one like 「どちらでも」 (either) if the user may not want to decide.',
+  },
+  Select: {
+    summary: 'A field that opens a list, where only one can be chosen.',
+    use: 'When there are about seven options or more, or little room, such as a year, a prefecture or the order of a list. Its name, help and error are part of it, so do not add a Text for them.',
+    avoid: 'When a few options fit on the screen, use RadioGroup, which shows all of them at once. When more than one can be chosen, use MultiSelect. For free text, use TextField. A chosen option cannot be taken back, so add one like 「指定なし」 (any) if it is not required.',
+  },
+  MultiSelect: {
+    summary: 'A field that opens a list with boxes, where any number can be chosen.',
+    use: 'When there are about seven options or more, or little room, such as the fields to filter works by. The field shows the names of the chosen ones, cut with … when they do not fit.',
+    avoid: 'When a few options fit on the screen, use CheckboxGroup, which shows all of them at once. When only one can be chosen, use Select.',
   },
   Text: {
     summary: 'Text, such as headings and body text.',
@@ -132,7 +142,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - Use only one primary Button per screen.
 - ${SUBMIT_RULE}
 - For one line of text from the user, use TextField; for more, TextArea.
-- To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no.
+- To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
 
 ## Composing a screen
 

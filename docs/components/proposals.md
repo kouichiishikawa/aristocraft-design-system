@@ -20,21 +20,13 @@
 
 ## 4. Select
 
-選択肢から 1 つ選ぶ（Contact の「ご相談の種類」など）。Base UI の `Select`（Trigger / Value / Icon / Popup / Item）。
+2026-12-27に決定し、実装した。正は [select.md](select.md)。この案から変えたのは次の点。
 
-| prop | 値 | 既定 | 備考 |
-|---|---|---|---|
-| `size` | `sm` / `md` / `lg` | md | Trigger の高さは TextField と同じ |
-| `label` / `description` / `error` / `required` / `disabled` | | | TextField と同じ（Field で包む） |
-| `placeholder` | string | なし | 未選択の表示。`color.text.subtlest` |
-| `fullWidth` | boolean | true | TextField と同じ（決定、README §5 の 3） |
-
-- Trigger: 見た目は TextField と同じ（地・枠・角丸・余白）。右端に `chevron-down`（icon.subtle、size.400）。開いている間（`data-popup-open`）は chevron を 180° 回す（transition.state）
-- Popup: 地 `elevation.surface.overlay`、影 `elevation.shadow.floating`、角丸 radius.300、内側の余白 space.100、最大高さ size.6000（240）でスクロール。開閉は transition.enter / exit
-- Item: 高さは Trigger と同じ段、左右余白 space.300。`data-highlighted`（キーボード・ホバーの現在地）= background.neutral.subtle.hovered、`data-selected` = 左に `check` アイコン + text.selected、`data-disabled` = text.disabled
-- ネイティブの `<select>` にするかどうか: Base UI の Select は見た目をそろえられるが、スマホでは OS の選択画面の方が使いやすい。選択肢が少ない Contact では大差がないので Base UI にする（決定、README §5 の 5）。選択肢が 10 を超える入力が出たらネイティブを再検討する
-- レスポンシブ: Popup は Trigger の幅に合わせる（`--anchor-width`）。xs でも同じ
-- Figma: `Select` セット（Trigger）`Size`（3）× `State = Default / Hovered / Focused / Open / Disabled / Invalid`（6）= 18、`Select Item` セット `State = Default / Highlighted / Selected / Disabled`（4）、`Select Popup` は Item を並べた部品 1。合計 **23**
+- いくつも選べる形（`multiple`）、項目のアイコン・説明・見出し、丸い形（pill）を足した
+- 選んだ項目の印は、左のチェックと青い文字ではなく、右の青いチェックだけにした。いくつも選べる形は、左の四角だけ
+- 指している項目の地は、hoveredではなく1段濃いpressedにした
+- 項目の左右の余白は12ではなく、欄の文字と左端がそろう幅にした（`sm` と `md` は8、`lg` は12）
+- FigmaのSelectに `Shape`・`Filled` の軸とRead Onlyを足して84にし、項目は36にした
 
 ## 5. Checkbox / Radio
 

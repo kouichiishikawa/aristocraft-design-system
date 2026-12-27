@@ -19,7 +19,7 @@
 | P1 | Link | 本文・フッター・「制作の過程を読む」。Button を `<a>` で描くと role=button になる（ADR 0002） | — | 済（2026-12-25。[link.md](link.md)） |
 | P1 | IconButton | メニュー開閉、テーマ切替、閉じる、再生。button.md で別部品と決定済み | Button | 済（2026-12-25。[icon-button.md](icon-button.md)） |
 | P1 | TextField / TextArea | Contact、補助 AI の入力 | Field + Input | 済（2026-12-26。[text-field.md](text-field.md)、[text-area.md](text-area.md)） |
-| P1 | Select | Contact の「ご相談の種類」 | Select | 案（§4） |
+| P1 | Select | Contact の「ご相談の種類」 | Select | 済（2026-12-27。[select.md](select.md)） |
 | P1 | Checkbox / Radio | Contact の同意・選択 | Checkbox / Radio(Group) | 済（2026-12-27。[checkbox.md](checkbox.md)、[radio.md](radio.md)） |
 | P1 | SegmentedControl / LanguageSwitcher | SegmentedControl = テーマ切替。LanguageSwitcher = 言語切替（pf-01 §5）。見た目は共有し、LanguageSwitcher は Link を並べる別部品（§5 決定 7） | ToggleGroup + Toggle / —（Link） | 案（§6） |
 | P1 | Tag | 作品カードの分野 | — | 済（2026-12-24。[tag.md](tag.md)） |
@@ -47,7 +47,7 @@
 | status | `status` → `data-status` | `Status` | `neutral` / `success` / `warning` / `error` / `info` | Badge |
 | emphasis | `emphasis` → `data-emphasis` | `Emphasis` | `subtle` / `bold` | Badge |
 | size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon は xs → Extra Small、xl → Extra Large、xxl → Extra Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
-| shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea |
+| shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea / Select |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
 | 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / SegmentedControl / Button と IconButton（トグル） |
 | 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、CheckboxGroup / RadioGroup |
@@ -71,8 +71,8 @@
 | focused | キーボードの現在地 | `:focus-visible`（入力欄だけは `:focus`） | Focus Ring（2px 空けて 2px、角丸 +2px）。入力欄だけは、リングを出さずに枠そのものを2pxのborder.focusedにする（2026-12-25、[text-field.md](text-field.md)） |
 | disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けてFocus Ringを出す（下の「無効の使い分け」） |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
-| selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビと LanguageSwitcher は `[aria-current]` | background.selected + border.selected + text.selected |
-| highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.hovered |
+| selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビと LanguageSwitcher は `[aria-current]` | background.selected + border.selected + text.selected。Selectの項目だけは、地と文字を変えずに印（右のチェックか左の四角）だけにする（2026-12-27、[select.md](select.md)） |
+| highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.pressed（2026-12-27。hoveredでは、開いた一覧の面との差が小さいため） |
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
 | readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 枠なし、地はbackground.neutral.subtlest（2026-12-25）。focus は持つ |
@@ -186,9 +186,12 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Radio | Radio（414:4647） | セット 414:4997 | 28 | Size: 2（各 14）、Checked: Off / On（各 14）、State: 7（各 4） | Label（text）、Show Support Text（boolean） | `Radio` | radio.md |
 | Radio Group | Radio（414:4647） | セット 414:5314 | 8 | Checkbox Groupと同じ | Checkbox Groupと同じ | `RadioGroup` | radio.md |
 | Checkbox Control、Radio Control | それぞれのページのParts | セット 414:3658、414:4696 | 42、28 | CheckboxとRadioと同じ | — | なし（`CheckboxControl.tsx`、`RadioControl.tsx`。外に出していない） | checkbox.md |
+| Select | Select（422:4972） | セット 422:6928 | 84 | Size: Small / Medium / Large（各 28）、Shape: Rounded / Pill（各 42）、Filled: False / True（各 42）、State: Default / Hovered / Focused / Open / Invalid / Disabled / Read Only（各 12） | Placeholder / Value（text）、Show Label / Show Icon / Show Support Text（boolean） | `Select` | select.md |
+| Select Item | Select（422:4972）のParts | セット 422:5450 | 36 | Size: 3（各 12）、Multiple: False / True（各 18）、Selected: False / True（各 18）、State: Default / Highlighted / Disabled（各 12） | Label / Description（text）、Show Icon / Show Description（boolean） | なし（`Select/SelectList.tsx`。外に出していない） | select.md |
+| Select Popup、Select Group Label | Select（422:4972）のParts | 部品 422:5458、セット 422:5457 | 1、3 | Select Group LabelのSize: 3 | Select Popup: Items（slot）、Show Scroll Up / Show Scroll Down（boolean）。Select Group Label: Label（text） | なし（同上） | select.md |
 | Link | Link（344:81） | セット 344:183 | 13 | Variant: Default（5）/ Subtle（4）/ Standalone（4）、State: Default / Hovered / Pressed / Focused（各 3）/ Visited（1、Default のみ） | Label（text）、External（boolean） | `Link` | link.md |
 | _Doc（文書用、内部） | _Doc（119:264） | v3: `_Doc/Page Header` 157:35（Status 3）、Section Head 157:36、Caption 157:39、Caption Strong 157:41 | 3 | Status: Draft / Ready / Deprecated | — | なし | pf-10-figma.md（テンプレート v3） |
-| P1 の Figma 未作成 3 部品 | — | なし | — | — | — | なし | proposals.md |
+| P1 の Figma 未作成 2 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:
 

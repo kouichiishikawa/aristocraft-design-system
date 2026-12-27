@@ -1,4 +1,4 @@
-/* Shared by TextField and TextArea. Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/text-field.md */
+/* Shared by TextField, TextArea and Select. Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/text-field.md */
 .root {
   display: flex;
   flex-direction: column;
@@ -128,9 +128,9 @@
 :where(.box svg:not(button svg, a svg)) { color: var(--field-icon-color); }
 
 /* States. All read from the control, so <fieldset disabled> works too. Order: the later one wins.
-   :read-only also matches a disabled control. */
+   :read-only also matches a disabled control. A box that is a button itself (Select) has its own states. */
 @media (hover: hover) {
-  .box:hover:not(:has(.control:is(:focus, :read-only))) { background: var(--ac-color-background-neutral-subtle-hovered); }
+  .box:hover:not(button, :has(.control:is(:focus, :read-only))) { background: var(--ac-color-background-neutral-subtle-hovered); }
 }
 .box:has(.control:read-only) {
   --field-line-color: transparent; /* still there in forced-colors mode */

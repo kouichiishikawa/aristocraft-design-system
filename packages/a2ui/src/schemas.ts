@@ -16,7 +16,7 @@ const keysOf = <K extends string>(record: Record<K, unknown>) => Object.keys(rec
 const { Action, ChildList, DynamicBoolean, DynamicNumber, DynamicString } = CommonSchemas;
 
 // Properties that mean the same in more than one component.
-const icon = z.enum(keysOf<IconName>(icons)).describe('The name of the icon.');
+export const icon = z.enum(keysOf<IconName>(icons)).describe('The name of the icon.');
 const brand = z.enum(keysOf<BrandName>(brands)).describe('The name of the service.');
 const iconBefore = describe(icon, 'A decorative icon before the text. Screen readers skip it. Leave it out if the text alone is enough.');
 const glyphSize = z

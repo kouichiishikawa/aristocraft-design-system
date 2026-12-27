@@ -21,7 +21,7 @@ function useGroupChecks(props: GroupProps) {
 }
 
 /** Picked one by one: the renderer adds setters such as `setLabel` to every option, and they would end up on the element. */
-const optionProps = ({ value, label, description, disabled }: { value: string; label?: string; description?: string; disabled?: boolean }) => ({
+export const optionProps = ({ value, label, description, disabled }: { value: string; label?: string; description?: string; disabled?: boolean }) => ({
   value, label, description, disabled,
 });
 

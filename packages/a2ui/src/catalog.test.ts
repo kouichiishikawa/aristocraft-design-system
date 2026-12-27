@@ -34,10 +34,10 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the sixteen components and the functions that check a value', () => {
+  it('holds exactly the eighteen components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Checkbox', 'CheckboxGroup', 'Icon', 'IconButton', 'Link', 'RadioGroup',
-      'Spinner', 'Stack', 'Tag', 'Text', 'TextArea', 'TextField',
+      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Checkbox', 'CheckboxGroup', 'Icon', 'IconButton', 'Link', 'MultiSelect',
+      'RadioGroup', 'Select', 'Spinner', 'Stack', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
   });
@@ -86,6 +86,8 @@ describe('descriptions', () => {
     expect(ref('Checkbox', 'checked')).toBe('common_types.json#/$defs/DynamicBoolean');
     expect(ref('CheckboxGroup', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('RadioGroup', 'value')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('Select', 'value')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('MultiSelect', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('Stack', 'children')).toBe('common_types.json#/$defs/ChildList');
   });
 
@@ -208,6 +210,8 @@ describe('processor', () => {
     ['a Checkbox', { component: 'Checkbox', label: 'x', checked: { '@path': '/x' }, required: true }],
     ['a CheckboxGroup', { component: 'CheckboxGroup', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: { '@path': '/a' } }] }],
     ['a RadioGroup', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a', disabled: true }] }],
+    ['a Select with an icon and an empty value', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a', icon: 'x', group: 'g' }] }],
+    ['a MultiSelect', { component: 'MultiSelect', label: 'x', value: { '@path': '/x' }, separator: ', ', options: [{ value: 'a', label: 'a' }] }],
   ])('accepts %s', (_, component) => {
     expect(errorsFor(component)).toEqual([]);
   });
@@ -232,6 +236,10 @@ describe('processor', () => {
     ['a CheckboxGroup whose value has no path', { component: 'CheckboxGroup', label: 'x', value: ['a'], options: [{ value: 'a', label: 'a' }] }],
     ['a RadioGroup without options', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [] }],
     ['an option without a value', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [{ label: 'a' }] }],
+    ['a Select whose value has no path', { component: 'Select', label: 'x', value: 'a', options: [{ value: 'a', label: 'a' }] }],
+    ['a Select with the same value twice', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a' }, { value: 'a', label: 'b' }] }],
+    ['a Select that takes many', { component: 'Select', label: 'x', value: { '@path': '/x' }, multiple: true, options: [{ value: 'a', label: 'a' }] }],
+    ['a MultiSelect with an empty value', { component: 'MultiSelect', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a' }] }],
     ['a property that is not offered', { component: 'Text', text: 'x', className: 'mine' }],
     ['a function call', { component: 'Text', text: { '@call': 'formatString', args: { value: 'x' } } }],
   ])('rejects %s', (_, component) => {
