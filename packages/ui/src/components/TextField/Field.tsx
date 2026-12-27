@@ -1,6 +1,6 @@
 import { Field as BaseField } from '@base-ui/react/field';
 import { CircleAlert } from 'lucide-react';
-import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode, Ref, RefObject } from 'react';
 import { Icon } from '../Icon/Icon';
 import styles from './Field.module.css';
 
@@ -28,11 +28,14 @@ export interface FieldProps {
 interface FrameProps extends FieldProps {
   /** The number of characters, e.g. `18 / 1000`. Not a live region: it would be read on every key. */
   count?: string;
+  rootRef?: Ref<HTMLDivElement>;
+  /** False for a control that opens when it is pressed: a real `<label>` would press it, and the label should only focus it. */
+  nativeLabel?: boolean;
   /** The box, with the control inside. */
   children: ReactNode;
 }
 
-/** Shared by the form fields; not exported from the package. The control has to be a Base UI Input or Field.Control. */
+/** Shared by the form fields; not exported from the package. The control has to be a Base UI Input, Field.Control or Select. */
 export function Field({
   label,
   hideLabel = false,
@@ -44,17 +47,24 @@ export function Field({
   className,
   style,
   count,
+  rootRef,
+  nativeLabel = true,
   children,
 }: FrameProps) {
   return (
     <BaseField.Root
+      ref={rootRef}
       disabled={disabled}
       invalid={Boolean(error)}
       className={className ? `${styles.root} ${className}` : styles.root}
       style={style}
       data-full-width={fullWidth || undefined}
     >
-      <BaseField.Label className={hideLabel ? styles.visuallyHidden : styles.label}>
+      <BaseField.Label
+        className={hideLabel ? styles.visuallyHidden : styles.label}
+        nativeLabel={nativeLabel}
+        render={nativeLabel ? undefined : <div />}
+      >
         {label}
         {required && <RequiredMark />}
       </BaseField.Label>

@@ -31,3 +31,6 @@ export type { RadioProps } from './components/Radio/Radio';
 export { RadioGroup } from './components/Radio/RadioGroup';
 export type { RadioGroupProps } from './components/Radio/RadioGroup';
 export type { ChoiceOrientation } from './components/Checkbox/ChoiceGroup';
+export { Select } from './components/Select/Select';
+export type { SelectProps, SelectShape, SelectSize } from './components/Select/Select';
+export type { SelectOption, SelectOptionGroup, SelectOptions } from './components/Select/options';

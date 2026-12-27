@@ -1,0 +1,93 @@
+/* The field of a Select. The line and the font are in TextField/Field.module.css, the size and the shape in
+   TextField.module.css. Rules: docs/components/select.md. The list is in SelectList.module.css. */
+.trigger {
+  appearance: none;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  padding-block: 0;
+  outline: none; /* the line of the box shows the focus */
+  background: none;
+  color: var(--ac-color-text-default);
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+}
+
+.content {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-dimension-space-200);
+  min-width: 0;
+}
+.line svg { color: var(--field-icon-color); }
+.line[data-placeholder] { color: var(--ac-color-text-subtlest); }
+.value {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--ac-font-body-md-line-height); /* without a placeholder */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* `fullWidth={false}`: only the sizers give the width, one for every option. */
+.content[data-fit] > .line:not(.sizer) { contain: inline-size; }
+.sizer {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* 16px, and still there when it is empty (read only) */
+.chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--ac-dimension-size-400);
+  height: var(--ac-dimension-size-400);
+  color: var(--field-icon-color);
+  transition: transform var(--ac-motion-duration-allegro) var(--ac-motion-easing-out-practical);
+}
+.trigger[data-popup-open] > .chevron { transform: scaleY(-1); }
+
+/* States. Order: the later one wins. :disabled, so that <fieldset disabled> works too. */
+@media (hover: hover) {
+  .trigger:hover { background: var(--ac-color-background-neutral-subtle-hovered); }
+}
+.trigger[data-readonly] {
+  --field-line-color: transparent; /* still there in forced-colors mode */
+  background: var(--ac-color-background-neutral-subtlest);
+  cursor: default;
+}
+.trigger[aria-invalid='true'] { --field-line-color: var(--ac-color-border-status-error); }
+.trigger:disabled {
+  --field-line-color: var(--ac-color-border-disabled);
+  --field-icon-color: var(--ac-color-icon-disabled);
+  background: var(--ac-color-background-disabled);
+  cursor: not-allowed;
+}
+.trigger:disabled,
+.trigger:disabled .line { color: var(--ac-color-text-disabled); }
+/* :focus, like the other fields. While the list is open, the focus is in the list. */
+.trigger:is(:focus, [data-popup-open]) {
+  --field-line-width: var(--ac-border-width-focused);
+  --field-line-color: var(--ac-color-border-focused);
+}
+.trigger:is(:focus, [data-popup-open]):not([data-readonly]) { background: none; }
+
+/* Forced colors: the same as Field.module.css */
+@media (forced-colors: active) {
+  .line svg,
+  .chevron { color: inherit; }
+  .trigger[aria-invalid='true']::before { border-style: dashed; }
+  .trigger:disabled::before { border-color: GrayText; }
+  .trigger:is(:focus, [data-popup-open])::before { border-color: Highlight; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition-duration: var(--ac-motion-duration-instant); }
+}
