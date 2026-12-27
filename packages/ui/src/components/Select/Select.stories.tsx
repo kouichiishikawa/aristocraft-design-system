@@ -110,6 +110,21 @@ export const Leaving: Story = {
   },
 };
 
+/** Only `error` says that the value is wrong: a required field that was left empty is not marked without a reason to read. */
+export const NotCheckedHere: Story = {
+  args: { required: true },
+  render: (args) => <form onSubmit={(event) => event.preventDefault()}><StorySelect {...args} /><button>送信</button></form>,
+  play: async ({ canvasElement }) => {
+    const field = fieldOf(canvasElement);
+    await open(field);
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await userEvent.tab();
+    await userEvent.click(within(canvasElement).getByRole('button', { name: '送信' }));
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+  },
+};
+
 export const RequiredAndError: Story = {
   args: { required: true, description: '内容に近いものを選んでください。', error: 'ご相談の種類を選んでください。' },
   play: async ({ canvasElement }) => {
@@ -178,11 +193,18 @@ export const ReadOnly: Story = {
     const field = fieldOf(canvasElement);
     await expect(field).toHaveAttribute('aria-readonly', 'true');
     await expect(field.querySelector('svg')).toBeNull();
+    const staysClosed = async () => {
+      await new Promise((done) => setTimeout(done, 50)); // an opening list needs a moment
+      await expect(field).toHaveAttribute('aria-expanded', 'false');
+      await expect(screen.queryByRole('listbox')).toBeNull();
+    };
     await userEvent.click(field);
     await expect(field).toHaveFocus();
-    await userEvent.keyboard('{ArrowDown}{Enter} 音');
-    await expect(field).toHaveAttribute('aria-expanded', 'false');
-    await expect(screen.queryByRole('listbox')).toBeNull();
+    await staysClosed();
+    for (const key of ['{ArrowDown}', '{Enter}', ' ', '音']) {
+      await userEvent.keyboard(key);
+      await staysClosed();
+    }
     await expect(args.onValueChange).not.toHaveBeenCalled();
   },
 };

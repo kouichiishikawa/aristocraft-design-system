@@ -7,7 +7,7 @@ import { flatten, isChosen, type SelectOption, type SelectOptions } from './opti
 import { SelectList } from './SelectList';
 import { useChoiceValue } from '../Checkbox/useChoice';
 import { Icon } from '../Icon/Icon';
-import { Field, invalidProps, type FieldProps } from '../TextField/Field';
+import { Field, type FieldProps } from '../TextField/Field';
 import fieldStyles from '../TextField/Field.module.css';
 import textFieldStyles from '../TextField/TextField.module.css';
 import styles from './Select.module.css';
@@ -130,7 +130,7 @@ export function Select({
           className={`${fieldStyles.box} ${textFieldStyles.box} ${styles.trigger}`}
           data-size={size}
           data-shape={shape}
-          render={<button ref={ref} {...invalidProps(error)} />}
+          ref={ref}
         >
           <span className={styles.content} data-fit={fullWidth ? undefined : ''}>
             <span className={styles.line} data-placeholder={chosen.length ? undefined : ''}>
