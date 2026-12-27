@@ -33,5 +33,6 @@ transitionと、終わりのあるanimationは、試験のあいだだけその�
 
 | 日付 | 試験 | 受け取った値 | 原因 | 直し方 |
 |---|---|---|---|---|
+| 2026-12-28 | Selectの `Leaving`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/52161783758)。CIの行番号は別のstoryを指す） | `data-ending-style` があるはずが、無い（`null`） | 一覧を開いた直後の、不透明度がまだ0のときにEscapeを押した。閉じる動きが始まらず、一瞬で閉じ終わった。CPUを4〜8倍に絞ると、45回のうち22回起きた | 一覧の不透明度が1になってからEscapeを押す（同じ条件で45回のうち0回）。部品は変えていない |
 | 2026-12-25 | Linkの `Variants`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51799323916)） | `link-default`（`rgb(28, 85, 224)`）のはずが、`link-hovered` ちょうど（`rgb(22, 62, 179)`） | LinuxのChromiumでは、マウスを動かしていなくてもポインタが `(0, 0)` にあるとみなされ、少し遅れてそこの要素に `:hover` が付く。`Variants` の先頭のリンクは左上の角にあり、色を読む前に `:hover` が付くと落ちる。Macでは起きない | 試験のときは、ポインタを画面の外へ動かしてからstoryを描く（`packages/ui/src/pointer.testing.ts`、`DEV-1297`） |
 | 2026-12-25 | Tagの `Colors Dark`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51613654588)、[2回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51705917744)）、IconButtonの `Pressed States Dark`（2回目） | Darkの色のはずが、Lightの色ちょうど | 部品を描いたあとに `data-theme` が付き、LightからDarkへのtransitionの始まりの値を読んだ | 試験のときは、描く前に `data-theme` を付ける（`DEV-1215`、[PR #35](https://github.com/kouichiishikawa/aristocraft-design-system/pull/35)） |

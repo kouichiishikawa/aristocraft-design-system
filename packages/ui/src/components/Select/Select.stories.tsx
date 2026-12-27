@@ -111,6 +111,7 @@ export const Leaving: Story = {
     // While the list closes, the user can already go on to the next field.
     realMotion();
     const popup = (await open(field)).parentElement!;
+    await waitFor(() => expect(getComputedStyle(popup).opacity).toBe('1')); // before that, the list closes at once, with no motion
     popup.style.transitionDuration = '0.5s'; // time enough on a slow machine
     await userEvent.keyboard('{Escape}');
     await expect(popup).toHaveAttribute('data-ending-style');
