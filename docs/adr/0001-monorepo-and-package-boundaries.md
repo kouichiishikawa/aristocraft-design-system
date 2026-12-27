@@ -1,7 +1,7 @@
 # ADR 0001: モノレポと packages / examples の境界
 
 - 日付: 2026-09-29（PF-04）
-- 状態: 採用（2026-12-24 改訂: tokensのJSを参照しない範囲を `packages/ui/src` と明記。DEV-1150。同日改訂: `packages/a2ui` を追加。DEV-611）
+- 状態: 採用（2026-12-24 改訂: tokensのJSを参照しない範囲を `packages/ui/src` と明記。DEV-1150。同日改訂: `packages/a2ui` を追加。DEV-611。2026-12-27: 公開APIの一覧をコードへのリンクに変更。DEV-1263）
 
 ## 文脈
 
@@ -11,13 +11,15 @@ PF-09 までは tokens 単体のリポジトリだった。PF-04 の目的は「
 
 npm workspaces のモノレポにする（追加ツールなし）。
 
-| ワークスペース | 役割 | 公開 API |
-|---|---|---|
-| `packages/tokens`（`@aristocraft/tokens`） | DTCG の正本と生成物 | `.`（TS）、`./css`（tokens.css）、`./css/*`、`./json`、`./figma` |
-| `packages/ui`（`@aristocraft/ui`） | React 19 の部品 | `.`（ESM + d.ts）、`./styles.css` |
-| `packages/fonts`（`@aristocraft/fonts`） | Inter Display の `@font-face` と woff2（2026-10-06 追加） | `./inter-display.css`、`./files/*` |
-| `packages/a2ui`（`@aristocraft/a2ui`） | uiの部品をA2UI 1.0のカタログとして出す（2026-12-24 追加、[ADR 0005](0005-a2ui-catalog.md)） | `.`（ESM + d.ts）、`./styles.css` |
-| `examples/next`、`examples/astro` | 消費側の薄いサンプル。`test` = ビルド | なし |
+| ワークスペース | 役割 |
+|---|---|
+| `packages/tokens`（`@aristocraft/tokens`） | DTCG の正本と生成物 |
+| `packages/ui`（`@aristocraft/ui`） | React 19 の部品 |
+| `packages/fonts`（`@aristocraft/fonts`） | Inter Display の `@font-face` と woff2（2026-10-06 追加） |
+| `packages/a2ui`（`@aristocraft/a2ui`） | uiの部品をA2UI 1.0のカタログとして出す（2026-12-24 追加、[ADR 0005](0005-a2ui-catalog.md)） |
+| `examples/next`、`examples/astro` | 消費側の薄いサンプル。`test` = ビルド |
+
+公開APIは、各 `package.json` の `exports` が正本: [tokens](../../packages/tokens/package.json)、[ui](../../packages/ui/package.json)、[fonts](../../packages/fonts/package.json)、[a2ui](../../packages/a2ui/package.json)。`examples/` は公開APIを持たない。
 
 - 依存の向きは tokens ← ui ← a2ui ← examples の一方向。配るコード（`packages/ui/src`）は tokens の CSS 変数名だけに依存し、JS では参照しない
   - 例外: `packages/ui/figma/` のFigma投入用スクリプトは、名前の変換規則を `@aristocraft/tokens/figma-name` からimportしてよい

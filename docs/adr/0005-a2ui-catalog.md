@@ -1,7 +1,7 @@
 # ADR 0005: A2UIのカタログ
 
 - 日付: 2026-12-24（DEV-610）
-- 状態: 採用（実装は `DEV-611`、Storybookの例とCIは `DEV-612`）。2026-12-26に、入力欄の登録で分かったことを追記（`DEV-1214`）
+- 状態: 採用（実装は `DEV-611`、Storybookの例とCIは `DEV-612`）。2026-12-26に、入力欄の登録で分かったことを追記（`DEV-1214`）。2026-12-27に、見本のコードと登録済みの部品の表をコードへのリンクに変更（`DEV-1263`）
 
 ## 文脈
 
@@ -31,11 +31,11 @@ A2UIは、エージェントがJSONで画面を伝え、受け取る側が自分
 | `packages/ui` の中（`@aristocraft/ui/a2ui`） | 見送り | JSは入口を分ければ混ざらないが、`dependencies` にA2UI・zod 3・Litが入り、下の脆弱性の警告も `ui` に付く。0.x版で破壊的変更が多く、`ui` の更新と切り離せない |
 | `examples/` の中 | 見送り | カタログは配るもので、サンプルではない。Storybookからも使う |
 
-容量（実測、minify + gzip、Reactを除く）: 今の4部品だけなら約8KB、カタログとレンダラーを足すと約149KB。
+容量（実測、minify + gzip、Reactを除く）: 2026-12-24の時点の4部品だけなら約8KB、カタログとレンダラーを足すと約149KB。
 
 `packages/a2ui` を足すと、次の3か所も変える必要がある。どれも実測で確かめた。
 
-- **ワークスペースの順番**: ルートの `workspaces` が `packages/*` のままだと、a2uiのテストがuiのビルドより先に走り、`dist` の無い環境（CI）で失敗する。`packages/fonts`、`packages/tokens`、`packages/ui`、`packages/a2ui`、`examples/*` の順に並べて書くと通る
+- **ワークスペースの順番**: ルートの `workspaces` が `packages/*` のままだと、a2uiのテストがuiのビルドより先に走り、`dist` の無い環境（CI）で失敗する。使われる側のパッケージから順に並べて書くと通る（今の並びはルートの [package.json](../../package.json) の `workspaces`）
 - **Storybook**: storyは `packages/a2ui/src` に置き、`packages/ui/.storybook/main.ts` の `stories` に `../../a2ui/src/**/*.stories.@(ts|tsx)` を足す。公開するStorybookを1つに保つため。uiからa2uiを指すのはこの設定だけの例外で、`packages/ui/src` からは参照しない
 - **Storybookの別名**: `storybook.yml` はuiをビルドせずにStorybookを作るので、このままだと `@aristocraft/ui` を解決できず失敗する。`packages/ui/vite.config.ts` に `@aristocraft/ui` → `src/index.ts` の別名を足すと通る（storyでは `styles.css` を読み込まない）。既存の25件と合わせて41件が通った
 
@@ -43,40 +43,8 @@ A2UIは、エージェントがJSONで画面を伝え、受け取る側が自分
 
 部品ごとに「名前とプロパティの定義（zod）」と「Reactの実装」を書き、`Catalog` にまとめる（実測。型検査も通った形）。
 
-```tsx
-import { createComponentImplementation } from '@a2ui/react';
-import { Catalog } from '@a2ui/web_core';
-import { CommonSchemas } from '@a2ui/web_core/v1_0';
-import { Button } from '@aristocraft/ui';
-import { z } from 'zod';
-
-const ButtonApi = {
-  name: 'Button',
-  schema: z
-    .object({
-      label: CommonSchemas.DynamicString,
-      action: CommonSchemas.Action,
-      variant: z.enum(['default', 'primary', 'secondary', 'tertiary', 'danger']).optional(),
-      disabled: CommonSchemas.DynamicBoolean.optional(),
-      '@checks': CommonSchemas.Checkable.shape['@checks'],
-    })
-    .strict(),
-};
-
-const A2uiButton = createComponentImplementation(ButtonApi, ({ props, accessibilityRef }) => (
-  <Button
-    ref={accessibilityRef}
-    variant={props.variant}
-    disabled={props.disabled || props.isValid === false}
-    onClick={() => void props.action?.()}
-  >
-    {props.label}
-  </Button>
-));
-
-export const CATALOG_ID = 'https://kouichiishikawa.github.io/aristocraft-design-system/a2ui/v2/catalog.json';
-export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [A2uiButton]);
-```
+- 定義: [schemas.ts](../../packages/a2ui/src/schemas.ts)（入力欄は [field-schemas.ts](../../packages/a2ui/src/field-schemas.ts)）。短い例は `ButtonApi`
+- 実装と `Catalog`: [catalog.tsx](../../packages/a2ui/src/catalog.tsx)。短い例は `A2uiButton`
 
 ### プロパティの定義の決まり
 
@@ -86,7 +54,7 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [A2uiButton]);
 - `.strict()` を付ける
 - アイコンは `icons.json` の名前の `z.enum` にし、`lucide-react` の部品へ対応表で変換する。Lucideの部品（関数）はJSONで渡せないため
 - 部品名・プロパティ名・部品のidに使えるのは文字・数字・`_` だけで、数字では始められない（文書）。`send-button` は不可、`send_button` は可。0.17.0はidのこの違反を止めず、0.19.0から検査が入った（変更履歴）
-- `catalogId` は識別子で、URLの先にファイルが無くてもよい（文書）。部品やプロパティを消す・意味を変えるときは `/v2/` にする
+- `catalogId` は識別子で、URLの先にファイルが無くてもよい（文書）。部品やプロパティを消す・意味を変えるときは、URLの中の版（`/v1/` など）を1つ上げる。今の値は [catalog.tsx](../../packages/a2ui/src/catalog.tsx) の `CATALOG_ID`
 - zodの定義を正本にする。`aristocraftCatalog.toJson()` の出力は、公式の `catalog_definition.json`（1.0）の検査に合格した（実測）。JSONを手で書かない
 
 READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測。`checks` は型エラーになる）。
@@ -102,7 +70,7 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 - `Action` のプロパティは、呼ぶだけの関数になって届く。`onClick={props.action}` と直接渡すと、クリックのイベントが引数に入って型エラーになるので、`() => void props.action?.()` と書く（実測）
 - クリックすると `MessageProcessor` の第2引数に `{name, surfaceId, sourceComponentId, timestamp, context, userMessage}` が1回届いた。`context` の `@path` は、クリックした時点の値に置き換わっていた（実測）
 - `@checks` の条件を満たさない間は `props.isValid` が `false` になる。`disabled` に渡すと、条件を満たした時点で押せるようになった（実測）
-- `functionCall`（受け取る側で関数を動かす書き方）は、登録した関数だけが使える。登録していない `formatString` などを呼ぶと `VALIDATION_FAILED` になる（実測）。登録したのは、入力欄の値を調べる5つ（`required`・`email`・`length`・`numeric`・`regex`、2026-12-26）だけ。`openUrl` は足さず、移動は `Link` で行う
+- `functionCall`（受け取る側で関数を動かす書き方）は、登録した関数だけが使える。登録していない `formatString` などを呼ぶと `VALIDATION_FAILED` になる（実測）。登録したのは、入力欄の値を調べる関数だけ（2026-12-26）。登録は [catalog.tsx](../../packages/a2ui/src/catalog.tsx) の `aristocraftCatalog`、関数の名前は [field-schemas.ts](../../packages/a2ui/src/field-schemas.ts) の `@checks` の説明にある。`openUrl` は足さず、移動は `Link` で行う
 
 ### アクセシビリティ
 
@@ -113,20 +81,21 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 
 [部品の一覧](../components/README.md) §1のP1を対象にする。P1は「公開で使う共通部品の100%」に当たる範囲。
 
+登録した部品の一覧は [catalog.tsx](../../packages/a2ui/src/catalog.tsx) の `aristocraftCatalog`、部品ごとのプロパティは [schemas.ts](../../packages/a2ui/src/schemas.ts) と [field-schemas.ts](../../packages/a2ui/src/field-schemas.ts) にある。ここには、複数の部品にかかる決まりと、作る前に決めた方針だけを書く。部品を登録しただけでは、この節は直さない。
+
+### 部品にかかる決まり
+
+- **名前の置き換え**: 文字の `children` は `label` にする。`onClick`・`onRemove` は `action`・`removeAction` にする
+- **リンク先**: `href` は `https:`・`http:`・`mailto:`・サイト内のパスだけを通す。通らないときは、リンクの無い表示にする（Linkなら文字だけ）
+- **入力欄のエラー**: アプリの `error` を先に出す。無ければ `@checks` の文を、欄からフォーカスが外れたあとに出す
+- **TextとStack**: `Text` の `variant` はText Style（`font.*`）から、`Stack` の `gap` は `space` トークンから選ぶ。見出しの段（h2など）は、見た目と分けて指定する
+- **BadgeとBadgeCount**: P3だが、部品を作ったときに一緒に登録した
+
+### 作る前に決めた方針
+
 | 部品 | 入れる時期 | カタログでの形 |
 |---|---|---|
-| Button | `DEV-611` | `children` → `label`。`iconBefore`・`iconAfter` はアイコン名、`onClick` → `action`。`render` は出さない |
-| Icon | `DEV-611` | `icon` はアイコン名、`size`、`label` |
-| BrandIcon | `DEV-611` | `brand`、`size`、`label` |
-| Spinner | `DEV-611` | `size`、`label` |
-| Text（カタログ専用） | `DEV-611` | `text` と、Text Style（`font.*`）から選ぶ `variant`。見出しの段（h2など）は見た目と分けて指定する |
-| Stack（カタログ専用） | `DEV-611` | `children`、`direction`、`gap`（`space` トークンから選ぶ） |
-| Tag | `DEV-1202` | `children` → `label`、`onRemove` → `removeAction`。`href` は下の行と同じ決まりで通す |
-| Badge、BadgeCount | `DEV-1202` | Badgeは `children` → `label`。BadgeCountは `count` と、読み上げ用の `label`。P3だが、部品と一緒に登録した |
-| Link | `DEV-1205` | `children` → `label`。`href`（必須）は下の行と同じ決まりで通し、通らないものはリンクの無い文字にする。ほかに `variant`・`external`・`externalLabel` |
-| IconButton | `DEV-1206` | `label`（必須）と、`icon` か `brand` のどちらか。`action` か `href`（下の行と同じ決まりで通す）。ほかに `variant`・`size`・`shape`・`pressed`・`loading`・`disabled`・`external`・`externalLabel` |
-| Card | 部品ができたとき | `href` は `https:`・`http:`・`mailto:`・サイト内のパスだけを通す。Cardの `media` は画像のURLと代替テキストで受ける |
-| TextField、TextArea | `DEV-1214` | `value`（必須、`@path` だけ）は双方向。エラーは、アプリの `error` を先に出し、無ければ `@checks` の文を、欄からフォーカスが外れたあとに出す。スロットの `before`・`after`・`top`・`bottom` は部品のidで受ける |
+| Card | 部品ができたとき | `href` は上の「リンク先」のとおり。`media` は画像のURLと代替テキストで受ける |
 | Select、Checkbox、Radio、SegmentedControl | 部品ができたとき | `value`・`checked` を双方向にし、`@checks` のエラーを部品の `error` に渡す |
 | LanguageSwitcher | 部品ができたとき | 言語ごとの `href` を持つ項目の一覧 |
 | Focus Ring | 入れない | 部品ではなくCSSの規則 |
