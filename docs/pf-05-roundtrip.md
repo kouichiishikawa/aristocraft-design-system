@@ -4,7 +4,7 @@
 
 ## 正本と同期方向（決定）
 
-- **正本は `packages/tokens/tokens/*.json`（DTCG）だけ。** semantic color も JSON が正本。`docs/reference/semantic_color_build.py` は再設計のときだけ回す生成器で、CI は `semantic_color_check.py` が JSON を読んで 276 件のコントラスト検査を行う（PF-05 で変更。以前は CI が生成器を再実行して JSON との差分を見ていた）
+- **正本は `packages/tokens/tokens/*.json`（DTCG）だけ。** semantic color も JSON が正本。`docs/reference/semantic_color_build.py` は再設計のときだけ回す生成器で、CI は `semantic_color_check.py` が JSON を読んで、対応表 `docs/reference/semantic-color-map.json` との照合と、コントラスト430件（当時276件）の検査を行う（PF-05 で変更。以前は CI が生成器を再実行して JSON との差分を見ていた）
 - **同期は一方向: tokens → dist（CSS / TS / JSON / Figma 用 JSON）→ 実装・Storybook・Figma。** Figma は下流であり、Figma 上の変更は正本に戻さない。デザイン側で変えたいものは tokens JSON への PR として出す
 - 生成物 `dist/` はコミットし、CI が再生成して差分ゼロを確認する（手編集は落ちる）
 
@@ -24,7 +24,7 @@
 
 ## 手順（再現用）
 
-1. ブランチを切り、`packages/tokens/tokens/**/*.json` を編集する（`$root` と参照 `{color.blue.700}` の書き方は既存に合わせる）
+1. ブランチを切り、`packages/tokens/tokens/**/*.json` を編集する（`$root` と参照 `{color.blue.700}` の書き方は既存に合わせる）。semantic colorの値を変えたら、`docs/reference/semantic-color-map.json` の同じトークンも直す（ずれているとCIが止まる）
 2. `npm test` と `npm run check:color`。`git diff --stat packages/tokens/dist` で影響範囲を見る
 3. push して PR。CI が tokens・ui（story = テスト + a11y）・Next / Astro のビルドを通す。Chromatic が有効なら視覚差分がここに付く
 4. マージ後、`node packages/tokens/figma/stage.js <stage> [--only <group>]` の出力を Figma MCP の `use_figma` に貼る。名前で照合するので同名は更新
