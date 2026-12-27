@@ -340,13 +340,13 @@
   "desc": "ほのかな色の面"
  },
  "color.background.status.success.subtle": {
-  "light": "green.50",
-  "dark": "green.950",
+  "light": "green.100",
+  "dark": "green.900",
   "desc": "薄いタグ・通知の地（文字は .bold）"
  },
  "color.background.status.success.subtle.hovered": {
-  "light": "green.100",
-  "dark": "green.900",
+  "light": "green.200",
+  "dark": "green.800",
   "desc": ""
  },
  "color.background.status.success.subtle.pressed": {
@@ -355,17 +355,17 @@
   "desc": ""
  },
  "color.background.status.success.default": {
-  "light": "green.100",
-  "dark": "green.900",
+  "light": "green.200",
+  "dark": "green.800",
   "desc": "色つきの面（文字は text.default）"
  },
  "color.background.status.success.default.hovered": {
-  "light": "green.200",
-  "dark": "green.800",
+  "light": "green.300",
+  "dark": "green.700",
   "desc": ""
  },
  "color.background.status.success.default.pressed": {
-  "light": "green.300",
+  "light": "green.400",
   "dark": "green.700",
   "desc": ""
  },
@@ -410,13 +410,13 @@
   "desc": "ほのかな色の面"
  },
  "color.background.status.warning.subtle": {
-  "light": "amber.50",
-  "dark": "amber.950",
+  "light": "amber.100",
+  "dark": "amber.900",
   "desc": "薄いタグ・通知の地（文字は .bold）"
  },
  "color.background.status.warning.subtle.hovered": {
-  "light": "amber.100",
-  "dark": "amber.900",
+  "light": "amber.200",
+  "dark": "amber.800",
   "desc": ""
  },
  "color.background.status.warning.subtle.pressed": {
@@ -425,17 +425,17 @@
   "desc": ""
  },
  "color.background.status.warning.default": {
-  "light": "amber.100",
-  "dark": "amber.900",
+  "light": "amber.200",
+  "dark": "amber.800",
   "desc": "色つきの面（文字は text.default）"
  },
  "color.background.status.warning.default.hovered": {
-  "light": "amber.200",
-  "dark": "amber.800",
+  "light": "amber.300",
+  "dark": "amber.700",
   "desc": ""
  },
  "color.background.status.warning.default.pressed": {
-  "light": "amber.300",
+  "light": "amber.400",
   "dark": "amber.700",
   "desc": ""
  },
@@ -480,13 +480,13 @@
   "desc": "ほのかな色の面"
  },
  "color.background.status.error.subtle": {
-  "light": "red.50",
-  "dark": "red.950",
+  "light": "red.100",
+  "dark": "red.900",
   "desc": "薄いタグ・通知の地（文字は .bold）"
  },
  "color.background.status.error.subtle.hovered": {
-  "light": "red.100",
-  "dark": "red.900",
+  "light": "red.200",
+  "dark": "red.800",
   "desc": ""
  },
  "color.background.status.error.subtle.pressed": {
@@ -495,17 +495,17 @@
   "desc": ""
  },
  "color.background.status.error.default": {
-  "light": "red.100",
-  "dark": "red.900",
+  "light": "red.200",
+  "dark": "red.800",
   "desc": "色つきの面（文字は text.default）"
  },
  "color.background.status.error.default.hovered": {
-  "light": "red.200",
-  "dark": "red.800",
+  "light": "red.300",
+  "dark": "red.700",
   "desc": ""
  },
  "color.background.status.error.default.pressed": {
-  "light": "red.300",
+  "light": "red.400",
   "dark": "red.700",
   "desc": ""
  },
@@ -550,13 +550,13 @@
   "desc": "ほのかな色の面"
  },
  "color.background.status.info.subtle": {
-  "light": "sky.50",
-  "dark": "sky.950",
+  "light": "sky.100",
+  "dark": "sky.900",
   "desc": "薄いタグ・通知の地（文字は .bold）"
  },
  "color.background.status.info.subtle.hovered": {
-  "light": "sky.100",
-  "dark": "sky.900",
+  "light": "sky.200",
+  "dark": "sky.800",
   "desc": ""
  },
  "color.background.status.info.subtle.pressed": {
@@ -565,17 +565,17 @@
   "desc": ""
  },
  "color.background.status.info.default": {
-  "light": "sky.100",
-  "dark": "sky.900",
+  "light": "sky.200",
+  "dark": "sky.800",
   "desc": "色つきの面（文字は text.default）"
  },
  "color.background.status.info.default.hovered": {
-  "light": "sky.200",
-  "dark": "sky.800",
+  "light": "sky.300",
+  "dark": "sky.700",
   "desc": ""
  },
  "color.background.status.info.default.pressed": {
-  "light": "sky.300",
+  "light": "sky.400",
   "dark": "sky.700",
   "desc": ""
  },
