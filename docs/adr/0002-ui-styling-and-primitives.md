@@ -1,7 +1,7 @@
 # ADR 0002: 部品のスタイリングと headless 土台
 
 - 日付: 2026-09-29（PF-04）
-- 状態: 採用（2026-12-24 改訂: `dist/index.js` のimportの一覧に `simple-icons` を追加。DEV-1150）
+- 状態: 採用（2026-12-24 改訂: `dist/index.js` のimportの一覧に `simple-icons` を追加。DEV-1150。2026-12-27: importの一覧をコードへのリンクに変更。DEV-1263）
 
 ## 文脈
 
@@ -25,8 +25,8 @@
 
 ## 結果
 
-- `dist/index.js` は `react`、`react/jsx-runtime`、`@base-ui/react/*`、`simple-icons` だけを import する（React は利用側のもの）
-  - `simple-icons` を足した理由（2026-12-24 改訂、DEV-1150）: ブランドロゴ用に2026-09-29（88a55d4、[docs/icons.md](../icons.md)）に採用し、`packages/ui` の `dependencies` に入っている。元の一覧に、この採用が反映されていなかった
+- `dist/index.js` は、使ってよいと決めた外部パッケージだけを import する（React は利用側のもの）。使ってよいものの一覧は [exceptions.js](../../scripts/check-rules/exceptions.js) の `uiPackages`、依存は [package.json](../../packages/ui/package.json)
+  - `simple-icons` を足した理由（2026-12-24 改訂、DEV-1150）: ブランドロゴ用に2026-09-29（88a55d4、[docs/icons.md](../icons.md)）に採用し、`packages/ui` の `dependencies` に入っている。元はここに一覧があり、この採用が反映されていなかった
 - Rolldown は module-level directive を落とすので `'use client'` を banner で付ける（Next.js App Router 対応）
 - クラス名は `ac-[local]-[hash]`（例 `ac-button-emuoeq`）。利用側は `className` で上書きできる
 - Base UI の Button を `render={<a />}` で描くと `role="button"` の `<a>` になる。本当のリンクは Link 部品として別に作る
