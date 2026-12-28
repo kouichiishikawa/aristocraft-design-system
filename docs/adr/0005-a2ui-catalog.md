@@ -87,11 +87,13 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 
 - **名前の置き換え**: 文字の `children` は `label` にする。`onClick`・`onRemove` は `action`・`removeAction` にする
 - **リンク先**: `href` は `https:`・`http:`・`mailto:`・サイト内のパスだけを通す。通らないときは、リンクの無い表示にする（Linkなら文字だけ）
+- **画像の場所**: `src` は `https:`・`http:`・サイト内のパスだけを通す。通らないときは、画像の無い表示にする（Avatarなら頭文字）
 - **入力欄のエラー**: アプリの `error` を先に出す。無ければ `@checks` の文を、欄からフォーカスが外れたあとに出す
 - **選択肢**: 子の部品にせず、`options` の配列で受ける。`Radio` は単体で登録しない（2026-12-27）
 - **Select**: 値の型が1つに決まるように、1つだけ選ぶ `Select` と、いくつも選べる `MultiSelect` に分ける。見出しは項目の `group` に書く（2026-12-27）
 - **TextとStack**: `Text` の `variant` はText Style（`font.*`）から、`Stack` の `gap` は `space` トークンから選ぶ。見出しの段（h2など）は、見た目と分けて指定する
 - **BadgeとBadgeCount**: P3だが、部品を作ったときに一緒に登録した
+- **AvatarとAvatarGroup**: P3だが、部品を作ったときに一緒に登録した。まとまりの人は、子の部品にせず `people` の配列で受ける（2026-12-28）
 
 ### 作る前に決めた方針
 
