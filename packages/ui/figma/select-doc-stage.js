@@ -9,7 +9,7 @@ const g = SELECT_GRID.select;
 const SPEC = {
   page: 'Select', set: 'Select', width: 208 + g.pad * 2 + SELECT_STATES.length * g.colW,
   header: {
-    status: 'Ready', title: 'Select', updated: '2026-12-27',
+    status: 'Ready', title: 'Select', updated: '2026-12-27', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/components-select--states',
     summary: '選択肢の一覧から選ぶ欄。1つだけ選ぶ形と、いくつも選べる形がある。項目が少なく場所があるときは、全部が見えるRadioかCheckboxを使う。',
   },
   example: { description: '上から、開いた一覧の基本（1つだけ・いくつも・説明つき）、使いたいときだけ足すもの（アイコン・見出し・240を超える一覧）、閉じた欄。LightとDarkは同じ構成。', rows: [] },
