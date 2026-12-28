@@ -17,4 +17,5 @@ export const PAGES = {
   'Avatar Group': '438:395',
   Tooltip: '451:9691',
   Divider: '451:9687',
+  'Segmented Control': '468:9076',
 };

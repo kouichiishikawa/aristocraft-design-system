@@ -3,7 +3,7 @@
 // How to add one: README.md, 判断を足す.
 
 const px = (within) => ({ within });
-const name = (set, key, code) => ({ set, layer: '', key: `${key}: 名前`, code });
+const name = (set, key, code) => ({ set, layer: '', key: [key].flat().map((k) => `${k}: 名前`), code });
 
 export default [
   // ---- Figma ----
@@ -12,6 +12,14 @@ export default [
     why: '欧文の書体はInter Displayと決めてある（2026-10-06）。Interは、スクリプトでText Styleを直すあいだだけの値（`docs/pf-10-figma.md`）。Figmaの文字の幅も、Interで測った値になっている',
     fix: '本人が、Figmaの `Typography/Family/Sans` をInter Displayに戻す（この値は本人だけが変える）',
     where: { set: '変数', layer: ['Typography/Family/Sans', 'Font/Family/Default'], figma: 'Inter', code: 'Inter Display' },
+  },
+
+  // ---- Code ----
+  {
+    kind: 'code', title: '大きいSegmentedControlの文字が、label.mdの変数も使っている',
+    why: '書体・太さ・字間だけがlabel.mdの変数のまま。今は値が同じなので、見た目は変わらない。label.lgだけを変えたときに、Figmaと食い違う',
+    fix: '`SegmentedControl.module.css` の `[data-size=lg]` で、書体・太さ・字間もlabel.lgの変数にする（Buttonは2026-12-28に直した）',
+    where: { set: ['Segmented Control', 'Segmented Control Item'], variant: /^Size=Large/, layer: /^(Item \d\/)?Label$/, key: 'Text Style', figma: 'Font/Label/LG', code: 'Font/Label/MD + Font/Label/LG' },
   },
 
   // ---- Known ----
@@ -57,8 +65,19 @@ export default [
       { set: 'Avatar', key: 'Stacked', code: 'なし' },
       name('Badge Count', 'Label', 'count'), name('Tooltip', 'Label', 'content'), name('Icon', 'Glyph', 'icon'),
       name('Select', 'Show Icon', 'options'), name('Select Item', 'Selected', 'value'),
+      name('Segmented Control', ['Show Item 3', 'Show Item 4'], 'options'), name('Segmented Control Item', ['Show Icon', 'Label'], 'options'), name('Segmented Control Item', 'Selected', 'value'),
       name('Text Area', 'Min 3 Rows', 'minRows'), name('Text Field', 'Clear Button', 'clearable'),
     ],
+  },
+  {
+    kind: 'known', title: 'SegmentedControlのContentは、コードでは `iconOnly` と、項目に渡すアイコンで決まる',
+    why: '`docs/components/segmented-control.md`。Figmaは3つの形を1つの軸に置く。コードは `icon` を渡すとアイコンと文字、`iconOnly` でアイコンだけになる。どちらも初めはアイコンだけではない',
+    where: { set: ['Segmented Control', 'Segmented Control Item'], layer: '', key: ['Content: 名前', 'Content: 値', 'Content: 既定'] },
+  },
+  {
+    kind: 'known', title: 'アイコンだけの項目は、コードではアイコンを消せない',
+    why: '`docs/components/segmented-control.md`。Figmaの `Show Icon` は文字つきの項目のための切り替え。コードは `iconOnly` に `icon` が無いと型エラーになる',
+    where: { set: 'Segmented Control Item', variant: /Content=Icon Only/, layer: 'Icon', key: 'layer', figma: 'ない', code: 'ある' },
   },
 
   // ---- Limit ----

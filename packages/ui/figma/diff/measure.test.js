@@ -141,3 +141,16 @@ test('a line that Figma draws as a filled box is a fill, but only when it is the
   assert.deepEqual(await bar('border-top-width: 1px; border-bottom-width: 1px'), ['rgba(0, 0, 0, 0)', 2]);
   assert.deepEqual(await bar(`border-top-width: 1px; background: ${BLUE}`), [BLUE, 1]);
 });
+
+test('a child that lies on the element gives its ground and its shadow', async () => {
+  const at = (face, own = '') => measured(`<div id="it" style="position: relative; width: 40px; height: 20px; border-radius: 4px; ${own}"><b style="position: absolute; inset: 0; border-radius: inherit; background: ${RED}; box-shadow: 0 1px 2px ${BLUE}; ${face}"></b></div>`, { face: 'b' });
+  const good = await at('');
+  assert.deepEqual([good.fill, good.shadow, good.others], [RED, `${BLUE} 0px 1px 2px 0px`, []]);
+  const hidden = await at('visibility: hidden');
+  assert.deepEqual([hidden.fill, hidden.shadow, hidden.others], ['rgba(0, 0, 0, 0)', 'none', []]);
+  assert.equal((await at('opacity: 0.5')).fill, 'rgba(255, 0, 0, 0.5)');
+  assert.deepEqual((await at('left: 3px')).others, ['face x 3px', 'face width -3px']);
+  assert.equal((await at('border-radius: 0')).others.length, 4);
+  assert.deepEqual((await at('border: 1px solid')).others, ['face border']);
+  assert.deepEqual((await at('', `background: ${BLUE}`)).others, ['ground besides the face']);
+});
