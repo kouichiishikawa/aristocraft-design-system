@@ -46,7 +46,7 @@ const SPEC = {
       cols: ['Default', 'Hovered', 'Pressed', 'Focused', 'Disabled', 'Loading'],
       groups: ['Default', 'Primary', 'Secondary', 'Tertiary', 'Danger', 'Selected'],
       // [caption, button height] per row inside a variant group (button-stage.js order)
-      sub: [['Small · Rounded', 32], ['Small · Pill', 32], ['Medium · Rounded', 40], ['Medium · Pill', 40], ['Large · Rounded', 48], ['Large · Pill', 48]],
+      sub: [['Medium · Rounded', 40], ['Medium · Pill', 40], ['Small · Rounded', 32], ['Small · Pill', 32], ['Large · Rounded', 48], ['Large · Pill', 48]],
       colW: grid.colW, rowH: grid.rowH, pad: grid.pad, groupStride: grid.rowsPerVariant * grid.rowH + grid.groupGap,
     },
   },

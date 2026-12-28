@@ -6,7 +6,8 @@
 import { SIZE_WORDS } from '@aristocraft/tokens/figma-name';
 
 const SPEC = {
-  sizes: [['xs', 300, 12], ['sm', 400, 16], ['md', 500, 20], ['lg', 600, 24], ['xl', 800, 32], ['xxl', 1200, 48]].map(([k, tok, px]) => [k === 'xxl' ? 'Extra Extra Large' : SIZE_WORDS[k], `Dimension/Size/${tok}`, px]),
+  // The first one is the default of the set (the variant at the top left), so it is the default of the code: lg.
+  sizes: [['lg', 600, 24], ['xs', 300, 12], ['sm', 400, 16], ['md', 500, 20], ['xl', 800, 32], ['xxl', 1200, 48]].map(([k, tok, px]) => [k === 'xxl' ? 'Extra Extra Large' : SIZE_WORDS[k], `Dimension/Size/${tok}`, px]),
   dots: 8, dotScale: 0.2, radiusScale: 0.34,
   // dot i (0 = top, clockwise) frozen at t = 0 of the CSS animation: dot 7 is at its brightest, then it fades clockwise
   opacity: { 7: 100, 6: 80, 5: 64, 4: 40, 3: 32, 2: 32, 1: 24, 0: 24 },

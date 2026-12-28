@@ -19,7 +19,7 @@ export function createFakeFigma() {
 
   class Node {
     constructor(type, name = type) {
-      Object.assign(this, { id: id(), type, name, parent: null, kids: [], x: 0, y: 0, width: 100, height: 20, fills: [], strokes: [], boundVariables: {}, refs: null, shown: true });
+      Object.assign(this, { id: id(), type, name, parent: null, kids: [], x: 0, y: 0, width: 100, height: 20, fills: [], strokes: [], cornerSmoothing: 0, boundVariables: {}, refs: null, shown: true });
       all.push(this);
     }
     get children() { return this.kids; }

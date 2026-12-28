@@ -45,7 +45,7 @@ const OFF = { Default: {}, Hovered: { fill: B + 'Neutral/Subtle/Hovered' }, Pres
 const ON = { Hovered: B + 'Brand/Bold/Hovered', Pressed: B + 'Brand/Bold/Pressed' };
 const look = ({ checked, state }) => {
   if (state === 'Disabled') return { fill: B + 'Disabled', stroke: 'Color/Border/Disabled', ink: 'Color/Icon/Disabled' };
-  if (state === 'Read Only') return { fill: B + 'Neutral/Subtlest', ink: 'Color/Icon/Default' };
+  if (state === 'Read Only') return { fill: B + 'Neutral/Subtlest', stroke: checked === 'Off' ? 'Color/Border/Default' : undefined, ink: 'Color/Icon/Default' };
   return checked === 'Off' ? { stroke: 'Color/Border/Default', ...OFF[state] } : { fill: ON[state] ?? B + 'Brand/Bold', ink: 'Color/Icon/Inverse' };
 };
 const icon = KIND === 'Checkbox' ? await loadIcons(['Icon/Check', 'Icon/Minus']) : null, ringMain = await main('Focus Ring', 'Focus Ring');
@@ -71,7 +71,7 @@ out.set = await buildField({
     bind(c, { width: i.box, height: i.box, ...all(K.radius) }); put(c, 'cornerSmoothing', K.smoothing);
     color(c, 'fills', L.fill); color(c, 'strokes', L.stroke); put(c, 'strokeAlign', 'INSIDE'); put(c, 'strokesIncludedInLayout', false); if (L.stroke) bind(c, sides);
     if (i.checked !== 'Off' && !icon) { const m = layer(c, 'Mark'); bind(m, { width: i.dot, height: i.dot, ...all('Dimension/Radius/Full') }); color(m, 'fills', L.ink); }
-    if (typeof K.ring === 'string' && i.state === 'Focused') bind(layer(c, 'Focus Ring'), all(K.ring));
+    if (i.state === 'Focused') { const r = layer(c, 'Focus Ring'); if (typeof K.ring === 'string') bind(r, all(K.ring)); put(r, 'cornerSmoothing', K.smoothing); }
     if (i.redLine) { const r = layer(c, 'Error Ring'); color(r, 'strokes', 'Color/Border/Status/Error'); bind(r, { ...sides, ...all(K.radius) }); }
   },
   links: [],

@@ -25,9 +25,10 @@ const SPEC = {
   iconColor: { primary: 'color/icon/inverse', danger: 'color/icon/inverse' },
   // height token, padding-inline token, gap token, text style, icon size (Icon / Spinner sets: sm 16 / md 20), rounded radius token
   // 2026-10-05 (Figma is the source for these): gap sm 4 / md 6 / lg 8 (space.100 / 150 / 200), sm shares label.md with md.
+  // The first one is the default of the set (Figma takes the variant at the top left), so it is the default of the code: md.
   sizes: {
-    sm: ['dimension/size/800', 'dimension/space/300', 'dimension/space/100', 'font/label/md', 'sm', 'dimension/radius/200'],
     md: ['dimension/size/1000', 'dimension/space/400', 'dimension/space/150', 'font/label/md', 'sm', 'dimension/radius/300'],
+    sm: ['dimension/size/800', 'dimension/space/300', 'dimension/space/100', 'font/label/md', 'sm', 'dimension/radius/200'],
     lg: ['dimension/size/1200', 'dimension/space/500', 'dimension/space/200', 'font/label/lg', 'md', 'dimension/radius/300'],
   },
   // on (the pressed prop): [fill, fill hovered, fill pressed, text and icon, text and icon while hovered / pressed]; no Loading

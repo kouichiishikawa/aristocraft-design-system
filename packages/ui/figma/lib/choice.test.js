@@ -51,6 +51,11 @@ test('created once, and what was created matches the spec', async () => {
     assert.deepEqual(colors(kind, 'Size=Medium, Checked=On, State=Default'), ['Background/Brand/Bold', '']);
     assert.deepEqual(colors(kind, 'Size=Small, Checked=On, State=Invalid'), ['Background/Brand/Bold', '', 'Border/Status/Error']);
     assert.deepEqual(colors(kind, 'Size=Medium, Checked=On, State=Read Only'), ['Background/Neutral/Subtlest', '']);
+    assert.deepEqual(colors(kind, 'Size=Medium, Checked=Off, State=Read Only'), ['Background/Neutral/Subtlest', 'Border/Default']);
+    // The ring has the corner of what it goes around: smoothed around a box, a plain arc around a circle.
+    const rings = owners(f, `${kind} Control`)[0].children.flatMap((c) => c.children.filter((n) => n.name === 'Focus Ring'));
+    assert.ok(rings.length > 0);
+    assert.ok(rings.every((r) => (r.cornerSmoothing ?? 0) === (kind === 'Checkbox' ? 0.6 : 0)), kind);
   }
 });
 

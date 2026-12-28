@@ -37,7 +37,8 @@ if (stage === 'icons') {
 } else if (stage === 'brand') {
   data = { kind: 'icons', prefix: 'Brand', license: `Simple Icons ${manifest.brand.version} (CC0)`, items: manifest.brand.icons.map((n) => ({ name: BRAND_TITLES[n] ?? figmaSegment(n), ...brandSvg(n) })) };
 } else if (stage === 'wrapper') {
-  data = { kind: 'wrapper', defaultIcon: 'Icon/Arrow Right', sizes: [[SIZE_WORDS.xs, 300, 12], [SIZE_WORDS.sm, 400, 16], [SIZE_WORDS.md, 500, 20], [SIZE_WORDS.lg, 600, 24], [SIZE_WORDS.xl, 800, 32], ['Extra Extra Large', 1200, 48]] };
+  // The first size is the default of the set (the variant at the top left), so it is the default of the code: lg.
+  data = { kind: 'wrapper', defaultIcon: 'Icon/Arrow Right', sizes: [[SIZE_WORDS.lg, 600, 24], [SIZE_WORDS.xs, 300, 12], [SIZE_WORDS.sm, 400, 16], [SIZE_WORDS.md, 500, 20], [SIZE_WORDS.xl, 800, 32], ['Extra Extra Large', 1200, 48]] };
 } else { console.error('stage: icons [n/m] | brand | wrapper'); process.exit(1); }
 
 const script = String.raw`
