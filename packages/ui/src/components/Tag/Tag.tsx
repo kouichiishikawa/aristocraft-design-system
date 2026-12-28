@@ -45,7 +45,7 @@ export function Tag({
   const content = (
     <>
       {iconBefore && <Icon icon={iconBefore} size={glyphSize} />}
-      {children}
+      <span className={styles.label}>{children}</span>
     </>
   );
   return (

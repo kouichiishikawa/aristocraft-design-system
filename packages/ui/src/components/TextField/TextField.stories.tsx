@@ -5,7 +5,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
-import { boxOf, descriptionOf, expectStates, lineOf, tokenColor } from './field.testing';
+import { boxOf, descriptionOf, doubledText, expectStates, lineOf, tokenColor } from './field.testing';
 import { TextField } from './TextField';
 
 const sizes = [['sm', 32], ['md', 40], ['lg', 48]] as const;
@@ -106,6 +106,22 @@ export const SizesAndShapes: Story = {
         // The control fills the height, so the whole box takes a press.
         await expect(input.getBoundingClientRect().height).toBe(height);
       }
+    }
+  },
+};
+
+/** With the text alone at 200%, the box grows with the line instead of cutting it. */
+export const TextOnlyZoom: Story = {
+  render: () => (
+    <div style={{ ...grid, ...doubledText }}>
+      {sizes.map(([size]) => <TextField key={size} label={size} size={size} defaultValue="Ågotの曲" />)}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const [size] of sizes) {
+      const input = within(canvasElement).getByRole('textbox', { name: size });
+      await expect(getComputedStyle(input).lineHeight).toBe('56px');
+      await expect([size, input.getBoundingClientRect().height, boxOf(input).getBoundingClientRect().height]).toEqual([size, 56, 56]);
     }
   },
 };

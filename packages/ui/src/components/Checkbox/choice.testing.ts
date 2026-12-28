@@ -40,7 +40,7 @@ export async function expectStates(canvasElement: HTMLElement, controls: Record<
     Default: on ? blue : [TRANSPARENT, color('border-default'), 'none'],
     Invalid: on ? blue : [TRANSPARENT, color('border-status-error'), 'none'],
     Disabled: [color('background-disabled'), color('border-disabled'), on ? color('icon-disabled') : 'none'],
-    'Read only': [color('background-neutral-subtlest'), TRANSPARENT, on ? color('icon-default') : 'none'],
+    'Read only': [color('background-neutral-subtlest'), on ? TRANSPARENT : color('border-default'), on ? color('icon-default') : 'none'],
   };
   for (const [state, look] of Object.entries(looks)) {
     const control = controls[state]!;

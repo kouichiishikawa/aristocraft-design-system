@@ -6,7 +6,7 @@ import { Select } from './Select';
 import { realMotion } from '../../motion.testing';
 import { canPress } from '../Button/press.testing';
 import { formValues, pressReally } from '../Checkbox/choice.testing';
-import { boxOf, descriptionOf, expectStates, tokenColor } from '../TextField/field.testing';
+import { boxOf, descriptionOf, doubledText, expectStates, tokenColor } from '../TextField/field.testing';
 
 const kinds = [
   { value: 'site', label: 'Webサイトの制作' },
@@ -239,6 +239,21 @@ export const Sizes: Story = {
       await expect(options().map((item) => item.getBoundingClientRect().height)).toEqual([height, height, height, height]);
       await userEvent.keyboard('{Escape}');
       await closed();
+    }
+  },
+};
+
+/** With the text alone at 200%, the field grows with the line instead of cutting it. */
+export const TextOnlyZoom: Story = {
+  render: () => (
+    <div style={{ ...column, ...doubledText }}>
+      {(['sm', 'md', 'lg'] as const).map((size) => <Select key={size} label={size} options={kinds} size={size} defaultValue="site" />)}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const size of ['sm', 'md', 'lg']) {
+      const field = fieldOf(canvasElement, size), text = within(field).getByText('Webサイトの制作');
+      await expect([size, text.getBoundingClientRect().height, field.getBoundingClientRect().height]).toEqual([size, 56, 56]);
     }
   },
 };

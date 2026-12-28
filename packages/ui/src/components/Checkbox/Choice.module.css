@@ -59,8 +59,7 @@
   --choice-ground: var(--ac-color-background-neutral-subtlest);
   --choice-ground-hovered: var(--choice-ground);
   --choice-ground-pressed: var(--choice-ground);
-  --choice-line: transparent;
-  color: var(--ac-color-icon-default);
+  color: var(--ac-color-icon-default); /* the line stays: only the one that is not chosen has it */
 }
 .option[data-error] .control:not([data-checked], [data-indeterminate]) { --choice-line: var(--ac-color-border-status-error); }
 /* A chosen one stays blue. The red line goes around it, without a gap. An outline: its corners grow with it, or the ground

@@ -445,3 +445,42 @@ export const PressMotion: Story = {
     });
   },
 };
+
+const LONG_LABEL = '作品の制作の過程と、使った道具と、配色の決め方をまとめた資料を申し込む';
+
+/** A label that does not fit ends in "…". The button stays inside its parent and one line high, and the name stays whole. */
+export const LongLabel: Story = {
+  args: { children: LONG_LABEL },
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 'var(--ac-dimension-space-400)', justifyItems: 'start', width: 200 }}>
+      {(['sm', 'md', 'lg'] as const).map((size) => <Button key={size} {...args} size={size} />)}
+      <Button {...args} iconBefore={ArrowLeft} />
+      <Button {...args} iconAfter={ArrowRight} shape="pill" />
+      <Button {...args} loading />
+      <Button {...args} fullWidth />
+      <Button {...args} render={<a href="#contact" />} />
+      <div style={{ display: 'flex' }}>
+        <span>資料は、申し込んだ人だけに送ります。届くまでに二日ほどかかります。</span>
+        <Button {...args}>Short</Button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const buttons = within(canvasElement).getAllByRole('button', { name: LONG_LABEL });
+    await expect(buttons).toHaveLength(8);
+    for (const button of buttons) {
+      const box = button.getBoundingClientRect(), label = within(button).getByText(LONG_LABEL);
+      await expect([box.width, box.height]).toEqual([200, { sm: 32, md: 40, lg: 48 }[button.dataset.size!]]);
+      await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+      await expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+      // Nothing reaches into the inset, and the glyph keeps its size.
+      const inset = parseFloat(getComputedStyle(button).paddingRight) + 1;
+      for (const part of button.children) await expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(box.right - inset + 0.01);
+      const glyph = button.querySelector(glyphSelector) ?? button.querySelector('[aria-hidden="true"]');
+      if (glyph) await expect(glyph.getBoundingClientRect().width).toBe(16);
+    }
+    // Next to a text that can wrap, the text gives way.
+    const short = within(canvasElement).getByText('Short');
+    await expect(short.scrollWidth).toBeLessThanOrEqual(short.clientWidth);
+  },
+};

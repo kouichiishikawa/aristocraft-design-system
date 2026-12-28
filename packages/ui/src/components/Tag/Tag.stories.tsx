@@ -184,3 +184,33 @@ export const RemovableLink: Story = {
     await expect(window.location.hash).toBe(before);
   },
 };
+
+const LONG_LABEL = '映像と音楽を組み合わせた、とても長い名前の作品の分類';
+
+/** A label that does not fit ends in "…". The icon and the × stay whole and inside the tag. */
+export const LongLabel: Story = {
+  args: { children: LONG_LABEL },
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 'var(--ac-dimension-space-200)', justifyItems: 'start', width: 160 }}>
+      {(['sm', 'md'] as const).flatMap((size) => [
+        <Tag key={size} {...args} size={size} />,
+        <Tag key={`${size}-icon`} {...args} size={size} iconBefore={TagIcon} href="#branding" />,
+        <Tag key={`${size}-remove`} {...args} size={size} onRemove={fn()} />,
+      ])}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const labels = within(canvasElement).getAllByText(LONG_LABEL);
+    await expect(labels).toHaveLength(6);
+    for (const label of labels) {
+      const tag = label.closest<HTMLElement>('[data-color]')!, box = tag.getBoundingClientRect(), small = tag.dataset.size === 'sm';
+      await expect([box.width, box.height]).toEqual([160, small ? 24 : 32]);
+      await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+      await expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+      const icon = tag.querySelector('svg')?.getBoundingClientRect(), remove = tag.querySelector('button')?.getBoundingClientRect();
+      if (icon) await expect(icon.width).toBe(small ? 12 : 16);
+      if (remove) await expect([remove.width, remove.right]).toEqual([small ? 24 : 32, box.right]);
+      else await expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(box.right - (small ? 8 : 12) + 0.01);
+    }
+  },
+};

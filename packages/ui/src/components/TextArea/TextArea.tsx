@@ -63,7 +63,7 @@ export function TextArea({
         style={{ '--text-area-min-rows': minRows } as CSSProperties}
         onMouseDown={(event) => focusControl(event, control)}
       >
-        {top && <div className={`${styles.slot} ${styles.top}`}>{top}</div>}
+        {top && <div className={styles.slot}>{top}</div>}
         {/* Base UI types its control as an <input>, but passes every prop on to the element in `render`. */}
         <BaseField.Control
           {...(rest as unknown as ComponentPropsWithRef<typeof BaseField.Control>)}

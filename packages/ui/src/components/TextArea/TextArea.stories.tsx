@@ -109,6 +109,7 @@ export const Chat: Story = {
       await expect([edge.right - send.right, edge.bottom - send.bottom]).toEqual([8, 8]);
       await expect(getComputedStyle(box).borderTopLeftRadius).toBe('24px');
     }
+    await expect(canvasElement.querySelector('.undefined')).toBeNull(); // a class that the CSS does not have
     // An empty part of the slot between the two buttons goes to the text.
     await userEvent.click(within(boxOf(empty!)).getByRole('button', { name: '送信' }).parentElement!);
     await expect(empty).toHaveFocus();

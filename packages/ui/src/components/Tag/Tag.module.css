@@ -10,6 +10,13 @@
   transition: background-color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
 }
 
+/* It stays inside its parent, and a short label is never cut: see .label in Button.module.css. */
+:where(.tag) {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .tag[data-size='sm'] {
   --tag-inset: var(--ac-dimension-space-200);
   min-height: var(--ac-dimension-size-600);
@@ -35,7 +42,14 @@
   align-items: center;
   align-self: stretch;
   gap: var(--ac-dimension-space-100);
+  min-width: 0;
   padding-inline: var(--tag-inset);
+}
+/* A label that does not fit ends in "…", like Button's. */
+.label {
+  min-width: 0;
+  overflow-x: clip;
+  text-overflow: ellipsis;
 }
 .tag[data-removable] .content {
   padding-inline-end: 0;
@@ -49,6 +63,7 @@
 /* gap 4 + icon + inset makes the target a square as tall as the tag: 24 (sm) / 32 (md), WCAG 2.5.8. */
 .remove {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   align-self: stretch;
   margin: 0;

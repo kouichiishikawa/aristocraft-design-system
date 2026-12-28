@@ -120,7 +120,8 @@
   color: var(--ac-color-text-disabled);
   cursor: not-allowed;
 }
-.item[data-disabled] :is(.description, .icon, .check) { color: inherit; }
+.item[data-disabled] .description { color: inherit; }
+.item[data-disabled] :is(.icon, .check) { color: var(--ac-color-icon-disabled); }
 /* The keyboard also goes to disabled items, so that they are read. The mouse has nothing to do there. */
 .item[data-disabled]:not(:focus-visible) { background: none; }
 
@@ -157,7 +158,8 @@
   }
   .item[data-disabled] { color: GrayText; }
   .item[data-disabled]:not(:focus-visible) { outline: none; }
-  .icon, .check, .arrow { color: inherit; }
+  .icon, .check, .arrow,
+  .item[data-disabled] :is(.icon, .check) { color: inherit; }
 }
 
 /* Only the fade stays, 100ms. */
