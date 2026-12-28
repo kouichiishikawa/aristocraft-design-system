@@ -1,6 +1,6 @@
 # WCAG 2.2 AAに届かない組
 
-`packages/ui/audit/run/report.ts` が書いた文書。211件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
+`packages/ui/audit/run/report.ts` が書いた文書。243件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
 
 ## K1 入力欄・Select・Checkbox・Radioの薄い枠
 
@@ -97,3 +97,14 @@
 | 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
 | --- | --- | --- | --- | --- |
 | Avatar | away | 印 | 状態の印 | Light Sunken 2.73 / 44.4 |
+
+## C7 SegmentedControlの、選んだ所の白い面と溝の差
+
+案: 承知（32件）
+
+| 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
+| --- | --- | --- | --- | --- |
+| SegmentedControl | 選んだ項目 | 選んだ所の面 | default | Light Default 1.21 / -12.1、Light Sunken 1.52 / -27.6、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.48 / 0.0、Dark Sunken 1.67 / 0.0、Dark Raised 1.21 / 0.0、Dark Overlay 1.09 / 0.0 |
+| SegmentedControl | 選んだ項目 | 選んだ所の面 | hovered | Light Default 1.21 / -12.1、Light Sunken 1.52 / -27.6、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.48 / 0.0、Dark Sunken 1.67 / 0.0、Dark Raised 1.21 / 0.0、Dark Overlay 1.09 / 0.0 |
+| SegmentedControl | 選んだ項目 | 選んだ所の面 | pressed | Light Default 1.21 / -12.1、Light Sunken 1.52 / -27.6、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.48 / 0.0、Dark Sunken 1.67 / 0.0、Dark Raised 1.21 / 0.0、Dark Overlay 1.09 / 0.0 |
+| SegmentedControl | 選んだ項目 | 選んだ所の面 | focused | Light Default 1.21 / -12.1、Light Sunken 1.52 / -27.6、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.48 / 0.0、Dark Sunken 1.67 / 0.0、Dark Raised 1.21 / 0.0、Dark Overlay 1.09 / 0.0 |

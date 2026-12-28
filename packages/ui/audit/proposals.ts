@@ -27,6 +27,9 @@ export const colorProposals: Proposal<Row>[] = [
   { id: 'C6', plan: '文書に書いた', title: 'LightのSunkenの上の、Avatarの「離席中」の印',
     note: '状態を文字でも書くと、`avatar.md` に書いてある。形（欠けた丸）と読み上げでは区別できている',
     match: (r) => r.component === 'Avatar' && r.look === 'away' && r.theme === 'light' && r.surface === 'sunken' },
+  { id: 'C7', plan: '承知', title: 'SegmentedControlの、選んだ所の白い面と溝の差',
+    note: '本人が絵と値を見て選んだ（2026-12-28、`segmented-control.md`）。選んだ所は文字の濃さと影、読み上げでも分かる',
+    match: (r) => r.component === 'SegmentedControl' && r.target === '選んだ所の面' },
 ];
 
 export interface LayoutItem { component: string; text: string; zoom: string; problem: Problem | null; lost: string | null }

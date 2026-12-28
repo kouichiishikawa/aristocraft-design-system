@@ -6,7 +6,8 @@ const nameOf = (el: Element) => {
   const kind = el.closest('[data-size]')?.getAttribute('data-size');
   return `${words.slice(0, 10)}${words.length > 10 ? '…' : ''}${kind ? `（${kind}）` : ''}`;
 };
-const hidden = (el: Element) => { const s = getComputedStyle(el); return s.visibility === 'hidden' || s.clipPath !== 'none' || el.getBoundingClientRect().width === 0; };
+/** A box without width that still has something in it is not hidden: the whole text has been cut away. */
+const hidden = (el: Element) => { const s = getComputedStyle(el); return s.visibility === 'hidden' || s.clipPath !== 'none' || (el.getBoundingClientRect().width === 0 && el.scrollWidth === 0); };
 
 /** How far the glyphs reach above and below the baseline, and how far the font does. */
 function measure(el: Element, text: string) {

@@ -20,6 +20,8 @@
 | Link | default | Tab → Enter | 操作できる。輪 428（要る量 320） | 操作できる。輪 434（要る量 320） |
 | Link | subtle | Tab → Enter | 操作できる。輪 428（要る量 320） | 操作できる。輪 434（要る量 320） |
 | Link | standalone | Tab → Enter | 操作できる。輪 540（要る量 410） | 操作できる。輪 546（要る量 410） |
+| SegmentedControl | ふつう | Tab → Space、Enter → ArrowRight → ArrowLeft | 操作できる。輪 509（要る量 384） | 操作できる。輪 532（要る量 384） |
+| SegmentedControl | アイコンだけ | Tab → ArrowRight | 操作できる。輪 287（要る量 205） | 操作できる。輪 308（要る量 205） |
 | Select | 1つだけ | Tab → Enter → ArrowDown、Enter → Space → Escape | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
 | Select | いくつも | Tab、Enter → Enter → ArrowDown、Space → Escape | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
 | Select | 開いた一覧からTab | Tab、Enter | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
@@ -65,6 +67,7 @@
 | Spinner | 欠けない | 欠けない | 欠けない | 欠けない |
 | IconButton | 欠けない | 欠けない | 欠けない | 欠けない |
 | Link | 欠けない | 欠けない | 欠けない | 欠けない |
+| SegmentedControl | 欠けない | 欠けない | 欠けない | 欠けない |
 | Select | 欠けない | 欠けない | L5、L4 | 欠けない |
 | Tag | 欠けない | 欠けない | L2 | 欠けない |
 | TextField | 欠けない | 欠けない | L5 | 欠けない |
