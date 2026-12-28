@@ -33,7 +33,10 @@ export function createFakeFigma() {
     findAll(test) { return this.children.flatMap((n) => [...(test(n) ? [n] : []), ...(n.findAll?.(test) ?? [])]); }
     findOne(test) { return this.findAll(test)[0] ?? null; }
     findAllWithCriteria({ types }) { return this.findAll((n) => types.includes(n.type)); }
-    setBoundVariable(field, variable) { if (variable) this.boundVariables[field] = { type: 'VARIABLE_ALIAS', id: variable.id }; else delete this.boundVariables[field]; }
+    setBoundVariable(field, variable) {
+      if (field === 'strokeWeight' && ['RECTANGLE', 'FRAME', 'COMPONENT'].includes(this.type)) return; // these keep one weight per side, and the real file has none here
+      if (variable) this.boundVariables[field] = { type: 'VARIABLE_ALIAS', id: variable.id }; else delete this.boundVariables[field];
+    }
     resize(w, h) { this.width = w; this.height = h; }
     resizeWithoutConstraints(w, h) { this.resize(w, h); }
     // component properties: `owner` is the set, or the component that is not in a set
@@ -154,6 +157,10 @@ export function createFakeFigma() {
     setCurrentPageAsync: async (p) => { if (p?.type !== 'PAGE') throw new Error('not a page'); figma.currentPage = p; },
     createPage: () => { const p = new Node('PAGE', 'Page'); root.appendChild(p); return p; },
     createFrame: () => { const n = new Node('FRAME'); figma.currentPage.appendChild(n); return n; },
+    createVector: () => { const n = new Node('VECTOR'); figma.currentPage.appendChild(n); return n; },
+    createEllipse: () => { const n = new Node('ELLIPSE'); figma.currentPage.appendChild(n); return n; },
+    createRectangle: () => { const n = new Node('RECTANGLE'); figma.currentPage.appendChild(n); return n; },
+    subtract: (list, parent) => { const n = new Node('BOOLEAN_OPERATION'); parent.appendChild(n); for (const x of list) n.appendChild(x); return n; },
     createText: () => { const n = new Node('TEXT'); n.text = ''; figma.currentPage.appendChild(n); return n; },
     createComponent: () => { const n = new Component('COMPONENT'); figma.currentPage.appendChild(n); return n; },
     createAutoLayout: (dir, props) => Object.assign(figma.createFrame(), { layoutMode: dir }, props),
