@@ -1,0 +1,55 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/tooltip.md */
+
+/* Above everything on the page, such as a fixed header or the list of a Select: it is small, and gone in a moment. */
+.positioner { z-index: 2147483647; }
+/* What it belongs to has been scrolled out of view. */
+.positioner[data-anchor-hidden] { visibility: hidden; }
+
+/* The corner is a plain arc: at 24px high, the smoothed corner of 8px does not fit (styles/corner.module.css). */
+.popup {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(var(--ac-dimension-size-6000), var(--available-width));
+  padding: var(--ac-dimension-space-100) var(--ac-dimension-space-200);
+  border-radius: var(--ac-dimension-radius-200);
+  outline: none;
+  background: var(--ac-color-background-neutral-boldest);
+  color: var(--ac-color-text-inverse);
+  font-family: var(--ac-font-label-sm-font-family);
+  font-size: var(--ac-font-label-sm-font-size);
+  font-weight: var(--ac-font-label-sm-font-weight);
+  line-height: var(--ac-font-label-sm-line-height);
+  letter-spacing: var(--ac-font-label-sm-letter-spacing);
+  overflow-wrap: anywhere;
+  transition-property: opacity, translate;
+  transition-duration: var(--ac-motion-duration-moderato);
+  transition-timing-function: var(--ac-motion-easing-out-bold);
+}
+
+/* It comes out of what it belongs to, whichever side it is on. */
+.popup:is([data-starting-style], [data-ending-style]) {
+  --from: var(--ac-dimension-space-100);
+  opacity: 0;
+  translate: 0 var(--from);
+}
+.popup[data-side='bottom']:is([data-starting-style], [data-ending-style]) { translate: 0 calc(-1 * var(--from)); }
+.popup[data-side='left']:is([data-starting-style], [data-ending-style]) { translate: var(--from) 0; }
+.popup[data-side='right']:is([data-starting-style], [data-ending-style]) { translate: calc(-1 * var(--from)) 0; }
+.popup[data-ending-style] {
+  transition-duration: var(--ac-motion-duration-allegro);
+  transition-timing-function: var(--ac-motion-easing-in-practical);
+}
+/* From one button to the next one (TooltipProvider) */
+.popup[data-instant='delay'] { transition-duration: var(--ac-motion-duration-instant); }
+
+/* Forced colors: the ground drops out, so the box gets a line. */
+@media (forced-colors: active) {
+  .popup { outline: var(--ac-border-width-default) solid CanvasText; }
+}
+
+/* Only the fade stays, 100ms. */
+@media (prefers-reduced-motion: reduce) {
+  .popup,
+  .popup[data-ending-style] { transition-duration: var(--ac-motion-duration-vivace); }
+  .popup:is([data-starting-style], [data-ending-style]) { translate: none; }
+}

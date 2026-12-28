@@ -34,9 +34,9 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the twenty components and the functions that check a value', () => {
+  it('holds exactly the twenty-one components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Checkbox', 'CheckboxGroup', 'Icon', 'IconButton', 'Link', 'MultiSelect',
+      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'MultiSelect',
       'RadioGroup', 'Select', 'Spinner', 'Stack', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);

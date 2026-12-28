@@ -1,7 +1,7 @@
 import { createComponentImplementation } from '@a2ui/react';
 import { Catalog } from '@a2ui/web_core';
 import { V10_VALIDATION_FUNCTION_IMPLEMENTATIONS } from '@a2ui/web_core/v1_0';
-import { Badge, BadgeCount, BrandIcon, Button, Icon, IconButton, Link, Spinner, Tag, TextArea, TextField } from '@aristocraft/ui';
+import { Badge, BadgeCount, BrandIcon, Button, Divider, Icon, IconButton, Link, Spinner, Tag, TextArea, TextField } from '@aristocraft/ui';
 import { Fragment, type ReactNode } from 'react';
 import { A2uiAvatar, A2uiAvatarGroup } from './avatars';
 import { A2uiCheckbox, A2uiCheckboxGroup, A2uiRadioGroup } from './choices';
@@ -10,8 +10,8 @@ import { Text } from './components/Text';
 import { allowedHref } from './href';
 import { icons } from './icons';
 import {
-  BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, IconApi, IconButtonApi, LinkApi, SpinnerApi, StackApi, TagApi,
-  TextApi,
+  BadgeApi, BadgeCountApi, BrandIconApi, ButtonApi, DividerApi, IconApi, IconButtonApi, LinkApi, SpinnerApi, StackApi,
+  TagApi, TextApi,
 } from './schemas';
 import { TextAreaApi, TextFieldApi } from './field-schemas';
 import { A2uiMultiSelect, A2uiSelect } from './selects';
@@ -192,6 +192,10 @@ const A2uiText = createComponentImplementation(TextApi, ({ props }) => (
   <Text text={props.text} variant={props.variant} headingLevel={props.headingLevel} />
 ));
 
+const A2uiDivider = createComponentImplementation(DividerApi, ({ props }) => (
+  <Divider orientation={props.orientation} role={props.role} />
+));
+
 const A2uiStack = createComponentImplementation(StackApi, ({ props, buildChild }) => (
   <Stack direction={props.direction} gap={props.gap}>
     {renderChildren(props.children, buildChild)}
@@ -222,6 +226,7 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiSelect,
   A2uiMultiSelect,
   A2uiText,
+  A2uiDivider,
   A2uiStack,
 ], [...V10_VALIDATION_FUNCTION_IMPLEMENTATIONS], {
   title: 'Aristocraft Design System',

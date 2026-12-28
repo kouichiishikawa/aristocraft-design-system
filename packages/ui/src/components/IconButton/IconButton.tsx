@@ -3,17 +3,18 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import type { LucideIcon } from 'lucide-react';
-import type { ReactElement } from 'react';
+import type { AriaAttributes, ReactElement } from 'react';
 import { Button, glyphSizeOf, type ButtonProps, type ButtonSize, type ButtonVariant } from '../Button/Button';
 import { BrandIcon, type BrandName } from '../Icon/BrandIcon';
 import { Icon } from '../Icon/Icon';
+import { TooltipBase, useInsideTooltip, type TooltipSide } from '../Tooltip/TooltipBase';
 import buttonStyles from '../Button/Button.module.css';
 import styles from './IconButton.module.css';
 
 export type IconButtonShape = 'rounded' | 'circle';
 
 interface CommonProps {
-  /** Accessible name, e.g. `Close`. Not shown. With `pressed` it must stay the same in both states. */
+  /** Accessible name, e.g. `Close`. Shown in a tooltip. With `pressed` it must stay the same in both states. */
   label: string;
   /** The looks of Button. `tertiary` (no fill until hovered) is the default. */
   variant?: ButtonVariant;
@@ -21,6 +22,8 @@ interface CommonProps {
   size?: ButtonSize;
   /** `rounded` = the corners of Button, `circle` = radius.full. */
   shape?: IconButtonShape;
+  /** The side of the tooltip that shows the name, or `false` for none: only where the name is already on the screen. */
+  tooltip?: TooltipSide | false;
 }
 
 /** Exactly one of the two: a Lucide icon, or the logo of a service. */
@@ -56,32 +59,52 @@ export function IconButton({
   shape = 'rounded',
   icon,
   brand,
+  tooltip = 'top',
+  externalLabel = '(opens in a new tab)',
   className,
   ...rest
 }: IconButtonProps) {
+  const insideTooltip = useInsideTooltip();
   const glyphProps = { size: glyphSizeOf(size), className: buttonStyles.glyph };
   const glyph = icon ? <Icon icon={icon} {...glyphProps} /> : <BrandIcon brand={brand!} label="" {...glyphProps} />;
-  const shared = { variant, size, shape, label, glyph, className: className ? `${styles.iconButton} ${className}` : styles.iconButton };
+  const shared = { variant, size, shape, glyph, className: className ? `${styles.iconButton} ${className}` : styles.iconButton };
 
-  if (rest.href !== undefined) return <IconLink {...shared} {...rest} />;
-  return (
+  const isLink = rest.href !== undefined;
+  const name = isLink && rest.external ? `${label} ${externalLabel}` : label;
+  const element = isLink ? (
+    <IconLink {...shared} {...rest} name={name} />
+  ) : (
     <Button {...rest} variant={variant} size={size} data-shape={shape} className={shared.className} aria-label={label}>
       {!rest.loading && glyph}
     </Button>
   );
+  if (insideTooltip) return element;
+  return (
+    <TooltipBase content={name} side={tooltip || undefined} disabled={tooltip === false || takesNoFocus(rest) || opensSomething(rest)}>
+      {element}
+    </TooltipBase>
+  );
 }
 
-type IconLinkProps = LinkProps & Required<CommonProps> & { glyph: ReactElement };
+/** React gives a disabled `<button>` no mouse events either. So the name is not left behind when the button turns disabled. */
+const takesNoFocus = ({ disabled, focusableWhenDisabled }: { disabled?: boolean; focusableWhenDisabled?: boolean }) =>
+  Boolean(disabled) && !focusableWhenDisabled;
+
+/** While its menu or dialog is open, the name would cover it. A button that only unfolds a part of the page keeps it. */
+function opensSomething({ 'aria-haspopup': popup, 'aria-expanded': expanded }: AriaAttributes) {
+  return Boolean(popup) && popup !== 'false' && String(expanded) === 'true';
+}
+
+type IconLinkProps = Omit<LinkProps, 'externalLabel'> & Required<Omit<CommonProps, 'label' | 'tooltip'>> & { name: string; glyph: ReactElement };
 
 /** A plain `<a>`: Button would give it role="button" (ADR 0002). */
 function IconLink({
-  label,
+  name,
   variant,
   size,
   shape,
   glyph,
   external = false,
-  externalLabel = '(opens in a new tab)',
   className,
   render,
   ...rest
@@ -91,7 +114,7 @@ function IconLink({
     'data-variant': variant,
     'data-size': size,
     'data-shape': shape,
-    'aria-label': external ? `${label} ${externalLabel}` : label,
+    'aria-label': name,
     ...(external && { target: '_blank', rel: 'noopener noreferrer' }),
     children: glyph,
   };

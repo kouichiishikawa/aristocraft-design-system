@@ -43,7 +43,7 @@ const HREF_RULE = 'Only https://, http://, mailto: and places in the site that s
 const HREF = `Where it goes. ${HREF_RULE}`;
 const EXTERNAL = 'true to open an external site in a new tab. Leave it out for a place in the same site.';
 const EXTERNAL_LABEL =
-  'Text that screen readers say after the name when external is true. Not shown on the screen. It defaults to English, so in a Japanese UI write something like 「（新しいタブで開く）」 (opens in a new tab).';
+  'Text that screen readers say after the name when external is true. IconButton also shows it with the name on hover; Link does not show it. It defaults to English, so in a Japanese UI write something like 「（新しいタブで開く）」 (opens in a new tab).';
 const href = describe(DynamicString, HREF);
 const external = z.boolean().describe(EXTERNAL);
 const externalLabel = describe(DynamicString, EXTERNAL_LABEL);
@@ -187,7 +187,7 @@ export const IconButtonApi = component(
     .object({
       label: describe(
         DynamicString,
-        'The name for screen readers. Not shown on the screen. Write what it does or where it goes: like 「閉じる」 (close) in a Japanese UI for an action, or "GitHub" for a link. With pressed, write the name of the thing, like 「お気に入り」 (favorite) in a Japanese UI, and keep it the same for on and off.',
+        'The name. Screen readers read it, and it appears next to the button on hover and on keyboard focus, but not on touch. Write what it does or where it goes: like 「閉じる」 (close) in a Japanese UI for an action, or "GitHub" for a link. With pressed, write the name of the thing, like 「お気に入り」 (favorite) in a Japanese UI, and keep it the same for on and off.',
       ),
       icon: describe(icon, 'The name of the icon. Write exactly one of icon and brand.').optional(),
       brand: describe(brand, 'The name of the service whose logo is shown. Write exactly one of icon and brand.').optional(),
@@ -245,6 +245,22 @@ export const TextApi = component(
       headingLevel: z
         .enum(HEADING_LEVELS)
         .describe('The level of the heading. Always write it for a heading, following the order of the structure of the screen. It does not change the look. Without it the text is a paragraph.')
+        .optional(),
+    })
+    .strict(),
+);
+
+export const DividerApi = component(
+  'Divider',
+  z
+    .object({
+      orientation: z
+        .enum(['horizontal', 'vertical'])
+        .describe('The direction of the line. Defaults to horizontal, for a Stack that is a column. Write vertical in a Stack with direction row.')
+        .optional(),
+      role: z
+        .enum(['separator'])
+        .describe('Write separator only where the subject changes and no heading says so. Screen readers then announce it. Leave it out for decoration.')
         .optional(),
     })
     .strict(),

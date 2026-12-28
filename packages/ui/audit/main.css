@@ -1,0 +1,9 @@
+/* The page of the audit. Not a part of the package. */
+body { margin: 0; }
+main { min-height: 100vh; box-sizing: border-box; padding: 16px; }
+main[data-surface='default'] { background: var(--ac-elevation-surface-default); }
+main[data-surface='raised'] { background: var(--ac-elevation-surface-raised); }
+main[data-surface='overlay'] { background: var(--ac-elevation-surface-overlay); }
+main[data-surface='sunken'] { background: var(--ac-elevation-surface-sunken); }
+.sample { padding: 12px; }
+.layout { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
