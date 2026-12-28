@@ -38,3 +38,7 @@ export { Avatar } from './components/Avatar/Avatar';
 export type { AvatarPerson, AvatarProps, AvatarShape, AvatarSize, AvatarStatusValue as AvatarStatus } from './components/Avatar/Avatar';
 export { AvatarGroup } from './components/Avatar/AvatarGroup';
 export type { AvatarGroupProps, AvatarGroupSize } from './components/Avatar/AvatarGroup';
+export { Tooltip, TooltipProvider } from './components/Tooltip/Tooltip';
+export type { TooltipProps, TooltipSide } from './components/Tooltip/Tooltip';
+export { Divider } from './components/Divider/Divider';
+export type { DividerOrientation, DividerProps } from './components/Divider/Divider';

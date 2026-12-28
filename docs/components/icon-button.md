@@ -18,7 +18,8 @@ import { Menu, Star, X } from 'lucide-react';
 
 | prop | 値 | 既定 | 備考 |
 |---|---|---|---|
-| `label` | 文字列 | 必須 | 読み上げる名前。画面には出ない |
+| `label` | 文字列 | 必須 | 名前。読み上げに使い、[Tooltip](tooltip.md) に自動で出る（下の「名前の表示」） |
+| `tooltip` | `top`、`right`、`bottom`、`left`、`false` | `top` | 名前を出す場所。`false` は出さない |
 | `icon`、`brand` | Lucideのアイコン、`BrandIcon` のロゴ名 | どちらか1つが必須 | 両方は渡せない |
 | `variant` | `default`、`primary`、`secondary`、`tertiary`、`danger` | `tertiary` | 色は [Buttonの表](button.md) と同じ |
 | `size` | `sm`、`md`、`lg` | `md` | 下の「寸法」 |
@@ -29,6 +30,22 @@ import { Menu, Star, X } from 'lucide-react';
 | `external`、`externalLabel` | [Link](link.md) と同じ | `false`、`(opens in a new tab)` | `href` があるときだけ |
 
 使えない組み合わせは型エラーになる。Next.jsの `<Link>` で描くときは、`href` と一緒に `render={<NextLink href="…" />}` を渡す。
+
+## 名前の表示（2026-12-28）
+
+`label` は、マウスを乗せたときと、キーボードで選んだときに [Tooltip](tooltip.md) に出る。何も書かなくてよい。読み上げの名前は今までどおり `aria-label` で、Tooltipは読み上げから外してあるので、二重に読まない。
+
+| 場面 | 出すか | 理由 |
+|---|---|---|
+| ふだん、`loading`、フォーカスできる無効（`disabled` と `focusableWhenDisabled`） | 出す | フォーカスを受けるので、何のボタンか分かるようにする |
+| ふつうの無効（`disabled`） | 出さない | キーボードで選べず、ブラウザとReactもマウスの動きを渡さない。無効のボタンの名前も見せたいときは、フォーカスできる無効にする |
+| 開いたメニューやDialogがある間（`aria-haspopup` があり、`aria-expanded` が `true`） | 出さない | 開いたものに重なるため。ページの一部を開くだけのボタン（`aria-haspopup` なし）では出す |
+| `external` のリンク | 名前と `externalLabel` を出す | 新しいタブで開くことが、アイコンだけでは見て分からないため |
+| `Tooltip` で囲んだとき | 囲んだ `Tooltip` だけを出す | 2つ重ねないため |
+
+- `tooltip={false}` は、同じ名前がすぐ横の画面に出ているときだけ使う
+- タッチでは出ない。アイコンだけで分からないボタンには、文字のある [Button](button.md) を使う
+- サーバーで描いたHTMLでも、見た目と読み上げの名前は同じ。名前が出るのはJavaScriptが動いたあと。Astroでは、`client:load` などを付けた島の中でだけ出る
 
 ## 寸法
 

@@ -117,6 +117,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Select` | A field that opens a list, where only one can be chosen. | 一覧を開いて、1つだけ選ぶ欄。 |
 | `MultiSelect` | A field that opens a list with boxes, where any number can be chosen. | 一覧を開いて、いくつでも選べる欄。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
+| `Divider` | A thin line that separates things in a Stack. | Stackの中のものを分ける、細い線。 |
 | `Stack` | A container that lays out components in a column or a row with an even gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
 
 この要約と、部品ごとの「いつ使う（When to use）」「いつ使わない（When not to use）」、プロパティごとの説明は、カタログのJSON（`aristocraftCatalog.toJson()`）に英語で入っている。部品を選ぶAIには、このJSONを渡す。「日本語で言うと」の列は人が読むためのもので、JSONには入らない。
@@ -189,6 +190,8 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Stack` | **`children`** | idの配列、または繰り返し（下） | |
 | | `direction` | `column`、`row`（入りきらないと折り返す） | `column` |
 | | `gap` | `space` トークンの段（下） | `400`（16px） |
+| `Divider` | `orientation` | `horizontal`、`vertical`（`direction` が `row` のStackの中） | `horizontal` |
+| | `role` | `separator`。見出しの無い所で話題が変わるときだけ。読み上げで伝わる | 無し（飾りになる） |
 | `Button` | **`label`** | 文字（データ可） | |
 | | **`action`** | `{ "event": { "name": "…", "context": { … } } }` | |
 | | `variant` | `default`、`primary`、`secondary`、`tertiary`、`danger` | `default` |
@@ -238,7 +241,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `variant` | `default`（下線つき）、`subtle`（フッターなど。下線なし）、`standalone`（「制作の過程を読む」。矢印が付く） | `default` |
 | | `external` | `true`、`false`。外のサイトを新しいタブで開く | `false` |
 | | `externalLabel` | `external` のときに後ろで読み上げる文字（データ可） | `(opens in a new tab)` |
-| `IconButton` | **`label`** | 読み上げる名前（データ可）。画面には出ない | |
+| `IconButton` | **`label`** | 名前（データ可）。読み上げに使い、マウスを乗せたときとキーボードで選んだときに横に出る。タッチでは出ない | |
 | | **`icon` か `brand`** | アイコン名か、`BrandIcon` のロゴ名。どちらか1つだけ | |
 | | **`action` か `href`** | `Button` の `action` と同じ形か、リンク先（データ可。下）。どちらか1つだけ | |
 | | `variant` | `Button` と同じ | `tertiary` |
@@ -310,6 +313,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **文字の入ったボタンのオンとオフ**: `Button` の `pressed` は書けない。切り替えには `IconButton` を使う
 - **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない
 - **データの数だけの人**: `AvatarGroup` の `people` は、データの配列から繰り返せない。人数の分だけ書く。1人ずつの名前と画像はデータから出せる
+- **Tooltip**: 登録していない。`IconButton` の名前は自動で出るので、書かなくてよい。Tooltipはタッチでは出ず、読めないと困ることを書かれるおそれもあるため、ほかの補足は `Text` で隣に置く
 - **カード**: 作品カードの例は、Cardができたときに足す
 - **値を調べる以外の関数**（`formatString` など）: 登録していないのでエラーになる
 - **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）

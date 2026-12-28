@@ -106,6 +106,8 @@ export const coverage = {
     BrandIcon: { file: 'docs/icons.md', reason: 'The icon set and both components are described together.' },
   },
   a2ui: {
+    Tooltip: { reason: 'IconButton shows its name by itself, and a tooltip never appears on touch: an agent could hide needed text in it (docs/a2ui.md).' },
+    TooltipProvider: { reason: 'Only timing for the tooltips of IconButton; it draws nothing.' },
     Radio: { reason: 'RadioGroup draws it from its options. It does not work outside a RadioGroup.' },
   },
 };

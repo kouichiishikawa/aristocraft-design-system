@@ -83,6 +83,7 @@ pf-01 §5 の「作品カード（Works 一覧）」。画像 + タイトル + �
 | Header / Navigation | パターン。Link（subtle）+ LanguageSwitcher + SegmentedControl（テーマ）+ IconButton。md 未満でメニューを IconButton + Drawer に畳む。現在地は `aria-current="page"` + selected の色 |
 | Dialog / Drawer | Base UI `Dialog`。補助 AI とスマホのメニュー。blanket、surface.overlay、shadow.overlay、enter.large / exit.large。xs では下から出る Drawer、md 以上は中央の Dialog |
 | MediaPlayer | 音楽メディア。Base UI に無い。IconButton（再生）+ Slider（シーク、Base UI `Slider`）+ 時間表示。YouTube / SoundCloud の埋め込みを包む形か自前の `<audio>` かは別 issue |
-| Tooltip | Base UI `Tooltip`。IconButton のラベル表示。hover と focus の両方で出す、タッチでは出さない |
+| Tooltip | 済。[tooltip.md](tooltip.md) |
 | Toast | 送信完了の通知。Base UI `Toast` |
-| Switch / Tabs / Accordion / Chip / Separator | P3。必要になった画面で設計する |
+| Divider | 済。[divider.md](divider.md) |
+| Switch / Tabs / Accordion / Chip | P3。必要になった画面で設計する |

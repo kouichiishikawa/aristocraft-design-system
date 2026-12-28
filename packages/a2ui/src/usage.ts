@@ -110,10 +110,15 @@ const USAGE = {
     use: 'Headings, body text, and short text such as dates and notes.',
     avoid: 'For text that goes somewhere when pressed, use Link. For an action, use Button. For a status, use Badge.',
   },
+  Divider: {
+    summary: 'A thin line that separates things in a Stack.',
+    use: 'Between the items of a list, or between groups of buttons in a row, where the gap alone does not separate them.',
+    avoid: 'When a gap or a heading already separates them, leave it out. Do not put it before the first item or after the last one. It has no text in it.',
+  },
   Stack: {
     summary: 'A container that lays out components in a column or a row with an even gap.',
     use: 'Laying out two or more components. Repeating the same component for each item in the data.',
-    avoid: 'It cannot add a background, a border or padding. It is not needed for a single component.',
+    avoid: 'It cannot add a background, a border or padding. For a line between items, use Divider. It is not needed for a single component.',
   },
 } satisfies Record<string, Usage>;
 
