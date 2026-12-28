@@ -213,9 +213,10 @@ export const Marks: Story = {
         // "3" is a disc on the edge. "99+" starts at the same place and grows to the right.
         const one = within(withStatus).getByText('3').parentElement!;
         const wide = within(withIcon).getByText('99+').parentElement!;
-        await expect(middleIn(one, withStatus).x).toBeCloseTo(edge, 1);
-        await expect(middleIn(one, withStatus).y).toBeCloseTo(px - edge, 1);
         const left = (mark: Element, avatar: Element) => mark.getBoundingClientRect().left - avatar.getBoundingClientRect().left;
+        // The middle of the left end, not of the box: a digit can be wider than 8px (on Linux), and the box then grows to the right.
+        await expect(left(one, withStatus) + 10).toBeCloseTo(edge, 1);
+        await expect(middleIn(one, withStatus).y).toBeCloseTo(px - edge, 1);
         await expect(left(wide, withIcon)).toBeCloseTo(left(one, withStatus), 1);
         await expect(wide.getBoundingClientRect().width).toBeGreaterThan(20);
       }

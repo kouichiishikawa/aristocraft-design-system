@@ -37,6 +37,7 @@ export function createFakeFigma() {
       if (field === 'strokeWeight' && ['RECTANGLE', 'FRAME', 'COMPONENT'].includes(this.type)) return; // these keep one weight per side, and the real file has none here
       if (variable) this.boundVariables[field] = { type: 'VARIABLE_ALIAS', id: variable.id }; else delete this.boundVariables[field];
     }
+    setExplicitVariableModeForCollection() {}
     resize(w, h) { this.width = w; this.height = h; }
     resizeWithoutConstraints(w, h) { this.resize(w, h); }
     // component properties: `owner` is the set, or the component that is not in a set
@@ -90,9 +91,10 @@ export function createFakeFigma() {
   /** A layer inside an instance: reads fall through to the layer it mirrors unless they were set here. */
   const mirror = (base, host) => {
     if (base instanceof Instance) { const inst = new Instance(null, base); inst.id = `${host.id.startsWith('I') ? '' : 'I'}${host.id};${base.id.replace(/^I/, '')}`; inst.host = host; return inst; }
-    const own = {}, propOf = (field) => (base.refs?.[field] && host.values2(base.refs[field]));
-    return new Proxy(base, {
+    const own = {}, kids = () => (own.kids ??= base.kids.map((n) => { const m = mirror(n, host); m.parent = me; return m; })), propOf = (field) => (base.refs?.[field] && host.values2(base.refs[field]));
+    const me = new Proxy(base, {
       get: (_, k) => {
+        if (k === 'children' || k === 'kids') return kids(); // what a script changes here stays in this instance
         if (k === 'id') return `${host.id.startsWith('I') ? '' : 'I'}${host.id};${base.id.replace(/^I/, '')}`;
         if (k in own) return own[k];
         if (k === 'characters' || k === 'visible') return propOf(k) ?? base[k];
@@ -100,6 +102,7 @@ export function createFakeFigma() {
       },
       set: (_, k, x) => { own[k] = x; return true; },
     });
+    return me;
   };
 
   class Instance extends Node {
@@ -149,8 +152,10 @@ export function createFakeFigma() {
     root, currentPage: null, all,
     variables: {
       getLocalVariablesAsync: async () => variables,
+      getLocalVariableCollectionsAsync: async () => [{ id: 'C:Color', name: 'Semantic - Color', modes: ['Light', 'Dark'].map((name) => ({ name, modeId: name })) }],
       setBoundVariableForPaint: (paint, field, variable) => ({ ...paint, boundVariables: { [field]: { type: 'VARIABLE_ALIAS', id: variable.id } } }),
     },
+    getNodeByIdAsync: async (x) => all.find((n) => n.id === x) ?? null,
     getLocalTextStylesAsync: async () => variablesJson.textStyles.map((s) => ({ id: `S:${s.name}`, name: s.name, fontName: s.figmaFont })),
     getLocalEffectStylesAsync: async () => [{ id: 'S:Elevation/Shadow/Floating', name: 'Elevation/Shadow/Floating' }],
     loadFontAsync: async () => {},
@@ -204,6 +209,15 @@ export function createFakeFigma() {
       const set = figma.combineAsVariants(variantNames.map((v) => { const c = figma.createComponent(); c.name = v; return c; }), figma.currentPage); set.name = name;
       for (const [k, [type, value]] of Object.entries(properties)) set.addComponentProperty(k, type, value);
       return set;
+    },
+    /** The blocks of the document pages (doc-page-stage.js). */
+    async seedDoc() {
+      await page('_Doc');
+      const block = (name, texts) => { const c = figma.createComponent(); c.name = name; for (const t of texts) c.addComponentProperty(t, 'TEXT', ''); return c; };
+      const headers = ['Draft', 'Ready'].map((s) => { const c = block('Status=' + s, []), t = new Node('TEXT', 'Storybook'); c.appendChild(t); return c; });
+      const header = figma.combineAsVariants(headers, figma.currentPage); header.name = '_Doc/Page Header';
+      for (const t of ['Title', 'Summary', 'Updated']) header.addComponentProperty(t, 'TEXT', '');
+      block('_Doc/Section Head', ['Heading', 'Description']); block('_Doc/Caption', ['Text']); block('_Doc/Caption Strong', ['Text']);
     },
     propKey: (owner, name) => Object.keys(owner.componentPropertyDefinitions).find((k) => plain(k) === name),
   };

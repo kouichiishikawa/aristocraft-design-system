@@ -24,7 +24,7 @@ const nodes = (f) => f.figma.all.filter((n) => n.type !== 'INSTANCE').length;
 
 async function built() {
   const f = createFakeFigma();
-  await f.seed(['User', 'Check'].map((n) => `Icon/${n}`), ['Extra Small', 'Small', 'Medium', 'Large', 'Extra Large', 'Extra Extra Large']);
+  await f.seed(['User', 'Check', 'Star', 'Briefcase'].map((n) => `Icon/${n}`), ['Extra Small', 'Small', 'Medium', 'Large', 'Extra Large', 'Extra Extra Large']);
   await f.page('Badge');
   const count = f.figma.createComponent(); count.name = 'Badge Count'; count.addComponentProperty('Label', 'TEXT', '120');
   await f.page('Avatar'); await f.page('Avatar Group');
@@ -92,4 +92,28 @@ test('two candidates stop the script before anything is written', async () => {
   owner.description = 'Older';
   await assert.rejects(f.run(k.script), /more than one candidate/);
   assert.deepEqual([look(owner), owner.description], [before, 'Older']);
+});
+
+const DOCS = [['Avatar', CASES.slice(0, 4), stage('avatar-doc-stage.js', 'avatar')], ['Avatar Group', CASES.slice(4), stage('avatar-doc-stage.js', 'group')]];
+for (const [place, move] of [['as they were made', () => {}], ...Object.entries(PLACES)]) test(`the pages are laid out again with the same components when they are ${place}`, async () => {
+  const f = await built(); await f.seedDoc();
+  for (const [, , script] of DOCS) await f.run(script);
+  const before = CASES.map((k) => owners(f, k.name)[0]), looks = before.map(look);
+  for (const owner of before) move(f, owner);
+  for (const [name, , script] of DOCS) {
+    const { doc } = await f.run(script), frame = await f.figma.getNodeByIdAsync(doc);
+    assert.equal(frame.name, name);
+    const inside = own(frame).filter((n) => n.type === 'COMPONENT_SET').map((n) => n.id).sort();
+    assert.deepEqual(inside, DOCS.find(([x]) => x === name)[1].map((k) => before[CASES.indexOf(k)].id).sort(), 'the components moved into the new frame');
+  }
+  for (const [i, k] of CASES.entries()) assert.deepEqual(owners(f, k.name).map((n) => n.id), [before[i].id], 'one component of each name');
+  assert.deepEqual(before.map(look), looks, 'the examples did not change the components');
+});
+
+test('two retired components of one name stop the page before anything is written', async () => {
+  const f = await built(); await f.seedDoc(); const [owner] = owners(f, 'Avatar'), page = await f.page('Elsewhere');
+  owner.name = 'Avatar (old)'; const twin = f.figma.createComponent(); twin.name = 'Avatar (old) (old)'; page.appendChild(twin);
+  const count = nodes(f);
+  await assert.rejects(f.run(DOCS[0][2]), /more than one candidate/);
+  assert.equal(nodes(f), count);
 });

@@ -29,13 +29,16 @@ const __instance = (doc, name, variant, props) => {
 };
 const __variantInstance = (set, variant, props) => { const main = set.type === 'COMPONENT_SET' ? set.children.find((c) => c.name === variant) : set; if (!main) throw new Error('variant missing: ' + variant); return __setProps(main.createInstance(), props); };
 // Component sets live on lazily loaded pages (possibly nested in a frame or section): open each page once to resolve them by name.
+// The exact name wins. Without one, a component renamed "(old)" is the original (AGENTS.md); two of those need a decision.
 const __resolveSets = async (names) => {
-  const found = {};
+  const found = {}, old = {};
   for (const p of figma.root.children) {
     if (Object.keys(found).length === names.size) break;
     await figma.setCurrentPageAsync(p);
     for (const n of names) if (!found[n]) { const hit = p.findOne((x) => (x.type === 'COMPONENT_SET' || x.type === 'COMPONENT') && x.name === n); if (hit) found[n] = hit; }
+    for (const x of p.findAllWithCriteria({ types: ['COMPONENT_SET', 'COMPONENT'] })) if (x.parent.type !== 'COMPONENT_SET' && / \(old\)$/.test(x.name)) (old[x.name.replace(/( \(old\))+$/, '')] ??= []).push(x);
   }
+  for (const n of names) if (!found[n] && old[n]) { if (old[n].length > 1) throw new Error(n + ': more than one candidate, rename or delete the ones not to use: ' + old[n].map((x) => x.id).join(' / ')); found[n] = old[n][0]; }
   for (const n of names) if (!found[n]) throw new Error('component missing: ' + n);
   return found;
 };

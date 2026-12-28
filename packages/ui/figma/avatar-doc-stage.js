@@ -38,7 +38,7 @@ process.stdout.write(`${PAGE_LIB}${String.raw`
 const styles = await figma.getLocalTextStylesAsync();
 for (const s of styles.filter((x) => /^Font\/(Label\/(XS|SM|MD|LG)|Heading\/(MD|XXL))$/.test(x.name))) await figma.loadFontAsync(s.fontName);
 for (const style of ['Regular', 'Medium', 'Bold']) await figma.loadFontAsync({ family: 'Noto Sans JP', style });
-const sets = await __resolveSets(new Set(['Avatar', 'Avatar Group', 'Icon/User', 'Icon/Check', 'Icon/Star', 'Icon/Briefcase']));
+const sets = await __resolveSets(new Set(['Avatar', 'Avatar Group', 'Avatar Photo', 'Avatar Status', 'Avatar Icon Badge', 'Icon/User', 'Icon/Check', 'Icon/Star', 'Icon/Briefcase']));
 const out = await buildComponentPage(${JSON.stringify(SPEC)});
 const child = (n, name) => n.children.find((x) => x.name === name);
 const avatar = (o) => {
@@ -69,7 +69,7 @@ const doc = await __docIndex(), page = figma.root.children.find((p) => p.name ==
 const parts = __al('Parts', 'VERTICAL', 'Dimension/Space/800'); (await figma.getNodeByIdAsync(out.doc)).appendChild(parts); out.parts = parts.id;
 parts.appendChild(__instance(doc, '_Doc/Section Head', null, { Heading: 'Parts', Description: 'Avatarの中で使うFigma専用の部品。単体では置かない。' }));
 for (const name of ['Avatar Photo', 'Avatar Status', 'Avatar Icon Badge']) {
-  const s = page.findOne((n) => n.type === 'COMPONENT_SET' && n.name === name), g = figma.createFrame(); g.name = name; g.fills = []; g.clipsContent = false; parts.appendChild(g); g.resize(208 + s.width, 32 + s.height); g.appendChild(s); s.x = 208; s.y = 32;
+  const s = sets[name], g = figma.createFrame(); g.name = name; g.fills = []; g.clipsContent = false; parts.appendChild(g); g.resize(208 + s.width, 32 + s.height); g.appendChild(s); s.x = 208; s.y = 32;
   const cap = (kind, text, x, y) => { const t = __instance(doc, kind, null, { Text: text }); g.appendChild(t); t.x = x; t.y = y; return t; };
   cap('_Doc/Caption Strong', name, 0, 0); const top = Math.min(...s.children.map((c) => c.y)), left = Math.min(...s.children.map((c) => c.x));
   for (const c of s.children) { const values = c.name.split(', ').map((p) => p.split('=')[1]); if (c.y === top) cap('_Doc/Caption', values.at(-1), 208 + c.x, 0); if (values.length > 1 && c.x === left) { const t = cap('_Doc/Caption', values[0], 96, 0); t.y = Math.round(32 + c.y + c.height / 2 - t.height / 2); } }
