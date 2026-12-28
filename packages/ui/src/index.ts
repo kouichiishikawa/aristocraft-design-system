@@ -42,3 +42,7 @@ export { Tooltip, TooltipProvider } from './components/Tooltip/Tooltip';
 export type { TooltipProps, TooltipSide } from './components/Tooltip/Tooltip';
 export { Divider } from './components/Divider/Divider';
 export type { DividerOrientation, DividerProps } from './components/Divider/Divider';
+export { SegmentedControl } from './components/SegmentedControl/SegmentedControl';
+export type {
+  SegmentedControlOption, SegmentedControlProps, SegmentedControlShape, SegmentedControlSize,
+} from './components/SegmentedControl/SegmentedControl';
