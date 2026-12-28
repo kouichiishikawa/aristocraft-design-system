@@ -16,8 +16,10 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'icons.json'), 'utf8
 const [stage, partSpec = '1/1'] = process.argv.slice(2);
 const [part, parts] = partSpec.split('/').map(Number);
 
-const lucideSvg = (name) => fs.readFileSync(require.resolve(`lucide-static/icons/${name}.svg`), 'utf8')
-  .replace(/<!--[\s\S]*?-->\s*/g, '').replace(/\s*class="[^"]*"/, '').replace(/\s+/g, ' ').trim();
+// Lucide puts its license comment before the <svg> tag, so reading from the tag leaves it out.
+const fromSvgTag = (text) => text.slice(text.indexOf('<svg'));
+const lucideSvg = (name) => fromSvgTag(fs.readFileSync(require.resolve(`lucide-static/icons/${name}.svg`), 'utf8'))
+  .replace(/\s*class="[^"]*"/, '').replace(/\s+/g, ' ').trim();
 // Brand glyphs are drawn edge to edge; show them at 20/24 so they sit optically with Lucide (same as BrandIcon).
 const BRAND_VIEWBOX = '-2.4 -2.4 28.8 28.8';
 const brandSvg = (name) => {

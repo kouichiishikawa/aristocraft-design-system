@@ -18,7 +18,7 @@
     "@aristocraft/tokens": "*",
     "@aristocraft/ui": "*",
     "@astrojs/react": "^7.0.0",
-    "astro": "^7.3.5",
+    "astro": "^7.4.14",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
