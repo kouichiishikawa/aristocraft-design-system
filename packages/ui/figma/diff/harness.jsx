@@ -61,10 +61,11 @@ window.measure = (keys, standIns) => {
       const root = [...scope.querySelectorAll(spec.root)].find((e) => e.getClientRects().length);
       if (!root) throw new Error(`${key}: no ${spec.root}`);
       out[key] ??= {};
+      const rings = new Set(Object.values(spec.layers).filter((rule) => rule.ring === true).map((rule) => find(root, rule.at)));
       for (const [layer, rule] of Object.entries(spec.layers)) {
         if (rule.skip) continue;
         const el = find(root, rule.at);
-        if (el) (out[key][layer] ??= {})[mode] = read(el, rule, root, isText[layer]);
+        if (el) (out[key][layer] ??= {})[mode] = read(el, rule, root, isText[layer], rings.has(el));
       }
     }
   };

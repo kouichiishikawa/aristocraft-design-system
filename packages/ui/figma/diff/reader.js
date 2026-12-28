@@ -27,7 +27,7 @@ const effects = async (list) => {
   return out;
 };
 /** Looks that have no field of their own, so that none is lost in silence. The comparison reports every one. */
-const USUAL = { blendMode: ['PASS_THROUGH', 'NORMAL'], rotation: [0], textCase: ['ORIGINAL'], paragraphSpacing: [0], paragraphIndent: [0], textAlignVertical: ['TOP'], textAlignHorizontal: ['LEFT'] };
+const USUAL = { blendMode: ['PASS_THROUGH', 'NORMAL'], rotation: [0], textCase: ['ORIGINAL'], textDecorationStyle: ['SOLID', null], paragraphSpacing: [0], paragraphIndent: [0], textAlignVertical: ['TOP'], textAlignHorizontal: ['LEFT'] };
 const oddities = (n) => {
   const list = Object.entries(USUAL).filter(([k, usual]) => n[k] !== undefined && !usual.includes(typeof n[k] === 'number' ? r(n[k]) : n[k])).map(([k]) => `${k} ${n[k] === figma.mixed ? 'mixed' : n[k]}`);
   if (n.strokes?.length && n.dashPattern?.length) list.push(`dash ${n.dashPattern.join(' ')}`);

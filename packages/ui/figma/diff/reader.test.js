@@ -24,6 +24,12 @@ test('text and names come back as they are in Figma, also the characters that th
   }
 });
 
+test('an underline that is not a plain line is an odd look', async () => {
+  assert.equal((await readText('Label', 'Save', { textDecoration: 'NONE', textDecorationStyle: null })).odd, undefined);
+  assert.equal((await readText('Label', 'Save', { textDecoration: 'UNDERLINE', textDecorationStyle: 'SOLID' })).odd, undefined);
+  assert.deepEqual((await readText('Label', 'Save', { textDecoration: 'UNDERLINE', textDecorationStyle: 'WAVY' })).odd, ['textDecorationStyle WAVY']);
+});
+
 const FONT = { fontName: { family: 'Inter', style: 'Medium' }, fontSize: 14, lineHeight: { unit: 'PIXELS', value: 20 }, letterSpacing: { unit: 'PERCENT', value: 0 }, boundVariables: { fontSize: { id: 'a' } } };
 const STYLES = { S: { name: 'Font/Label/MD', ...FONT } };
 const styled = (over) => readText('Label', 'Save', { textStyleId: 'S', ...FONT, boundVariables: { fontSize: [{ id: 'a' }] }, ...over }, STYLES);

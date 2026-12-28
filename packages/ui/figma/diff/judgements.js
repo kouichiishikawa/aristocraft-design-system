@@ -26,6 +26,12 @@ export default [
     fix: '本人が、Figmaの `Typography/Family/Sans` をInter Displayに戻す（この値は本人だけが変える）',
     where: { set: '変数', layer: ['Typography/Family/Sans', 'Font/Family/Default'], figma: 'Inter', code: 'Inter Display' },
   },
+  {
+    kind: 'figma', title: '下線つきのText Styleの大きさ・太さが、変数につながっていない',
+    why: 'Figmaだけの派生スタイル（`docs/pf-10-figma.md`）。値は元のLabel MD・LGと同じ。元の変数を変えると、下線つきだけが古い値のまま残る',
+    fix: 'Figmaの2つのスタイルを、元のスタイルと同じ変数につなぐ。本人の決定（2026-12-28）: 直す。`DEV-1349` で行う',
+    where: { set: '変数', layer: ['Font/Label/MD Underlined', 'Font/Label/LG Underlined'], key: 'Text Styleの変数', figma: '||' },
+  },
 
   // ---- Code ----
   {
@@ -87,14 +93,6 @@ export default [
       name('Select', 'Show Icon', 'options'), name('Select Item', 'Selected', 'value'),
       name('Text Area', 'Min 3 Rows', 'minRows'), name('Text Field', 'Clear Button', 'clearable'),
     ],
-  },
-
-  // ---- Undecided ----
-  {
-    kind: 'undecided', title: '下線つきのText Styleの大きさ・太さが、変数につながっていない',
-    why: 'Figmaだけの派生スタイル（`docs/pf-10-figma.md`）。値は元のLabel MD・LGと同じ。元の変数を変えると、下線つきだけが古い値のまま残る',
-    fix: 'Figmaの2つのスタイルを、元のスタイルと同じ変数につなぐ（書体の変数は本人だけが変える）',
-    where: { set: '変数', layer: ['Font/Label/MD Underlined', 'Font/Label/LG Underlined'], key: 'Text Styleの変数', figma: '||' },
   },
 
   // ---- Limit ----

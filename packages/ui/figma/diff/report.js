@@ -15,7 +15,7 @@ const parts = {
     const rows = sets.map((s) => [s.set, s.planned, s.compared, cases(s), s.checks.toLocaleString(), sum(judged, (j) => j.diffs.filter((d) => d.set === s.set && d.variant).length), s.why ?? '']);
     return table(['Figmaの部品', '予定', '比べた', '描いた数', '比べた値', 'ずれ', '比べられない理由'], [...rows, ['合計', sum(sets, (s) => s.planned), sum(sets, (s) => s.compared), sum(sets, cases), sum(sets, (s) => s.checks).toLocaleString(), sum(judged, (j) => j.diffs.filter((d) => d.variant).length), '']]);
   },
-  judgements: () => Object.entries(KINDS).map(([kind, title]) => `### ${title}\n\n${table(['ずれ', '個数', '理由', ...(judged.some((j) => j.kind === kind && j.fix) ? ['直し方の案'] : [])], judged.filter((j) => j.kind === kind).map((j) => [j.title, j.diffs.length, j.why, ...(j.fix ? [j.fix] : [])]))}`).join('\n\n'),
+  judgements: () => Object.entries(KINDS).filter(([kind]) => judged.some((j) => j.kind === kind)).map(([kind, title]) => `### ${title}\n\n${table(['ずれ', '個数', '理由', ...(judged.some((j) => j.kind === kind && j.fix) ? ['直し方の案'] : [])], judged.filter((j) => j.kind === kind).map((j) => [j.title, j.diffs.length, j.why, ...(j.fix ? [j.fix] : [])]))}`).join('\n\n'),
   /** What was not compared, for which reason, and how far the texts differ. */
   skipped() {
     const left = sets.flatMap((s) => [...s.cases.flatMap((c) => c.left), ...(s.missing ?? []).map((m) => ({ ...m, key: '*' }))]), widths = sets.flatMap((s) => s.cases.flatMap((c) => c.widths));

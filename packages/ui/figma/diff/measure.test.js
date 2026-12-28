@@ -9,11 +9,11 @@ before(async () => { browser = await chromium.launch(); page = await browser.new
 after(() => browser.close());
 
 /** What measure.js reads from `#it` in this HTML. */
-async function measured(html, rule = {}) {
+async function measured(html, rule = {}, hasRing = undefined) {
   await page.setContent(html);
   await page.addScriptTag({ type: 'module', content: `${readFileSync(new URL('./measure.js', import.meta.url), 'utf8')}\nwindow.read = read;` });
   await page.waitForFunction(() => window.read);
-  return page.evaluate((r) => window.read(document.querySelector('#it'), r, document.body, false), rule);
+  return page.evaluate(([r, ring]) => window.read(document.querySelector('#it'), r, document.body, false, ring), [rule, hasRing]);
 }
 const RED = 'rgb(255, 0, 0)', BLUE = 'rgb(0, 0, 255)';
 const icon = (attributes, shape = '<path d="M0 0h9"/>') => `<svg id="it" width="16" height="16" style="color: ${RED}" fill="none" stroke="currentColor" ${attributes}>${shape}</svg>`;
@@ -73,6 +73,49 @@ test('looks that Figma does not have are listed', async () => {
   for (const [css, said] of Object.entries(styles)) assert.deepEqual((await measured(`<p id="it" style="${css}">a</p>`)).others, [said]);
   assert.equal((await measured('<p id="it" style="rotate: 45deg">a</p>')).others.length, 1);
   assert.equal((await measured('<p id="it" style="background-image: linear-gradient(red, blue)">a</p>')).others.length, 1);
+});
+
+/** `#it` with a line that `::before` draws on its edge, or a ring that `::after` draws. `more` changes that pseudo-element. */
+const lined = (more = '', own = '') => measured(`<style>#it { position: relative; border-radius: 8px; ${own} } #it::before { content: ''; position: absolute; inset: 0; border: 1px solid ${RED}; border-radius: inherit; corner-shape: inherit; ${more} }</style><p id="it">a</p>`, { line: '::before' });
+const ringed = (more = '') => measured(`<style>#it { position: relative; border: 1px solid; border-radius: 8px } #it::after { content: ''; position: absolute; inset: -1px; outline: 1px solid ${RED}; border-radius: inherit; ${more} }</style><p id="it">a</p>`, { ring: '::after' });
+
+test('a line that a pseudo-element draws is looked at on that pseudo-element', async () => {
+  const usual = await lined(), ring = await ringed();
+  assert.deepEqual([usual.others, usual.stroke[0], usual.strokeWidths[0]], [[], RED, 1]);
+  assert.deepEqual([ring.others, ring.stroke, ring.shown], [[], RED, true]);
+  for (const style of ['dashed', 'dotted', 'double']) {
+    assert.deepEqual((await lined(`border-style: ${style}`)).others, [`borderStyle ${style}`]);
+    assert.deepEqual((await ringed(`outline-style: ${style}`)).others, [`outlineStyle ${style}`]);
+  }
+  assert.deepEqual((await lined('border-bottom-style: dashed')).others, ['borderStyle dashed']);
+  for (const more of ['filter: blur(2px)', 'rotate: 3deg', 'inset: -3px', 'margin: 2px', 'border-radius: 2px', 'position: static']) {
+    assert.notDeepEqual((await lined(more)).others, [], more);
+    assert.notDeepEqual((await ringed(more)).others, [], more);
+  }
+  assert.notDeepEqual((await lined('', 'border: 1px solid')).others, [], 'a second line, of the element itself');
+});
+
+test('a line of a pseudo-element that is not there has no color, and a faint one has a faint color', async () => {
+  for (const gone of ['content: none', 'display: none', 'visibility: hidden']) {
+    const line = await lined(gone);
+    assert.deepEqual([line.stroke, line.strokeWidths], [[null, null, null, null], [0, 0, 0, 0]], gone);
+    assert.equal((await ringed(gone)).shown, false, gone);
+  }
+  assert.equal((await lined('opacity: 0.5')).stroke[0], 'rgba(255, 0, 0, 0.5)');
+  assert.equal((await ringed('opacity: 0.5')).stroke, 'rgba(255, 0, 0, 0.5)');
+});
+
+test('the kind of every other line counts too', async () => {
+  assert.deepEqual((await measured('<p id="it" style="outline: 2px dashed">a</p>', { ring: true })).others, ['outlineStyle dashed']);
+  assert.deepEqual((await measured('<p id="it" style="outline: 2px solid">a</p>', { ring: true })).others, []);
+  assert.equal((await measured('<p id="it" style="outline: 2px solid">a</p>')).others.length, 1, 'no layer compares this outline');
+  assert.deepEqual((await measured('<p id="it" style="outline: 2px solid">a</p>', {}, true)).others, [], 'another layer compares it');
+  assert.deepEqual((await measured('<p id="it" style="text-decoration: underline">a</p>')).others, []);
+  assert.deepEqual((await measured('<p id="it" style="text-decoration: underline wavy">a</p>')).others, ['textDecorationStyle wavy']);
+  assert.deepEqual((await measured('<p id="it" style="text-decoration: line-through">a</p>')).others, ['textDecorationLine line-through']);
+  const circle = (more) => measured(`<svg><circle id="it" r="4" stroke="${RED}" ${more}/></svg>`, { svg: true });
+  assert.deepEqual((await circle('')).others, []);
+  assert.deepEqual((await circle('stroke-dasharray="2 2"')).others, ['strokeDasharray 2px, 2px']);
 });
 
 test('the opacity of what is around a layer counts', async () => {

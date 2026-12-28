@@ -14,7 +14,8 @@
 const NUMBERS = ['width', 'height', 'minWidth', 'minHeight', 'maxHeight', 'rowGap', 'columnGap', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
 const SIDES = ['Top', 'Right', 'Bottom', 'Left'], CORNERS = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'];
 
-export function read(el, rule, root, isText) {
+/** `hasRing`: a layer compares the outline of this element, this one or another. */
+export function read(el, rule, root, isText, hasRing = rule.ring === true) {
   const s = getComputedStyle(el), box = el.getBoundingClientRect(), base = root.getBoundingClientRect();
   const out = { x: box.left - base.left, y: box.top - base.top, w: box.width, h: box.height, shown: s.visibility === 'visible' };
   if (root.matches('a') && rule.inline !== false && getComputedStyle(root).display === 'inline') out.y += (parseFloat(getComputedStyle(root).lineHeight) - base.height) / 2;
@@ -29,7 +30,7 @@ export function read(el, rule, root, isText) {
   out.inks = inks(el);
   out.string = stringOf(el, rule);
   out.cut = s.textOverflow === 'ellipsis';
-  out.others = others(s, rule);
+  out.others = others(el, s, rule, hasRing);
 
   if (rule.svg) {
     const line = s.stroke === 'none' ? 0 : parseFloat(s.strokeWidth);
@@ -37,14 +38,14 @@ export function read(el, rule, root, isText) {
   }
 
   const line = rule.line ? getComputedStyle(el, rule.line) : s;
-  out.strokeWidths = SIDES.map((side) => parseFloat(line[`border${side}Width`]) || 0);
-  out.stroke = SIDES.map((side, i) => (out.strokeWidths[i] ? line[`border${side}Color`] : null));
+  out.strokeWidths = SIDES.map((side) => (rule.line && isGone(line) ? 0 : parseFloat(line[`border${side}Width`]) || 0));
+  out.stroke = SIDES.map((side, i) => (out.strokeWidths[i] ? faint(line[`border${side}Color`], rule.line ? line.opacity : 1) : null));
   if (rule.ring) {
     const ring = rule.ring === true ? s : getComputedStyle(el, rule.ring);
-    const gap = parseFloat(ring.outlineOffset) || 0;
-    Object.assign(out, { x: out.x - gap, y: out.y - gap, w: out.w + 2 * gap, h: out.h + 2 * gap, fill: null, stroke: ring.outlineStyle === 'none' ? null : ring.outlineColor, strokeWidths: SIDES.map(() => parseFloat(ring.outlineWidth)) });
+    const gap = parseFloat(ring.outlineOffset) || 0, isDrawn = ring.outlineStyle !== 'none' && (rule.ring === true || !isGone(ring));
+    Object.assign(out, { x: out.x - gap, y: out.y - gap, w: out.w + 2 * gap, h: out.h + 2 * gap, fill: null, stroke: isDrawn ? faint(ring.outlineColor, rule.ring === true ? 1 : ring.opacity) : null, strokeWidths: SIDES.map(() => parseFloat(ring.outlineWidth)) });
     // The outline runs outside: its radius grows by the gap. corner.module.css has 1.6 times the radius of Figma.
-    out.shown &&= ring.outlineStyle !== 'none';
+    out.shown &&= isDrawn;
     out.radii = out.radii.map((v, i) => v + (v < 9999 ? gap * (out.smooth[i] ? 1.6 : 1) : 0));
   }
 
@@ -99,15 +100,47 @@ function stringOf(el, rule) {
   return written('::before') + [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('') + written('::after');
 }
 
+/** A pseudo-element that is not on the screen. It still has all its styles. */
+const isGone = (s) => ['none', 'normal'].includes(s.content) || s.display === 'none' || s.visibility !== 'visible';
+
 /** Looks that have no key of their own. Moving a box is not one: its place is compared. */
 const USUAL = { mixBlendMode: 'normal', filter: 'none', backdropFilter: 'none', backgroundImage: 'none', clipPath: 'none', maskImage: 'none', textTransform: 'none', fontStyle: 'normal', textShadow: 'none', rotate: 'none', scale: 'none' };
 const STILL = { rotate: '0deg', scale: '1' };
-function others(s, rule) {
+function others(el, s, rule, hasRing) {
+  const list = looks(s, rule.center), pseudo = rule.line ?? (rule.ring === true ? undefined : rule.ring);
+  const hasBorder = SIDES.some((side) => parseFloat(s[`border${side}Width`])), hasOutline = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
+  list.push(...kinds(s, 'border'));
+  if (rule.line && hasBorder) list.push(`border besides ${rule.line}`);
+  if (hasOutline && !hasRing) list.push(`outline ${s.outlineStyle} ${s.outlineWidth}`);
+  if (rule.ring === true) list.push(...kinds(s, 'outline'));
+  if (rule.svg && s.stroke !== 'none' && s.strokeDasharray !== 'none') list.push(`strokeDasharray ${s.strokeDasharray}`);
+  if (!['none', 'underline'].includes(s.textDecorationLine)) list.push(`textDecorationLine ${s.textDecorationLine}`);
+  if (s.textDecorationLine !== 'none' && s.textDecorationStyle !== 'solid') list.push(`textDecorationStyle ${s.textDecorationStyle}`);
+  const drawn = pseudo && getComputedStyle(el, pseudo);
+  if (drawn && !isGone(drawn)) list.push(...kinds(drawn, rule.line ? 'border' : 'outline'), ...[...looks(drawn), ...offEdge(drawn, s)].map((look) => `${pseudo} ${look}`));
+  return [...new Set(list)];
+}
+function looks(s, isCentered) {
   const list = Object.entries(USUAL).filter(([key, usual]) => s[key] !== usual && s[key] !== STILL[key]).map(([key]) => `${key} ${s[key]}`);
-  if (s.transform !== 'none' && !/^matrix\(1, 0, 0, 1,/.test(s.transform) && !rule.center) list.push(`transform ${s.transform}`);
-  const lines = new Set(SIDES.filter((side) => parseFloat(s[`border${side}Width`])).map((side) => s[`border${side}Style`]));
-  if (rule.ring === true) lines.add(s.outlineStyle);
-  for (const style of lines) if (style !== 'solid' && style !== 'none') list.push(`borderStyle ${style}`);
+  if (s.transform !== 'none' && !/^matrix\(1, 0, 0, 1,/.test(s.transform) && !isCentered) list.push(`transform ${s.transform}`);
+  return list;
+}
+/** The kinds of the lines that are not solid. `what`: border or outline. */
+function kinds(s, what) {
+  const lines = what === 'outline' ? [''] : SIDES;
+  const styles = lines.filter((side) => parseFloat(s[`${what}${side}Width`])).map((side) => s[`${what}${side}Style`]);
+  return [...new Set(styles)].filter((style) => style !== 'solid' && style !== 'none').map((style) => `${what}Style ${style}`);
+}
+/** The place and the corners of a layer are read from its element, so what draws its line has to lie on the edge of that element. */
+function offEdge(pseudo, s) {
+  const list = [], px = (v) => parseFloat(v) || 0;
+  if (pseudo.position !== 'absolute' || s.position === 'static') list.push(`position ${pseudo.position}`);
+  for (const side of SIDES) {
+    const off = px(s[`border${side}Width`]) + px(pseudo[side.toLowerCase()]) + px(pseudo[`margin${side}`]);
+    if (Math.abs(off) > 0.05) list.push(`${side.toLowerCase()} ${off}px`);
+  }
+  for (const c of CORNERS) for (const key of [`border${c}Radius`, `corner${c}Shape`]) if (pseudo[key] !== s[key]) list.push(`${key} ${pseudo[key]}`);
+  if (pseudo.transform !== 'none' && /^matrix\(1, 0, 0, 1,/.test(pseudo.transform)) list.push(`transform ${pseudo.transform}`);
   return list;
 }
 
