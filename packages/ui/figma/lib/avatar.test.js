@@ -117,3 +117,23 @@ test('two retired components of one name stop the page before anything is writte
   await assert.rejects(f.run(DOCS[0][2]), /more than one candidate/);
   assert.equal(nodes(f), count);
 });
+
+// Each script on its own: the ones that make the parts did not run first, so the parts still have their "(old)" names.
+for (const k of CASES.slice(3)) test(`${k.name} is updated on its own when every component it uses is renamed "(old)"`, async () => {
+  const f = await built(), used = f.figma.root.findAll((n) => /^COMPONENT/.test(n.type) && n.parent.type !== 'COMPONENT_SET'), count = nodes(f), [owner] = owners(f, k.name), before = look(owner);
+  for (const n of used) n.name += ' (old)';
+  owner.description = 'Older';
+  await f.run(k.script);
+  assert.equal(nodes(f), count, 'no node was created');
+  assert.deepEqual([owners(f, k.name).map((n) => n.id), look(owner)], [[owner.id], before]);
+  assert.notEqual(owner.description, 'Older');
+});
+
+test('two retired parts of one name stop the script before anything is written', async () => {
+  const f = await built(), [owner] = owners(f, 'Avatar'), [part] = owners(f, 'Avatar Status');
+  part.name += ' (old)'; owner.description = 'Older';
+  const twin = f.figma.createComponent(); twin.name = 'Avatar Status (old) (old)'; part.parent.appendChild(twin);
+  const count = nodes(f);
+  await assert.rejects(f.run(CASES[3].script), /more than one candidate/);
+  assert.deepEqual([nodes(f), owner.description], [count, 'Older']);
+});
