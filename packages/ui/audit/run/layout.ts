@@ -3,7 +3,7 @@ import type { BrowserContextOptions, Page } from 'playwright';
 import type { Problem } from '../lib/layout.ts';
 import { atOnce, outFile, save, withPage, type Session } from './page.ts';
 
-export interface LayoutResult { component: string; text: string; zoom: string; problems: Problem[]; scrolls: boolean; controls: number; lost: string[] }
+export interface LayoutResult { component: string; text: string; zoom: string; problems: Problem[]; scrolls: boolean; controls: number; lists: string[]; lost: string[] }
 
 /** Zooming a 1280 × 1024 window to 200% leaves 640 × 512 CSS pixels, and to 400% 320 × 256 (WCAG 1.4.10). */
 export const ZOOMS: { id: string; options: BrowserContextOptions; textOnly?: true }[] = [
@@ -52,8 +52,10 @@ export async function run({ open, plan: getPlan }: Session) {
     const scrolls = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     if (process.argv.includes('--pictures')) await page.screenshot({ path: outFile(`${component}-${text}-${zoom.id.replace('%', '')}.png`), fullPage: true });
     const { controls, lost } = await walk(page);
-    if (opens) {
-      await page.locator(opens).last().focus();
+    const lists: string[] = [];
+    // Every size has its own list.
+    for (const trigger of opens ? await page.locator(opens).all() : []) {
+      await trigger.focus();
       await page.keyboard.press('Enter');
       const list = '[data-open]:has(> [role="listbox"])';
       await page.waitForFunction((at) => document.querySelector(at) && document.activeElement?.getAttribute('role') === 'option', list);
@@ -66,9 +68,13 @@ export async function run({ open, plan: getPlan }: Session) {
         await page.keyboard.press('ArrowDown');
       }
       problems.push(...(await page.evaluate((at) => window.audit.layout(at), list)).map((p) => ({ ...p, what: `開いた一覧の${p.what}` })));
-      if (process.argv.includes('--pictures')) await page.screenshot({ path: outFile(`${component}-${text}-${zoom.id.replace('%', '')}-open.png`) });
+      const size = await trigger.getAttribute('data-size');
+      if (process.argv.includes('--pictures')) await page.screenshot({ path: outFile(`${component}-${text}-${zoom.id.replace('%', '')}-open-${size}.png`) });
+      lists.push(size ?? '');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction((at) => !document.querySelector(at), list);
     }
-    results.push({ component, text, zoom: zoom.id, problems, scrolls, controls, lost });
+    results.push({ component, text, zoom: zoom.id, problems, scrolls, controls, lists, lost });
     await page.context().close();
   });
   const place = (r: LayoutResult) => jobs.findIndex((j) => j.component === r.component && j.text === r.text && j.zoom.id === r.zoom);

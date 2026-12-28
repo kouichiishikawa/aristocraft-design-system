@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { apca, contrast, fromHex, hex, over } from './lib/color.ts';
-import { colorsBySize, missingComponents, missingStates } from './lib/coverage.ts';
+import { colorsBySize, differences, missingComponents, missingStates } from './lib/coverage.ts';
 import { colorProposals, proposalFor } from './proposals.ts';
 import { judge, type Reading } from './lib/read.ts';
 import { act } from './run/colors.ts';
@@ -40,6 +40,7 @@ test('a missing component, state or proposal is noticed', () => {
   const readme = '**部品 × 状態**\n\n| 部品 | hovered | focused |\n|---|---|---|\n| Button / Tab | ○ | ○ |\n| Link | — | href のときだけ |\n';
   assert.deepEqual(missingStates(readme, { samples: [{ component: 'Button', look: '', state: 'hovered' }, { component: 'Link', look: '', state: 'default' }] }), ['Button / focused', 'Link / focused']);
   assert.deepEqual(colorsBySize(".a[data-size='sm'] { height: 1px; }\n.b[data-size='sm'] { color: red; }\n.c { color: red; }"), [".b[data-size='sm']"]);
+  assert.deepEqual(differences(['a', 'b', 'c'], ['a', 'a', 'b', 'old']), ['a: 予定1、結果2', 'c: 予定1、結果0', 'old: 予定0、結果1']);
   assert.throws(() => proposalFor(colorProposals, { component: 'Button', target: '文字' } as never), /No proposal/);
 });
 

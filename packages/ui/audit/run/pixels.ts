@@ -1,7 +1,11 @@
 // A second way to read the colors: looks for both colors of every row in a screenshot. Needs colors.json.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { act, forceVisited, type Row } from './colors.ts';
 import { atOnce, outFile, save, SURFACES, THEMES, withPage, type Session } from './page.ts';
+
+/** Says which colors.json was compared, so that an old comparison is not taken for a new one. */
+export const colorsHash = () => createHash('sha256').update(readFileSync(outFile('colors.json'))).digest('hex');
 
 export async function run({ open, plan: getPlan }: Session) {
   const plan = await getPlan();
@@ -48,10 +52,10 @@ export async function run({ open, plan: getPlan }: Session) {
     }
     await page.context().close();
   });
-  save('pixels.json', { rows: rows.length, seen, missing });
+  save('pixels.json', { of: colorsHash(), seen, missing });
   console.log(`画素で確認: ${rows.length}件のうち${seen}件を見て、色が見つからない ${missing.length}件`);
   for (const line of missing.slice(0, 30)) console.log(line);
-  if (seen !== rows.length) process.exitCode = 1;
+  if (seen !== rows.length || missing.length) process.exitCode = 1;
 }
 
 if (import.meta.main) await withPage(run);

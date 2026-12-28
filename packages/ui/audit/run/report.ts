@@ -1,28 +1,39 @@
 // Writes docs/audits/ from the files that run/all.ts and run/pixels.ts saved. Stops when something is missing.
 import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { colorsBySize, missingComponents, missingStates } from '../lib/coverage.ts';
+import { colorsBySize, differences, missingComponents, missingStates } from '../lib/coverage.ts';
 import { colorProposals, layoutProposals, proposalFor, type LayoutItem, type Proposal } from '../proposals.ts';
 import { planned, type Row } from './colors.ts';
-import type { KeyResult } from './keyboard.ts';
+import { stepNames, type KeyResult } from './keyboard.ts';
 import { ZOOMS, type LayoutResult } from './layout.ts';
-import { outFile, SURFACES, THEMES, type Plan } from './page.ts';
+import { outFile, SURFACES, THEMES, withPage, type Plan } from './page.ts';
+import { colorsHash } from './pixels.ts';
 
 const repo = (path: string) => fileURLToPath(new URL(`../../../../${path}`, import.meta.url));
 const source = (path: string) => readFileSync(repo(path), 'utf8');
 const load = <T>(name: string): T => JSON.parse(readFileSync(outFile(name), 'utf8'));
-const plan = load<Plan>('plan.json');
+// The samples as they are now, not as they were when something was measured.
+let plan!: Plan;
+await withPage(async (session) => { plan = await session.plan(); });
 const rows = load<Row[]>('colors.json');
 const keys = load<KeyResult[]>('keyboard.json');
 const layouts = load<LayoutResult[]>('layout.json');
-const pixels = load<{ rows: number; seen: number; missing: string[] }>('pixels.json');
+const pixels = load<{ of: string; seen: number; missing: string[] }>('pixels.json');
 
 const stop = (what: string, list: string[]) => { if (list.length) throw new Error(`${what}:\n${list.join('\n')}`); };
 stop('見本の無い部品', missingComponents(source('packages/ui/src/index.ts'), plan.entries.map((e) => e.component)));
 stop('見本の無い状態', missingStates(source('docs/components/README.md'), plan));
 stop('sizeかshapeで色が変わるCSS', globSync(repo('packages/ui/src/**/*.module.css')).flatMap((file) => colorsBySize(readFileSync(file, 'utf8')).map((rule) => `${file}: ${rule}`)));
-if (rows.length !== planned(plan)) throw new Error(`色: 予定${planned(plan)}件、測った${rows.length}件`);
-if (pixels.seen !== rows.length || pixels.missing.length) throw new Error('画素での照合が終わっていないか、合わない。run/pixels.tsを流す');
+// Each result against the samples of today: a script that was not run again shows up here.
+const name = (...parts: (string | undefined)[]) => parts.join(' / ');
+stop('色の結果が今の見本と違う。run/colors.tsを流す', differences(
+  plan.samples.flatMap((s) => THEMES.flatMap((theme) => (s.own ? ['一覧の面'] : SURFACES).flatMap((surface) => s.targets.map((t) => name(s.component, s.look, s.state, t.id, t.rule, surface, theme))))),
+  rows.map((r) => name(r.component, r.look, r.state, r.target, r.rule, r.surface, r.theme))));
+const wantedKeys = THEMES.flatMap((theme) => plan.entries.flatMap(({ component, keyboard }) => (typeof keyboard === 'string' ? [] : keyboard.map((test) => name(component, test.id, theme, ...stepNames(test.steps))))));
+stop('キーボードの結果が今の見本と違う。run/keyboard.tsを流す', differences(wantedKeys, keys.map((k) => name(k.component, k.test, k.theme, ...k.steps))));
+const wantedLayouts = plan.entries.flatMap(({ component }) => ['normal', 'long'].flatMap((text) => ZOOMS.map(({ id }) => name(component, text, id))));
+stop('拡大の結果が今の見本と違う。run/layout.tsを流す', differences(wantedLayouts, layouts.map((l) => name(l.component, l.text, l.zoom))));
+if (pixels.of !== colorsHash() || pixels.seen !== rows.length || pixels.missing.length) throw new Error('画素での照合が終わっていないか、合わない。run/pixels.tsを流す');
 
 const table = (head: string[], body: (string | number)[][]) => [`| ${head.join(' | ')} |`, `|${' --- |'.repeat(head.length)}`, ...body.map((line) => `| ${line.join(' | ')} |`)].join('\n');
 const PLACES = THEMES.flatMap((theme) => SURFACES.map((surface) => ({ theme, surface, name: `${theme === 'light' ? 'Light' : 'Dark'} ${surface[0]!.toUpperCase()}${surface.slice(1)}` })));
@@ -82,8 +93,8 @@ const summary = `# 部品の色と操作の点検
 | 点検 | 予定 | 測った | 届かない・問題あり |
 | --- | --- | --- | --- |
 | 文字と枠の色（WCAG 2.2 AA） | ${planned(plan)}件 | ${rows.length}件 | ${below.length}件（うち、本人が承知で選んだもの ${found.filter((f) => f.proposal.plan === '承知').reduce((n, f) => n + f.list.length, 0)}件） |
-| キーボードの操作とフォーカスの輪 | ${keys.length}件 | ${keys.length}件 | ${failed.length}件 |
-| 拡大と長い文 | ${plan.entries.length * 2 * ZOOMS.length}件 | ${layouts.length}件 | ${layouts.filter((l) => l.problems.length || l.scrolls || l.lost.length).length}件 |
+| キーボードの操作とフォーカスの輪 | ${wantedKeys.length}件 | ${keys.length}件 | ${failed.length}件 |
+| 拡大と長い文 | ${wantedLayouts.length}件 | ${layouts.length}件 | ${layouts.filter((l) => l.problems.length || l.scrolls || l.lost.length).length}件 |
 
 ## 色の案
 

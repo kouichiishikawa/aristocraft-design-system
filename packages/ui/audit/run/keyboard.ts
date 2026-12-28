@@ -5,6 +5,8 @@ import { atOnce, save, THEMES, withPage, type Session } from './page.ts';
 
 export interface KeyResult { component: string; test: string; theme: string; steps: string[]; failed: string[]; ring: { changed: number; strong: number; around: number } | null }
 
+export const stepNames = (steps: Step[]) => steps.map((s) => (s.keys ?? [`「${s.type}」を打つ`]).join('、'));
+
 /** What is wrong after a step. Polled for a moment, because a list needs some frames to open. */
 export const wrong = (page: Page, step: Step) => page.evaluate(async (s) => {
   const visible = (at: string) => [...document.querySelectorAll(at)].some((el) => !el.closest('[hidden]') && el.getBoundingClientRect().width > 0);
@@ -93,7 +95,7 @@ export async function run({ open, plan: getPlan }: Session) {
     const ring = await seeRing(fresh);
     if (ring.strong < ring.around) failed.push(`フォーカスの印が弱い（3:1以上変わった画素 ${ring.strong}、輪なら ${ring.around}以上）`);
     await fresh.context().close();
-    results.push({ component, test: test.id, theme, steps: test.steps.map((s) => (s.keys ?? [`「${s.type}」を打つ`]).join('、')), failed, ring });
+    results.push({ component, test: test.id, theme, steps: stepNames(test.steps), failed, ring });
   });
   const place = (r: KeyResult) => jobs.findIndex((j) => j.component === r.component && j.test.id === r.test && j.theme === r.theme);
   save('keyboard.json', results.sort((a, b) => place(a) - place(b)));

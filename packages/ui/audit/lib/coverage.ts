@@ -38,3 +38,10 @@ export function colorsBySize(css: string) {
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{([^{}]*)\}/g);
   return [...rules].filter(([, selector, body]) => /data-(size|shape)/.test(selector!) && /(^|[\s;-])(color|background|fill|stroke|opacity)\s*:|--ac-color/.test(body!)).map(([, selector]) => selector!.trim());
 }
+
+/** What was planned but not measured, measured twice, or measured and no longer planned. */
+export function differences(wanted: string[], got: string[]) {
+  const count = (list: string[]) => list.reduce((map, item) => map.set(item, (map.get(item) ?? 0) + 1), new Map<string, number>());
+  const [plan, results] = [count(wanted), count(got)];
+  return [...new Set([...wanted, ...got])].map((item) => [item, plan.get(item) ?? 0, results.get(item) ?? 0] as const).filter(([, a, b]) => a !== b).map(([item, a, b]) => `${item}: 予定${a}、結果${b}`);
+}

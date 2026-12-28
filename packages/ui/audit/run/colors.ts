@@ -96,7 +96,6 @@ export async function run({ open, plan: getPlan }: Session) {
   const order = (row: Row) => plan.samples.findIndex((s) => s.component === row.component && s.look === row.look && s.state === row.state);
   const place = (row: Row) => parts.findIndex((part) => part.theme === row.theme && part.surface === row.surface);
   rows.sort((a, b) => order(a) - order(b) || place(a) - place(b));
-  save('plan.json', plan);
   save('colors.json', rows);
   console.log(`予定 ${planned(plan)}件、測った ${rows.length}件、読めなかった ${errors.length}件、届かない ${rows.filter((row) => row.pass === false).length}件`);
   for (const error of errors.slice(0, 40)) console.error(error);
