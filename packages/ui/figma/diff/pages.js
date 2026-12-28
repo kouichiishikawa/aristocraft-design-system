@@ -15,4 +15,6 @@ export const PAGES = {
   Select: '422:4972',
   Avatar: '435:2',
   'Avatar Group': '438:395',
+  Tooltip: '451:9691',
+  Divider: '451:9687',
 };

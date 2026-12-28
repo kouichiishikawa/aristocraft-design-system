@@ -1,0 +1,10 @@
+{
+  "page": {"page":"Tooltip","pageId":"451:9691","unread":0,"print":{"452:15917 Tooltip":"v24x1b1v77qen","452:15918 Tooltip > Header":"1jui96o51xp82","452:15929 Tooltip > Example":"t56fzj5e01rx","452:15942 Tooltip > Components":"1yx2k9i1lxk5je"}},
+  "sets": [
+    {"id":"451:9692","name":"Tooltip","props":{"Label#451:0":{"type":"TEXT","default":"再生"}},"variants":{"Tooltip":1}}
+  ],
+  "table": [
+    {"n":"Label","t":"TEXT","w":25,"h":16,"sizing":"FH","fill":[["Color/Text/Inverse","#ffffff",1]],"text":"再生","style":"Font/Label/SM","refs":{"characters":"Label"}},
+    {"n":"Tooltip","t":"COMPONENT","w":41,"h":24,"dir":"H","pad":"4 8 4 8","sizing":"HH","maxWidth":240,"rad":"8 8 8 8","fill":[["Color/Background/Neutral/Boldest","#12100d",1]],"x":208,"y":32,"bound":{"paddingLeft":"Dimension/Space/200","paddingTop":"Dimension/Space/100","paddingRight":"Dimension/Space/200","paddingBottom":"Dimension/Space/100","radius":"Dimension/Radius/200","maxWidth":"Dimension/Size/6000"},"c":[0]}
+  ]
+}

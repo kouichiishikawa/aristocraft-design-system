@@ -5,7 +5,7 @@ import { SIZE, lower, statesOf } from './shared.js';
 export const BUTTON = {
   '': { at: '' },
   'Icon Before': { at: 'svg:first-child:not(:last-child)' },
-  Label: { at: '' },
+  Label: { at: '.Button-label' },
   'Icon After': { at: 'svg:last-child' },
   Spinner: { at: '.Spinner-spinner' },
   'Focus Ring': { at: '', ring: true },

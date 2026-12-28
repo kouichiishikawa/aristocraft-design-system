@@ -9,11 +9,11 @@ before(async () => { browser = await chromium.launch(); page = await browser.new
 after(() => browser.close());
 
 /** What measure.js reads from `#it` in this HTML. */
-async function measured(html, rule = {}, hasRing = undefined) {
+async function measured(html, rule = {}, hasRing = undefined, isText = false) {
   await page.setContent(html);
   await page.addScriptTag({ type: 'module', content: `${readFileSync(new URL('./measure.js', import.meta.url), 'utf8')}\nwindow.read = read;` });
   await page.waitForFunction(() => window.read);
-  return page.evaluate(([r, ring]) => window.read(document.querySelector('#it'), r, document.body, false, ring), [rule, hasRing]);
+  return page.evaluate(([r, ring, text]) => window.read(document.querySelector('#it'), r, document.body, text, ring), [rule, hasRing, isText]);
 }
 const RED = 'rgb(255, 0, 0)', BLUE = 'rgb(0, 0, 255)';
 const icon = (attributes, shape = '<path d="M0 0h9"/>') => `<svg id="it" width="16" height="16" style="color: ${RED}" fill="none" stroke="currentColor" ${attributes}>${shape}</svg>`;
@@ -121,4 +121,23 @@ test('the kind of every other line counts too', async () => {
 test('the opacity of what is around a layer counts', async () => {
   const m = await measured('<div style="opacity: 0.5"><p id="it" style="opacity: 0.5">a</p></div>');
   assert.deepEqual([m.opacity, m.total], ['0.5', 0.25]);
+});
+
+test('the alignment of what is typed into a field is looked at', async () => {
+  for (const [tag, text] of [['input', 'control'], ['textarea', 'block']]) {
+    const field = (css, rule = {}) => measured(`<${tag} id="it" placeholder="hint" style="border: 0; ${css}"></${tag}>`, { text, ...rule }, undefined, true).then((m) => m.others);
+    for (const css of ['', 'text-align: left', 'text-align: end; direction: rtl']) assert.deepEqual(await field(css), [], css);
+    assert.deepEqual(await field('text-align: right'), ['textAlignHorizontal RIGHT']);
+    assert.deepEqual(await field('text-align: end'), ['textAlignHorizontal RIGHT']);
+    assert.deepEqual(await field('direction: rtl'), ['textAlignHorizontal RIGHT']);
+    assert.deepEqual(await field('text-align: center', { from: '::placeholder' }), ['textAlignHorizontal CENTER']);
+  }
+});
+
+test('a line that Figma draws as a filled box is a fill, but only when it is the one thing drawn', async () => {
+  const bar = (css) => measured(`<div id="it" style="border: 0 solid ${RED}; ${css}"></div>`, { bar: true }).then((m) => [m.fill, m.stroke.filter(Boolean).length]);
+  assert.deepEqual(await bar('border-top-width: 1px'), [RED, 0]);
+  assert.deepEqual(await bar('border-left-width: 1px'), [RED, 0]);
+  assert.deepEqual(await bar('border-top-width: 1px; border-bottom-width: 1px'), ['rgba(0, 0, 0, 0)', 2]);
+  assert.deepEqual(await bar(`border-top-width: 1px; background: ${BLUE}`), [BLUE, 1]);
 });

@@ -1,7 +1,7 @@
 {
-  "page": {"page":"Spinner","pageId":"70:2","unread":0,"print":{"222:873 Spinner":"1anl20c15aei","222:874 Spinner > Header":"ij40r01t91yhy","222:885 Spinner > Example":"oej3ylq6ecbt","222:1082 Spinner > Components":"11udf8917bght1"}},
+  "page": {"page":"Spinner","pageId":"70:2","unread":0,"print":{"222:873 Spinner":"b2mjot19xso81","222:874 Spinner > Header":"ij40r01t91yhy","222:885 Spinner > Example":"oej3ylq6ecbt","222:1082 Spinner > Components":"1t2g5djomyih"}},
   "sets": [
-    {"id":"70:48","name":"Spinner","props":{"Size":{"type":"VARIANT","default":"Extra Small","options":["Extra Small","Small","Medium","Large","Extra Large","Extra Extra Large"]}},"variants":{"Size=Extra Small":8,"Size=Small":17,"Size=Medium":26,"Size=Large":35,"Size=Extra Large":44,"Size=Extra Extra Large":53}}
+    {"id":"70:48","name":"Spinner","props":{"Size":{"type":"VARIANT","default":"Large","options":["Extra Small","Small","Medium","Large","Extra Large","Extra Extra Large"]}},"variants":{"Size=Extra Small":8,"Size=Small":17,"Size=Medium":26,"Size=Large":35,"Size=Extra Large":44,"Size=Extra Extra Large":53}}
   ],
   "table": [
     {"n":"Dot 1","t":"ELLIPSE","w":2.4,"h":2.4,"op":0.24,"sizing":"FF","fill":[["Color/Icon/Default","#25221e",1]],"x":4.8,"y":0.72,"bound":{"opacity":"Opacity/24"}},

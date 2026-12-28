@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { Badge, BadgeCount, Icon, Link, Spinner, Tag } from '../../../src/index.ts';
+import { Badge, BadgeCount, Button, Divider, Icon, Link, Spinner, Tag, Tooltip } from '../../../src/index.ts';
 import { FRAME_ONLY, INHERITED, SIZE, lower } from './shared.js';
 
 const labelLg = Object.fromEntries(['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing'].map((k) => [k, `var(--ac-font-label-lg-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})`]));
@@ -7,7 +7,7 @@ const labelLg = Object.fromEntries(['fontFamily', 'fontSize', 'fontWeight', 'lin
 export const TAG = {
   '': { at: '', tokens: { 左の余白の変数: { at: '.Tag-content', css: 'paddingLeft' }, 右の余白の変数: { at: ['.Tag-remove', '.Tag-content'], css: 'paddingRight' }, 間隔の変数: { at: '.Tag-content', css: 'columnGap' } } },
   'Icon Before': { at: '.Tag-content > svg' },
-  Label: { at: '.Tag-content' },
+  Label: { at: '.Tag-label' },
   Remove: { at: '.Tag-remove svg' },
   'Focus Ring': { at: '', ring: true },
 };
@@ -68,5 +68,18 @@ export default {
     },
     render: ({ v }) => <Spinner size={SIZE[v.Size]} />,
     code: { component: 'Spinner', props: { Size: 'size' } },
+  },
+  Tooltip: {
+    scope: 'page', root: '.Tooltip-popup', steps: { '*': [['focus', '{case} button']] },
+    layers: { '': { at: '', omit: { 最大の幅の変数: 'コードは画面の空きとの小さいほうを取る `min()`。名前を引けないので、Tooltip.module.cssで見る' } }, Label: { at: '' } },
+    render: ({ text }) => <Tooltip content={text('Label')}><Button>例</Button></Tooltip>,
+    code: { component: 'Tooltip', props: { Label: 'content' } },
+  },
+  Divider: {
+    root: '.Divider-divider',
+    // Figma fills a thin box. The code draws a border, which stays in forced colors.
+    layers: { '': { at: '', bar: true, tokens: { 幅の変数: { at: '', css: 'borderLeftWidth' }, 高さの変数: { at: '', css: 'borderTopWidth' } } } },
+    render: ({ v }) => <div style={{ display: 'grid', width: '100%', height: v.Orientation === 'Vertical' ? 40 : undefined }}><Divider orientation={lower(v.Orientation)} /></div>,
+    code: { component: 'Divider', props: { Orientation: 'orientation' } },
   },
 };

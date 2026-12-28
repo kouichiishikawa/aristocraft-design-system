@@ -1,0 +1,10 @@
+{
+  "page": {"page":"Divider","pageId":"451:9687","unread":0,"print":{"452:16171 Divider":"1k2y3wil6laq8","452:16172 Divider > Header":"4zg3d017ebgrs","452:16183 Divider > Example":"9sjkk4119y0re","452:16196 Divider > Components":"811mlifo02rs"}},
+  "sets": [
+    {"id":"451:9690","name":"Divider","props":{"Orientation":{"type":"VARIANT","default":"Horizontal","options":["Horizontal","Vertical"]}},"variants":{"Orientation=Horizontal":0,"Orientation=Vertical":1}}
+  ],
+  "table": [
+    {"n":"Orientation=Horizontal","t":"COMPONENT","w":240,"h":1,"sizing":"FF","fill":[["Color/Border/Subtle","#12100d",0.11]],"bound":{"height":"Border/Width/Default"}},
+    {"n":"Orientation=Vertical","t":"COMPONENT","w":1,"h":40,"sizing":"FF","fill":[["Color/Border/Subtle","#12100d",0.11]],"bound":{"width":"Border/Width/Default"}}
+  ]
+}

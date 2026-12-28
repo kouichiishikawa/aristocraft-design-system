@@ -4,6 +4,7 @@
 //   from   pseudo-element that has the color of the text, e.g. '::placeholder'
 //   line   pseudo-element that draws the line, e.g. '::before'
 //   svg    a shape inside an <svg>: its own fill and stroke
+//   bar    a line on one side that Figma draws as a filled box (Divider): its color is the fill
 //   ring   an outline: true = of the element, '::after' = of that pseudo-element
 //   center the box is turned (a dot of Spinner): only its middle counts
 //   inline a text link: as high as its line, whatever the browser says about the box
@@ -40,6 +41,11 @@ export function read(el, rule, root, isText, hasRing = rule.ring === true) {
   const line = rule.line ? getComputedStyle(el, rule.line) : s;
   out.strokeWidths = SIDES.map((side) => (rule.line && isGone(line) ? 0 : parseFloat(line[`border${side}Width`]) || 0));
   out.stroke = SIDES.map((side, i) => (out.strokeWidths[i] ? faint(line[`border${side}Color`], rule.line ? line.opacity : 1) : null));
+  if (rule.bar) {
+    // Only when it is the one thing drawn: with a second line or a ground besides it, both stay lines and are differences.
+    const drawn = out.stroke.filter(Boolean);
+    if (drawn.length === 1 && /, 0\)$/.test(out.fill)) Object.assign(out, { fill: drawn[0], stroke: SIDES.map(() => null), strokeWidths: SIDES.map(() => 0) });
+  }
   if (rule.ring) {
     const ring = rule.ring === true ? s : getComputedStyle(el, rule.ring);
     const gap = parseFloat(ring.outlineOffset) || 0, isDrawn = ring.outlineStyle !== 'none' && (rule.ring === true || !isGone(ring));
@@ -51,6 +57,8 @@ export function read(el, rule, root, isText, hasRing = rule.ring === true) {
 
   Object.assign(out, { fontFamily: s.fontFamily, fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing, underline: s.textDecorationLine.includes('underline') });
   const text = isText && (rule.text ?? textRect(el));
+  // The place of what is typed into a field cannot be measured, so its alignment is read. Other text shows it in its place.
+  if (isText && rule.text) out.others.push(...aligned(rule.from ? getComputedStyle(el, rule.from) : s));
   if (text) Object.assign(out, placeText(text, el, out, s, base));
 
   out.tokens = {};
@@ -102,6 +110,12 @@ function stringOf(el, rule) {
 
 /** A pseudo-element that is not on the screen. It still has all its styles. */
 const isGone = (s) => ['none', 'normal'].includes(s.content) || s.display === 'none' || s.visibility !== 'visible';
+
+/** The alignment that is not that of Figma's text layers (left), written as reader.js writes it. */
+function aligned({ textAlign, direction }) {
+  const isRtl = direction === 'rtl', side = { start: isRtl ? 'right' : 'left', end: isRtl ? 'left' : 'right' }[textAlign] ?? textAlign;
+  return side === 'left' ? [] : [`textAlignHorizontal ${side.toUpperCase()}`];
+}
 
 /** Looks that have no key of their own. Moving a box is not one: its place is compared. */
 const USUAL = { mixBlendMode: 'normal', filter: 'none', backdropFilter: 'none', backgroundImage: 'none', clipPath: 'none', maskImage: 'none', textTransform: 'none', fontStyle: 'normal', textShadow: 'none', rotate: 'none', scale: 'none' };
