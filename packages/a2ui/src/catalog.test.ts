@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { aristocraftCatalog, CATALOG_ID } from './catalog';
 import { STACK_GAPS } from './components/Stack';
 import { TEXT_VARIANTS } from './components/Text';
-import { allowedHref } from './href';
+import { allowedHref, allowedSrc } from './href';
 import { icons } from './icons';
 import { createAristocraftProcessor } from './processor';
 
@@ -34,9 +34,9 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the eighteen components and the functions that check a value', () => {
+  it('holds exactly the twenty components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Checkbox', 'CheckboxGroup', 'Icon', 'IconButton', 'Link', 'MultiSelect',
+      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Checkbox', 'CheckboxGroup', 'Icon', 'IconButton', 'Link', 'MultiSelect',
       'RadioGroup', 'Select', 'Spinner', 'Stack', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
@@ -81,6 +81,8 @@ describe('descriptions', () => {
     expect(ref('Button', 'action')).toBe('common_types.json#/$defs/Action');
     expect(ref('IconButton', 'pressed')).toBe('common_types.json#/$defs/DynamicBoolean');
     expect(ref('BadgeCount', 'count')).toBe('common_types.json#/$defs/DynamicNumber');
+    expect(ref('Avatar', 'name')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('Avatar', 'count')).toBe('common_types.json#/$defs/DynamicNumber');
     expect(ref('TextField', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('TextArea', 'bottom')).toBe('common_types.json#/$defs/ChildList');
     expect(ref('Checkbox', 'checked')).toBe('common_types.json#/$defs/DynamicBoolean');
@@ -185,6 +187,15 @@ describe('allowedHref', () => {
   ])('drops %j', (href) => expect(allowedHref(href)).toBeUndefined());
 });
 
+describe('allowedSrc', () => {
+  it.each(['https://example.com/a.png', 'HTTP://example.com/a.png', '/people/a.png'])('keeps %s', (src) => expect(allowedSrc(src)).toBe(src));
+
+  it.each(['javascript:alert(1)', 'data:image/svg+xml,x', 'blob:x', 'mailto:a@example.com', '//example.com/a.png', '/\\example.com/a.png', 'a.png', '#a', '', undefined])(
+    'drops %j',
+    (src) => expect(allowedSrc(src)).toBeUndefined(),
+  );
+});
+
 describe('processor', () => {
   const errorsFor = (component: Record<string, unknown>, catalogId = CATALOG_ID) => {
     const errors: string[] = [];
@@ -212,6 +223,9 @@ describe('processor', () => {
     ['a RadioGroup', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a', disabled: true }] }],
     ['a Select with an icon and an empty value', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a', icon: 'x', group: 'g' }] }],
     ['a MultiSelect', { component: 'MultiSelect', label: 'x', value: { '@path': '/x' }, separator: ', ', options: [{ value: 'a', label: 'a' }] }],
+    ['an Avatar with a status and a count', { component: 'Avatar', name: { '@path': '/name' }, src: '/a.png', status: 'busy', count: { '@path': '/n' }, countLabel: '未読{count}件' }],
+    ['an AvatarGroup', { component: 'AvatarGroup', label: 'x', max: 3, people: [{ name: { '@path': '/a' }, src: '/a.png' }, { name: 'b', color: 'teal' }] }],
+    ['an AvatarGroup of nobody', { component: 'AvatarGroup', label: 'x', people: [] }],
   ])('accepts %s', (_, component) => {
     expect(errorsFor(component)).toEqual([]);
   });
@@ -240,6 +254,13 @@ describe('processor', () => {
     ['a Select with the same value twice', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a' }, { value: 'a', label: 'b' }] }],
     ['a Select that takes many', { component: 'Select', label: 'x', value: { '@path': '/x' }, multiple: true, options: [{ value: 'a', label: 'a' }] }],
     ['a MultiSelect with an empty value', { component: 'MultiSelect', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a' }] }],
+    ['an Avatar without a name', { component: 'Avatar', src: '/a.png' }],
+    ['an Avatar with a status and an icon', { component: 'Avatar', name: 'x', status: 'online', badgeIcon: 'check' }],
+    ['a count that says nothing', { component: 'Avatar', name: 'x', count: 3 }],
+    ['an Avatar with an action', { component: 'Avatar', name: 'x', action }],
+    ['an AvatarGroup of large avatars', { component: 'AvatarGroup', label: 'x', people: [{ name: 'a' }], size: 'xxl' }],
+    ['a person in a group with a status', { component: 'AvatarGroup', label: 'x', people: [{ name: 'a', status: 'online' }] }],
+    ['an AvatarGroup that shows nobody', { component: 'AvatarGroup', label: 'x', people: [{ name: 'a' }], max: 0 }],
     ['a property that is not offered', { component: 'Text', text: 'x', className: 'mine' }],
     ['a function call', { component: 'Text', text: { '@call': 'formatString', args: { value: 'x' } } }],
   ])('rejects %s', (_, component) => {

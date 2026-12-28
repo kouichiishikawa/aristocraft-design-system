@@ -1,0 +1,15 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/avatar.md */
+.group {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  vertical-align: middle;
+}
+.item { display: flex; }
+.item + .item { margin-left: calc(-1 * var(--avatar-overlap)); }
+
+.group[data-size='xs'],
+.group[data-size='sm'] { --avatar-overlap: var(--ac-dimension-space-100); }
+.group[data-size='md'] { --avatar-overlap: var(--ac-dimension-space-150); }
+.group[data-size='lg'] { --avatar-overlap: var(--ac-dimension-space-200); }
