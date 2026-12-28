@@ -21,7 +21,14 @@ for (const name of ['Font/Label/MD', 'Font/Body/SM', 'Font/Body/MD']) await figm
 // Japanese falls back to Noto Sans JP. When Figma cannot load it, the text is made without any glyphs → stop here (2026-12-25)
 for (const style of ['Regular', 'Medium']) await figma.loadFontAsync({ family: 'Noto Sans JP', style });
 const open = async (name) => { const p = figma.root.children.find((x) => x.name === name); if (!p) throw new Error('page missing: ' + name); await figma.setCurrentPageAsync(p); return p; };
-const main = async (page, name) => { const p = await open(page), n = p.findOne((x) => (x.type === 'COMPONENT_SET' || (x.type === 'COMPONENT' && x.parent.type !== 'COMPONENT_SET')) && x.name === name); if (!n) throw new Error('component missing: ' + name); return n; };
+// The exact name wins. Without one, a component renamed "(old)" is the original (AGENTS.md); two of those need a decision.
+const main = async (page, name) => {
+  const all = (await open(page)).findAllWithCriteria({ types: ['COMPONENT_SET', 'COMPONENT'] }).filter((x) => x.parent.type !== 'COMPONENT_SET'), exact = all.find((x) => x.name === name);
+  const old = exact ? [] : all.filter((x) => x.name.replace(/( \(old\))+$/, '') === name);
+  if (old.length > 1) throw new Error(name + ': more than one candidate, rename or delete the ones not to use: ' + old.map((x) => x.id).join(' / '));
+  if (!exact && !old.length) throw new Error('component missing: ' + name);
+  return exact ?? old[0];
+};
 
 // Writes, only where the file differs from the spec.
 const where = (n) => { const path = []; for (let x = n; x && !['PAGE', 'COMPONENT_SET'].includes(x.type); x = x.parent) { path.unshift(x.name); if (x.type === 'COMPONENT') break; } return path.join(' / '); };

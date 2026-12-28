@@ -105,6 +105,8 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Tag` | A tag that shows a classification, such as the field of a work or the category of an article. | 作品の分野や記事のカテゴリなど、分類を示す札。 |
 | `Badge` | A mark that shows a status, such as published or failed, in words. It cannot be pressed. | 公開中や失敗などの状態を、文字で示す印。押せない。 |
 | `BadgeCount` | A small number that shows a count, such as unread items. It cannot be pressed. | 未読数などの件数を示す、小さな数字。押せない。 |
+| `Avatar` | A small image that stands for a person, a company, a project or a work. It cannot be pressed. | 人や会社、プロジェクト、作品を表す小さな画像。押せない。 |
+| `AvatarGroup` | Several people as overlapping small images, with the rest as a number. It cannot be pressed. | 複数の人を重ねて見せ、残りを数でまとめる。押せない。 |
 | `Link` | A text link that goes to another page or an external site. | 別のページや外のサイトへ移る、文字のリンク。 |
 | `IconButton` | A button with only an icon. With href it becomes a link. | アイコンだけのボタン。hrefを書くとリンクになる。 |
 | `TextField` | A field for one line of text, such as a name, an email address or a search. | 名前・メールアドレス・検索など、1行の文字を入れる欄。 |
@@ -216,6 +218,21 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `iconBefore` | アイコン名 | 無し |
 | `BadgeCount` | **`count`** | 数（データ可）。99を超えると「99+」 | |
 | | **`label`** | 何の件数か（データ可）。読み上げだけに使う | |
+| `Avatar` | **`name`** | 名前（データ可）。頭文字と読み上げに使う | |
+| | `src` | 画像の場所（データ可）。`https://`・`http://` と、サイト内の `/` で始まる場所だけ | 無し（頭文字になる） |
+| | `size` | `xs`、`sm`、`md`、`lg`、`xl`、`xxl`（24、32、40、48、64、96px） | `md` |
+| | `shape` | `circle`（人）、`rounded`（会社・プロジェクト・作品） | `circle` |
+| | `color` | `Tag` と同じ | `neutral` |
+| | `initials`、`icon` | 頭文字の代わりの文字（データ可）、アイコン名 | 無し |
+| | `skipName` | `true`、`false`。横に同じ名前の文字があるとき | `false` |
+| | `status`、`statusLabel` | `online`、`away`、`busy`、`offline` と、その読み上げ（データ可） | 無し、英語 |
+| | `badgeIcon`、`badgeLabel` | アイコン名と、その読み上げ（データ可） | 無し |
+| | `count`、`countLabel` | 件数（データ可）と、その読み上げ（データ可。`{count}` が数に替わる） | 無し |
+| `AvatarGroup` | **`label`** | 何の人たちか（データ可）。読み上げだけに使う | |
+| | **`people`** | `{ "name": "…" }` の配列。`src`・`color`・`initials`・`icon` も書ける。`name`・`src`・`initials` はデータ可 | |
+| | `max` | 何人まで見せるか（1以上の整数） | `4` |
+| | `size` | `xs`、`sm`、`md`、`lg` | `md` |
+| | `moreLabel` | 残りの人数の読み上げ（データ可。`{count}` が数に替わる） | `{count} more` |
 | `Link` | **`label`** | 文字（データ可） | |
 | | **`href`** | リンク先（データ可。下） | |
 | | `variant` | `default`（下線つき）、`subtle`（フッターなど。下線なし）、`standalone`（「制作の過程を読む」。矢印が付く） | `default` |
@@ -273,6 +290,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **アイコン名**: `packages/ui/icons.json` の `lucide` にある名前
 - **`href` に書けるもの**: `https://`・`http://`・`mailto:` と、サイト内の `/` `#` `?` で始まる場所。ほかの値はエラーにならず、リンクの無いTagや文字、アイコンとして描く
 - **`IconButton` の組み合わせ**: `href` と一緒に `pressed`・`loading`・`disabled`・`@checks` は書けない。`pressed` は押しても自動では変わらない。`action` を受けた側が `updateDataModel` で値を変える
+- **`Avatar` の組み合わせ**: `status` と `badgeIcon` は、どちらか1つ。`count` には `countLabel` が要る。`badgeIcon` と `count` は、`xs` と `sm` では出ない。`src` に書けない値はエラーにならず、頭文字を出す
 - **id**: 文字・数字・`_` だけを使い、数字で始めない（`send_button` は可、`send-button` は不可）
 
 ### データから繰り返す
@@ -291,6 +309,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **送信のときにまとめて調べる**: Buttonを押しても、触っていない欄の `@checks` は出ない。アプリが `error` に書く
 - **文字の入ったボタンのオンとオフ**: `Button` の `pressed` は書けない。切り替えには `IconButton` を使う
 - **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない
+- **データの数だけの人**: `AvatarGroup` の `people` は、データの配列から繰り返せない。人数の分だけ書く。1人ずつの名前と画像はデータから出せる
 - **カード**: 作品カードの例は、Cardができたときに足す
 - **値を調べる以外の関数**（`formatString` など）: 登録していないのでエラーになる
 - **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）

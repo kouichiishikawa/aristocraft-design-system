@@ -50,6 +50,16 @@ const USAGE = {
     use: 'Showing how many things need the attention of the user.',
     avoid: 'When the count is 0, leave the component out. For a status, use Badge.',
   },
+  Avatar: {
+    summary: 'A small image that stands for a person, a company, a project or a work. It cannot be pressed.',
+    use: 'Showing who someone is, next to a name, a message or a comment. Marks can add whether they can be reached, or how many of their messages are unread.',
+    avoid: 'For several people at once, use AvatarGroup. For the logo of a service, such as GitHub, use BrandIcon. To make a name go somewhere, put a Link next to it. For an image that is content, such as a picture of a work, it is too small.',
+  },
+  AvatarGroup: {
+    summary: 'Several people as overlapping small images, with the rest as a number. It cannot be pressed.',
+    use: 'Showing who takes part in something, where there is no room for a list of names.',
+    avoid: 'For one person, or when each needs a status or a count, use Avatar. When the user must be able to read every name, use a Stack of Text.',
+  },
   Link: {
     summary: 'A text link that goes to another page or an external site.',
     use: 'When pressing it takes the user to another place.',
@@ -139,6 +149,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 
 - For an action, use Button; to go to another place, use Link. For either with only an icon, use IconButton.
 - For a classification, use Tag; for a status, Badge; for a count, BadgeCount.
+- For one person, use Avatar; for several at once, AvatarGroup. Next to the same name as text, set skipName of Avatar.
 - Use only one primary Button per screen.
 - ${SUBMIT_RULE}
 - For one line of text from the user, use TextField; for more, TextArea.

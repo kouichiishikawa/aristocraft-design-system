@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -30,7 +30,8 @@
 | P2 | Tooltip | IconButton のラベル | Tooltip | 一覧のみ |
 | P2 | Toast | 送信完了 | Toast | 一覧のみ |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
-| P3 | Switch / Tabs / Accordion / Chip / Avatar / Separator | 現時点の画面で必須ではない | 各部品あり | — |
+| P3 | Avatar / Avatar Group | 人や会社を表す画像と、参加者のまとまり | Avatar | 済（2026-12-28。[avatar.md](avatar.md)） |
+| P3 | Switch / Tabs / Accordion / Chip / Separator | 現時点の画面で必須ではない | 各部品あり | — |
 
 見出し・本文・リード・キャプション（pf-01 §5）は部品にしない。Text Style（`font.*`）を直接使う。
 
@@ -43,11 +44,11 @@
 | 軸 | コード（prop → data 属性） | Figma のプロパティ | 値（コード → Figma） | 使う部品 |
 |---|---|---|---|---|
 | variant | `variant` → `data-variant` | `Variant` | `default` → Default、`primary` → Primary、`secondary`、`tertiary`、`danger`、`subtle`、`standalone`、`elevated`、`outlined`、`plain` | Button / IconButton / Link / Card |
-| color | `color` → `data-color` | `Color` | `neutral` → Neutral と12色相 | Tag |
-| status | `status` → `data-status` | `Status` | `neutral` / `success` / `warning` / `error` / `info` | Badge |
+| color | `color` → `data-color` | `Color` | `neutral` → Neutral と12色相 | Tag / Avatar |
+| status | `status` → `data-status` | `Status` | `neutral` / `success` / `warning` / `error` / `info`。Avatarは `online` / `away` / `busy` / `offline` | Badge / Avatar |
 | emphasis | `emphasis` → `data-emphasis` | `Emphasis` | `subtle` / `bold` | Badge |
-| size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon は xs → Extra Small、xl → Extra Large、xxl → Extra Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
-| shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea / Select |
+| size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon・Avatar は xs → Extra Small、xl → Extra Large、xxl → Extra Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
+| shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea / Select / Avatar |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
 | 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / SegmentedControl / Button と IconButton（トグル） |
 | 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、CheckboxGroup / RadioGroup |
@@ -178,6 +179,8 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Tag | Tag（335:81） | セット 335:888 | 78 | Color: 13（各 6）、Size: Small / Medium（各 39）、State: Default / Hovered / Focused（各 26） | Label（text）、Icon Before（boolean + Icon の instance swap）、Remove（boolean） | `Tag` | tag.md |
 | Badge | Badge（335:889） | セット 335:1010 | 20 | Status: 5（各 4）、Emphasis: Subtle / Bold（各 10）、Size: Small / Medium（各 10） | Label（text）、Icon Before（boolean + Icon の instance swap） | `Badge` | badge.md |
 | Badge Count | Badge（335:889） | 部品 335:1011（セットではない） | — | — | Label（text） | `BadgeCount` | badge.md |
+| Avatar | Avatar（435:2） | セット 437:3967 | 156 | Color: 13（各 12）、Size: 6（各 26）、Shape: Circle / Rounded（各 78） | Initials（text）、Show Image・Show Initials・Show Icon・Show Status・Show Icon Badge・Show Count・Wide Count・Stacked（boolean） | `Avatar` | avatar.md |
+| Avatar Group | Avatar Group（438:395） | セット 438:855 | 4 | Size: Extra Small / Small / Medium / Large（各 1） | Avatars（slot）、Show Overflow（boolean） | `AvatarGroup` | avatar.md |
 | Text Field | Text Field（380:2023） | セット 384:1873 | 72 | Size: Small / Medium / Large（各 24）、Shape: Rounded / Pill（各 36）、Filled: False / True（各 36）、State: Default / Hovered / Focused / Invalid / Disabled / Read Only（各 12） | Placeholder / Value（text）、Show Label / Show Before / Show After / Clear Button / Show Support Text（boolean）、Before / After（slot） | `TextField` | text-field.md |
 | Field Label、Support Text | Text Field（380:2023）のParts | 部品 383:57、セット 383:73 | 1、2 | Support TextのState: Default / Invalid | Field Label: Label（text）、Required（boolean）。Support Text: Text / Count（text）、Show Count（boolean） | なし（`TextField/Field.tsx`。外に出していない） | text-field.md |
 | Text Area | Text Area（384:2166） | セット 384:2587 | 24 | Shape: Rounded / Pill（各 12）、Filled: False / True（各 12）、State: 6（各 4） | Placeholder / Value（text）、Show Label / Show Top / Show Bottom / Show Support Text / Min 3 Rows（boolean）、Top / Bottom（slot） | `TextArea` | text-area.md |

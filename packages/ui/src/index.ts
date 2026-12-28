@@ -34,3 +34,7 @@ export type { ChoiceOrientation } from './components/Checkbox/ChoiceGroup';
 export { Select } from './components/Select/Select';
 export type { SelectProps, SelectShape, SelectSize } from './components/Select/Select';
 export type { SelectOption, SelectOptionGroup, SelectOptions } from './components/Select/options';
+export { Avatar } from './components/Avatar/Avatar';
+export type { AvatarPerson, AvatarProps, AvatarShape, AvatarSize, AvatarStatusValue as AvatarStatus } from './components/Avatar/Avatar';
+export { AvatarGroup } from './components/Avatar/AvatarGroup';
+export type { AvatarGroupProps, AvatarGroupSize } from './components/Avatar/AvatarGroup';

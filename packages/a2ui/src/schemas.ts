@@ -109,16 +109,17 @@ export const SpinnerApi = component(
     .strict(),
 );
 
+export const paletteColor = z.enum([
+  'neutral', 'blue', 'sky', 'cyan', 'teal', 'green', 'lime',
+  'amber', 'orange', 'red', 'pink', 'purple', 'violet',
+]);
+
 export const TagApi = component(
   'Tag',
   z
     .object({
       label: describe(DynamicString, 'The name of the classification.'),
-      color: z
-        .enum([
-          'neutral', 'blue', 'sky', 'cyan', 'teal', 'green', 'lime',
-          'amber', 'orange', 'red', 'pink', 'purple', 'violet',
-        ])
+      color: paletteColor
         .describe('A color to tell classifications apart. Do not give it a meaning, such as red for failure. Defaults to neutral.')
         .optional(),
       size: labelSize.optional(),

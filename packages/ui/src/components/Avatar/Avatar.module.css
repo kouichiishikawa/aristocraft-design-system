@@ -1,0 +1,229 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/avatar.md */
+.avatar {
+  /* The middle of a mark, from the left and from the top: the point of the edge at 45 degrees. hypot(1, 1) is the square root of 2. */
+  --avatar-edge: calc(var(--avatar-size) - var(--avatar-radius) * (1 - 1 / hypot(1, 1)));
+  --avatar-ten: calc(var(--ac-dimension-space-200) + var(--ac-dimension-space-050)); /* half of 20px, which has no token */
+  --avatar-gap: var(--ac-border-width-focused);
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  vertical-align: middle;
+}
+.avatar[data-shape='circle'] { --avatar-radius: var(--avatar-half); }
+.avatar[data-shape='rounded'] { --avatar-radius: var(--avatar-corner); }
+
+/* --mark is the diameter and --mark-half its half, of the status or of the icon disc. */
+.avatar[data-size='xs'] {
+  --avatar-size: var(--ac-dimension-size-600);
+  --avatar-half: var(--ac-dimension-size-300);
+  --avatar-corner: var(--ac-dimension-radius-100);
+  font-family: var(--ac-font-label-xs-font-family);
+  font-size: var(--ac-font-label-xs-font-size);
+  font-weight: var(--ac-font-label-xs-font-weight);
+  line-height: var(--ac-font-label-xs-line-height);
+  letter-spacing: var(--ac-font-label-xs-letter-spacing);
+}
+.avatar[data-size='xs'][data-corner='status'] { --mark: var(--ac-dimension-space-200); --mark-half: var(--ac-dimension-space-100); }
+.avatar[data-size='sm'] {
+  --avatar-size: var(--ac-dimension-size-800);
+  --avatar-half: var(--ac-dimension-size-400);
+  --avatar-corner: var(--ac-dimension-radius-200);
+  font-family: var(--ac-font-label-sm-font-family);
+  font-size: var(--ac-font-label-sm-font-size);
+  font-weight: var(--ac-font-label-sm-font-weight);
+  line-height: var(--ac-font-label-sm-line-height);
+  letter-spacing: var(--ac-font-label-sm-letter-spacing);
+}
+.avatar[data-size='sm'][data-corner='status'] { --mark: var(--ac-dimension-size-300); --mark-half: var(--ac-dimension-space-150); }
+.avatar[data-size='md'] {
+  --avatar-size: var(--ac-dimension-size-1000);
+  --avatar-half: var(--ac-dimension-size-500);
+  --avatar-corner: var(--ac-dimension-radius-300);
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+.avatar[data-size='md'][data-corner='status'] { --mark: var(--ac-dimension-size-300); --mark-half: var(--ac-dimension-space-150); }
+.avatar[data-size='md'][data-corner='icon'] { --mark: var(--ac-dimension-size-400); --mark-half: var(--ac-dimension-space-200); }
+.avatar[data-size='lg'] {
+  --avatar-size: var(--ac-dimension-size-1200);
+  --avatar-half: var(--ac-dimension-size-600);
+  --avatar-corner: var(--ac-dimension-radius-300);
+  font-family: var(--ac-font-label-lg-font-family);
+  font-size: var(--ac-font-label-lg-font-size);
+  font-weight: var(--ac-font-label-lg-font-weight);
+  line-height: var(--ac-font-label-lg-line-height);
+  letter-spacing: var(--ac-font-label-lg-letter-spacing);
+}
+.avatar[data-size='lg'][data-corner='status'] { --mark: var(--ac-dimension-size-300); --mark-half: var(--ac-dimension-space-150); }
+.avatar[data-size='lg'][data-corner='icon'] { --mark: var(--ac-dimension-size-500); --mark-half: var(--avatar-ten); }
+.avatar[data-size='xl'] {
+  --avatar-size: var(--ac-dimension-size-1600);
+  --avatar-half: var(--ac-dimension-size-800);
+  --avatar-corner: var(--ac-dimension-radius-400);
+  font-family: var(--ac-font-heading-md-font-family);
+  font-size: var(--ac-font-heading-md-font-size);
+  font-weight: var(--ac-font-heading-md-font-weight);
+  line-height: var(--ac-font-heading-md-line-height);
+  letter-spacing: var(--ac-font-heading-md-letter-spacing);
+}
+.avatar[data-size='xl'][data-corner='status'] { --mark: var(--ac-dimension-size-400); --mark-half: var(--ac-dimension-space-200); }
+.avatar[data-size='xl'][data-corner='icon'] { --mark: var(--ac-dimension-size-600); --mark-half: var(--ac-dimension-size-300); }
+.avatar[data-size='xxl'] {
+  --avatar-size: var(--ac-dimension-size-2400);
+  --avatar-half: var(--ac-dimension-size-1200);
+  --avatar-corner: var(--ac-dimension-radius-600);
+  font-family: var(--ac-font-heading-xxl-font-family);
+  font-size: var(--ac-font-heading-xxl-font-size);
+  font-weight: var(--ac-font-heading-xxl-font-weight);
+  line-height: var(--ac-font-heading-xxl-line-height);
+  letter-spacing: var(--ac-font-heading-xxl-letter-spacing);
+}
+.avatar[data-size='xxl'][data-corner='status'] { --mark: var(--ac-dimension-size-500); --mark-half: var(--avatar-ten); }
+.avatar[data-size='xxl'][data-corner='icon'] { --mark: var(--ac-dimension-size-800); --mark-half: var(--ac-dimension-size-400); }
+
+/* Holds the mask. On .face, which clips to a rounded shape, the mask would leave a faint line of its edge inside the cuts. */
+.cut {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.face {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--avatar-background);
+  color: var(--avatar-text);
+}
+.circle { border-radius: var(--ac-dimension-radius-full); }
+.rounded {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--avatar-corner);
+}
+
+.fallback,
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.image { object-fit: cover; }
+/* A loading image is empty, and a failed one is a broken-image sign: the fallback under it shows instead. */
+.image[data-loading],
+.image[data-error] { visibility: hidden; }
+
+/* The cuts let the real background show through, so they fit on any color. Each layer is opaque except for its hole, and only
+   what all of them keep is drawn. The count grows to the right, so its cut is a disc and everything to the right of its middle. */
+.avatar:is([data-corner], [data-count], [data-stacked]) .cut {
+  --none: linear-gradient(currentColor, currentColor);
+  mask-image: var(--cut-stack, var(--none)), var(--cut-corner, var(--none)), var(--cut-count, var(--none)), var(--keep-left, var(--none)), var(--keep-below, var(--none));
+  mask-composite: intersect, intersect, intersect, add, add;
+}
+.avatar[data-corner] {
+  --cut-corner: radial-gradient(
+    circle at var(--avatar-edge) var(--avatar-edge),
+    transparent calc(var(--mark-half) + var(--avatar-gap)),
+    currentColor calc(var(--mark-half) + var(--avatar-gap) + var(--ac-border-width-default))
+  );
+}
+.avatar[data-count] {
+  --count-hole: calc(var(--avatar-ten) + var(--avatar-gap));
+  --count-top: calc(var(--avatar-size) - var(--avatar-edge));
+  --cut-count: radial-gradient(
+    circle at var(--avatar-edge) var(--count-top),
+    transparent var(--count-hole),
+    currentColor calc(var(--count-hole) + var(--ac-border-width-default))
+  );
+}
+.avatar[data-count='wide'] {
+  --keep-left: linear-gradient(to right, currentColor var(--avatar-edge), transparent var(--avatar-edge));
+  --keep-below: linear-gradient(
+    to bottom,
+    transparent calc(var(--count-top) + var(--count-hole)),
+    currentColor calc(var(--count-top) + var(--count-hole) + var(--ac-border-width-default))
+  );
+}
+/* The one before is as large as this one and ends --avatar-overlap (AvatarGroup) inside it. */
+.avatar[data-stacked] {
+  --cut-stack: radial-gradient(
+    circle at calc(var(--avatar-overlap) - var(--avatar-half)) var(--avatar-half),
+    transparent calc(var(--avatar-half) + var(--avatar-gap)),
+    currentColor calc(var(--avatar-half) + var(--avatar-gap) + var(--ac-border-width-default))
+  );
+}
+
+/* A point on the edge. What is inside is centered on it. */
+.corner {
+  position: absolute;
+  top: var(--avatar-edge);
+  left: var(--avatar-edge);
+  display: grid;
+  place-content: center;
+  width: 0;
+  height: 0;
+}
+.status,
+.badge {
+  width: var(--mark);
+  height: var(--mark);
+}
+.status { display: block; }
+.status[data-status='online'] { color: var(--ac-color-background-status-success-bold); }
+.status[data-status='away'] { color: var(--ac-color-border-status-warning); }
+.status[data-status='busy'] { color: var(--ac-color-background-status-error-bold); }
+.status[data-status='offline'] { color: var(--ac-color-background-neutral-bold); }
+.bar { fill: var(--ac-color-icon-inverse); }
+.badge {
+  display: grid;
+  place-content: center;
+  border-radius: var(--ac-dimension-radius-full);
+  background: var(--ac-color-background-brand-bold);
+  color: var(--ac-color-icon-inverse);
+}
+/* The middle of the left end stays on the edge; more digits only grow to the right. */
+.avatar .count {
+  position: absolute;
+  top: calc(var(--avatar-size) - var(--avatar-edge) - var(--avatar-ten));
+  left: calc(var(--avatar-edge) - var(--avatar-ten));
+}
+
+/* The same fills as Tag, where the reason for the stronger neutral is. */
+.avatar[data-color='neutral'] { --avatar-background: var(--ac-color-background-neutral-default-hovered); --avatar-text: var(--ac-color-text-default); }
+.avatar[data-color='blue'] { --avatar-background: var(--ac-color-background-accent-blue-default); --avatar-text: var(--ac-color-text-accent-blue-bold); }
+.avatar[data-color='sky'] { --avatar-background: var(--ac-color-background-accent-sky-default); --avatar-text: var(--ac-color-text-accent-sky-bold); }
+.avatar[data-color='cyan'] { --avatar-background: var(--ac-color-background-accent-cyan-default); --avatar-text: var(--ac-color-text-accent-cyan-bold); }
+.avatar[data-color='teal'] { --avatar-background: var(--ac-color-background-accent-teal-default); --avatar-text: var(--ac-color-text-accent-teal-bold); }
+.avatar[data-color='green'] { --avatar-background: var(--ac-color-background-accent-green-default); --avatar-text: var(--ac-color-text-accent-green-bold); }
+.avatar[data-color='lime'] { --avatar-background: var(--ac-color-background-accent-lime-default); --avatar-text: var(--ac-color-text-accent-lime-bold); }
+.avatar[data-color='amber'] { --avatar-background: var(--ac-color-background-accent-amber-default); --avatar-text: var(--ac-color-text-accent-amber-bold); }
+.avatar[data-color='orange'] { --avatar-background: var(--ac-color-background-accent-orange-default); --avatar-text: var(--ac-color-text-accent-orange-bold); }
+.avatar[data-color='red'] { --avatar-background: var(--ac-color-background-accent-red-default); --avatar-text: var(--ac-color-text-accent-red-bold); }
+.avatar[data-color='pink'] { --avatar-background: var(--ac-color-background-accent-pink-default); --avatar-text: var(--ac-color-text-accent-pink-bold); }
+.avatar[data-color='purple'] { --avatar-background: var(--ac-color-background-accent-purple-default); --avatar-text: var(--ac-color-text-accent-purple-bold); }
+.avatar[data-color='violet'] { --avatar-background: var(--ac-color-background-accent-violet-default); --avatar-text: var(--ac-color-text-accent-violet-bold); }
+
+/* Backgrounds drop out in forced-colors mode, so draw the edges there. SVG colors are not adjusted, so name them. */
+@media (forced-colors: active) {
+  .face,
+  .badge {
+    outline: var(--ac-border-width-default) solid;
+    outline-offset: calc(-1 * var(--ac-border-width-default));
+  }
+  .status[data-status] { color: CanvasText; }
+  .bar { fill: Canvas; }
+}

@@ -85,4 +85,4 @@ pf-01 §5 の「作品カード（Works 一覧）」。画像 + タイトル + �
 | MediaPlayer | 音楽メディア。Base UI に無い。IconButton（再生）+ Slider（シーク、Base UI `Slider`）+ 時間表示。YouTube / SoundCloud の埋め込みを包む形か自前の `<audio>` かは別 issue |
 | Tooltip | Base UI `Tooltip`。IconButton のラベル表示。hover と focus の両方で出す、タッチでは出さない |
 | Toast | 送信完了の通知。Base UI `Toast` |
-| Switch / Tabs / Accordion / Chip / Badge / Avatar / Separator | P3。必要になった画面で設計する |
+| Switch / Tabs / Accordion / Chip / Separator | P3。必要になった画面で設計する |

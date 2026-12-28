@@ -56,19 +56,22 @@ type Story = StoryObj<typeof meta>;
 const errorCodes = (onError: Args['onError']) =>
   (onError as ReturnType<typeof fn>).mock.calls.map(([error]) => (error as RendererErrorMessage).error.code);
 
-/** One message with all thirteen components of the catalog. */
+/** One message with all components of the catalog. */
 export const AllComponents: Story = {
   args: {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'actions', 'links', 'detail', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'actions', 'links', 'detail', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
           { id: 'kind', component: 'Tag', label: 'ブランディング', color: 'teal', iconBefore: 'tag' },
           { id: 'state', component: 'Badge', label: '公開中', status: 'success', iconBefore: 'circle-check' },
           { id: 'unread', component: 'BadgeCount', count: 120, label: '未読のメッセージ' },
+          { id: 'people', component: 'Stack', direction: 'row', gap: '300', children: ['owner', 'members'] },
+          { id: 'owner', component: 'Avatar', name: { '@path': '/owner' }, status: 'online', statusLabel: 'オンライン' },
+          { id: 'members', component: 'AvatarGroup', label: '参加者', max: 2, moreLabel: 'ほか{count}人', people: [{ name: '林 春' }, { name: 'Mina Sato', color: 'pink' }, { name: '森 夏' }] },
           { id: 'email', component: 'TextField', label: 'メールアドレス', type: 'email', value: { '@path': '/email' }, required: true },
           { id: 'message', component: 'TextArea', label: 'ご相談の内容', value: { '@path': '/message' } },
           {
@@ -95,7 +98,7 @@ export const AllComponents: Story = {
           { id: 'detail', component: 'Link', label: '制作の過程を読む', href: '/works/a', variant: 'standalone' },
           { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
         ],
-        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', email: 'hanako@example.com', help: ['site'], fields: ['music', 'web'] },
+        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', owner: '青木 陽', email: 'hanako@example.com', help: ['site'], fields: ['music', 'web'] },
       ),
     ],
   },
@@ -112,6 +115,8 @@ export const AllComponents: Story = {
     await expect(canvas.getByText('公開中')).toHaveAttribute('data-status', 'success');
     await expect(canvas.getByText('99+')).toBeVisible();
     await expect(canvas.getByText('未読のメッセージ 120')).toBeInTheDocument();
+    await expect(canvas.getByRole('img', { name: '青木 陽, オンライン' })).toHaveTextContent('青');
+    await expect(within(canvas.getByRole('list', { name: '参加者' })).getByRole('img', { name: 'ほか1人' })).toHaveTextContent('+1');
     await expect(canvas.getByRole('textbox', { name: 'メールアドレス' })).toHaveValue('hanako@example.com');
     await expect(canvas.getByRole('textbox', { name: 'メールアドレス' })).toBeRequired();
     await expect(canvas.getByRole('textbox', { name: 'ご相談の内容' })).toHaveValue(''); // no value in the data yet
@@ -493,6 +498,36 @@ export const Choices: Story = {
 };
 
 /** The input of a chat. Components in the slots sit as they do in TextArea, through the renderer's wrappers. */
+/** Names, images and counts follow the data. An address that is not allowed is never requested. */
+export const Avatars: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', direction: 'row', children: ['one', 'company', 'blocked', 'group'] },
+          { id: 'one', component: 'Avatar', name: { '@path': '/name' }, size: 'lg', count: { '@path': '/unread' }, countLabel: '未読{count}件' },
+          { id: 'company', component: 'Avatar', name: 'Haru Studio', shape: 'rounded', color: 'violet', badgeIcon: 'check', badgeLabel: '確認済み' },
+          { id: 'blocked', component: 'Avatar', name: 'Kai Ito', src: 'data:image/svg+xml,x' },
+          { id: 'group', component: 'AvatarGroup', label: '参加者', people: [{ name: { '@path': '/name' } }, { name: 'Mina Sato' }] },
+        ],
+        {},
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    await expect(await canvas.findByRole('img', { name: 'Haru Studio, 確認済み' })).toHaveTextContent('HS');
+    await expect(canvas.getByRole('img', { name: 'Kai Ito' })).toHaveTextContent('KI');
+    await expect(canvasElement.querySelector('img')).toBeNull();
+    processor.processMessages([updateDataModel('/name', '青木 陽'), updateDataModel('/unread', 12)]);
+    await expect(await canvas.findByRole('img', { name: '青木 陽, 未読12件' })).toHaveTextContent('青');
+    await expect(within(canvas.getByRole('list', { name: '参加者' })).getAllByRole('img').map((avatar) => avatar.getAttribute('aria-label'))).toEqual(['青木 陽', 'Mina Sato']);
+    processor.processMessages([updateDataModel('/unread', 0)]);
+    await expect(await waitFor(() => canvas.getAllByRole('img', { name: '青木 陽' }).length === 2 ? canvas.getAllByRole('img', { name: '青木 陽' })[0] : Promise.reject(new Error('the count is still there')))).toBeVisible();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
 /** Opening the list is not leaving the field, so nothing is red while the user chooses for the first time. */
 export const Selects: Story = {
   args: {
