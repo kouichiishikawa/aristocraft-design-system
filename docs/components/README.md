@@ -77,7 +77,7 @@
 | highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.pressed（2026-12-27。hoveredでは、開いた一覧の面との差が小さいため） |
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
-| readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 枠なし、地はbackground.neutral.subtlest（2026-12-25）。focus は持つ |
+| readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 枠なし、地はbackground.neutral.subtlest（2026-12-25）。選んでいないCheckboxとRadioだけは、形が見えるようにborder.defaultの枠を持つ（2026-12-28）。focus は持つ |
 | open | ポップアップが開いている | Trigger の `[data-popup-open]`、Popup の `[data-open]`、出入りは `[data-starting-style]` / `[data-ending-style]` | transition.enter / exit |
 
 **名前の衝突に注意**: Base UI の Toggle の `data-pressed` は「オン（選択中）」の意味で、本書の pressed（押している最中 = `:active`）とは違う。CSS では `[data-pressed]` を selected として読む。Tabs の選択中も `data-selected` ではなく `data-active`。
@@ -163,6 +163,17 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 - セット名は Title Case で単語を空白で区切る（`Icon Button`、`Text Field`、`Segmented Control`）。コード側は PascalCase（`IconButton`）
 - 内部だけで使う部品（`Select Item`、`Segmented Control Item`）は同じページの Parts に置く
 - 部品ページに Code layer（実装）と Spec（この文書群の写し）を足す案がある（2026-11-09、未承認）。案は pf-10-figma.md「Code layers と Specs（2026-11-09 案）」、Spec の正本は `docs/components/<部品>.md` のまま
+
+### 2.6 部品を足すとき・変えるとき
+
+2つの検査に部品を登録し、リポの直下で流す。どちらも画面を開いて調べるので、CIでは流さない（CIで流すのは、検査の仕組みの試験だけ）。
+
+| 検査 | 見るもの | 足す所 | 流し方 |
+|---|---|---|---|
+| 色と操作の点検 | 文字と枠の色、キーボードの操作、拡大 | `packages/ui/audit/samples/`（[書き方](../../packages/ui/audit/README.md#部品を足す)） | `npm run audit`。[docs/audits/](../audits/README.md) を書き直す |
+| Figmaとコードの比べ | 寸法・色・変数・名前と既定の値 | `packages/ui/figma/diff/` の `pages.js`・`values/`・`specs/`（[書き方](../../packages/ui/figma/diff/README.md#部品を足すとき)） | `npm run check:figma` |
+
+先に `npm ci` と `npm run build`、Playwrightのchromium（`npx playwright install chromium`）が要る。
 
 ## 3. Figma の既存部品との対応表
 

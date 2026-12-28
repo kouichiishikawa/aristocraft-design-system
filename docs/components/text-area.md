@@ -54,6 +54,10 @@ TextFieldの `size`・`type`・`before`・`after`・`clearable`・`clearLabel` �
 
 Enterで送るか改行にするか、送っている間の表示は、使う側で決める。Enterで送るなら、日本語の変換を確定するEnterでは送らないように `event.nativeEvent.isComposing` を見る。
 
+## コントラスト
+
+入力例の文字は、LightのSunkenの上で4.5に届かない（4.49）。この面にはできるだけ置かない。ほかの値は [TextFieldと同じ](text-field.md#コントラスト)。
+
 ## Figmaとコードの違い
 
 - `minRows` は、Figmaでは切り替えの `Min 3 Rows` に当たる。オフで1行になる
