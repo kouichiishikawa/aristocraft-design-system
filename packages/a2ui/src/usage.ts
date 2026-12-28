@@ -105,6 +105,11 @@ const USAGE = {
     use: 'When there are about seven options or more, or little room, such as the fields to filter works by. The field shows the names of the chosen ones, cut with … when they do not fit.',
     avoid: 'When a few options fit on the screen, use CheckboxGroup, which shows all of them at once. When only one can be chosen, use Select.',
   },
+  SegmentedControl: {
+    summary: 'Two to four options side by side in one control, where one is always chosen.',
+    use: 'When the choice changes at once what is shown, such as the theme, the order of a short list, or a grid or a list.',
+    avoid: 'For an answer in a form, use RadioGroup. With more than four options or long names, use Select. To go to another page, use Link. For on and off, use IconButton with pressed.',
+  },
   Text: {
     summary: 'Text, such as headings and body text.',
     use: 'Headings, body text, and short text such as dates and notes.',
@@ -159,6 +164,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - ${SUBMIT_RULE}
 - For one line of text from the user, use TextField; for more, TextArea.
 - To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
+- To switch at once how something is shown, use SegmentedControl. It is not an answer in a form.
 
 ## Composing a screen
 

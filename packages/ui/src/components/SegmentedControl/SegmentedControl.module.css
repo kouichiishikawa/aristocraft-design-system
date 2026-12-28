@@ -1,0 +1,161 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/segmented-control.md */
+
+.root {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-300);
+  display: inline-flex;
+  box-sizing: border-box;
+  width: fit-content; /* also where the parent stretches its children */
+  max-width: 100%;
+  padding: var(--ac-dimension-space-100);
+  background: var(--ac-color-background-neutral-default);
+  isolation: isolate; /* the layers of the options stay inside */
+}
+.root[data-full-width] {
+  display: flex;
+  width: 100%;
+}
+
+.item {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-200);
+  --segment-glyph-color: var(--ac-color-icon-subtle);
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-label-md-font-family);
+  font-weight: var(--ac-font-label-md-font-weight);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+  text-align: center;
+  cursor: pointer;
+  transition: color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+}
+.root[data-full-width] .item { flex: 1 1 0; }
+
+/* The target is as high as the whole control. */
+.item::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ac-dimension-space-100)) 0;
+}
+
+/* size: min-height, not height, so that larger text or a second line makes it grow. */
+.root[data-size='sm'] { --corner-radius: var(--ac-dimension-radius-200); }
+.root[data-size='sm'] .item {
+  --corner-radius: var(--ac-dimension-radius-100);
+  min-height: var(--ac-dimension-size-600);
+  padding-inline: var(--ac-dimension-space-200);
+  gap: var(--ac-dimension-space-100);
+  font-size: var(--ac-font-label-md-font-size);
+  line-height: var(--ac-font-label-md-line-height);
+}
+.root[data-size='md'] .item {
+  min-height: var(--ac-dimension-size-800);
+  padding-inline: var(--ac-dimension-space-300);
+  gap: var(--ac-dimension-space-150);
+  font-size: var(--ac-font-label-md-font-size);
+  line-height: var(--ac-font-label-md-line-height);
+}
+.root[data-size='lg'] .item {
+  min-height: var(--ac-dimension-size-1000);
+  padding-inline: var(--ac-dimension-space-400);
+  gap: var(--ac-dimension-space-200);
+  font-size: var(--ac-font-label-lg-font-size);
+  line-height: var(--ac-font-label-lg-line-height);
+}
+
+/* A square for each icon. */
+.root[data-icon-only] .item { padding-inline: 0; }
+.root[data-icon-only][data-size='sm'] .item { min-width: var(--ac-dimension-size-600); }
+.root[data-icon-only][data-size='md'] .item { min-width: var(--ac-dimension-size-800); }
+.root[data-icon-only][data-size='lg'] .item { min-width: var(--ac-dimension-size-1000); }
+
+/* A superellipse cannot reach a semicircle, so the pill uses round corners, as in Button. */
+.root[data-shape='pill'],
+.root[data-shape='pill'] .item {
+  border-radius: var(--ac-dimension-radius-full);
+  corner-shape: round;
+}
+
+/* Every option has one, and the chosen one shows it. It slides below the labels of the others (useSlide.ts). */
+.surface {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--ac-elevation-surface-overlay);
+  box-shadow: var(--ac-elevation-shadow-rest);
+  /* transition.move. useSlide reads the time and the easing from here. */
+  transition: inset var(--ac-motion-duration-moderato) var(--ac-motion-easing-in-out-bold);
+}
+.item[data-checked] .surface { visibility: visible; }
+
+.glyph,
+.label {
+  position: relative;
+  z-index: 1;
+}
+.glyph { color: var(--segment-glyph-color); }
+.label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item[data-checked] {
+  color: var(--ac-color-text-default);
+  --segment-glyph-color: var(--ac-color-icon-default);
+}
+@media (hover: hover) {
+  .item:not([data-disabled]):hover {
+    color: var(--ac-color-text-default);
+    --segment-glyph-color: var(--ac-color-icon-default);
+  }
+}
+
+.item:focus-visible {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}
+
+/* disabled: what is chosen can still be seen, but it no longer floats. */
+.item[data-disabled] {
+  color: var(--ac-color-text-disabled);
+  --segment-glyph-color: var(--ac-color-icon-disabled);
+  cursor: not-allowed;
+}
+.item[data-disabled] .surface { box-shadow: none; }
+
+/* Forced colors: fills and shadows drop out. The groove gets a line, and the chosen option the system's selection
+   colors. The browser does not adjust a color set on an <svg>, so the glyph follows the text. */
+@media (forced-colors: active) {
+  .root {
+    outline: var(--ac-border-width-default) solid CanvasText;
+    outline-offset: calc(-1 * var(--ac-border-width-default));
+  }
+  .glyph { color: inherit; }
+  .item[data-checked] {
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+    color: HighlightText;
+  }
+  .item[data-checked] .surface { background: Highlight; }
+  .item[data-disabled] { color: GrayText; }
+  .item[data-checked][data-disabled] .surface {
+    border: var(--ac-border-width-default) solid GrayText;
+    background: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .surface { transition-duration: var(--ac-motion-duration-instant); }
+}
