@@ -26,7 +26,7 @@ const BADGE_IN = { Small: 'md', Medium: 'lg', Large: 'xl', 'Extra Large': 'xxl' 
 export default {
   Avatar: {
     root: '.Avatar-avatar',
-    configs: [{}, { switches: { 'Show Initials': false, 'Show Icon': true, 'Show Status': true } }, { switches: { 'Show Initials': false, 'Show Image': true, 'Show Icon Badge': true, 'Show Count': true } }],
+    configs: [{}, { switches: { 'Show Initials': false, 'Show Image': true } }, { switches: { 'Show Initials': false, 'Show Icon': true, 'Show Status': true } }, { switches: { 'Show Initials': false, 'Show Image': true, 'Show Icon Badge': true, 'Show Count': true } }],
     layers: AVATAR,
     render: ({ v, on, text }) => (
       <Avatar

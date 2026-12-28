@@ -38,10 +38,22 @@ export function compareVariant({ figma, code, spec, switches, only, variables, n
   return { checks, left, widths };
 }
 
-const same = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= SAME : a === b);
+const numbers = (v) => (typeof v === 'number' ? [v] : typeof v === 'string' && /^[\d. -]+$/.test(v) ? v.split(' ').map(Number) : null);
+function same(a, b) {
+  const [m, n] = [numbers(a), numbers(b)];
+  return m && n ? m.length === n.length && m.every((v, i) => Math.abs(v - n[i]) <= SAME) : a === b;
+}
+/** Four corners or four sides: one number when they are equal, else all four. */
+const four = (list) => (list.every((v) => v === list[0]) ? r2(list[0]) : list.map(r2).join(' '));
+const parts = (text, n = String(text ?? 0).split(' ').map(Number)) => (n.length === 1 ? Array(4).fill(n[0]) : n);
+/** The variables that a layer with such a value should have: a value without a variable in Figma counts as null. */
+const expected = (node, count) => {
+  const [top, right, bottom, left] = parts(node.pad);
+  return { paddingTop: top, paddingRight: right, paddingBottom: bottom, paddingLeft: left, itemSpacing: count > 1 && typeof node.gap === 'number' && node.gap, radius: parts(node.rad).some(Boolean), stroke: !!node.stroke };
+};
 
 /** Every value of a layer that can be compared. A color has two entries: the value in both modes, and the name of the variable. */
-function figmaFacts({ node, x, y, w, h }, { variables, styles }) {
+function figmaFacts({ node, count, x, y, w, h }, { variables, styles }) {
   const f = { x: r2(x), y: r2(y), w: r2(w), h: r2(h) };
   const color = (key, paints) => {
     const p = paints?.[0];
@@ -57,19 +69,23 @@ function figmaFacts({ node, x, y, w, h }, { variables, styles }) {
   else {
     color('塗り', node.fill);
     color('線', node.stroke);
-    f['線の太さ'] = node.stroke ? parseFloat(node.sw) : null;
-    f['角丸'] = parseFloat(node.rad ?? 0);
-    if (f['角丸'] && f['角丸'] < 9999) f['角のなめらかさ'] = node.smooth ?? 0;
-    if (node.effect) f['影'] = node.effect;
+    f['線の太さ'] = node.stroke ? four(parts(node.sw)) : null;
+    const corners = parts(node.rad);
+    f['角丸'] = four(corners);
+    if (corners.some((c) => c && c < 9999)) f['角のなめらかさ'] = node.smooth ?? 0;
+    f['影'] = node.effect ?? null;
   }
-  if (node.op !== undefined || node.bound?.opacity) f['不透明度'] = node.op ?? 1;
+  f['不透明度'] = node.op ?? 1;
+  if (node.t !== 'TEXT' && !node.ink) for (const [key, there] of Object.entries(expected(node, count))) if (there) f[`${KEYS[key]}の変数`] = null;
   for (const [key, name] of Object.entries(node.bound ?? {})) if (!key.startsWith('font')) f[`${KEYS[key] ?? key}の変数`] = name;
   return f;
 }
 const KEYS = { width: '幅', height: '高さ', minWidth: '最小の幅', minHeight: '最小の高さ', maxHeight: '最大の高さ', itemSpacing: '間隔', counterAxisSpacing: '折り返しの間隔', paddingTop: '上の余白', paddingRight: '右の余白', paddingBottom: '下の余白', paddingLeft: '左の余白', radius: '角丸', stroke: '線の太さ', strokeWeight: '線の太さ', opacity: '不透明度' };
 
 function codeFacts({ node }, { light, dark, names }, rule, nameOf) {
-  const f = { x: r2(light.x), y: r2(light.y), w: r2(light.w), h: r2(light.h) };
+  /** A value that dark mode must not change; if it does, both are shown. */
+  const both = (get) => { const [a, b] = [get(light), get(dark)]; return a === b ? a : `明 ${a} / 暗 ${b}`; };
+  const f = { x: both((s) => r2(s.x)), y: both((s) => r2(s.y)), w: both((s) => r2(s.w)), h: both((s) => r2(s.h)) };
   const color = (key, get) => {
     const name = nameOf('color', get(names));
     const [a, b] = [colorOf(get(light)), colorOf(get(dark))];
@@ -87,22 +103,22 @@ function codeFacts({ node }, { light, dark, names }, rule, nameOf) {
   else {
     color('塗り', (s) => s.fill);
     color('線', (s) => s.stroke);
-    f['線の太さ'] = f['線'] === null ? null : light.strokeWidth;
+    f['線の太さ'] = f['線'] === null ? null : both((s) => four(s.strokeWidths));
     if (f['線'] === null) f['線の変数'] = null;
-    f['角丸'] = radius(light);
+    f['角丸'] = both((s) => four(radii(s)));
     f['角のなめらかさ'] = light.smooth ? 0.6 : 0;
-    if (light.shadow !== 'none') f['影'] = nameOf('shadow', names.shadow);
+    f['影'] = both((s) => (s.shadow === 'none' ? null : nameOf('shadow', names.shadow) ?? `変数ではない影 ${s.shadow}`));
   }
-  f['不透明度'] = +light.opacity;
+  f['不透明度'] = both((s) => +s.opacity);
   const first = (...list) => list.map(px).find(Boolean) ?? null;
   const side = (s) => first(names[`padding${s}`] + names[`border${s}`], names[`padding${s}`]);
   Object.assign(f, {
     幅の変数: first(names.minWidth, names.width), 高さの変数: first(names.minHeight, names.height), 最小の幅の変数: px(names.minWidth), 最小の高さの変数: px(names.minHeight), 最大の高さの変数: px(names.maxHeight),
     間隔の変数: px(node.dir === 'V' ? names.rowGap : names.columnGap), 上の余白の変数: side('Top'), 右の余白の変数: side('Right'), 下の余白の変数: side('Bottom'), 左の余白の変数: side('Left'),
-    角丸の変数: px(names.ownRadius === undefined ? radius(names) : r2(names.smooth ? names.ownRadius / 1.6 : names.ownRadius)), 折り返しの間隔の変数: px(names.rowGap), 線の太さの変数: px(names.strokeWidth), 不透明度の変数: nameOf('number', names.opacity),
+    角丸の変数: px(radii(names).find(Boolean)), 折り返しの間隔の変数: px(names.rowGap), 線の太さの変数: px(names.strokeWidths.find(Boolean)), 不透明度の変数: nameOf('number', names.opacity),
   });
   for (const key of Object.keys(rule.tokens ?? {})) f[key] = px(names.tokens[key]);
   return f;
 }
 /** corner.module.css draws Figma's radius with 1.6 times the size, as a superellipse. */
-const radius = (s) => r2(s.smooth ? s.radius / 1.6 : s.radius);
+const radii = (s) => s.radii.map((v) => r2(s.smooth ? v / 1.6 : v));

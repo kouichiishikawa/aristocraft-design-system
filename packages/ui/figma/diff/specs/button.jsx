@@ -4,7 +4,7 @@ import { SIZE, lower, statesOf } from './shared.js';
 
 export const BUTTON = {
   '': { at: '' },
-  'Icon Before': { at: 'svg:first-child' },
+  'Icon Before': { at: 'svg:first-child:not(:last-child)' },
   Label: { at: '' },
   'Icon After': { at: 'svg:last-child' },
   Spinner: { at: '.Spinner-spinner' },
@@ -18,7 +18,7 @@ export default {
   Button: {
     root: '.Button-button',
     states: statesOf('.Button-button'),
-    configs: [{}, { switches: { 'Icon Before': true, 'Icon After': true } }],
+    configs: [{}, { switches: { 'Icon Before': true, 'Icon After': true } }, { switches: { 'Icon After': true } }], // Loading has no Icon Before
     layers: BUTTON,
     render: ({ v, on, text }) => <Button {...lookOf(v)} iconBefore={on('Icon Before') ? ArrowRight : undefined} iconAfter={on('Icon After') ? ArrowRight : undefined}>{text('Label')}</Button>,
     code: {

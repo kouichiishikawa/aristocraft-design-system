@@ -30,6 +30,7 @@ for (const r of results) {
     for (const check of c.checks) if (!check.ok) diffs.push({ set: r.set, variant: c.name, ...check });
     for (const l of c.left) if (!l.why) diffs.push({ set: r.set, variant: c.name, layer: l.layer, key: '対応', figma: 'ある', code: 'specs/ に書いていない' });
   }
+  for (const m of r.missing ?? []) if (!m.why) diffs.push({ set: r.set, ...m, key: '対応', figma: 'ある', code: 'どの組み合わせ（configs）でも比べていない' });
   if (r.why === null) diffs.push({ set: r.set, variant: '', layer: '', key: '対応', figma: 'ある', code: 'specs/ に書いていない' });
   for (const row of names.rows) if (row.ok === false) diffs.push({ set: r.set, variant: '', layer: '', key: row.what, figma: row.figma, code: row.code });
   sets.push({ ...r, names, checks: r.cases.flatMap((c) => c.checks).length });

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { casesOf, uncovered } from './cases.js';
 import { compareVariant } from './compare.js';
 
 // A button of 32px with 12px on each side, as reader.js saves it and as measure.js reads it.
@@ -10,8 +11,8 @@ const figma = () => ({
   c: [{ n: 'Label', t: 'TEXT', w: 36, h: 20, sizing: 'HH', fill: [[INK, '#12100d', 1]], style: 'Font/Label/MD', c: [] }],
 });
 const text = { fontFamily: 'f', fontSize: '14px', fontWeight: '500', lineHeight: '20px', letterSpacing: 'normal', underline: false };
-const box = { shown: true, fill: 'rgba(18, 16, 13, 0.055)', stroke: null, strokeWidth: 0, radius: 12.8, smooth: true, shadow: 'none', opacity: '1', color: 'rgb(18, 16, 13)', tokens: {}, ...text };
-const read = (over) => ({ light: { ...box, ...over }, dark: { ...box, ...over, fill: 'rgba(248, 246, 244, 0.03)', color: 'rgb(248, 246, 244)' }, names: { ...box, fill: 'GROUND', color: 'INK', paddingLeft: 11, borderLeft: 1, radius: 1.6 } });
+const box = { shown: true, fill: 'rgba(18, 16, 13, 0.055)', stroke: null, strokeWidths: [0, 0, 0, 0], radii: [12.8, 12.8, 12.8, 12.8], smooth: true, shadow: 'none', opacity: '1', color: 'rgb(18, 16, 13)', tokens: {}, ...text };
+const read = (over) => ({ light: { ...box, ...over }, dark: { ...box, ...over, fill: 'rgba(248, 246, 244, 0.03)', color: 'rgb(248, 246, 244)' }, names: { ...box, fill: 'GROUND', color: 'INK', paddingLeft: 11, borderLeft: 1, radii: [1.6, 1.6, 1.6, 1.6] } });
 const code = () => ({ '': read({ x: 0, y: 0, w: 62, h: 32 }), Label: read({ x: 12, y: 6, w: 38, h: 20, isText: true, textWidth: 38 }) });
 const names = { color: { GROUND, INK }, px: { 12: 'Dimension/Space/300', 1: 'Dimension/Radius/200', '14px': 'Font/Label/MD', '20px': 'Font/Label/MD', normal: 'Font/Label/MD' }, weight: { 500: 'Font/Label/MD' }, family: { f: 'Font/Label/MD' } };
 const nameOf = (kind, value) => names[kind]?.[value] ?? null;
@@ -26,6 +27,32 @@ test('a size that is off by 1px is found', () => {
   assert.deepEqual(wrong(change((f) => { f.h = 33; })), ['|h', 'Label|y']);
   assert.deepEqual(wrong(change((f) => { f.pad = '0 13 0 13'; })), ['|w', 'Label|x']);
   assert.deepEqual(wrong(change((f) => { f.rad = '12 12 12 12'; })), ['|角丸']);
+});
+
+test('one corner or one side is enough', () => {
+  assert.deepEqual(wrong(change((f) => { f.rad = '8 8 20 8'; })), ['|角丸']);
+  const c = code();
+  c[''].light.strokeWidths = c[''].dark.strokeWidths = [0, 0, 1, 0];
+  c[''].light.stroke = c[''].dark.stroke = 'rgb(18, 16, 13)';
+  assert.deepEqual(wrong(figma(), c), ['|線', '|線の太さ']);
+});
+
+test('what only the code has is found: opacity, a shadow, a variable, a size in dark mode', () => {
+  const only = (edit) => { const c = code(); edit(c['']); return wrong(figma(), c); };
+  assert.deepEqual(only((l) => { l.light.opacity = l.dark.opacity = '0.2'; }), ['|不透明度']);
+  assert.deepEqual(only((l) => { l.dark.opacity = '0.2'; }), ['|不透明度']);
+  assert.deepEqual(only((l) => { l.light.shadow = l.dark.shadow = '0 1px 2px red'; }), ['|影']);
+  assert.deepEqual(only((l) => { l.dark.h = 40; }), ['|h']);
+  assert.deepEqual(wrong(change((f) => { delete f.bound.paddingLeft; })), ['|左の余白の変数']);
+});
+
+test('a variant that no configuration draws, and a layer that none shows, are reported', () => {
+  const tree = change((f) => { f.c.push({ n: 'Icon', t: 'FRAME', w: 16, h: 16, hidden: 1, refs: { visible: 'Show Icon' }, c: [] }); });
+  const set = { name: 'Button', variants: { 'Size=Small': tree } };
+  const missing = (configs) => uncovered(set, casesOf(set, { configs }), { layers: {} }).map((m) => `${m.variant}|${m.layer}`);
+  assert.deepEqual(missing([{ switches: { 'Show Icon': true } }]), []);
+  assert.deepEqual(missing([{ switches: {} }]), ['Size=Small|Icon']);
+  assert.deepEqual(missing([{ switches: { 'Show Other': true } }]), ['Size=Small|']);
 });
 
 test('a color is found by its value and by its variable', () => {

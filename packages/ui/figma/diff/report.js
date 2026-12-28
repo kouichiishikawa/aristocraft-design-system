@@ -18,7 +18,7 @@ const parts = {
   judgements: () => Object.entries(KINDS).map(([kind, title]) => `### ${title}\n\n${table(['ずれ', '個数', '理由', ...(judged.some((j) => j.kind === kind && j.fix) ? ['直し方の案'] : [])], judged.filter((j) => j.kind === kind).map((j) => [j.title, j.diffs.length, j.why, ...(j.fix ? [j.fix] : [])]))}`).join('\n\n'),
   /** What was not compared, for which reason, and how far the texts differ. */
   skipped() {
-    const left = sets.flatMap((s) => s.cases.flatMap((c) => c.left)), widths = sets.flatMap((s) => s.cases.flatMap((c) => c.widths));
+    const left = sets.flatMap((s) => [...s.cases.flatMap((c) => c.left), ...(s.missing ?? []).map((m) => ({ ...m, key: '*' }))]), widths = sets.flatMap((s) => s.cases.flatMap((c) => c.widths));
     const why = [...Map.groupBy(left, (l) => l.why)].map(([reason, list]) => [reason, [...new Set(list.map((l) => (l.key === '*' ? '層の全部' : l.key)))].join('、'), list.length]);
     const gaps = widths.map((w) => Math.abs(w.figma - w.code) / w.figma);
     return `${table(['理由', '比べない値', '個数'], why.toSorted((a, b) => b[2] - a[2]))}\n\n文字の幅: ${widths.length}個。差は最大で${(Math.max(...gaps) * 100).toFixed(1)}%、中央の値は${(gaps.toSorted((a, b) => a - b)[Math.floor(gaps.length / 2)] * 100).toFixed(1)}%`;

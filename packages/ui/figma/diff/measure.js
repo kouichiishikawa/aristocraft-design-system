@@ -11,6 +11,7 @@
 //   tokens a value that the code has on another element: { '左の余白の変数': { at: '.Tag-content', css: 'paddingLeft' } }
 
 const NUMBERS = ['width', 'height', 'minWidth', 'minHeight', 'maxHeight', 'rowGap', 'columnGap', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
+const SIDES = ['Top', 'Right', 'Bottom', 'Left'], CORNERS = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'];
 
 export function read(el, rule, root, isText) {
   const s = getComputedStyle(el), box = el.getBoundingClientRect(), base = root.getBoundingClientRect();
@@ -20,27 +21,27 @@ export function read(el, rule, root, isText) {
   if (rule.inline && s.display === 'inline') { out.h = parseFloat(s.lineHeight); out.y = 0; }
   if (rule.center) { out.x += (box.width - out.width) / 2; out.y += (box.height - out.height) / 2; out.w = out.width; out.h = out.height; }
 
-  Object.assign(out, { fill: s.backgroundColor, smooth: /^superellipse/.test(s.cornerTopLeftShape) && s.cornerTopLeftShape !== 'superellipse(1)', radius: parseFloat(s.borderTopLeftRadius) || 0, shadow: s.boxShadow });
+  Object.assign(out, { fill: s.backgroundColor, smooth: CORNERS.some((c) => /^superellipse/.test(s[`corner${c}Shape`]) && s[`corner${c}Shape`] !== 'superellipse(1)'), radii: CORNERS.map((c) => parseFloat(s[`border${c}Radius`]) || 0), shadow: s.boxShadow });
   out.color = rule.from ? getComputedStyle(el, rule.from).color : s.color;
   out.opacity = getComputedStyle(el, rule.dim).opacity;
 
   if (rule.svg) {
     const line = s.stroke === 'none' ? 0 : parseFloat(s.strokeWidth);
-    return Object.assign(out, { fill: s.fill === 'none' ? null : s.fill, stroke: line ? s.stroke : null, strokeWidth: line, x: out.x - line / 2, y: out.y - line / 2, w: out.w + line, h: out.h + line, tokens: {} });
+    return Object.assign(out, { fill: s.fill === 'none' ? null : s.fill, stroke: line ? s.stroke : null, strokeWidths: SIDES.map(() => line), x: out.x - line / 2, y: out.y - line / 2, w: out.w + line, h: out.h + line, tokens: {} });
   }
 
   const line = rule.line ? getComputedStyle(el, rule.line) : s;
-  out.stroke = parseFloat(line.borderTopWidth) ? line.borderTopColor : null;
-  out.strokeWidth = parseFloat(line.borderTopWidth) || 0;
+  out.strokeWidths = SIDES.map((side) => parseFloat(line[`border${side}Width`]) || 0);
+  const drawn = SIDES.find((side, i) => out.strokeWidths[i]);
+  out.stroke = drawn ? line[`border${drawn}Color`] : null;
   if (rule.ring) {
     const ring = rule.ring === true ? s : getComputedStyle(el, rule.ring);
     const gap = parseFloat(ring.outlineOffset) || 0;
-    Object.assign(out, { x: out.x - gap, y: out.y - gap, w: out.w + 2 * gap, h: out.h + 2 * gap, fill: null, stroke: ring.outlineStyle === 'none' ? null : ring.outlineColor, strokeWidth: parseFloat(ring.outlineWidth) });
+    Object.assign(out, { x: out.x - gap, y: out.y - gap, w: out.w + 2 * gap, h: out.h + 2 * gap, fill: null, stroke: ring.outlineStyle === 'none' ? null : ring.outlineColor, strokeWidths: SIDES.map(() => parseFloat(ring.outlineWidth)) });
     // The outline runs outside: its radius grows by the gap. corner.module.css has 1.6 times the radius of Figma.
     const factor = out.smooth ? 1.6 : 1;
     out.shown = ring.outlineStyle !== 'none';
-    out.ownRadius = out.radius;
-    out.radius += out.radius < 9999 ? gap * factor : 0;
+    out.radii = out.radii.map((v) => v + (v < 9999 ? gap * factor : 0));
   }
 
   Object.assign(out, { fontFamily: s.fontFamily, fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing, underline: s.textDecorationLine.includes('underline') });

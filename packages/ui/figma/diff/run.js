@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { withBrowser } from './browser.js';
-import { casesOf } from './cases.js';
+import { casesOf, uncovered } from './cases.js';
 import { compareVariant } from './compare.js';
 import { openPage } from './snapshot.js';
 import { loadTokens, standIns } from './tokens.js';
@@ -37,7 +37,7 @@ export async function runComparison({ values, only = [] }) {
       for (let i = 0; i < cases.length; i += size) parts.push(cases.slice(i, i + size).map(({ tree, config, ...c }) => c));
       const measured = Object.assign({}, ...(await Promise.all(parts.map((part) => later(() => measureSet(set.name, part, vars))))));
       return {
-        set: set.name, planned, compared: new Set(cases.map((c) => c.name)).size, code: spec.code,
+        set: set.name, planned, compared: new Set(cases.map((c) => c.name)).size, code: spec.code, missing: uncovered(set, cases, spec),
         cases: cases.map((c) => ({
           name: c.name, switches: c.config.switches,
           ...compareVariant({ figma: c.tree, code: measured[c.key], spec, switches: c.config.switches, only: c.config.only, variables, nameOf }),

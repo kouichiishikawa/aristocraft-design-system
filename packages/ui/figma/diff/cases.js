@@ -1,5 +1,5 @@
 // Turns the variants of one Figma component into the cases that the browser draws.
-import { childPaths } from './layout.js';
+import { childPaths, layout } from './layout.js';
 
 /** `Variant=Primary, Size=Small` → `{ Variant: 'Primary', Size: 'Small' }` */
 export const parseVariant = (name = '') => Object.fromEntries(name.split(', ').filter((s) => s.includes('=')).map((s) => s.split('=')));
@@ -12,6 +12,24 @@ export function casesOf(set, spec) {
       .map((config, i) => ({ key: `${set.name}|${name}|${i}`, name, tree, config }))
       .filter(({ config }) => Object.keys(config.switches).every((s) => s in facts.on || s in facts.shown))
       .map((c) => ({ ...c, variant: parseVariant(name), ...facts, on: { ...facts.on, ...c.config.switches } }));
+  });
+}
+
+/**
+ * What the cases never compare: `[{ variant, layer, why }]`. `layer: ''` = the whole variant. `why` = the reason, or null if nobody wrote one.
+ * A hidden part of a nested component is compared where that component itself is.
+ */
+export function uncovered(set, cases, spec) {
+  return Object.entries(set.variants).flatMap(([variant, tree]) => {
+    const own = cases.filter((c) => c.name === variant);
+    if (!own.length) return [{ variant, layer: '', why: null }];
+    const seen = new Set(own.flatMap((c) => [...layout(tree, { switches: c.config.switches }).keys()].filter((l) => !c.config.only || c.config.only.includes(l))));
+    const { shown, mains } = factsOf(tree);
+    const missing = Object.keys(shown).filter((l) => !seen.has(l));
+    return missing.filter((l) => !missing.some((m) => l.startsWith(`${m}/`))).map((layer) => {
+      const nested = Object.keys(mains).some((m) => layer.startsWith(`${m}/`));
+      return { variant, layer, why: nested ? '中の部品が隠している層。その部品のところで比べる' : spec.layers[layer]?.skip ?? null };
+    });
   });
 }
 
