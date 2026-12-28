@@ -1,0 +1,9 @@
+{
+  "page": {"page":"Focus Ring","pageId":"75:2","unread":0,"print":{"223:1041 Focus Ring":"y075mf17wo7dr","223:1042 Focus Ring > Header":"1xptwo9jjfsm5","223:1053 Focus Ring > Example":"h77res1gxqow2","223:1142 Focus Ring > Components":"v9bkqdys0z5r"}},
+  "sets": [
+    {"id":"77:2","name":"Focus Ring","props":{},"variants":{"Focus Ring":0}}
+  ],
+  "table": [
+    {"n":"Focus Ring","t":"COMPONENT","w":40,"h":40,"sizing":"FF","stroke":[["Color/Border/Focused","#12100d",1]],"sw":"2 2 2 2","sa":"OUTSIDE","x":208,"y":32,"bound":{"stroke":"Border/Width/Focused"}}
+  ]
+}
