@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Button, Icon, IconButton, Tag, TextArea, TextField } from '../../../src/index.ts';
 import { BUTTON, ICON_BUTTON, lookOf } from './button.jsx';
 import { TAG } from './label.jsx';
-import { SAMPLE_WIDTH, SIZE, label, lower, nested, support } from './shared.js';
+import { SAMPLE_COUNT, SAMPLE_WIDTH, SIZE, label, lower, nested, support } from './shared.js';
 
 const root = { at: '', omit: { 幅の変数: SAMPLE_WIDTH } };
 const noop = () => {};
@@ -23,7 +23,7 @@ const fieldProps = ({ v, on, text }, box) => ({
 });
 const TOP = '.TextArea-slot:not(.TextArea-bottom)';
 const ROWS = { h: 'コードは入力欄の全体。高さはContentで比べる' };
-const countIsText = { omit: { x: '文字数の幅は中の数字で変わる' } };
+const countIsText = { omit: { x: '文字数の幅は中の数字で変わる', 文字: SAMPLE_COUNT } };
 
 export default {
   'Text Field': {

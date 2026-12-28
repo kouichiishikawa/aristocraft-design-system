@@ -38,3 +38,44 @@ test('the color of a Spinner is the ground of its dots', async () => {
   assert.deepEqual((await measured(spinner('currentColor'))).inks, [RED]);
   assert.deepEqual((await measured(spinner('none'))).inks, []);
 });
+
+test('a shape that paints nothing has no color, and a faint one has a faint color', async () => {
+  const line = (more) => measured(icon('', `<path d="M0 0h9" ${more}/>`)).then((m) => m.inks);
+  for (const gone of ['style="display: none"', 'stroke-opacity="0"', 'opacity="0"', 'visibility="hidden"']) assert.deepEqual(await line(gone), [], gone);
+  assert.deepEqual((await measured(icon('', '<g opacity="0"><path d="M0 0h9"/></g>'))).inks, []);
+  assert.deepEqual((await measured(icon('', '<g style="display: none"><path d="M0 0h9"/></g>'))).inks, []);
+  assert.deepEqual((await measured(icon('', '<defs><path d="M0 0h9"/></defs>'))).inks, []);
+  assert.deepEqual((await measured(icon('', '<path d="M0 0h9" stroke="none" fill="currentColor" fill-opacity="0"/>'))).inks, []);
+  assert.deepEqual(await line('stroke-opacity="0.5"'), ['rgba(255, 0, 0, 0.5)']);
+  const shape = await measured(`<svg><circle id="it" r="4" fill="${RED}" fill-opacity="0" stroke="${BLUE}" stroke-opacity="0.5"/></svg>`, { svg: true });
+  assert.deepEqual([shape.fill, shape.stroke], ['rgba(255, 0, 0, 0)', 'rgba(0, 0, 255, 0.5)']);
+});
+
+test('every side has its own line color, every corner its own bend', async () => {
+  const box = await measured(`<p id="it" style="border: 1px solid ${RED}; border-bottom-color: ${BLUE}; border-left: 0">a</p>`);
+  assert.deepEqual(box.stroke, [RED, RED, BLUE, null]);
+  const bent = await measured('<p id="it" style="border-radius: 8px; corner-shape: superellipse(1.8) superellipse(1.8) round round">a</p>');
+  assert.deepEqual(bent.smooth, [1.8, 1.8, 0, 0]);
+});
+
+test('the text is what is on the screen', async () => {
+  assert.equal((await measured('<p id="it">Save<b>not this</b></p>')).string, 'Save');
+  assert.equal((await measured('<input id="it" value="typed" placeholder="hint">')).string, 'typed');
+  assert.equal((await measured('<input id="it" placeholder="hint">', { from: '::placeholder' })).string, 'hint');
+  assert.equal((await measured('<input id="it" value="typed" placeholder="hint">', { from: '::placeholder' })).string, '');
+  assert.equal((await measured('<button id="it" value="sent">Save</button>')).string, 'Save');
+  assert.equal((await measured('<style>#it::after { content: " *" }</style><p id="it">Save</p>')).string, 'Save *');
+});
+
+test('looks that Figma does not have are listed', async () => {
+  assert.deepEqual((await measured('<p id="it" style="transform: translate(4px, 4px); border: 1px solid">a</p>')).others, []);
+  const styles = { 'mix-blend-mode: multiply': 'mixBlendMode multiply', 'filter: blur(2px)': 'filter blur(2px)', 'text-transform: uppercase': 'textTransform uppercase', 'font-style: italic': 'fontStyle italic', 'border: 1px dashed': 'borderStyle dashed' };
+  for (const [css, said] of Object.entries(styles)) assert.deepEqual((await measured(`<p id="it" style="${css}">a</p>`)).others, [said]);
+  assert.equal((await measured('<p id="it" style="rotate: 45deg">a</p>')).others.length, 1);
+  assert.equal((await measured('<p id="it" style="background-image: linear-gradient(red, blue)">a</p>')).others.length, 1);
+});
+
+test('the opacity of what is around a layer counts', async () => {
+  const m = await measured('<div style="opacity: 0.5"><p id="it" style="opacity: 0.5">a</p></div>');
+  assert.deepEqual([m.opacity, m.total], ['0.5', 0.25]);
+});

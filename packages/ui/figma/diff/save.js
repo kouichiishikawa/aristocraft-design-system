@@ -9,7 +9,7 @@ for (const file of process.argv.slice(2)) {
   const returned = JSON.parse(readFileSync(file, 'utf8'));
   if (returned.lines) {
     const table = (text) => Object.fromEntries(text.split('\n').map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
-    writeFileSync(new URL('variables.json', dir), `${JSON.stringify({ variables: table(returned.lines), styles: table(returned.styles), effects: table(returned.effects) }, null, 1)}\n`);
+    writeFileSync(new URL('variables.json', dir), `${JSON.stringify({ variables: table(returned.lines), styles: table(returned.styles), effects: table(returned.effects), aliases: table(returned.aliases), bindings: table(returned.bindings) }, null, 1)}\n`);
     console.log(`variables: ${returned.vars}`);
     continue;
   }

@@ -4,18 +4,36 @@ figma.skipInvisibleInstanceChildren = false;
 const cache = new Map();
 const once = async (key, load) => { if (!cache.has(key)) cache.set(key, await load()); return cache.get(key); };
 const varName = (alias) => once(alias.id, async () => (await figma.variables.getVariableByIdAsync(alias.id))?.name ?? alias.id);
+const style = (id) => (id && id !== figma.mixed ? once(`style ${id}`, () => figma.getStyleByIdAsync(id)) : null);
 const styleName = (id) => once(id, async () => (await figma.getStyleByIdAsync(id))?.name ?? id);
+const FONT_KEYS = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'paragraphSpacing', 'paragraphIndent'];
 const r = (n) => Math.round(n * 100) / 100;
 const hex = (c) => '#' + [c.r, c.g, c.b].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 const paints = async (list) => {
   const out = [];
-  for (const p of list === figma.mixed ? [] : list ?? []) {
+  if (list === figma.mixed) return ['mixed'];
+  for (const p of list ?? []) {
     if (p.visible === false) continue;
     if (p.type !== 'SOLID') { out.push(p.type); continue; }
     const v = p.boundVariables?.color;
-    out.push([v ? await varName(v) : null, hex(p.color), r(p.opacity ?? 1)]);
+    out.push([v ? await varName(v) : null, hex(p.color), r(p.opacity ?? 1), ...(p.blendMode && p.blendMode !== 'NORMAL' ? [p.blendMode] : [])]);
   }
   return out;
+};
+/** `[['DROP_SHADOW 0 4 8 0', paint], …]` */
+const effects = async (list) => {
+  const out = [];
+  for (const e of list) if (e.visible !== false) out.push([[e.type, e.offset && r(e.offset.x), e.offset && r(e.offset.y), r(e.radius ?? 0), r(e.spread ?? 0), e.blendMode && e.blendMode !== 'NORMAL' && e.blendMode].filter((x) => x !== undefined && x !== false).join(' '), e.color ? [e.boundVariables?.color ? await varName(e.boundVariables.color) : null, hex(e.color), r(e.color.a ?? 1)] : null]);
+  return out;
+};
+/** Looks that have no field of their own, so that none is lost in silence. The comparison reports every one. */
+const USUAL = { blendMode: ['PASS_THROUGH', 'NORMAL'], rotation: [0], textCase: ['ORIGINAL'], paragraphSpacing: [0], paragraphIndent: [0], textAlignVertical: ['TOP'], textAlignHorizontal: ['LEFT'] };
+const oddities = (n) => {
+  const list = Object.entries(USUAL).filter(([k, usual]) => n[k] !== undefined && !usual.includes(typeof n[k] === 'number' ? r(n[k]) : n[k])).map(([k]) => `${k} ${n[k] === figma.mixed ? 'mixed' : n[k]}`);
+  if (n.strokes?.length && n.dashPattern?.length) list.push(`dash ${n.dashPattern.join(' ')}`);
+  const modes = Object.keys(n.explicitVariableModes ?? {}).length;
+  if (modes) list.push(`variable modes ${modes}`);
+  return list;
 };
 const read = async (n) => {
   const o = { n: n.name, t: n.type, w: r(n.width), h: r(n.height) };
@@ -24,6 +42,7 @@ const read = async (n) => {
   put('y', n.parent?.type === 'COMPONENT_SET' ? 0 : r(n.y), 0);
   if (!n.visible) o.hidden = 1;
   put('op', r(n.opacity ?? 1), 1);
+  put('odd', oddities(n));
   if ('layoutMode' in n && n.layoutMode !== 'NONE') {
     o.dir = n.layoutMode[0];
     put('pad', [n.paddingTop, n.paddingRight, n.paddingBottom, n.paddingLeft].map(r).join(' '), '0 0 0 0');
@@ -47,21 +66,30 @@ const read = async (n) => {
       o.sa = n.strokeAlign;
     }
   }
+  // `fx` is there when the layer has no style, or has effects of its own on top of it.
   if (n.effectStyleId) o.effect = await styleName(n.effectStyleId);
   else if (n.effects?.length) o.effect = n.effects.map((e) => e.type).join();
+  if (n.effects?.length && JSON.stringify(n.effects) !== JSON.stringify((await style(n.effectStyleId))?.effects)) put('fx', await effects(n.effects));
   if (n.type === 'TEXT') {
     o.text = n.characters;
     if (n.textStyleId) o.style = n.textStyleId === figma.mixed ? 'mixed' : await styleName(n.textStyleId);
-    const f = (k) => (n[k] === figma.mixed ? 'mixed' : n[k]);
+    const f = (k, from = n) => (from[k] === figma.mixed ? 'mixed' : from[k]);
     const unit = (v) => (v === 'mixed' ? v : v.unit === 'AUTO' ? 'auto' : r(v.value) + (v.unit === 'PERCENT' ? '%' : 'px'));
-    o.font = [f('fontName').family, f('fontName').style, f('fontSize'), unit(f('lineHeight')), unit(f('letterSpacing'))].join('|');
+    const fontOf = (from) => [f('fontName', from).family ?? 'mixed', f('fontName', from).style ?? 'mixed', f('fontSize', from), unit(f('lineHeight', from)), unit(f('letterSpacing', from))].join('|');
+    o.font = fontOf(n);
+    // A text can keep its style and still have a font or a variable of its own.
+    const base = await style(n.textStyleId), binds = (from) => JSON.stringify(FONT_KEYS.map((k) => [...new Set([from.boundVariables?.[k] ?? []].flat().map((v) => v.id))]));
+    if (base && fontOf(base) !== o.font) o.over = 1;
+    if (base && binds(base) !== binds(n)) o.rebound = 1;
     put('deco', f('textDecoration'), 'NONE');
     put('trunc', n.textTruncation, 'DISABLED');
   }
   const bound = {};
   for (const [k, v] of Object.entries(n.boundVariables ?? {})) {
     if (['fills', 'strokes', 'effects', 'componentProperties'].includes(k)) continue;
-    bound[k] = await varName(Array.isArray(v) ? v[0] : v);
+    const names = [];
+    for (const one of [v].flat()) names.push(await varName(one));
+    bound[k] = [...new Set(names)].join(' + ');
   }
   if (Object.keys(bound).length) o.bound = bound;
   const refs = n.componentPropertyReferences;
@@ -110,23 +138,38 @@ for (const pageId of PAGES) {
 // What the comparison does not need is dropped here, after the fingerprint was taken from everything: positions that
 // Auto Layout decides, and the insides of an icon or a Spinner (`ink` keeps their color).
 const rowsOut = [], seen = new Map();
-const ink = (o, from) => { for (const i of o.c ?? []) { const k = from[i]; const f = k.fill ?? k.stroke ?? ink(k, from); if (f) return f; } };
+/** Every paint that is visible inside an icon, each once. The dots of a Spinner keep their opacities to themselves (specs/label.jsx). */
+const ink = (o, from, fades, opacity = 1, out = []) => {
+  for (const i of o.c ?? []) {
+    const k = from[i], now = opacity * (fades ? 1 : k.op ?? 1);
+    if (k.hidden || !now) continue;
+    for (const p of [...(k.fill ?? []), ...(k.stroke ?? [])]) {
+      const seen = typeof p === 'string' ? p : [p[0], p[1], r(p[2] * now), ...p.slice(3)];
+      if (!out.some((x) => JSON.stringify(x) === JSON.stringify(seen))) out.push(seen);
+    }
+    if (k.t !== 'BOOLEAN_OPERATION') ink(k, from, fades, now, out);
+  }
+  return out;
+};
+/** The variables of the corners or sides that have a value or a variable: one name, or `mixed`. */
+const SIDES = { radius: ['topLeftRadius', 'topRightRadius', 'bottomRightRadius', 'bottomLeftRadius'], stroke: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight'] };
+const sideOf = (short, bound, value) => { const names = new Set(SIDES[short].filter((k, i) => bound[k] || +(String(value ?? 0).split(' ')[i] ?? 0)).map((k) => bound[k])); return names.size > 1 ? 'mixed' : [...names][0]; };
 const slim = (i, from, inLayout) => {
-  const { x, y, c, bound, refs, font, ...o } = from[i];
+  const { x, y, c, bound, refs, font, over, rebound, ...o } = from[i];
   if (!inLayout || o.abs) Object.assign(o, x && { x }, y && { y });
   if (o.align === 'MIN MIN') delete o.align;
-  if (font && !o.style) o.font = font;
+  if (font && (!o.style || over)) o.font = font;
   if (refs) o.refs = Object.fromEntries(Object.entries(refs).map(([k, v]) => [k, v.replace(/#.*/, '')]));
   if (bound) {
     o.bound = {};
     for (const [k, v] of Object.entries(bound)) {
-      if (o.style && k.startsWith('font')) continue;
-      const short = k.replace(/^(top|bottom)(Left|Right)Radius$/, 'radius').replace(/^stroke(Top|Right|Bottom|Left)Weight$/, 'stroke');
-      o.bound[short] = o.bound[short] && o.bound[short] !== v ? 'mixed' : v;
+      if (o.style && !rebound && FONT_KEYS.includes(k)) continue;
+      const short = Object.keys(SIDES).find((s) => SIDES[s].includes(k));
+      o.bound[short ?? k] = short ? sideOf(short, bound, short === 'radius' ? o.rad : o.sw) : v;
     }
     if (!Object.keys(o.bound).length) delete o.bound;
   }
-  if (/^(Icon|Spinner)\||^(Icon|Brand)\//.test(o.main ?? '') || /^(Icon|Brand)\//.test(o.n)) { const color = ink(from[i], from); if (color) o.ink = color; }
+  if (/^(Icon|Spinner)\||^(Icon|Brand)\//.test(o.main ?? '') || /^(Icon|Brand)\//.test(o.n)) { const color = ink(from[i], from, /^Spinner/.test(o.main ?? '')); if (color.length) o.ink = color; }
   else if (c) o.c = c.map((k) => slim(k, from, !!o.dir));
   const key = JSON.stringify(o);
   if (!seen.has(key)) seen.set(key, rowsOut.push(o) - 1);

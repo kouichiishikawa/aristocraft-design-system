@@ -8,10 +8,10 @@ const INK = 'Color/Text/Default', GROUND = 'Color/Background/Neutral/Default';
 const figma = () => ({
   n: 'Size=Small', t: 'COMPONENT', w: 60, h: 32, dir: 'H', pad: '0 12 0 12', gap: 4, align: 'CENTER CENTER', sizing: 'HF', rad: '8 8 8 8', smooth: 0.6,
   fill: [[GROUND, '#12100d', 0.05]], bound: { paddingLeft: 'Dimension/Space/300', radius: 'Dimension/Radius/200' },
-  c: [{ n: 'Label', t: 'TEXT', w: 36, h: 20, sizing: 'HH', fill: [[INK, '#12100d', 1]], style: 'Font/Label/MD', c: [] }],
+  c: [{ n: 'Label', t: 'TEXT', w: 36, h: 20, sizing: 'HH', fill: [[INK, '#12100d', 1]], style: 'Font/Label/MD', text: 'Save', c: [] }],
 });
 const text = { fontFamily: 'f', fontSize: '14px', fontWeight: '500', lineHeight: '20px', letterSpacing: 'normal', underline: false };
-const box = { shown: true, fill: 'rgba(18, 16, 13, 0.055)', stroke: null, strokeWidths: [0, 0, 0, 0], radii: [12.8, 12.8, 12.8, 12.8], smooth: true, shadow: 'none', opacity: '1', color: 'rgb(18, 16, 13)', tokens: {}, ...text };
+const box = { shown: true, fill: 'rgba(18, 16, 13, 0.055)', stroke: null, strokeWidths: [0, 0, 0, 0], radii: [12.8, 12.8, 12.8, 12.8], smooth: true, shadow: 'none', opacity: '1', color: 'rgb(18, 16, 13)', tokens: {}, string: 'Save', others: [], total: 1, ...text };
 const read = (over) => ({ light: { ...box, ...over }, dark: { ...box, ...over, fill: 'rgba(248, 246, 244, 0.03)', color: 'rgb(248, 246, 244)' }, names: { ...box, fill: 'GROUND', color: 'INK', paddingLeft: 11, borderLeft: 1, radii: [1.6, 1.6, 1.6, 1.6] } });
 const code = () => ({ '': read({ x: 0, y: 0, w: 62, h: 32 }), Label: read({ x: 12, y: 6, w: 38, h: 20, isText: true, textWidth: 38 }) });
 const names = { color: { GROUND, INK }, px: { 12: 'Dimension/Space/300', 1: 'Dimension/Radius/200', '14px': 'Font/Label/MD', '20px': 'Font/Label/MD', normal: 'Font/Label/MD' }, weight: { 500: 'Font/Label/MD' }, family: { f: 'Font/Label/MD' } };
@@ -69,6 +69,49 @@ test('a shadow is compared by its name and by its value in both modes', () => {
   assert.deepEqual(of(shadow, dark), []);
   assert.deepEqual(of(shadow, 'rgb(255, 0, 0) 100px 100px 200px 0px'), ['影の値']);
   assert.deepEqual(of(shadow, 'none'), ['影の値']);
+});
+
+test('the characters of a text are compared', () => {
+  assert.deepEqual(wrong(change((f) => { f.c[0].text = 'Delete'; })), ['Label|文字']);
+  const c = code();
+  c.Label.dark.string = 'Send';
+  assert.deepEqual(wrong(figma(), c), ['Label|文字']);
+});
+
+test('the line color of every drawn side is compared', () => {
+  const lined = (stroke) => { const c = code(); for (const m of ['light', 'dark', 'names']) Object.assign(c[''][m], { stroke, strokeWidths: [1, 1, 1, 1] }); return c; };
+  const f = change((x) => { x.stroke = [[null, '#ff0000', 1]]; x.sw = '1 1 1 1'; x.bound.stroke = 'Dimension/Radius/200'; });
+  const RED = 'rgb(255, 0, 0)';
+  assert.deepEqual(wrong(f, lined([RED, RED, RED, RED])), []);
+  assert.deepEqual(wrong(f, lined([RED, RED, 'rgb(0, 0, 255)', RED])), ['|線']);
+});
+
+test('a text that keeps its style but has other values is compared by those values', () => {
+  assert.deepEqual(wrong(change((f) => { f.c[0].font = 'Inter|Bold|14|20px|0%'; })), ['Label|書体', 'Label|太さ']);
+  assert.deepEqual(wrong(change((f) => { f.c[0].font = 'f|Medium|15|20px|0%'; })), ['Label|文字の大きさ']);
+  assert.deepEqual(wrong(change((f) => { f.c[0].bound = { fontSize: 'Typography/Size/300' }; })), ['Label|fontSizeの変数']);
+});
+
+test('a second paint, a second corner and a look that only one side has are found', () => {
+  assert.deepEqual(wrong(change((f) => { f.fill.push(['X', '#ff0000', 1]); })), ['|塗り', '|塗りの変数']);
+  assert.deepEqual(wrong(change((f) => { f.fill = ['GRADIENT_LINEAR']; })), ['|塗り', '|塗りの変数']);
+  assert.deepEqual(wrong(change((f) => { f.odd = ['blend MULTIPLY']; })), ['|ほかの見た目']);
+  const only = (edit) => { const c = code(); edit(c['']); return wrong(figma(), c); };
+  assert.deepEqual(only((l) => { l.names.radii = [1.6, 1.6, 99, 1.6]; }), ['|角丸の変数']);
+  assert.deepEqual(only((l) => { l.dark.others = ['filter blur(2px)']; }), ['|ほかの見た目']);
+  assert.deepEqual(only((l) => { l.light.smooth = l.dark.smooth = [1.8, 1.8, 1.8, 0]; }), ['|角丸', '|角のなめらかさ']);
+});
+
+test('an opacity may not differ by 0.02, also when a parent has it', () => {
+  const only = (key, value) => { const c = code(); c[''].light[key] = c[''].dark[key] = value; return wrong(change((f) => { f.op = 0.8; f.c[0].op = 1; }), c); };
+  assert.ok(only('opacity', '0.82').includes('|不透明度'));
+  assert.ok(!only('opacity', '0.8').includes('|不透明度'));
+  assert.deepEqual(wrong(change((f) => { f.op = 0.8; }), (() => { const c = code(); for (const m of ['light', 'dark']) { c[''][m].opacity = '0.8'; c[''][m].total = c.Label[m].total = 0.8; } return c; })()), []);
+});
+
+test('a ring that the browser draws around a layer without one is found', () => {
+  const layers = { '': { at: '' }, Label: { at: '' }, 'Focus Ring': { at: '', ring: true } };
+  assert.deepEqual(wrong(figma(), { ...code(), 'Focus Ring': read({ x: -2, y: -2, w: 66, h: 36 }) }, layers), ['Focus Ring|layer']);
 });
 
 test('an icon is compared by what is painted', () => {

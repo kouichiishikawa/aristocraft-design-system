@@ -12,6 +12,7 @@ export const statesOf = (selector, field = selector) => ({
 export const FRAME_ONLY = '置き場所を決めるだけの枠。中にある層の位置で比べる';
 export const FILLS = 'Figmaは残りの幅いっぱい、コードは文字の幅。左端がそろうので見た目は同じ';
 export const SAMPLE_WIDTH = '見本の幅。コードは親の幅に合わせる';
+export const SAMPLE_COUNT = '見本の文字数。コードは入力された文字を数える';
 export const INHERITED = '色は親から受け継ぐ。使う側の部品で比べる';
 
 /** The layers of a nested component: the paths get `path/` in front, the selectors `scope `. */
@@ -35,6 +36,6 @@ export const support = (path = 'Support Text', box = true) => ({
   [`${path}/Message/Icon Box`]: { skip: FRAME_ONLY },
   [`${path}/Message/Icon Box/Icon`]: { at: '.Field-errorIcon svg' },
   [`${path}/Message/Support`]: { at: ['.Field-errorText', '.Field-description'], omit: { w: FILLS } },
-  [`${path}/Count`]: { at: '.Field-count' },
+  [`${path}/Count`]: { at: '.Field-count', omit: { 文字: SAMPLE_COUNT } },
 });
 export const iconGapIfRequired = { 間隔の変数: { at: '.Field-required', css: 'marginLeft' } };

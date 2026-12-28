@@ -35,7 +35,7 @@ export default {
       Field: { at: '.Select-trigger', line: '::before' },
       'Field/Icon': { at: '.Select-line svg' },
       'Field/Placeholder': { at: '.Select-value' }, 'Field/Value': { at: '.Select-value' },
-      'Field/Chevron Slot': { at: '.Select-chevron' }, 'Field/Chevron Slot/Chevron': { at: '.Select-chevron svg' },
+      'Field/Chevron Slot': { at: '.Select-chevron', omit: { ほかの見た目: '開いた矢印。Figmaは上向きの絵、コードは下向きの絵の上下を返す。見た目は同じ' } }, 'Field/Chevron Slot/Chevron': { at: '.Select-chevron svg' },
       ...support(),
     },
     render: ({ v, on, text }) => (

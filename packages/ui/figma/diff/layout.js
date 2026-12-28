@@ -4,13 +4,13 @@
 
 /**
  * `switches`: `{ 'Icon Before': true }`. `text(path)`: `{ width, height }` of a text in the browser. `valueOf(name)`: the number of a variable.
- * Returns `Map(path → { node, x, y, w, h, hugs, count })`; `count` = how many children are laid out.
+ * Returns `Map(path → { node, x, y, w, h, hugs, count, total })`; `count` = how many children are laid out, `total` = its opacity with that of its parents.
  */
 export function layout(tree, { switches = {}, text = () => undefined, valueOf = () => 0 } = {}) {
   const root = prepare(tree, '', { switches, text, valueOf });
   size(root, root.w);
   const out = new Map();
-  place(root, 0, 0, out);
+  place(root, 0, 0, out, 1);
   return out;
 }
 
@@ -87,21 +87,21 @@ function wrap(box, flow, room) {
   }
 }
 
-function place(box, x, y, out) {
-  const { node, kids, gap, pad } = box;
-  out.set(box.path, { node, x, y, w: box.w, h: box.h, hugs: box.hugs, count: kids.filter((k) => !k.node.abs).length });
+function place(box, x, y, out, around) {
+  const { node, kids, gap, pad } = box, total = around * (node.op ?? 1);
+  out.set(box.path, { node, x, y, w: box.w, h: box.h, hugs: box.hugs, total, count: kids.filter((k) => !k.node.abs).length });
   const flow = kids.filter((k) => !k.node.abs), row = node.dir === 'H';
   const [main, cross] = (node.align ?? 'MIN MIN').split(' ');
-  const total = sum(flow.map((k) => (row ? k.w : k.h))) + gap * Math.max(0, flow.length - 1);
+  const length = sum(flow.map((k) => (row ? k.w : k.h))) + gap * Math.max(0, flow.length - 1);
   const room = row ? box.w - pad.left - pad.right : box.h - pad.top - pad.bottom;
-  const between = node.gap === 'between' && flow.length > 1 ? (room - total) / (flow.length - 1) : 0;
-  let at = (row ? pad.left : pad.top) + shift(main, room - total);
+  const between = node.gap === 'between' && flow.length > 1 ? (room - length) / (flow.length - 1) : 0;
+  let at = (row ? pad.left : pad.top) + shift(main, room - length);
   const put = (k, kx, ky) => {
     const isCut = node.clip && (kx + k.w <= x || kx >= x + box.w); // pushed out of a frame that clips
-    if (!isCut) place(k, kx, ky, out);
+    if (!isCut) place(k, kx, ky, out, total);
   };
   for (const k of kids) {
-    if (!node.dir || k.node.abs) { place(k, x + (k.node.x ?? 0), y + (k.node.y ?? 0), out); continue; }
+    if (!node.dir || k.node.abs) { place(k, x + (k.node.x ?? 0), y + (k.node.y ?? 0), out, total); continue; }
     if (box.rows) { put(k, x + pad.left + k.rowX, y + pad.top + k.rowY); continue; }
     if (row) put(k, x + at, y + pad.top + shift(cross, box.h - pad.top - pad.bottom - k.h), out);
     else put(k, x + pad.left + shift(cross, box.w - pad.left - pad.right - k.w), y + at, out);

@@ -59,7 +59,9 @@ async function measure(page, spec, name, cases, vars) {
       const at = selector.replace('{case}', `[data-case="${c.key}"]`);
       await page.locator(at).first()[action]();
     }
+    // The list fades in, also with reduced motion.
     await page.waitForTimeout(60);
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     Object.assign(out, await read([c.key]));
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => ![...document.querySelectorAll('[role="listbox"]')].some((e) => e.getClientRects().length));
