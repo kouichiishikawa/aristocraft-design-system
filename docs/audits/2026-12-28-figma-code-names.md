@@ -285,7 +285,7 @@
 | `Button` | `fullWidth`、`focusableWhenDisabled`、`className`、`render`、`nativeButton` |
 | `Checkbox` | `className`、`style`、`value`、`parent`、`defaultChecked`、`onCheckedChange`、`indeterminate`、`name` |
 | `CheckboxGroup` | `label`、`hideLabel`、`required`、`requiredLabel`、`disabled`、`readOnly`、`name`、`className`、`style`、`value`、`defaultValue`、`onValueChange`、`allValues` |
-| `IconButton` | `label`、`icon`、`brand`、`className`、`href`、`external`、`externalLabel` |
+| `IconButton` | `label`、`icon`、`brand`、`tooltip`、`externalLabel`、`className`、`href`、`external` |
 | `Icon` | `label`、`className` |
 | `Link` | `externalLabel`、`render` |
 | `RadioGroup` | `hideLabel`、`required`、`name`、`className`、`style`、`value`、`defaultValue`、`onValueChange` |

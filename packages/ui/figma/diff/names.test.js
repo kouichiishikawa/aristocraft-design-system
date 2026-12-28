@@ -40,7 +40,7 @@ test('a judgement covers only what it says; the rest stays open, and an unused o
 test('variables: another value and a missing one are found', () => {
   const variable = (name, Light, Dark) => ({ name, values: { Light, Dark } });
   const tokens = { collections: [{ variables: [variable('A', '#FFFFFF', { alias: 'B' }), variable('B', '#12100D0E', '#12100D0E'), variable('C', 1, 1)] }], textStyles: [], effectStyles: { light: [] } };
-  const wrongIn = (variables) => compareVariables({ variables, styles: {}, effects: {} }, tokens).filter((c) => !c.ok).map((c) => c.layer);
+  const wrongIn = (variables) => compareVariables({ variables, aliases: { A: '|B' }, styles: {}, effects: {}, bindings: {} }, tokens).filter((c) => !c.ok).map((c) => c.layer);
   assert.deepEqual(wrongIn({ A: '#ffffff|#12100d/0.05', B: '#12100d/0.05', C: '1' }), []);
   assert.deepEqual(wrongIn({ A: '#ffffff', B: '#12100d/0.05' }), ['A', 'C']);
 });

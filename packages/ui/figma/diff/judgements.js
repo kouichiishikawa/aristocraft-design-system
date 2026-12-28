@@ -1,5 +1,5 @@
 // What was decided about each known difference. `where` says which differences it covers; keep it as narrow as the reason.
-// `kind`: figma / code = to be fixed there, known = decided or written in the docs, limit = not a real difference.
+// `kind`: figma / code = to be fixed there, undecided = new, the user has not chosen a side yet, known = decided or written in the docs, limit = not a real difference.
 // How to add one: README.md, 判断を足す.
 
 const px = (within) => ({ within });
@@ -89,7 +89,25 @@ export default [
     ],
   },
 
+  // ---- Undecided ----
+  {
+    kind: 'undecided', title: '下線つきのText Styleの大きさ・太さが、変数につながっていない',
+    why: 'Figmaだけの派生スタイル（`docs/pf-10-figma.md`）。値は元のLabel MD・LGと同じ。元の変数を変えると、下線つきだけが古い値のまま残る',
+    fix: 'Figmaの2つのスタイルを、元のスタイルと同じ変数につなぐ（書体の変数は本人だけが変える）',
+    where: { set: '変数', layer: ['Font/Label/MD Underlined', 'Font/Label/LG Underlined'], key: 'Text Styleの変数', figma: '||' },
+  },
+
   // ---- Limit ----
+  {
+    kind: 'limit', title: '開いたSelectの矢印を、コードは下向きの絵の上下を返して描く',
+    why: 'Figmaは上向きの矢印の絵。見た目は同じ',
+    where: { set: 'Select', layer: 'Field/Chevron Slot', key: 'ほかの見た目', variant: /State=Open/, figma: null, code: 'transform matrix(1, 0, 0, -1, 0, 0)' },
+  },
+  {
+    kind: 'limit', title: '書体の変数の参照先は、トークンの書き出しに無い',
+    why: 'Figmaの `Font/Family/*` は `Typography/Family/*` を参照する。書き出し（`dist/figma/variables.json`）は、書体の並びの先頭を値で書く。値は「変数の値」で比べる',
+    where: ['Default', 'Serif', 'Mono'].map((n) => ({ set: '変数', layer: `Font/Family/${n}`, key: '変数の参照先', figma: `Typography/Family/${n === 'Default' ? 'Sans' : n}`, code: null })),
+  },
   {
     kind: 'limit', title: '横に並べた選択肢の幅が、Figmaでは1〜2px広い',
     why: 'Figmaの見本は、文字の幅を1px単位に切り上げた固定の幅。右の選択肢も、その分だけずれる',
