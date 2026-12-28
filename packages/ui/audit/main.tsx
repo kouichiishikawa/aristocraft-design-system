@@ -5,7 +5,7 @@ import '@aristocraft/tokens/css';
 import '../.storybook/preview.css';
 import './main.css';
 import { endMotion } from '../src/motion.testing';
-import type { Entry } from './define';
+import { OWN, type Entry } from './define';
 import { readSample } from './lib/read';
 import { focusProblem, layoutProblems } from './lib/layout';
 
@@ -39,7 +39,7 @@ const audit = {
   logged,
   read: (index: number) => {
     const sample = samples[index]!;
-    return readSample(sample.own ? document.querySelector('[data-open]:has(> [role="listbox"])')! : document.querySelector(`[data-sample="${index}"]`)!, sample);
+    return readSample(document.querySelector(sample.own ? OWN[sample.own] : `[data-sample="${index}"]`)!, sample);
   },
   layout: layoutProblems,
   focusProblem,

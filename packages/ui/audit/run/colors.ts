@@ -3,7 +3,7 @@ import type { Page } from 'playwright';
 import type { Reading } from '../lib/read.ts';
 import { judge } from '../lib/read.ts';
 import { fromHex } from '../lib/color.ts';
-import type { Target } from '../define.ts';
+import { OWN, type Target } from '../define.ts';
 import { atOnce, save, SURFACES, THEMES, withPage, type Plan, type Session } from './page.ts';
 
 type PlannedSample = Plan['samples'][number];
@@ -11,7 +11,7 @@ export interface Row extends Reading {
   component: string; look: string; state: string; target: string; surface: string; theme: string; rule: string; why?: string;
 }
 
-/** The number of rows, from the plan alone: targets × surfaces × themes. An open list has one surface, its own. */
+/** The number of rows, from the plan alone: targets × surfaces × themes. What opens has one surface, its own. */
 export const planned = (plan: Plan) =>
   plan.samples.reduce((sum, { own, targets }) => sum + targets.length * (own ? 1 : SURFACES.length) * THEMES.length, 0);
 
@@ -26,12 +26,16 @@ export async function act(page: Page, { act, own, index }: PlannedSample) {
   }
   await page.keyboard.press('Shift'); // the keyboard was used last, so :focus-visible matches
   await at.focus();
+  if (own === 'tooltip') {
+    await page.waitForFunction((popup) => { const box = document.querySelector(`${popup} > *`); return box && getComputedStyle(box).opacity === '1'; }, OWN.tooltip);
+    return async () => { await at.blur(); await page.waitForFunction((popup) => !document.querySelector(popup), OWN.tooltip); };
+  }
   if (act.do === 'keys') {
     for (const key of act.keys) {
       await page.keyboard.press(key);
       if (own) await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'option');
     }
-    if (own) await page.waitForFunction(() => { const list = document.querySelector('[data-open]:has(> [role="listbox"])'); return list && getComputedStyle(list).opacity === '1'; });
+    if (own) await page.waitForFunction((popup) => { const list = document.querySelector(popup); return list && getComputedStyle(list).opacity === '1'; }, OWN.list);
     return async () => {
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('[data-open] > [role="listbox"]')); // closed, it stays in the page, hidden
@@ -84,7 +88,7 @@ export async function run({ open, plan: getPlan }: Session) {
         readings.forEach((reading, i) => {
           const { id, rule, why } = sample.targets[i]!;
           if ('error' in reading) errors.push(`${where}: ${reading.error}`);
-          else rows.push({ component: sample.component, look: sample.look, state: sample.state, target: id, surface: sample.own ? '一覧の面' : surface, theme, rule, why, ...reading });
+          else rows.push({ component: sample.component, look: sample.look, state: sample.state, target: id, surface: sample.own ? '自分の面' : surface, theme, rule, why, ...reading });
         });
         await undo();
       } catch (error) {

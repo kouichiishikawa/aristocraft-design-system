@@ -1,6 +1,7 @@
 // A second way to read the colors: looks for both colors of every row in a screenshot. Needs colors.json.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { OWN } from '../define.ts';
 import { act, forceVisited, type Row } from './colors.ts';
 import { atOnce, outFile, save, SURFACES, THEMES, withPage, type Session } from './page.ts';
 
@@ -19,14 +20,14 @@ export async function run({ open, plan: getPlan }: Session) {
     const page = await open({ theme, surface }, { deviceScaleFactor: 3, reducedMotion: 'reduce' });
     for (const sample of plan.samples) {
       if (sample.index % 3 !== share || (sample.own && surface !== 'overlay')) continue;
-      const mine = rows.filter((r) => r.component === sample.component && r.look === sample.look && r.state === sample.state && r.theme === theme && r.surface === (sample.own ? '一覧の面' : surface));
+      const mine = rows.filter((r) => r.component === sample.component && r.look === sample.look && r.state === sample.state && r.theme === theme && r.surface === (sample.own ? '自分の面' : surface));
       // First, because a screenshot that has to scroll takes the sample away from under the pointer.
       await page.locator(`[data-sample="${sample.index}"]`).evaluate((el) => el.scrollIntoView({ block: 'center' }));
       const undo = await act(page, sample);
       if (sample.visited) await forceVisited(page, sample.index);
       // The list of an open Select lies over its own label.
-      const hide = sample.own ? null : await page.addStyleTag({ content: '[data-open]:has(> [role="listbox"]) { visibility: hidden }' });
-      const at = sample.own ? page.locator('[data-open]:has(> [role="listbox"])') : page.locator(`[data-sample="${sample.index}"]`);
+      const hide = sample.own ? null : await page.addStyleTag({ content: `${OWN.list} { visibility: hidden }` });
+      const at = page.locator(sample.own ? OWN[sample.own] : `[data-sample="${sample.index}"]`);
       const png = (await at.screenshot({ caret: 'hide', animations: 'allow' })).toString('base64');
       await hide?.evaluate((el) => (el as Element).remove());
       const lost = await page.evaluate(async ({ png, wanted }) => {

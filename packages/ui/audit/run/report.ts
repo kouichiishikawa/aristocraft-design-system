@@ -27,7 +27,7 @@ stop('sizeかshapeで色が変わるCSS', globSync(repo('packages/ui/src/**/*.mo
 // Each result against the samples of today: a script that was not run again shows up here.
 const name = (...parts: (string | undefined)[]) => parts.join(' / ');
 stop('色の結果が今の見本と違う。run/colors.tsを流す', differences(
-  plan.samples.flatMap((s) => THEMES.flatMap((theme) => (s.own ? ['一覧の面'] : SURFACES).flatMap((surface) => s.targets.map((t) => name(s.component, s.look, s.state, t.id, t.rule, surface, theme))))),
+  plan.samples.flatMap((s) => THEMES.flatMap((theme) => (s.own ? ['自分の面'] : SURFACES).flatMap((surface) => s.targets.map((t) => name(s.component, s.look, s.state, t.id, t.rule, surface, theme))))),
   rows.map((r) => name(r.component, r.look, r.state, r.target, r.rule, r.surface, r.theme))));
 const wantedKeys = THEMES.flatMap((theme) => plan.entries.flatMap(({ component, keyboard }) => (typeof keyboard === 'string' ? [] : keyboard.map((test) => name(component, test.id, theme, ...stepNames(test.steps))))));
 stop('キーボードの結果が今の見本と違う。run/keyboard.tsを流す', differences(wantedKeys, keys.map((k) => name(k.component, k.test, k.theme, ...k.steps))));
@@ -52,7 +52,7 @@ const RULES: Record<string, string> = { text: '文字', graphic: '図形', exemp
 for (const same of group(rows, (r) => [r.component, r.look, r.state, r.target].join('\n'))) {
   const [first] = same as [Row];
   const cells = PLACES.flatMap(({ theme, surface }) => {
-    const row = same.find((r) => r.theme === theme && (r.surface === surface || (r.surface === '一覧の面' && surface === 'overlay')));
+    const row = same.find((r) => r.theme === theme && (r.surface === surface || (r.surface === '自分の面' && surface === 'overlay')));
     return row ? [cut(row.ratio), row.lc.toFixed(1)] : ['', ''];
   });
   csv.push([first.component, first.look, first.state, first.target, RULES[first.rule]!, String(first.need ?? ''), ...cells, first.why ?? '']);
@@ -69,7 +69,7 @@ byList(layoutFound, layoutProposals);
 
 const belowLines = (list: Row[]) => table(['部品', '種類', '測ったもの', '状態', '届かない面（比 / APCA）'], group(list, (r) => [r.component, r.look, r.target, r.state].join('\n')).map((same) => {
   const [r] = same as [Row];
-  return [r.component, r.look, r.target, r.state, same.map((s) => `${s.surface === '一覧の面' ? (s.theme === 'light' ? 'Light 一覧' : 'Dark 一覧') : PLACES.find((p) => p.theme === s.theme && p.surface === s.surface)!.name} ${cut(s.ratio)} / ${s.lc.toFixed(1)}`).join('、')];
+  return [r.component, r.look, r.target, r.state, same.map((s) => `${s.surface === '自分の面' ? (s.theme === 'light' ? 'Light 自分の面' : 'Dark 自分の面') : PLACES.find((p) => p.theme === s.theme && p.surface === s.surface)!.name} ${cut(s.ratio)} / ${s.lc.toFixed(1)}`).join('、')];
 }));
 
 const failed = keys.filter((k) => k.failed.length);
@@ -86,7 +86,7 @@ const summary = `# 部品の色と操作の点検
 
 \`packages/ui/audit/run/report.ts\` が書いた文書。手で直さず、測り直して書き直す（方法は [packages/ui/audit/README.md](../../packages/ui/audit/README.md)）。測った日: ${new Date().toLocaleDateString('sv')}。元の課題: DEV-1223。
 
-見つけたものは、この点検では直していない。**直す・聞く・書くは案で、本人はまだ決めていない。**
+案の意味: **承知**は、本人が知ったうえで選んだもの。**仕様**は、決めたとおりの動き。**文書に書いた**は、避け方を使い方の文書に書いたもの。**直す・文書に書く・本人に聞く**は、まだ終わっていないもの。
 
 ## 結果
 
@@ -110,9 +110,9 @@ ${table(['番号', '案', '対象', '箇所', '理由と中身'], layoutFound.ma
 
 ## 件数の数え方
 
-- 部品: \`packages/ui/src/index.ts\` が公開する${plan.entries.length}個すべて。Tooltipはこの点検に入れていない
+- 部品: \`packages/ui/src/index.ts\` が公開する${plan.entries.length}個すべて。\`TooltipProvider\` は自分では何も描かないので、色は測らず、操作と拡大だけを見る
 - 見本: 種類（variant、色、値）と状態の組で${samples}個。\`docs/components/README.md\` の「部品 × 状態」の表にある状態は、すべて見本にある
-- 色の件数 = 見本ごとに測るもの × 面4つ × テーマ2つ。Selectの開いた一覧は自分の面を持つので、テーマごとに1回だけ測る。${targets(plan.samples) - targets(own)} × 8 + ${targets(own)} × 2 = ${planned(plan)}
+- 色の件数 = 見本ごとに測るもの × 面4つ × テーマ2つ。Selectの開いた一覧とTooltipの吹き出しは自分の面を持つので、テーマごとに1回だけ測る。${targets(plan.samples) - targets(own)} × 8 + ${targets(own)} × 2 = ${planned(plan)}
 - sizeとshapeは数に入れていない。sizeかshapeで色を変えるCSSが無いことを、文書を書くたびに確認している
 - 扱い: 文字 ${counts('text')}件（4.5。大きい文字は3）、図形 ${counts('graphic')}件（3）、対象外 ${counts('exempt')}件（無効の部品。WCAGが比を求めない）、参考 ${counts('reference')}件（無くても使える線や面。測るだけ）
 - 合否はWCAG 2.2 AAで決める。APCA（Lc）は参考で、暗い地に明るい文字だと負の数になる

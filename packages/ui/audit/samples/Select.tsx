@@ -47,13 +47,13 @@ const items = [false, true].flatMap((multiple) => [false, true].flatMap((chosen)
   } else if (chosen) targets.push(icon('チェック', `${at} [class*="_check_"] svg`, off));
   if (state.endsWith('highlighted')) targets.push(ground('今いる項目の地（フォーカスの印）', at));
   return {
-    look: `一覧・${multiple ? 'いくつも' : '1つだけ'}・${chosen ? '選んだ' : '選んでいない'}`, state, own: true, act: { do: 'keys', at: FIELD, keys }, targets,
+    look: `一覧・${multiple ? 'いくつも' : '1つだけ'}・${chosen ? '選んだ' : '選んでいない'}`, state, own: 'list', act: { do: 'keys', at: FIELD, keys }, targets,
     node: multiple ? <Select label="分野" multiple options={options} defaultValue={[value]} /> : <Select label="分野" options={options} defaultValue={value} />,
   };
 })));
 
 const list: Sample = {
-  look: '一覧・見出しと続き', state: 'default', own: true, act: { do: 'keys', at: FIELD, keys: ['Enter'] },
+  look: '一覧・見出しと続き', state: 'default', own: 'list', act: { do: 'keys', at: FIELD, keys: ['Enter'] },
   node: <Select label="分野" options={[{ label: '見出し', options: many }]} />,
   targets: [text('見出し', '[role="listbox"] [role="group"] > :first-child'), icon('続きの矢印', '[class*="_down_"] svg')],
 };
@@ -79,7 +79,7 @@ const entry: Entry = {
     { id: '読み取り専用', node: () => <Select label="分野" readOnly defaultValue="a" options={options} />, steps: [{ keys: ['Tab'], focus: FIELD }, { keys: ['Enter'], gone: '[role="listbox"]' }] },
   ],
   layout: {
-    opens: FIELD,
+    opens: { at: FIELD, what: 'list' },
     normal: sizes.map((size) => <Select key={size} size={size} label="分野" description="1つ選びます。" options={folk} defaultValue="a" />),
     long: sizes.map((size) => <Select key={size} size={size} label={LONG_LABEL} required description={LONG_HELP} options={long} defaultValue="a" />),
   },

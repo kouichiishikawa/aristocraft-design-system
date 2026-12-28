@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 
 type Paint = 'color' | 'backgroundColor' | 'borderTopColor' | 'outlineColor' | 'fill';
-/** `at` is a CSS selector inside the sample. In an open list (`own`), it is searched in the whole page. */
+/** `at` is a CSS selector inside the sample. With `own`, inside what has opened. */
 interface Where { at: string; prop: Paint; pseudo?: string }
 /** `behind`: the grounds of the element and of everything around it, on top of each other. `outside`: without its own. */
 type Ground = { behind: string } | { outside: string } | { paint: Where };
@@ -28,12 +28,19 @@ export interface Sample {
   state: string;
   node: ReactNode;
   act?: Act;
-  /** Draws its own surface (an open list), so the surface below it does not matter: measured once per theme. */
-  own?: true;
+  /** What opens has a surface of its own, so the one below it does not matter: measured once per theme. */
+  own?: Own;
   /** `:visited`: getComputedStyle hides it, so the color is read from the pixels. */
   visited?: true;
   targets: Target[];
 }
+
+/** What opens at the end of the page, outside of the sample. */
+export type Own = 'list' | 'tooltip';
+export const OWN: Record<Own, string> = {
+  list: '[data-open]:has(> [role="listbox"])',
+  tooltip: '[data-open]:has(> [data-open][aria-hidden="true"])',
+};
 
 export interface Step {
   keys?: string[];
@@ -61,8 +68,8 @@ export interface Entry {
   samples: Sample[];
   /** A text says why there is nothing to operate. */
   keyboard: KeyTest[] | string;
-  /** Every size. `opens`: a control that opens a list, which is then checked too. */
-  layout: { normal: ReactNode; long: ReactNode; opens?: string };
+  /** Every size. `opens`: the controls that open something, which is then checked too. */
+  layout: { normal: ReactNode; long: ReactNode; opens?: { at: string; what: Own } };
 }
 
 export const text = (id: string, at: string, more: Partial<Target> = {}): Target =>

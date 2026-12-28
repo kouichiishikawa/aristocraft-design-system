@@ -62,9 +62,9 @@ export function layoutProblems(at = '[data-sample]'): Problem[] {
 
 function* ancestors(from: Element, root: Element) { for (let el: Element | null = from; el && el !== root; el = el.parentElement) yield el; }
 
-/** Whether the element with the focus can be seen: inside the window, and with nothing on top of it (2.4.11). */
-export function focusProblem(): string | null {
-  const el = document.activeElement!;
+/** Whether the element with the focus (or the one at `at`) can be seen: inside the window, and with nothing on top of it (2.4.11). */
+export function focusProblem(at?: string): string | null {
+  const el = at ? document.querySelector(at)! : document.activeElement!;
   const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
   const name = nameOf(el);
   if (Math.min(right, innerWidth) - Math.max(left, 0) < Math.min(width, innerWidth) - 1) return `${name}の横が画面の外`;
