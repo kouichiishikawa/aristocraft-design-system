@@ -193,3 +193,12 @@
 **Check that would have caught it**: 印の中心とAvatarの中心の距離を、絵から測って並べる（今回の `zoom2.mjs` で、直したあと8つとも24.0pxになった）。文字を寄せたことは機械では気づけない
 **Verification**: 比較ページを見せる前に、位置を測った値が1つにそろっていること
 **Applies to**: this project
+
+### [2026-12-28] [design] 角丸の部品の相談では、Pillも要るかを先に聞く
+
+**Mistake**: SegmentedControlの相談で「丸い形（Pill）は、必要になったら足す」と表に書いただけで、質問にしなかった。Figmaの承認のときに、本人が「ラウンドも足して」と足し、部品を作り直した
+**Root cause**: ButtonとIconButtonには、角丸とPillの両方がある。同じ並びに置く部品なのに、形をそろえるかどうかを、こちらで決めていた
+**Copied from**: none
+**Rule**: Buttonと並べて使う部品の仕様の相談では、形（角丸だけか、Pillも作るか）を質問に入れる
+**Verification**: 比較ページに、形の質問か、形を選ばない理由が書いてあること
+**Applies to**: this project

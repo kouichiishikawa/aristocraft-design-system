@@ -100,8 +100,7 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 | 部品 | 入れる時期 | カタログでの形 |
 |---|---|---|
 | Card | 部品ができたとき | `href` は上の「リンク先」のとおり。`media` は画像のURLと代替テキストで受ける |
-| SegmentedControl | 部品ができたとき | `value`・`checked` を双方向にし、`@checks` のエラーを部品の `error` に渡す |
-| LanguageSwitcher | 部品ができたとき | 言語ごとの `href` を持つ項目の一覧 |
+| SegmentedControl | 登録済み（2026-12-28） | `value` を双方向にする。`error` と `@checks` は付けない。いつも選べる項目の1つが選ばれていて、間違った値にならないため |
 | Focus Ring | 入れない | 部品ではなくCSSの規則 |
 | P2・P3 | 今は決めない | P1がそろい、公開画面で使うと決まったときに足す |
 
