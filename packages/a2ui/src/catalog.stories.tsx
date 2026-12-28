@@ -62,7 +62,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'line', 'actions', 'links', 'detail', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'line', 'actions', 'links', 'detail', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -85,6 +85,7 @@ export const AllComponents: Story = {
           { id: 'year', component: 'Select', label: '作品の年', value: { '@path': '/year' }, placeholder: '選んでください', options: [{ value: '2026', label: '2026年' }, { value: '2025', label: '2025年' }] },
           { id: 'fields', component: 'MultiSelect', label: '作品の分野', value: { '@path': '/fields' }, options: [{ value: 'web', label: 'Web' }, { value: 'music', label: '音楽' }] },
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
+          { id: 'view', component: 'SegmentedControl', label: '見せ方', value: { '@path': '/view' }, options: [{ value: 'grid', label: '格子', icon: 'layout-grid' }, { value: 'list', label: '一覧', icon: 'list' }] },
           { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'split', 'close'] },
           { id: 'line', component: 'Divider' },
           { id: 'split', component: 'Divider', orientation: 'vertical' },
@@ -100,7 +101,7 @@ export const AllComponents: Story = {
           { id: 'detail', component: 'Link', label: '制作の過程を読む', href: '/works/a', variant: 'standalone' },
           { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
         ],
-        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', owner: '青木 陽', email: 'hanako@example.com', help: ['site'], fields: ['music', 'web'] },
+        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', owner: '青木 陽', email: 'hanako@example.com', help: ['site'], fields: ['music', 'web'], view: 'list' },
       ),
     ],
   },
@@ -124,10 +125,11 @@ export const AllComponents: Story = {
     await expect(canvas.getByRole('textbox', { name: 'ご相談の内容' })).toHaveValue(''); // no value in the data yet
     await expect(canvas.getByRole('group', { name: 'お手伝いできること' })).toBeVisible();
     await expect(canvas.getByRole('checkbox', { name: 'サイト' })).toBeChecked();
-    for (const radio of canvas.getAllByRole('radio')) await expect(radio).not.toBeChecked(); // no value in the data yet
+    for (const radio of within(canvas.getByRole('radiogroup', { name: '連絡の方法' })).getAllByRole('radio')) await expect(radio).not.toBeChecked(); // no value in the data yet
     await expect(canvas.getByRole('combobox', { name: '作品の年' })).toHaveTextContent('選んでください'); // no value in the data yet
     await expect(canvas.getByRole('combobox', { name: '作品の分野' })).toHaveTextContent('Web、音楽');
     await expect(canvas.getByRole('checkbox', { name: 'お知らせを受け取る' })).not.toBeChecked();
+    await expect(within(canvas.getByRole('radiogroup', { name: '見せ方' })).getByRole('radio', { name: '一覧' })).toBeChecked();
     await expect(canvas.getByRole('img', { name: 'メール' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: '閉じる' })).toHaveAttribute('data-variant', 'tertiary');
@@ -423,6 +425,38 @@ export const Fields: Story = {
 
     await userEvent.click(canvas.getByRole('button', { name: '入力を消す' }));
     await expect(await canvas.findByText('メールアドレスを入力してください。')).toBeVisible();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** The value goes to the data and comes back from it. Without one in the data none is chosen, so that the screen does not claim what the app does not know. */
+export const Segments: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['theme', 'empty', 'send'] },
+          { id: 'theme', component: 'SegmentedControl', label: 'テーマ', value: { '@path': '/theme' }, iconOnly: true, shape: 'pill', options: [{ value: 'light', label: 'ライト', icon: 'sun' }, { value: 'dark', label: 'ダーク', icon: 'moon' }, { value: 'system', label: '自動', icon: 'monitor' }] },
+          { id: 'empty', component: 'SegmentedControl', label: '順番', value: { '@path': '/order' }, options: [{ value: 'new', label: '新しい順' }, { value: 'old', label: { '@path': '/old' } }] },
+          { id: 'send', component: 'Button', label: '保存', action: { event: { name: 'save', context: { theme: { '@path': '/theme' }, order: { '@path': '/order' } } } } },
+        ],
+        { theme: 'light', old: '古い順' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    const theme = await canvas.findByRole('radiogroup', { name: 'テーマ' });
+    const [light, dark] = ['ライト', 'ダーク'].map((name) => within(theme).getByRole('radio', { name })) as [HTMLElement, HTMLElement];
+    await expect(light).toBeChecked();
+    await expect(theme.getBoundingClientRect().width).toBe(104); // three squares, not the width of the Stack
+    for (const radio of within(canvas.getByRole('radiogroup', { name: '順番' })).getAllByRole('radio')) await expect(radio).not.toBeChecked();
+    (loaded.processor as Processor).processMessages([updateDataModel('/theme', 'dark')]);
+    await waitFor(() => expect(dark).toBeChecked());
+    await userEvent.click(within(theme).getByRole('radio', { name: '自動' }));
+    await userEvent.click(canvas.getByRole('radio', { name: '古い順' }));
+    await userEvent.click(canvas.getByRole('button', { name: '保存' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ context: { theme: 'system', order: 'old' } })));
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

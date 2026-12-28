@@ -37,21 +37,13 @@
 - InvalidとRead Onlyを、上書きにせずFigmaの `State` に入れた。四角と丸だけの部品を分けた
 - 押せる高さは48ではなく、`sm` 36・`md` 40
 
-## 6. SegmentedControl / LanguageSwitcher（テーマ切替・言語切替）
+## 6. SegmentedControl
 
-Light / Dark / System のように 2〜4 の選択肢を常に見せる。SegmentedControl は Base UI の `ToggleGroup`（単一選択）+ `Toggle` で、テーマ切替にだけ使う。pf-01 §5 の「言語切替」（日本語 / English）は同じ見た目の別部品 `LanguageSwitcher` にする（決定、README §5 の 7。一覧では同じ行に数える）。
+済。[segmented-control.md](segmented-control.md)。この案から変わった点:
 
-| prop | 値 | 既定 | 備考 |
-|---|---|---|---|
-| `size` | `sm` / `md` / `lg` | md | 高さ 32 / 40 / 48 |
-| `items` | `{ value, label, icon? }[]` | 必須 | 2〜4 個。icon だけのときは label を aria-label に |
-| `value` | string | 必須 | 選択中（単一）。ToggleGroup は `value` を配列で持つので部品側で 1 要素に包む |
-
-- 見た目: 外枠 = 地 background.neutral.default、角丸 radius.300、内側 space.050。選択中の項目 = 地 `elevation.surface.raised` + `elevation.shadow.rest`、文字 text.default。未選択 = 透明、文字 text.subtle
-- 状態: 項目ごとに default / hovered / pressed / focused / disabled + 選択（Base UI の Toggle は選択中に **`data-pressed`** を付ける。押下の `:active` と名前が重なるので、CSS では `[data-pressed]` を「選択」、`:active` を「押下」と読む。README §2.2）
-- LanguageSwitcher: 言語切替はリンク（`/en/...`）なので、ToggleGroup ではなく **Link を並べた別部品**にする。`<nav>` の中に Link を並べ、現在の言語に `aria-current` を付ける。見た目は SegmentedControl と同じ（決定、README §5 の 7）。props と Figma のセットは未決
-- レスポンシブ: 部品は変えない。ヘッダーでの置き場所（xs ではメニューの中へ）はパターン側
-- Figma: `Segmented Control` セット `Size`（3）× `Items = 2 / 3`（2）= 6、`Segmented Control Item` セット `Selected = False / True`（2）× `State = Default / Hovered / Pressed / Focused / Disabled`（5）= 10。合計 **16**
+- LanguageSwitcherは作らない（2026-12-28、本人）
+- 土台をToggleGroupからRadioGroup + Radioに変えた。もう一度押しても外れず、Tabで選んだ所に入る
+- 選んだ項目の面をelevation.surface.overlay、溝と面の間を4にし、`shape`（rounded・pill）と `fullWidth` を足した。`items` は、Selectとそろえて `options` にした
 
 ## 7. Tag
 
@@ -80,7 +72,7 @@ pf-01 §5 の「作品カード（Works 一覧）」。画像 + タイトル + �
 
 | 部品 | 要点 |
 |---|---|
-| Header / Navigation | パターン。Link（subtle）+ LanguageSwitcher + SegmentedControl（テーマ）+ IconButton。md 未満でメニューを IconButton + Drawer に畳む。現在地は `aria-current="page"` + selected の色 |
+| Header / Navigation | パターン。Link（subtle、言語の切り替えを含む）+ SegmentedControl（テーマ）+ IconButton。md 未満でメニューを IconButton + Drawer に畳む。現在地は `aria-current="page"` + selected の色 |
 | Dialog / Drawer | Base UI `Dialog`。補助 AI とスマホのメニュー。blanket、surface.overlay、shadow.overlay、enter.large / exit.large。xs では下から出る Drawer、md 以上は中央の Dialog |
 | MediaPlayer | 音楽メディア。Base UI に無い。IconButton（再生）+ Slider（シーク、Base UI `Slider`）+ 時間表示。YouTube / SoundCloud の埋め込みを包む形か自前の `<audio>` かは別 issue |
 | Tooltip | 済。[tooltip.md](tooltip.md) |

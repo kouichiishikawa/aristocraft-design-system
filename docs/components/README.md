@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -21,10 +21,10 @@
 | P1 | TextField / TextArea | Contact、補助 AI の入力 | Field + Input | 済（2026-12-26。[text-field.md](text-field.md)、[text-area.md](text-area.md)） |
 | P1 | Select | Contact の「ご相談の種類」 | Select | 済（2026-12-27。[select.md](select.md)） |
 | P1 | Checkbox / Radio | Contact の同意・選択 | Checkbox / Radio(Group) | 済（2026-12-27。[checkbox.md](checkbox.md)、[radio.md](radio.md)） |
-| P1 | SegmentedControl / LanguageSwitcher | SegmentedControl = テーマ切替。LanguageSwitcher = 言語切替（pf-01 §5）。見た目は共有し、LanguageSwitcher は Link を並べる別部品（§5 決定 7） | ToggleGroup + Toggle / —（Link） | 案（§6） |
+| P1 | SegmentedControl | テーマ切替。LanguageSwitcherは作らない（2026-12-28、本人。§5 決定 7） | RadioGroup + Radio | 済（2026-12-28。[segmented-control.md](segmented-control.md)） |
 | P1 | Tag | 作品カードの分野 | — | 済（2026-12-24。[tag.md](tag.md)） |
 | P1 | Card | 作品カード（pf-01 §5）、Music のメディア一覧 | — | 案（§8） |
-| P2 | Header / Navigation | 全画面。Link + LanguageSwitcher + SegmentedControl（テーマ）+ IconButton + Drawer のパターン | NavigationMenu は使わない案 | 一覧のみ |
+| P2 | Header / Navigation | 全画面。Link（言語の切り替えを含む）+ SegmentedControl（テーマ）+ IconButton + Drawer のパターン | NavigationMenu は使わない案 | 一覧のみ |
 | P2 | Dialog / Drawer | 補助 AI、スマホのメニュー | Dialog | 一覧のみ |
 | P2 | MediaPlayer | 音楽メディア（pf-01 §5） | Slider を部分的に | 一覧のみ。埋め込みか自前かは別 issue |
 | P2 | Tooltip | IconButton のラベル | Tooltip | 済（2026-12-28。[tooltip.md](tooltip.md)） |
@@ -49,7 +49,7 @@
 | status | `status` → `data-status` | `Status` | `neutral` / `success` / `warning` / `error` / `info`。Avatarは `online` / `away` / `busy` / `offline` | Badge / Avatar |
 | emphasis | `emphasis` → `data-emphasis` | `Emphasis` | `subtle` / `bold` | Badge |
 | size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon・Avatar は xs → Extra Small、xl → Extra Large、xxl → Extra Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
-| shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea / Select / Avatar |
+| shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea / Select / SegmentedControl / Avatar |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
 | 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / SegmentedControl / Button と IconButton（トグル） |
 | 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、CheckboxGroup / RadioGroup、Divider |
@@ -73,7 +73,7 @@
 | focused | キーボードの現在地 | `:focus-visible`（入力欄だけは `:focus`） | Focus Ring（2px 空けて 2px、角丸 +2px）。入力欄だけは、リングを出さずに枠そのものを2pxのborder.focusedにする（2026-12-25、[text-field.md](text-field.md)） |
 | disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けてFocus Ringを出す（下の「無効の使い分け」） |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
-| selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビと LanguageSwitcher は `[aria-current]` | background.selected + border.selected + text.selected。Selectの項目だけは、地と文字を変えずに印（右のチェックか左の四角）だけにする（2026-12-27、[select.md](select.md)） |
+| selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビは `[aria-current]` | background.selected + border.selected + text.selected。Selectの項目だけは、地と文字を変えずに印（右のチェックか左の四角）だけにする（2026-12-27、[select.md](select.md)）。SegmentedControlはRadioなので `[data-checked]` で、白い面を浮かせる（[segmented-control.md](segmented-control.md)） |
 | highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.pressed（2026-12-27。hoveredでは、開いた一覧の面との差が小さいため） |
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
@@ -92,7 +92,7 @@
 | TextField | ○ | — | ○ | ○ | — | — | — | ○ | ○ | — |
 | Select | ○ | — | ○ | ○ | — | ○（Item） | — | ○ | ○ | ○ |
 | Checkbox / Radio | ○ | ○ | ○ | ○ | — | — | ○ | ○ | ○ | — |
-| SegmentedControl | ○ | ○ | ○ | ○ | — | ○ | — | — | — | — |
+| SegmentedControl | ○ | ○（hoveredと同じ） | ○ | ○ | — | ○ | — | — | — | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
 | Card | ○ | — | ○ | — | ○（skeleton） | — | — | — | — | — |
 
@@ -208,7 +208,9 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Tooltip | Tooltip（451:9691） | 部品 451:9692（セットではない） | — | — | Label（text） | `Tooltip` | tooltip.md |
 | Divider | Divider（451:9687） | セット 451:9690 | 2 | Orientation: Horizontal / Vertical（各 1） | — | `Divider` | divider.md |
 | _Doc（文書用、内部） | _Doc（119:264） | v3: `_Doc/Page Header` 157:35（Status 3）、Section Head 157:36、Caption 157:39、Caption Strong 157:41 | 3 | Status: Draft / Ready / Deprecated | — | なし | pf-10-figma.md（テンプレート v3） |
-| P1 の Figma 未作成 2 部品 | — | なし | — | — | — | なし | proposals.md |
+| Segmented Control | Segmented Control（468:9076） | セット 468:16758 | 36 | Size: Small / Medium / Large（各 12）、Shape: Rounded / Pill（各 18）、Content: Icon and Label / Label / Icon Only（各 12）、State: Default / Disabled（各 18） | Show Item 3 / Show Item 4（boolean） | `SegmentedControl` | segmented-control.md |
+| Segmented Control Item | Segmented Control（468:9076）のParts | セット 468:9320 | 84 | Size: 3（各 28）、Shape: Rounded / Pill（各 42）、Content: Label / Icon Only（各 42）、Selected: False（48）/ True（36）、State: Default / Focused / Disabled（各 24）/ Hovered（12、Selected = Falseのみ） | Label（text）、Show Icon（boolean） | なし（`SegmentedControl.tsx` の中） | segmented-control.md |
+| P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:
 
@@ -232,13 +234,13 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 
 DEV-129 で「判断待ち」として出した 9 点は、2026-10-24 にユーザーが全部推奨案で決めた（DEV-132）。
 
-1. **一覧**: P1 は 12 部品（決定時は済 4 + 案 8）。言語切替の `LanguageSwitcher` は SegmentedControl の行に同居させ、12 部品のまま数える。Header / Dialog / MediaPlayer は P1 がそろってから P2 で設計する
-   - 2026-12-28に、順番だけを変えた。ほかの部品や画面の材料になるものから作る: Divider・Tooltip → SegmentedControl / LanguageSwitcher → Dialog / Drawer → Card → Header。優先度（P1〜P3）とv1の完成条件は変えない
+1. **一覧**: P1 は 12 部品（決定時は済 4 + 案 8）。言語切替の `LanguageSwitcher` は SegmentedControl の行に同居させ、12 部品のまま数えた（2026-12-28に作らないと決まり、行の数は変わらない。7）。Header / Dialog / MediaPlayer は P1 がそろってから P2 で設計する
+   - 2026-12-28に、順番だけを変えた。ほかの部品や画面の材料になるものから作る: Divider・Tooltip → SegmentedControl → Dialog / Drawer → Card → Header。優先度（P1〜P3）とv1の完成条件は変えない
 2. **sm 32 とターゲット 48**: sm は見た目 32 のまま、当たり判定を疑似要素で 48 に広げる。WCAG 2.2 AA（2.5.8）の最小 24 は sm でも満たしている
 3. **TextField / Select の fullWidth 既定**: true（フォームは親の幅で組む）。Button は false のまま
 4. **IconButton**: 既定 variant は tertiary。Figma の Variant は Default / Primary / Tertiary の 3 種で、secondary / danger はコードだけで持つ（件数は、形とオンの状態を足して138件になった。2026-12-25）
 5. **Select**: Base UI（見た目と Field の検証をそろえる）。選択肢が 10 を超える入力が出たらネイティブを再検討する
 6. **Link の size**: 持たない（親の文字を継承）。standalone も親の文字に合わせる
-7. **言語切替**: SegmentedControl と同じ見た目で、中身は Link を並べる別部品 `LanguageSwitcher`（`<nav>` + `aria-current`）。ToggleGroup（SegmentedControl）はテーマ切替にだけ使う
+7. **言語切替**: 決定時は、SegmentedControlと同じ見た目でLinkを並べる別部品 `LanguageSwitcher` を作るとした。**2026-12-28に、本人が「部品としては作らない」と変えた。**公開サイトの言語の切り替え（pf-01 §5）は残り、画面を作るときにLinkなどで組む。SegmentedControlの土台も、ToggleGroupからRadioGroupに変えた（[segmented-control.md](segmented-control.md)）
 8. **カードのホバー**: plain / outlined は画像 scale 1.02 + タイトルの下線。lift（−2px + shadow.lifted）は elevated だけ。pf-08-motion-state.md の未決 1 もこれで閉じた
 9. **値の状態**: State と別の軸にする（§2.1 規則 2）。Button の格子（横 = State）とは矛盾しない

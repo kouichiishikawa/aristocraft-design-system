@@ -116,6 +116,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `RadioGroup` | A question with a list of circles, where only one can be chosen. | 1つだけ選ぶ項目のまとまり。 |
 | `Select` | A field that opens a list, where only one can be chosen. | 一覧を開いて、1つだけ選ぶ欄。 |
 | `MultiSelect` | A field that opens a list with boxes, where any number can be chosen. | 一覧を開いて、いくつでも選べる欄。 |
+| `SegmentedControl` | Two to four options side by side in one control, where one is always chosen. | 2〜4個を横に並べた切り替えボタン。いつも1つが選ばれている。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
 | `Divider` | A thin line that separates things in a Stack. | Stackの中のものを分ける、細い線。 |
 | `Stack` | A container that lays out components in a column or a row with an even gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
@@ -169,6 +170,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - `@checks` のエラーは、まとまりの全体からフォーカスが外れたあとに出る。項目から項目へ移っただけでは出ない。`Select` と `MultiSelect` では、一覧を開いただけでは出ない
 - **同意の `Checkbox` には、関数の `required` を使わない。**`false` も「値がある」とみなすので、オフのままでもエラーにならない。`"condition": { "@path": "/consent" }` のように、`checked` と同じ場所をそのまま条件にする
 - `RadioGroup` の初めの値は、データに入れない。選び忘れに気づけなくなる
+- **`SegmentedControl` は逆に、初めの値を必ずデータに入れる。**選ぶとすぐ画面が変わるもので、フォームの答えではない。データに値が無いと、どれも選ばれていない見た目になる。いつも選べる項目の中の1つなので、`error` と `@checks` は無い
 
 ### 画面の見本
 
@@ -180,7 +182,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### プロパティと値
 
-太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`、選ぶ項目は `choice-schemas.ts`、一覧から選ぶ欄は `select-schemas.ts`）。
+太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`、選ぶ項目は `choice-schemas.ts`、一覧から選ぶ欄は `select-schemas.ts`、切り替えボタンは `segmented-schemas.ts`）。
 
 | 部品 | プロパティ | 値 | 既定 |
 |---|---|---|---|
@@ -287,6 +289,13 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Select` だけ | `options` の `icon` | アイコン名。全部の項目に付けるか、どれにも付けない | 無し |
 | | `options` の `value` を `""` | 「指定なし」の項目だけに使う | |
 | `MultiSelect` だけ | `separator` | 欄に並べる名前の間の文字。英語の画面では `, ` | `、` |
+| `SegmentedControl` | **`label`** | 何を選ぶか（データ可）。画面には出ず、読み上げで伝わる | |
+| | **`value`** | `{ "@path": "…" }`。データは文字。初めから入れておく | |
+| | **`options`** | `{ "value": "…", "label": "…" }` を2〜4個。`icon`（全部に付けるか、どれにも付けない）と `disabled`（データ可）も書ける。`label` もデータ可。同じ `value` は2つ書けない | |
+| | `iconOnly` | `true`、`false`。`true` のときは全部の項目に `icon` が要る | `false` |
+| | `size`、`shape` | `TextField` と同じ | `md`、`rounded` |
+| | `fullWidth` | `true`、`false` | `false` |
+| | `disabled` | `true`、`false`（データ可） | `false` |
 
 - **Text Style**: `display-`（`sm` `md` `lg` `xl` `xxl`）、`heading-`（`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`）、`body-`（`sm` `md` `lg` `xl`）、`label-` と `label-mono-`（`xs` `sm` `md` `lg`）
 - **`gap` の段**: `0` `050` `100` `150` `200` `300` `400` `500` `600` `800` `1000` `1200` `1600` `2000` `2400` `3200` `4000` `4800` `6400`（`100` が4px）。数字ではなく文字列で書く

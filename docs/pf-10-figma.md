@@ -181,6 +181,17 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - Dividerは部品そのものが線。塗りを色に、短い辺を `Border/Width/Default` につないだ。長さは置いた所でFillにする
 - ページの前後を比べるときは、どちらも `figma.skipInvisibleInstanceChildren` に同じ値を入れて読む。はじめの値（true）のままだと、同じページでもインスタンスの中のノードの数が変わることがある（2026-12-28。仕組みは分かっていない）
 
+## Segmented Controlページ（2026-12-28承認）
+
+テンプレートv3のページ（468:9076）。変数とText Styleは足していない。設計は `docs/components/segmented-control.md`。
+
+- 部品は `segmented-control-stage.js`（`item`、`control` の順）、ページは `segmented-control-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ
+- 本体の `Item 1`〜`Item 4` は `Segmented Control Item` のインスタンスで、そのまま選んで文字・アイコン・選択を変えられる。3つ目と4つ目は `Show Item 3`・`Show Item 4` で出し入れする
+- 項目のセットの地に溝の色を付けた。文字だけの項目を、置かれる所と同じ見え方で見るため。部品には入らない
+- Figmaの癖: 隠れた層のプロパティは、`figma.skipInvisibleInstanceChildren` が真のままだと読めない。先に偽にする
+- Figmaの癖: セットの中のvariantを `clone()` で増やすと、文字と出し入れのプロパティのつながり（`componentPropertyReferences`）が外れる。つなぎ直す
+- Figmaの癖: 文書の見出しのプロパティを変える前に、`Noto Sans JP` を読み込む。読み込まないと、日本語の文字が消えて描かれる
+
 ## コンポーネントページのテンプレート v3（2026-10-23 承認）
 
 1 ページ = 縦積みの文書フレーム 1 枚（幅 1360、padding `Space/1600`、節の間 `Space/2400`、Light モードを明示）。上から次の順に並べる。
@@ -191,7 +202,7 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - Parts: 内部専用の部品があるときだけ置く。
 - （案、2026-11-09、未承認）Code（code layer の実装）と Spec（`docs/components/<部品>.md` の写し）を足す。中身は下の「Code layers と Specs（2026-11-09 案）」。承認されるまで v3 は上の 4 節のまま。
 
-部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,icon-button,spinner,focus-ring,tag,badge,link,text-field,text-area,checkbox,radio,avatar,tooltip,divider}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
+部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,icon-button,spinner,focus-ring,tag,badge,link,text-field,text-area,checkbox,radio,avatar,tooltip,divider,segmented-control}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
 
 v2（3 列・Banner・Chip）は承認されなかった。2026-11-12（DEV-24）に、使われていない旧部品 12 個を `_Archive` ページ（Internal の末尾）へ名前を変えずに移した。対象は `_Doc/Header (old)`（v1）、`_Doc/Header`（v2）、Section、Axis、Note、Table Row、Banner、Chip、Label、Swatch、Specimen、Bar。インスタンス 72 個は Button ページの「(old)」フレームの中だけにあり、移したあとも参照は切れていない（読み戻しで 0 件）。
 
