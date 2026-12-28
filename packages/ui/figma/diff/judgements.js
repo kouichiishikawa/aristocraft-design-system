@@ -1,5 +1,5 @@
 // What was decided about each known difference. `where` says which differences it covers; keep it as narrow as the reason.
-// `kind`: figma / code = to be fixed there, undecided = the user has not chosen a side yet, known = decided or written in the docs, limit = not a real difference.
+// `kind`: figma / code = to be fixed there, known = decided or written in the docs, limit = not a real difference.
 // How to add one: README.md, 判断を足す.
 
 const px = (within) => ({ within });
@@ -12,12 +12,6 @@ export default [
     why: 'Figmaで部品を置いたときに最初に出る大きさと、コードで `size` を書かないときの大きさが違う。Figmaの既定は、左上に置いたvariantで決まる',
     fix: 'Figmaのセットの左上に、コードの既定と同じ大きさを置く（ButtonはMedium、IconとSpinnerはLarge）。本人の決定（2026-12-28）: 直す。別の課題で行う',
     where: [{ set: 'Button', key: 'Size: 既定', figma: 'Small', code: 'Medium' }, { set: ['Icon', 'Spinner'], key: 'Size: 既定', figma: 'Extra Small', code: 'Large' }],
-  },
-  {
-    kind: 'undecided', title: 'Badgeの角に、なめらかさ60%が付いている',
-    why: 'コードは円弧のまま（`docs/components/badge.md` の「角丸」で決めた形）。Figmaだけに付いている。角丸4pxなので、見た目の差は小さい',
-    fix: 'Figmaは直さず、今の形を残す（本人の決定、2026-12-28）。「Figmaの20件のCorner Smoothingを0にする」という案は取り下げ。コードをどうするかは、本人に相談して決める',
-    where: { set: 'Badge', layer: '', key: '角のなめらかさ', figma: 0.6, code: 0 },
   },
   {
     kind: 'figma', title: 'Checkboxのフォーカスの輪に、角のなめらかさが無い',
@@ -34,6 +28,12 @@ export default [
   },
 
   // ---- Code ----
+  {
+    kind: 'code', title: 'Badgeの角が円弧のままで、Figmaのなめらかさ60%が無い',
+    why: 'Figmaは、ほかの部品と同じなめらかな角。コードは円弧のまま（`docs/components/badge.md` の「角丸」）。角丸4pxなので、見た目の差は小さい',
+    fix: '`Badge.module.css` で共通のcornerを使う。`badge.md` の角丸の節も直す。本人の決定（2026-12-28）: コードをFigmaに合わせる。`DEV-1349` で行う',
+    where: { set: 'Badge', layer: '', key: '角のなめらかさ', figma: 0.6, code: 0 },
+  },
   {
     kind: 'code', title: '大きいButtonの文字が、label.lgとlabel.mdの変数の混ざりになっている',
     why: '大きさと行の高さはlabel.lg、書体・太さ・字間はlabel.mdの変数を使う。今は値が同じなので見た目は変わらないが、label.lgの太さを変えるとFigmaだけが変わる',

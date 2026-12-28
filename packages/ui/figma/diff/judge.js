@@ -1,5 +1,5 @@
 // Puts each difference under the judgement that covers it. A difference without one is new: the command then ends with 1.
-export const KINDS = { figma: 'Figmaを直す', code: 'コードを直す', undecided: '直す側が決まっていないもの', known: '承知のもの', limit: '測り方の限界' };
+export const KINDS = { figma: 'Figmaを直す', code: 'コードを直す', known: '承知のもの', limit: '測り方の限界' };
 
 const list = (x) => (x === undefined ? undefined : [x].flat());
 const fits = (rule, value) => rule === undefined || list(rule).some((r) => (r instanceof RegExp ? r.test(value) : r === value));
