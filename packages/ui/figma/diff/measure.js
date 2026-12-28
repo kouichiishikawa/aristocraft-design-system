@@ -15,7 +15,7 @@ const SIDES = ['Top', 'Right', 'Bottom', 'Left'], CORNERS = ['TopLeft', 'TopRigh
 
 export function read(el, rule, root, isText) {
   const s = getComputedStyle(el), box = el.getBoundingClientRect(), base = root.getBoundingClientRect();
-  const out = { x: box.left - base.left, y: box.top - base.top, w: box.width, h: box.height, shown: true };
+  const out = { x: box.left - base.left, y: box.top - base.top, w: box.width, h: box.height, shown: s.visibility === 'visible' };
   if (root.matches('a') && rule.inline !== false && getComputedStyle(root).display === 'inline') out.y += (parseFloat(getComputedStyle(root).lineHeight) - base.height) / 2;
   for (const n of NUMBERS) out[n] = parseFloat(s[n.startsWith('border') ? `${n}Width` : n]) || 0;
   if (rule.inline && s.display === 'inline') { out.h = parseFloat(s.lineHeight); out.y = 0; }
@@ -24,6 +24,7 @@ export function read(el, rule, root, isText) {
   Object.assign(out, { fill: s.backgroundColor, smooth: CORNERS.some((c) => /^superellipse/.test(s[`corner${c}Shape`]) && s[`corner${c}Shape`] !== 'superellipse(1)'), radii: CORNERS.map((c) => parseFloat(s[`border${c}Radius`]) || 0), shadow: s.boxShadow });
   out.color = rule.from ? getComputedStyle(el, rule.from).color : s.color;
   out.opacity = getComputedStyle(el, rule.dim).opacity;
+  out.inks = inks(el);
 
   if (rule.svg) {
     const line = s.stroke === 'none' ? 0 : parseFloat(s.strokeWidth);
@@ -40,7 +41,7 @@ export function read(el, rule, root, isText) {
     Object.assign(out, { x: out.x - gap, y: out.y - gap, w: out.w + 2 * gap, h: out.h + 2 * gap, fill: null, stroke: ring.outlineStyle === 'none' ? null : ring.outlineColor, strokeWidths: SIDES.map(() => parseFloat(ring.outlineWidth)) });
     // The outline runs outside: its radius grows by the gap. corner.module.css has 1.6 times the radius of Figma.
     const factor = out.smooth ? 1.6 : 1;
-    out.shown = ring.outlineStyle !== 'none';
+    out.shown &&= ring.outlineStyle !== 'none';
     out.radii = out.radii.map((v) => v + (v < 9999 ? gap * factor : 0));
   }
 
@@ -54,6 +55,15 @@ export function read(el, rule, root, isText) {
     out.tokens[key] = from ? getComputedStyle(from)[css] : null;
   }
   return out;
+}
+
+/** The colors that an icon or a Spinner really paints, each once: the lines and faces of its shapes, or the grounds of its dots. */
+function inks(el) {
+  const shapes = [...el.querySelectorAll('path, circle, rect, line, polyline, polygon, ellipse')];
+  const paints = shapes.length
+    ? shapes.map((e) => getComputedStyle(e)).filter((s) => s.visibility === 'visible').flatMap((s) => [parseFloat(s.strokeWidth) ? s.stroke : 'none', s.fill])
+    : [...el.children].flatMap((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::before').backgroundColor]);
+  return [...new Set(paints)].filter((p) => p !== 'none' && p !== 'rgba(0, 0, 0, 0)');
 }
 
 /** The box of the text that is directly in the element, without the text of its children. */

@@ -11,7 +11,7 @@ Figmaは読むだけで、書き換えない。比べるときはFigmaにつな�
 ```
 node packages/ui/figma/diff/index.js                 # 全部
 node packages/ui/figma/diff/index.js Button Tag      # 選んだ部品だけ
-node --test packages/ui/figma/diff/*.test.js         # 比べる処理の試験
+node --test packages/ui/figma/diff/*.test.js         # 比べる処理の試験（Chromiumも使う）
 ```
 
 判断の無いずれが1つでもあれば、一覧を出して終了コード1で終わる。先に `npm ci` と `npm run build -w @aristocraft/tokens` を済ませておく。ポートは6113を使う（ふさがっていれば次の番号）。
@@ -57,7 +57,7 @@ Figmaが変わっていないことだけを見るときは `read-stage.js --fin
 
 先に、測り方の間違いではないかを見る。本当の違いなら `judgements.js` に1項目を足す。
 
-- `kind`: `figma`（Figmaを直す）、`code`（コードを直す）、`known`（本人が決めたか、文書に書いてある）、`limit`（測り方の限界）
+- `kind`: `figma`（Figmaを直す）、`code`（コードを直す）、`undecided`（直す側を本人がまだ決めていない）、`known`（本人が決めたか、文書に書いてある）、`limit`（測り方の限界）
 - `where`: 当たる範囲。理由の届く範囲だけにする。pxの違いには `within` で上限を書く。それより大きいずれは、新しいずれとして出る
 - 直したら、その項目を消す。当たるずれの無い項目は、最後に一覧で出る
 
@@ -70,6 +70,8 @@ Figmaが変わっていないことだけを見るときは `read-stage.js --fin
 | 角丸・線の太さ | 4つの角、4つの辺を全部比べる |
 | 片方だけにある値 | ずれとする。影・不透明度・線・塗りと、変数につながっていない余白・間隔・角丸も含む |
 | 暗い画面 | 色は両方の値を比べる。大きさなど、色でない値が明るい画面と違えば、ずれとする |
+| 影 | 名前と、両方の画面の値（位置・ぼかし・広がり・色） |
+| アイコンの色 | SVGの線と面に実際に塗られた色。Spinnerは点の色 |
 | 色 | 同じ値だけ。透け具合は0.01まで |
 | 角丸 | コードの `superellipse` は、半径を1.6で割ってFigmaの角丸となめらかさ60%に読み替える（`docs/pf-08-primitive-tokens.md` §7） |
 | 余白 | コードの「余白 + 枠線」を、Figmaの余白とみなす |

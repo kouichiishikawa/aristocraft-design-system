@@ -4,11 +4,12 @@ Figmaの部品の全部のvariantと、コードで描いた部品を比べた�
 
 ## 結論
 
-- **直す案は6種類。** Figmaが4種類、コードが2種類。今の見た目が変わるのは、角のなめらかさ2種類と書体だけ
+- **直すものは5種類。** Figmaが3種類、コードが2種類。書体の変数は本人が自分で変え、ほかの4種類は別の課題で直す（本人の決定、2026-12-28）
+- **直す側が決まっていないものが1種類。** Badgeの角のなめらかさ60%。Figmaは今の形を残すと決まり、コードをどうするかは本人に相談する
 - 予定1,037件のうち1,032件を比べた。残る5件はAvatarの見本の写真で、対応するコードが無い
 - 高さ・余白・角丸・色の値は、下に挙げたもの以外、明るい画面でも暗い画面でも全部同じ
 - 変数の値564個、Text Style 26個、影4個は、書体の2個以外は同じ
-- v1の条件「トークン・Figma・実装・Storybookの対応が100%」（`docs/pf-01-requirements.md` §6）は、直す案の6種類を直すとトークン・Figma・実装の間でそろう。Storybookは、この比べの対象ではない
+- v1の条件「トークン・Figma・実装・Storybookの対応が100%」（`docs/pf-01-requirements.md` §6）は、上の6種類が片付くと、トークン・Figma・実装の間でそろう。Storybookは、この比べの対象ではない
 
 ## ずれと、直す側の案
 
@@ -18,17 +19,22 @@ Figmaの部品の全部のvariantと、コードで描いた部品を比べた�
 
 | ずれ | 個数 | 理由 | 直し方の案 |
 | --- | --- | --- | --- |
-| 既定の大きさがコードと違う（Button、Icon、Spinner） | 3 | Figmaで部品を置いたときに最初に出る大きさと、コードで `size` を書かないときの大きさが違う。Figmaの既定は、左上に置いたvariantで決まる | Figmaのセットの左上に、コードの既定と同じ大きさを置く（ButtonはMedium、IconとSpinnerはLarge） |
-| Badgeの角に、なめらかさ60%が付いている | 40 | コードは円弧のまま（`docs/components/badge.md` の「角丸」で決めた形）。Figmaだけに付いている。角丸4pxなので、見た目の差は小さい | Figmaの20件のCorner Smoothingを0にする |
-| Checkboxのフォーカスの輪に、角のなめらかさが無い | 18 | 箱の角は60%で、輪だけが円弧。コードの輪は箱の角の形に沿う | FigmaのCheckbox ControlのFocused 6件で、Focus RingのCorner Smoothingを60%にする |
+| 既定の大きさがコードと違う（Button、Icon、Spinner） | 3 | Figmaで部品を置いたときに最初に出る大きさと、コードで `size` を書かないときの大きさが違う。Figmaの既定は、左上に置いたvariantで決まる | Figmaのセットの左上に、コードの既定と同じ大きさを置く（ButtonはMedium、IconとSpinnerはLarge）。本人の決定（2026-12-28）: 直す。別の課題で行う |
+| Checkboxのフォーカスの輪に、角のなめらかさが無い | 18 | 箱の角は60%で、輪だけが円弧。コードの輪は箱の角の形に沿う | FigmaのCheckbox ControlのFocused 6件で、Focus RingのCorner Smoothingを60%にする。本人の決定（2026-12-28）: 直す。別の課題で行う |
 | 書体の変数の値が、Inter Displayではなく、Interになっている | 2 | 欧文の書体はInter Displayと決めてある（2026-10-06）。Interは、スクリプトでText Styleを直すあいだだけの値（`docs/pf-10-figma.md`）。Figmaの文字の幅も、Interで測った値になっている | 本人が、Figmaの `Typography/Family/Sans` をInter Displayに戻す（この値は本人だけが変える） |
 
 ### コードを直す
 
 | ずれ | 個数 | 理由 | 直し方の案 |
 | --- | --- | --- | --- |
-| 大きいButtonの文字が、label.lgとlabel.mdの変数の混ざりになっている | 200 | 大きさと行の高さはlabel.lg、書体・太さ・字間はlabel.mdの変数を使う。今は値が同じなので見た目は変わらないが、label.lgの太さを変えるとFigmaだけが変わる | `Button.module.css` の `[data-size='lg']` で、書体・太さ・字間もlabel.lgの変数にする |
-| Selectの無効な項目のアイコンが、文字の色の変数を使っている | 18 | Figmaと、ほかの部品の無効なアイコンはicon.disabled。ここだけ `color: inherit` でtext.disabledになる。今は値が同じ | `SelectList.module.css` の無効な項目で、`.icon` と `.check` をicon.disabledにする |
+| 大きいButtonの文字が、label.lgとlabel.mdの変数の混ざりになっている | 200 | 大きさと行の高さはlabel.lg、書体・太さ・字間はlabel.mdの変数を使う。今は値が同じなので見た目は変わらないが、label.lgの太さを変えるとFigmaだけが変わる | `Button.module.css` の `[data-size='lg']` で、書体・太さ・字間もlabel.lgの変数にする。本人の決定（2026-12-28）: 直す。別の課題で行う |
+| Selectの無効な項目のアイコンが、文字の色の変数を使っている | 18 | Figmaと、ほかの部品の無効なアイコンはicon.disabled。ここだけ `color: inherit` でtext.disabledになる。今は値が同じ | `SelectList.module.css` の無効な項目で、`.icon` と `.check` をicon.disabledにする。本人の決定（2026-12-28）: 直す。別の課題で行う |
+
+### 直す側が決まっていないもの
+
+| ずれ | 個数 | 理由 | 直し方の案 |
+| --- | --- | --- | --- |
+| Badgeの角に、なめらかさ60%が付いている | 40 | コードは円弧のまま（`docs/components/badge.md` の「角丸」で決めた形）。Figmaだけに付いている。角丸4pxなので、見た目の差は小さい | Figmaは直さず、今の形を残す（本人の決定、2026-12-28）。「Figmaの20件のCorner Smoothingを0にする」という案は取り下げ。コードをどうするかは、本人に相談して決める |
 
 ### 承知のもの
 
@@ -55,35 +61,35 @@ Figmaの部品の全部のvariantと、コードで描いた部品を比べた�
 
 | Figmaの部品 | 予定 | 比べた | 描いた数 | 比べた値 | ずれ | 比べられない理由 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Avatar Group | 4 | 4 | 4 | 1,052 | 4 |  |
-| Avatar | 156 | 156 | 572 | 36,998 | 0 |  |
+| Avatar Group | 4 | 4 | 4 | 1,128 | 4 |  |
+| Avatar | 156 | 156 | 572 | 39,494 | 0 |  |
 | Avatar Photo | 5 | 0 | 0 | 0 | 0 | 見本の画像。コードでは使う側が `src` で渡すので、対応する部品が無い |
-| Avatar Status | 16 | 16 | 16 | 412 | 0 |  |
-| Avatar Icon Badge | 4 | 4 | 4 | 88 | 0 |  |
-| Badge | 20 | 20 | 40 | 1,280 | 40 |  |
-| Badge Count | 1 | 1 | 1 | 27 | 0 |  |
-| Button | 210 | 210 | 600 | 23,640 | 308 |  |
-| Checkbox | 42 | 42 | 84 | 7,508 | 54 |  |
-| Checkbox Group | 8 | 8 | 16 | 3,520 | 60 |  |
-| Checkbox Control | 42 | 42 | 42 | 1,006 | 6 |  |
-| Focus Ring | 1 | 1 | 1 | 8 | 0 |  |
-| Icon Button | 138 | 138 | 138 | 3,453 | 0 |  |
-| Icon | 6 | 6 | 6 | 102 | 0 |  |
-| Link | 13 | 13 | 26 | 878 | 51 |  |
-| Radio | 28 | 28 | 56 | 3,660 | 0 |  |
-| Radio Group | 8 | 8 | 16 | 3,472 | 48 |  |
-| Radio Control | 28 | 28 | 28 | 668 | 0 |  |
-| Select | 84 | 84 | 126 | 16,485 | 0 |  |
-| Select Item | 36 | 36 | 72 | 5,676 | 18 |  |
-| Select Popup | 1 | 1 | 2 | 276 | 0 |  |
-| Select Group Label | 3 | 3 | 3 | 78 | 0 |  |
-| Spinner | 6 | 6 | 6 | 552 | 0 |  |
-| Tag | 78 | 78 | 156 | 6,266 | 0 |  |
-| Text Area | 24 | 24 | 72 | 11,748 | 0 |  |
-| Text Field | 72 | 72 | 168 | 20,412 | 0 |  |
-| Field Label | 1 | 1 | 2 | 55 | 0 |  |
-| Support Text | 2 | 2 | 4 | 176 | 0 |  |
-| 合計 | 1037 | 1032 | 2261 | 149,496 | 589 |  |
+| Avatar Status | 16 | 16 | 16 | 448 | 0 |  |
+| Avatar Icon Badge | 4 | 4 | 4 | 92 | 0 |  |
+| Badge | 20 | 20 | 40 | 1,320 | 40 |  |
+| Badge Count | 1 | 1 | 1 | 28 | 0 |  |
+| Button | 210 | 210 | 600 | 24,348 | 308 |  |
+| Checkbox | 42 | 42 | 84 | 7,864 | 54 |  |
+| Checkbox Group | 8 | 8 | 16 | 3,696 | 60 |  |
+| Checkbox Control | 42 | 42 | 42 | 1,058 | 6 |  |
+| Focus Ring | 1 | 1 | 1 | 9 | 0 |  |
+| Icon Button | 138 | 138 | 138 | 3,615 | 0 |  |
+| Icon | 6 | 6 | 6 | 108 | 0 |  |
+| Link | 13 | 13 | 26 | 910 | 51 |  |
+| Radio | 28 | 28 | 56 | 3,868 | 0 |  |
+| Radio Group | 8 | 8 | 16 | 3,648 | 48 |  |
+| Radio Control | 28 | 28 | 28 | 716 | 0 |  |
+| Select | 84 | 84 | 126 | 17,241 | 0 |  |
+| Select Item | 36 | 36 | 72 | 5,928 | 18 |  |
+| Select Popup | 1 | 1 | 2 | 291 | 0 |  |
+| Select Group Label | 3 | 3 | 3 | 81 | 0 |  |
+| Spinner | 6 | 6 | 6 | 606 | 0 |  |
+| Tag | 78 | 78 | 156 | 6,474 | 0 |  |
+| Text Area | 24 | 24 | 72 | 12,300 | 0 |  |
+| Text Field | 72 | 72 | 168 | 21,300 | 0 |  |
+| Field Label | 1 | 1 | 2 | 57 | 0 |  |
+| Support Text | 2 | 2 | 4 | 184 | 0 |  |
+| 合計 | 1037 | 1032 | 2261 | 156,812 | 589 |  |
 
 字形（`Icon/*` 71個、`Brand/*` 10個）は、LucideとSimple Iconsの絵なので数に入れていない。
 
@@ -129,7 +135,7 @@ Figmaの部品の全部のvariantと、コードで描いた部品を比べた�
 
 文字の幅: 1810個。差は最大で13.9%、中央の値は8.0%
 
-文字の幅の差が残るのは、Figmaの書体の変数が今はInterで、コードがInter Displayのため（直す案の4つ目）。
+文字の幅の差が残るのは、Figmaの書体の変数が今はInterで、コードがInter Displayのため（「Figmaを直す」の書体の変数）。
 
 ## 確認したこと
 

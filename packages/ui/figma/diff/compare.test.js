@@ -41,7 +41,7 @@ test('what only the code has is found: opacity, a shadow, a variable, a size in 
   const only = (edit) => { const c = code(); edit(c['']); return wrong(figma(), c); };
   assert.deepEqual(only((l) => { l.light.opacity = l.dark.opacity = '0.2'; }), ['|不透明度']);
   assert.deepEqual(only((l) => { l.dark.opacity = '0.2'; }), ['|不透明度']);
-  assert.deepEqual(only((l) => { l.light.shadow = l.dark.shadow = '0 1px 2px red'; }), ['|影']);
+  assert.deepEqual(only((l) => { l.light.shadow = l.dark.shadow = 'rgb(255, 0, 0) 0px 1px 2px 0px'; }), ['|影', '|影の値']);
   assert.deepEqual(only((l) => { l.dark.h = 40; }), ['|h']);
   assert.deepEqual(only((l) => { l.dark.stroke = 'rgb(255, 0, 0)'; l.dark.strokeWidths = [1, 1, 1, 1]; }), ['|線', '|線の太さ']);
   assert.deepEqual(wrong(change((f) => { delete f.fill; }), { ...code(), '': { ...code()[''], light: { ...code()[''].light, fill: 'rgba(0, 0, 0, 0)' }, names: { ...code()[''].names, fill: null } } }), ['|塗り']);
@@ -55,6 +55,34 @@ test('what only dark mode changes in a text, or hides, is found', () => {
   assert.deepEqual(only((d) => { d.underline = true; }), ['Label|下線']);
   assert.deepEqual(only((d) => { d.shown = false; }), ['Label|layer']);
   assert.deepEqual(only((d, c) => { delete c.Label.dark; }), ['Label|layer']);
+});
+
+test('a shadow is compared by its name and by its value in both modes', () => {
+  const shadow = 'rgba(0, 0, 0, 0.08) 0px 4px 8px 0px, rgba(0, 0, 0, 0.16) 0px 12px 24px -4px', dark = shadow.replaceAll(/0\.08|0\.16/g, '0.45');
+  const f = change((x) => { x.effect = 'Floating'; });
+  const all = { ...variables, variables: { ...variables.variables, 'Floating/Layer 1': '#000000/0.08|#000000/0.45', 'Floating/Layer 2': '#000000/0.16|#000000/0.45' }, effects: { Floating: 'DROP_SHADOW 0 4 8 0 #000000/0.08, DROP_SHADOW 0 12 24 -4 #000000/0.16' } };
+  const of = (light, inDark) => {
+    const c = code();
+    c[''] = { light: { ...c[''].light, shadow: light }, dark: { ...c[''].dark, shadow: inDark }, names: { ...c[''].names, shadow: 'F' } };
+    return compareVariant({ figma: f, code: c, spec: { layers: { '': { at: '' }, Label: { at: '' } } }, switches: {}, variables: all, nameOf: (kind, v) => (kind === 'shadow' && v === 'F' ? 'Floating' : nameOf(kind, v)) }).checks.filter((x) => !x.ok).map((x) => x.key);
+  };
+  assert.deepEqual(of(shadow, dark), []);
+  assert.deepEqual(of(shadow, 'rgb(255, 0, 0) 100px 100px 200px 0px'), ['影の値']);
+  assert.deepEqual(of(shadow, 'none'), ['影の値']);
+});
+
+test('an icon is compared by what is painted', () => {
+  const f = change((x) => { x.c = [{ n: 'Icon', t: 'INSTANCE', w: 16, h: 16, sizing: 'FF', ink: [[INK, '#12100d', 1]], c: [] }]; });
+  const of = (...inks) => {
+    const at = { x: 12, y: 8, w: 16, h: 16 }, one = read({ ...at, inks }), c = { '': read({ x: 0, y: 0, w: 40, h: 32 }), Icon: one };
+    one.dark.inks = inks.map(() => 'rgb(248, 246, 244)');
+    one.names.inks = inks.length ? ['INK'] : [];
+    return wrong(f, c, { '': { at: '' }, Icon: { at: '' } });
+  };
+  assert.deepEqual(of('rgb(18, 16, 13)'), []);
+  assert.deepEqual(of('rgb(255, 0, 0)'), ['Icon|アイコンの色']);
+  assert.deepEqual(of(), ['Icon|アイコンの色', 'Icon|アイコンの色の変数']);
+  assert.deepEqual(of('rgb(18, 16, 13)', 'rgb(255, 0, 0)'), ['Icon|アイコンの色']);
 });
 
 test('a variant that no configuration draws, and a layer that none shows, are reported', () => {

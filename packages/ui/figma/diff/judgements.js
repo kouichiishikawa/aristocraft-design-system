@@ -1,5 +1,5 @@
 // What was decided about each known difference. `where` says which differences it covers; keep it as narrow as the reason.
-// `kind`: figma / code = to be fixed there, known = decided or written in the docs, limit = not a real difference.
+// `kind`: figma / code = to be fixed there, undecided = the user has not chosen a side yet, known = decided or written in the docs, limit = not a real difference.
 // How to add one: README.md, 判断を足す.
 
 const px = (within) => ({ within });
@@ -10,19 +10,19 @@ export default [
   {
     kind: 'figma', title: '既定の大きさがコードと違う（Button、Icon、Spinner）',
     why: 'Figmaで部品を置いたときに最初に出る大きさと、コードで `size` を書かないときの大きさが違う。Figmaの既定は、左上に置いたvariantで決まる',
-    fix: 'Figmaのセットの左上に、コードの既定と同じ大きさを置く（ButtonはMedium、IconとSpinnerはLarge）',
+    fix: 'Figmaのセットの左上に、コードの既定と同じ大きさを置く（ButtonはMedium、IconとSpinnerはLarge）。本人の決定（2026-12-28）: 直す。別の課題で行う',
     where: [{ set: 'Button', key: 'Size: 既定', figma: 'Small', code: 'Medium' }, { set: ['Icon', 'Spinner'], key: 'Size: 既定', figma: 'Extra Small', code: 'Large' }],
   },
   {
-    kind: 'figma', title: 'Badgeの角に、なめらかさ60%が付いている',
+    kind: 'undecided', title: 'Badgeの角に、なめらかさ60%が付いている',
     why: 'コードは円弧のまま（`docs/components/badge.md` の「角丸」で決めた形）。Figmaだけに付いている。角丸4pxなので、見た目の差は小さい',
-    fix: 'Figmaの20件のCorner Smoothingを0にする',
+    fix: 'Figmaは直さず、今の形を残す（本人の決定、2026-12-28）。「Figmaの20件のCorner Smoothingを0にする」という案は取り下げ。コードをどうするかは、本人に相談して決める',
     where: { set: 'Badge', layer: '', key: '角のなめらかさ', figma: 0.6, code: 0 },
   },
   {
     kind: 'figma', title: 'Checkboxのフォーカスの輪に、角のなめらかさが無い',
     why: '箱の角は60%で、輪だけが円弧。コードの輪は箱の角の形に沿う',
-    fix: 'FigmaのCheckbox ControlのFocused 6件で、Focus RingのCorner Smoothingを60%にする',
+    fix: 'FigmaのCheckbox ControlのFocused 6件で、Focus RingのCorner Smoothingを60%にする。本人の決定（2026-12-28）: 直す。別の課題で行う',
     where: { set: ['Checkbox', 'Checkbox Control'], layer: /Focus Ring$/, key: '角のなめらかさ', figma: 0, code: 0.6 },
   },
 
@@ -37,13 +37,13 @@ export default [
   {
     kind: 'code', title: '大きいButtonの文字が、label.lgとlabel.mdの変数の混ざりになっている',
     why: '大きさと行の高さはlabel.lg、書体・太さ・字間はlabel.mdの変数を使う。今は値が同じなので見た目は変わらないが、label.lgの太さを変えるとFigmaだけが変わる',
-    fix: '`Button.module.css` の `[data-size=\'lg\']` で、書体・太さ・字間もlabel.lgの変数にする',
+    fix: '`Button.module.css` の `[data-size=\'lg\']` で、書体・太さ・字間もlabel.lgの変数にする。本人の決定（2026-12-28）: 直す。別の課題で行う',
     where: { set: 'Button', layer: 'Label', key: 'Text Style', figma: 'Font/Label/LG', code: 'Font/Label/MD + Font/Label/LG' },
   },
   {
     kind: 'code', title: 'Selectの無効な項目のアイコンが、文字の色の変数を使っている',
     why: 'Figmaと、ほかの部品の無効なアイコンはicon.disabled。ここだけ `color: inherit` でtext.disabledになる。今は値が同じ',
-    fix: '`SelectList.module.css` の無効な項目で、`.icon` と `.check` をicon.disabledにする',
+    fix: '`SelectList.module.css` の無効な項目で、`.icon` と `.check` をicon.disabledにする。本人の決定（2026-12-28）: 直す。別の課題で行う',
     where: { set: 'Select Item', layer: ['Row/Icon Box/Icon', 'Row/Check Slot/Check'], key: 'アイコンの色の変数', figma: 'Color/Icon/Disabled', code: 'Color/Text/Disabled' },
   },
 

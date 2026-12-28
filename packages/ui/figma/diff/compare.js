@@ -53,7 +53,7 @@ const expected = (node, count) => {
 };
 
 /** Every value of a layer that can be compared. A color has two entries: the value in both modes, and the name of the variable. */
-function figmaFacts({ node, count, x, y, w, h }, { variables, styles }) {
+function figmaFacts({ node, count, x, y, w, h }, { variables, styles, effects }) {
   const f = { x: r2(x), y: r2(y), w: r2(w), h: r2(h) };
   const color = (key, paints) => {
     const p = paints?.[0];
@@ -74,6 +74,7 @@ function figmaFacts({ node, count, x, y, w, h }, { variables, styles }) {
     f['角丸'] = four(corners);
     if (corners.some((c) => c && c < 9999)) f['角のなめらかさ'] = node.smooth ?? 0;
     f['影'] = node.effect ?? null;
+    f['影の値'] = node.effect ? effectOf(node.effect, effects, variables) : null;
   }
   f['不透明度'] = node.op ?? 1;
   if (node.t !== 'TEXT' && !node.ink) for (const [key, there] of Object.entries(expected(node, count))) if (there) f[`${KEYS[key]}の変数`] = null;
@@ -99,7 +100,12 @@ function codeFacts({ node }, { light, dark, names }, rule, nameOf) {
     const size = (s) => parseFloat(s.fontSize), spacing = (s) => `${r2(((parseFloat(s.letterSpacing) || 0) / size(s)) * 100)}%`; // 'normal' = 0
     const styles = [nameOf('family', names.fontFamily), px(names.fontSize), nameOf('weight', names.fontWeight), px(names.lineHeight), px(names.letterSpacing)];
     Object.assign(f, { 文字の大きさ: both(size), 行の高さ: both((s) => s.lineHeight), 字間: both(spacing), 太さ: both((s) => +s.fontWeight), 'Text Style': [...new Set(styles)].join(' + '), 下線: both((s) => s.underline) });
-  } else if (node.ink) color('アイコンの色', (s) => s.color);
+  } else if (node.ink) {
+    // One color, or all of them when the shapes differ.
+    const paint = (s) => (s.inks.length ? s.inks.map(colorOf).join(' + ') : null);
+    f['アイコンの色'] = light.inks.length || dark.inks.length ? `${paint(light)} · ${paint(dark)}` : null;
+    f['アイコンの色の変数'] = names.inks.map((v) => nameOf('color', v)).join(' + ') || null;
+  }
   else {
     color('塗り', (s) => s.fill);
     color('線', (s) => s.stroke);
@@ -107,7 +113,9 @@ function codeFacts({ node }, { light, dark, names }, rule, nameOf) {
     if (f['線'] === null) f['線の変数'] = null;
     f['角丸'] = both((s) => four(radii(s)));
     f['角のなめらかさ'] = both((s) => (s.smooth ? 0.6 : 0));
-    f['影'] = both((s) => (s.shadow === 'none' ? null : nameOf('shadow', names.shadow) ?? `変数ではない影 ${s.shadow}`));
+    const none = light.shadow === 'none' && dark.shadow === 'none';
+    f['影'] = none ? null : nameOf('shadow', names.shadow) ?? '変数ではない影';
+    f['影の値'] = none ? null : `${shadowOf(light.shadow)} · ${shadowOf(dark.shadow)}`;
   }
   f['不透明度'] = both((s) => +s.opacity);
   const first = (...list) => list.map(px).find(Boolean) ?? null;
@@ -122,3 +130,14 @@ function codeFacts({ node }, { light, dark, names }, rule, nameOf) {
 }
 /** corner.module.css draws Figma's radius with 1.6 times the size, as a superellipse. */
 const radii = (s) => s.radii.map((v) => r2(s.smooth ? v / 1.6 : v));
+/** `rgba(0, 0, 0, 0.08) 0px 4px 8px 0px, …` → `0 4 8 0 #000000/0.08, …` */
+const shadowOf = (css) => (css === 'none' ? 'なし' : css.split(/,(?![^(]*\))/).map((one) => {
+  const [, color, rest] = /^\s*(rgba?\([^)]*\))\s*(.*)$/.exec(one);
+  return `${rest.includes('inset') ? 'inset ' : ''}${rest.match(/-?[\d.]+(?=px)/g).map(Number).join(' ')} ${colorOf(color)}`;
+}).join(', '));
+/** The same for an Effect Style. Its colors in dark mode are those of the variables `<style>/Layer n`. */
+function effectOf(name, effects, variables) {
+  const layers = (effects?.[name] ?? '').split(', ').map((l) => l.replace('DROP_SHADOW ', '').replace('INNER_SHADOW ', 'inset '));
+  const dark = layers.map((l, i) => { const color = variables[`${name}/Layer ${i + 1}`]?.split('|')[1]; return color ? l.replace(/#.*$/, colorOf(color)) : l; });
+  return `${layers.join(', ')} · ${dark.join(', ')}`;
+}
