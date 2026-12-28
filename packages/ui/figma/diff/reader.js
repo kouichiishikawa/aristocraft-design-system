@@ -151,5 +151,5 @@ if (DATA) for (const page of out) {
   for (const set of page.sets) for (const k of Object.keys(set.variants)) set.variants[k] = slim(set.variants[k], page.table, false);
   delete page.table;
 }
-const text = JSON.stringify(DATA ? { pages: out, table: rowsOut } : out).replace(/["^`]/g, (c) => (c === '"' ? '^' : c === '^' ? '"' : "'"));
+const text = JSON.stringify(DATA ? { pages: out, table: rowsOut } : out).replace(/["^`]/g, (c) => (c === '"' ? '^' : c === '^' ? '"' : '\\u0060')); // a real ` is written as JSON's escape
 return DATA ? { bytes: text.length, packed: pack(text) } : out;

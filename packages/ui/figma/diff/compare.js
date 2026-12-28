@@ -13,14 +13,14 @@ const r2 = (n) => Math.round(n * 100) / 100;
  */
 export function compareVariant({ figma, code, spec, switches, only, variables, nameOf }) {
   const checks = [], left = [], widths = [];
-  const boxes = layout(figma, { switches, text: (path) => code[path]?.light.isText && { width: code[path].light.textWidth, height: code[path].light.h }, valueOf: (name) => parseFloat(variables.variables[name]) });
+  const boxes = layout(figma, { switches, text: (path) => code[path]?.light?.isText && { width: code[path].light.textWidth, height: code[path].light.h }, valueOf: (name) => parseFloat(variables.variables[name]) });
   for (const [layer, box] of boxes) {
     if (only && !only.includes(layer)) continue;
     const rule = spec.layers[layer];
     if (!rule) { left.push({ layer, key: '*', why: null }); continue; }
     if (rule.skip) { left.push({ layer, key: '*', why: rule.skip }); continue; }
     const got = code[layer];
-    if (!got?.light.shown) { checks.push({ layer, key: 'layer', figma: 'ある', code: 'ない', ok: false }); continue; }
+    if (!got?.light?.shown || !got.dark?.shown) { checks.push({ layer, key: 'layer', figma: 'ある', code: got?.light?.shown ? '暗い画面に無い' : got?.dark?.shown ? '明るい画面に無い' : 'ない', ok: false }); continue; }
     if (box.hugs) widths.push({ layer, figma: box.node.w, code: r2(got.light.textWidth) });
     const a = figmaFacts(box, variables), b = codeFacts(box, got, rule, nameOf);
     for (const key of Object.keys(a)) {
@@ -34,7 +34,7 @@ export function compareVariant({ figma, code, spec, switches, only, variables, n
   }
   // A layer that the browser draws and Figma hides (or lacks) is a difference too.
   const drawn = new Set([...boxes.keys()].map((layer) => String(spec.layers[layer]?.at)));
-  for (const layer of Object.keys(code)) if (!boxes.has(layer) && code[layer].light.shown && !only && !drawn.has(String(spec.layers[layer].at))) checks.push({ layer, key: 'layer', figma: 'ない', code: 'ある', ok: false });
+  for (const layer of Object.keys(code)) if (!boxes.has(layer) && (code[layer].light?.shown || code[layer].dark?.shown) && !only && !drawn.has(String(spec.layers[layer].at))) checks.push({ layer, key: 'layer', figma: 'ない', code: 'ある', ok: false });
   return { checks, left, widths };
 }
 
@@ -89,16 +89,16 @@ function codeFacts({ node }, { light, dark, names }, rule, nameOf) {
   const color = (key, get) => {
     const name = nameOf('color', get(names));
     const [a, b] = [colorOf(get(light)), colorOf(get(dark))];
-    const nothing = !name && (!a || a.endsWith('/0'));
+    const nothing = !name && [a, b].every((v) => !v || v.endsWith('/0'));
     f[key] = nothing ? null : `${a} · ${b}`;
     f[`${key}の変数`] = name;
   };
   const px = (v) => nameOf('px', v);
   if (node.t === 'TEXT') {
     color('文字の色', (s) => s.color);
-    const size = parseFloat(light.fontSize), spacing = light.letterSpacing === 'normal' ? 0 : parseFloat(light.letterSpacing);
+    const size = (s) => parseFloat(s.fontSize), spacing = (s) => `${r2(((parseFloat(s.letterSpacing) || 0) / size(s)) * 100)}%`; // 'normal' = 0
     const styles = [nameOf('family', names.fontFamily), px(names.fontSize), nameOf('weight', names.fontWeight), px(names.lineHeight), px(names.letterSpacing)];
-    Object.assign(f, { 文字の大きさ: size, 行の高さ: light.lineHeight, 字間: `${r2((spacing / size) * 100)}%`, 太さ: +light.fontWeight, 'Text Style': [...new Set(styles)].join(' + '), 下線: light.underline });
+    Object.assign(f, { 文字の大きさ: both(size), 行の高さ: both((s) => s.lineHeight), 字間: both(spacing), 太さ: both((s) => +s.fontWeight), 'Text Style': [...new Set(styles)].join(' + '), 下線: both((s) => s.underline) });
   } else if (node.ink) color('アイコンの色', (s) => s.color);
   else {
     color('塗り', (s) => s.fill);
@@ -106,7 +106,7 @@ function codeFacts({ node }, { light, dark, names }, rule, nameOf) {
     f['線の太さ'] = f['線'] === null ? null : both((s) => four(s.strokeWidths));
     if (f['線'] === null) f['線の変数'] = null;
     f['角丸'] = both((s) => four(radii(s)));
-    f['角のなめらかさ'] = light.smooth ? 0.6 : 0;
+    f['角のなめらかさ'] = both((s) => (s.smooth ? 0.6 : 0));
     f['影'] = both((s) => (s.shadow === 'none' ? null : nameOf('shadow', names.shadow) ?? `変数ではない影 ${s.shadow}`));
   }
   f['不透明度'] = both((s) => +s.opacity);

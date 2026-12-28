@@ -43,7 +43,18 @@ test('what only the code has is found: opacity, a shadow, a variable, a size in 
   assert.deepEqual(only((l) => { l.dark.opacity = '0.2'; }), ['|不透明度']);
   assert.deepEqual(only((l) => { l.light.shadow = l.dark.shadow = '0 1px 2px red'; }), ['|影']);
   assert.deepEqual(only((l) => { l.dark.h = 40; }), ['|h']);
+  assert.deepEqual(only((l) => { l.dark.stroke = 'rgb(255, 0, 0)'; l.dark.strokeWidths = [1, 1, 1, 1]; }), ['|線', '|線の太さ']);
+  assert.deepEqual(wrong(change((f) => { delete f.fill; }), { ...code(), '': { ...code()[''], light: { ...code()[''].light, fill: 'rgba(0, 0, 0, 0)' }, names: { ...code()[''].names, fill: null } } }), ['|塗り']);
   assert.deepEqual(wrong(change((f) => { delete f.bound.paddingLeft; })), ['|左の余白の変数']);
+});
+
+test('what only dark mode changes in a text, or hides, is found', () => {
+  const only = (edit) => { const c = code(); edit(c.Label.dark, c); return wrong(figma(), c); };
+  assert.deepEqual(only((d) => { d.fontWeight = '900'; }), ['Label|太さ']);
+  assert.deepEqual(only((d) => { d.letterSpacing = '1.4px'; }), ['Label|字間']);
+  assert.deepEqual(only((d) => { d.underline = true; }), ['Label|下線']);
+  assert.deepEqual(only((d) => { d.shown = false; }), ['Label|layer']);
+  assert.deepEqual(only((d, c) => { delete c.Label.dark; }), ['Label|layer']);
 });
 
 test('a variant that no configuration draws, and a layer that none shows, are reported', () => {
