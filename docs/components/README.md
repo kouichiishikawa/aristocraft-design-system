@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -27,11 +27,12 @@
 | P2 | Header / Navigation | 全画面。Link + LanguageSwitcher + SegmentedControl（テーマ）+ IconButton + Drawer のパターン | NavigationMenu は使わない案 | 一覧のみ |
 | P2 | Dialog / Drawer | 補助 AI、スマホのメニュー | Dialog | 一覧のみ |
 | P2 | MediaPlayer | 音楽メディア（pf-01 §5） | Slider を部分的に | 一覧のみ。埋め込みか自前かは別 issue |
-| P2 | Tooltip | IconButton のラベル | Tooltip | 一覧のみ |
+| P2 | Tooltip | IconButton のラベル | Tooltip | 済（2026-12-28。[tooltip.md](tooltip.md)） |
 | P2 | Toast | 送信完了 | Toast | 一覧のみ |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
 | P3 | Avatar / Avatar Group | 人や会社を表す画像と、参加者のまとまり | Avatar | 済（2026-12-28。[avatar.md](avatar.md)） |
-| P3 | Switch / Tabs / Accordion / Chip / Separator | 現時点の画面で必須ではない | 各部品あり | — |
+| P3 | Divider | 一覧の間、ボタンのまとまりの間 | 使わない（[divider.md](divider.md)） | 済（2026-12-28） |
+| P3 | Switch / Tabs / Accordion / Chip | 現時点の画面で必須ではない | 各部品あり | — |
 
 見出し・本文・リード・キャプション（pf-01 §5）は部品にしない。Text Style（`font.*`）を直接使う。
 
@@ -51,7 +52,7 @@
 | shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea / Select / Avatar |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
 | 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / SegmentedControl / Button と IconButton（トグル） |
-| 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、CheckboxGroup / RadioGroup |
+| 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、CheckboxGroup / RadioGroup、Divider |
 | 要素の有無 | `iconBefore` / `iconAfter`、`description`、`error` など | boolean（`Icon Before`、`Show Description`）+ instance swap | — | |
 | 文字 | `label`、`title` など | text（`Label`、`Title`） | — | |
 
@@ -193,6 +194,8 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Select Item | Select（422:4972）のParts | セット 422:5450 | 36 | Size: 3（各 12）、Multiple: False / True（各 18）、Selected: False / True（各 18）、State: Default / Highlighted / Disabled（各 12） | Label / Description（text）、Show Icon / Show Description（boolean） | なし（`Select/SelectList.tsx`。外に出していない） | select.md |
 | Select Popup、Select Group Label | Select（422:4972）のParts | 部品 422:5458、セット 422:5457 | 1、3 | Select Group LabelのSize: 3 | Select Popup: Items（slot）、Show Scroll Up / Show Scroll Down（boolean）。Select Group Label: Label（text） | なし（同上） | select.md |
 | Link | Link（344:81） | セット 344:183 | 13 | Variant: Default（5）/ Subtle（4）/ Standalone（4）、State: Default / Hovered / Pressed / Focused（各 3）/ Visited（1、Default のみ） | Label（text）、External（boolean） | `Link` | link.md |
+| Tooltip | Tooltip（451:9691） | 部品 451:9692（セットではない） | — | — | Label（text） | `Tooltip` | tooltip.md |
+| Divider | Divider（451:9687） | セット 451:9690 | 2 | Orientation: Horizontal / Vertical（各 1） | — | `Divider` | divider.md |
 | _Doc（文書用、内部） | _Doc（119:264） | v3: `_Doc/Page Header` 157:35（Status 3）、Section Head 157:36、Caption 157:39、Caption Strong 157:41 | 3 | Status: Draft / Ready / Deprecated | — | なし | pf-10-figma.md（テンプレート v3） |
 | P1 の Figma 未作成 2 部品 | — | なし | — | — | — | なし | proposals.md |
 
@@ -219,7 +222,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 DEV-129 で「判断待ち」として出した 9 点は、2026-10-24 にユーザーが全部推奨案で決めた（DEV-132）。
 
 1. **一覧**: P1 は 12 部品（決定時は済 4 + 案 8）。言語切替の `LanguageSwitcher` は SegmentedControl の行に同居させ、12 部品のまま数える。Header / Dialog / MediaPlayer は P1 がそろってから P2 で設計する
-   - 2026-12-28に、順番だけを変えた。ほかの部品や画面の材料になるものから作る: Separator・Tooltip → SegmentedControl / LanguageSwitcher → Dialog / Drawer → Card → Header。優先度（P1〜P3）とv1の完成条件は変えない
+   - 2026-12-28に、順番だけを変えた。ほかの部品や画面の材料になるものから作る: Divider・Tooltip → SegmentedControl / LanguageSwitcher → Dialog / Drawer → Card → Header。優先度（P1〜P3）とv1の完成条件は変えない
 2. **sm 32 とターゲット 48**: sm は見た目 32 のまま、当たり判定を疑似要素で 48 に広げる。WCAG 2.2 AA（2.5.8）の最小 24 は sm でも満たしている
 3. **TextField / Select の fullWidth 既定**: true（フォームは親の幅で組む）。Button は false のまま
 4. **IconButton**: 既定 variant は tertiary。Figma の Variant は Default / Primary / Tertiary の 3 種で、secondary / danger はコードだけで持つ（件数は、形とオンの状態を足して138件になった。2026-12-25）

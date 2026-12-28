@@ -1,0 +1,10 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/divider.md
+   A border, not a background, so that the line stays in forced-colors mode. */
+.divider {
+  flex-shrink: 0;
+  align-self: stretch;
+  box-sizing: border-box;
+  border: 0 solid var(--ac-color-border-subtle);
+}
+.divider[data-orientation='horizontal'] { border-block-start-width: var(--ac-border-width-default); }
+.divider[data-orientation='vertical'] { border-inline-start-width: var(--ac-border-width-default); }

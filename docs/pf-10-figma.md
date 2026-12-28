@@ -171,6 +171,16 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - 印のまわりの切り抜きは、明るさのマスク（`LUMINANCE`）で作った。白が見える所、黒が抜く所
 - Figmaの癖: 全面を塗って中身を切り抜く（`clipsContent`）フレームがマスクを完全におおうと、マスクを飛ばして四角のまま描く。`Avatar Photo` の切り抜きを外し、絵を枠の中に収めて避けた
 
+## TooltipページとDividerページ（2026-12-28承認）
+
+どちらもテンプレートv3のページ（451:9691、451:9687）。変数とText Styleは足していない。設計は `docs/components/tooltip.md` と `divider.md`。
+
+- 部品は `tooltip-stage.js` と `divider-stage.js`、ページは `tooltip-doc-stage.js` と `divider-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ
+- Tooltipの `Label` は、高さをHUG、幅をFILLにした。箱の `maxWidth` だけでは、長い文字が折り返さずに伸びる
+- Tooltipの角は円弧（`cornerSmoothing` 0）。高さ24の箱には、ほかの部品の角の形が入らない
+- Dividerは部品そのものが線。塗りを色に、短い辺を `Border/Width/Default` につないだ。長さは置いた所でFillにする
+- ページの前後を比べるときは、どちらも `figma.skipInvisibleInstanceChildren` に同じ値を入れて読む。はじめの値（true）のままだと、同じページでもインスタンスの中のノードの数が変わることがある（2026-12-28。仕組みは分かっていない）
+
 ## コンポーネントページのテンプレート v3（2026-10-23 承認）
 
 1 ページ = 縦積みの文書フレーム 1 枚（幅 1360、padding `Space/1600`、節の間 `Space/2400`、Light モードを明示）。上から次の順に並べる。
@@ -181,7 +191,7 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - Parts: 内部専用の部品があるときだけ置く。
 - （案、2026-11-09、未承認）Code（code layer の実装）と Spec（`docs/components/<部品>.md` の写し）を足す。中身は下の「Code layers と Specs（2026-11-09 案）」。承認されるまで v3 は上の 4 節のまま。
 
-部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,icon-button,spinner,focus-ring,tag,badge,link,text-field,text-area,checkbox,radio,avatar}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
+部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,icon-button,spinner,focus-ring,tag,badge,link,text-field,text-area,checkbox,radio,avatar,tooltip,divider}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
 
 v2（3 列・Banner・Chip）は承認されなかった。2026-11-12（DEV-24）に、使われていない旧部品 12 個を `_Archive` ページ（Internal の末尾）へ名前を変えずに移した。対象は `_Doc/Header (old)`（v1）、`_Doc/Header`（v2）、Section、Axis、Note、Table Row、Banner、Chip、Label、Swatch、Specimen、Bar。インスタンス 72 個は Button ページの「(old)」フレームの中だけにあり、移したあとも参照は切れていない（読み戻しで 0 件）。
 

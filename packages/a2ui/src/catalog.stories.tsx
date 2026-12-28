@@ -62,7 +62,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'actions', 'links', 'detail', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'line', 'actions', 'links', 'detail', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -85,7 +85,9 @@ export const AllComponents: Story = {
           { id: 'year', component: 'Select', label: '作品の年', value: { '@path': '/year' }, placeholder: '選んでください', options: [{ value: '2026', label: '2026年' }, { value: '2025', label: '2025年' }] },
           { id: 'fields', component: 'MultiSelect', label: '作品の分野', value: { '@path': '/fields' }, options: [{ value: 'web', label: 'Web' }, { value: 'music', label: '音楽' }] },
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
-          { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'close'] },
+          { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'split', 'close'] },
+          { id: 'line', component: 'Divider' },
+          { id: 'split', component: 'Divider', orientation: 'vertical' },
           {
             id: 'contact', component: 'Button', label: '相談する', variant: 'primary', iconAfter: 'arrow-right',
             action: { event: { name: 'contact' } },
@@ -136,6 +138,14 @@ export const AllComponents: Story = {
     await expect(body.getBoundingClientRect().top - heading.getBoundingClientRect().bottom).toBeCloseTo(24, 0);
     const [contact, more] = ['相談する', '制作事例を見る'].map((name) => canvas.getByRole('button', { name })).map((button) => button.getBoundingClientRect());
     await expect(more!.left - contact!.right).toBeCloseTo(8, 0);
+
+    // The line is as wide as the column, and the upright one as high as the row.
+    const [line, split] = [...canvasElement.querySelectorAll('[aria-hidden][data-orientation]')].map((element) => element.getBoundingClientRect());
+    await expect([line!.width, line!.height]).toEqual([canvasElement.querySelector('[data-direction="column"]')!.getBoundingClientRect().width, 1]);
+    await expect([split!.width, split!.height]).toEqual([1, contact!.height]);
+    // The name of an IconButton shows by itself.
+    canvas.getByRole('button', { name: '閉じる' }).focus();
+    await waitFor(() => expect(screen.getByText('閉じる')).toBeVisible());
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };
