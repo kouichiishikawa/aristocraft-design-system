@@ -219,6 +219,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 DEV-129 で「判断待ち」として出した 9 点は、2026-10-24 にユーザーが全部推奨案で決めた（DEV-132）。
 
 1. **一覧**: P1 は 12 部品（決定時は済 4 + 案 8）。言語切替の `LanguageSwitcher` は SegmentedControl の行に同居させ、12 部品のまま数える。Header / Dialog / MediaPlayer は P1 がそろってから P2 で設計する
+   - 2026-12-28に、順番だけを変えた。ほかの部品や画面の材料になるものから作る: Separator・Tooltip → SegmentedControl / LanguageSwitcher → Dialog / Drawer → Card → Header。優先度（P1〜P3）とv1の完成条件は変えない
 2. **sm 32 とターゲット 48**: sm は見た目 32 のまま、当たり判定を疑似要素で 48 に広げる。WCAG 2.2 AA（2.5.8）の最小 24 は sm でも満たしている
 3. **TextField / Select の fullWidth 既定**: true（フォームは親の幅で組む）。Button は false のまま
 4. **IconButton**: 既定 variant は tertiary。Figma の Variant は Default / Primary / Tertiary の 3 種で、secondary / danger はコードだけで持つ（件数は、形とオンの状態を足して138件になった。2026-12-25）
