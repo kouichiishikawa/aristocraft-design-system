@@ -75,7 +75,8 @@ for role,h in STATUS.items():
     for path,l,d in ((f'{b}.subtle',100,900),(f'{b}.subtle.hovered',200,800),(f'{b}.subtle.pressed',200,800),
                      (f'{b}.default',200,800),(f'{b}.default.hovered',300,700),(f'{b}.default.pressed',400,700)):
         M[path].update(light=f'{h}.{l}',dark=f'{h}.{d}')
-    add(f'color.text.status.{role}',f'{h}.700',f'{h}.400',''); add(f'color.text.status.{role}.bold',f'{h}.800',f'{h}.200',f'{role}.subtle の面に乗せる文字')
+    # 2026-12-28 (DEV-1349): error is one step lighter in dark, so that it reaches 4.5 on surface.overlay too
+    add(f'color.text.status.{role}',f'{h}.700',f'{h}.300' if role=='error' else f'{h}.400',''); add(f'color.text.status.{role}.bold',f'{h}.800',f'{h}.200',f'{role}.subtle の面に乗せる文字')
     add(f'color.border.status.{role}',f'{h}.600',f'{h}.500','')
 # accent (all 12 hues, no states)
 for h in HUES:

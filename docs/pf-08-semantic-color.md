@@ -11,7 +11,7 @@
 ## 規則
 
 1. **文字**: `text.{default, subtle, subtlest}` は neutral 面（default / raised / overlay）上で AA。sunken 上は default / subtle まで。
-2. **色つき文字**: `text.{brand | status.* | accent.*}`（700 / 400）は neutral 面と `{role}.subtlest` 上で使う。`{role}.subtle`（hovered / pressed 含む）の面には `.bold`（800 / 200。dark は subtle.pressed = 800 の上でも AA になる 200）。`{role}.default` の面には `text.default`。
+2. **色つき文字**: `text.{brand | status.* | accent.*}`（700 / 400。`text.status.error` のdarkだけ300）は neutral 面と `{role}.subtlest` 上で使う。`{role}.subtle`（hovered / pressed 含む）の面には `.bold`（800 / 200。dark は subtle.pressed = 800 の上でも AA になる 200）。`{role}.default` の面には `text.default`。
 3. **bold 塗りの文字**: `text.inverse`（light = neutral.0 の白、dark = neutral.950。アイコンは `icon.inverse`）。light の amber / lime だけ `static.black`。bold の塗りは light 600（amber / lime 400）、dark 500（amber / lime 400）で、hovered / pressed は地から離れる向き（light は濃く、dark は明るく。Atlassian 式、2026-10-06）。boldest は light で static.white、dark で static.black。
 4. **inverse**: `neutral.boldest`（反転面）の上でだけ使う。写真・スクリム・固定色の面には static を使う。
 5. **境界線**: subtlest / subtle / default は装飾（3:1 の要件なし）。機能的な境界は `border.bold`、フォーカスは `border.focused`。**例外**: TextFieldとTextAreaの枠は `border.default`（標準の面で1.65 / 1.55）。WCAG 1.4.11の解説が枠に求める3:1に届かず、欄の場所に気づけない人が増えることを伝えたうえで、本人がSecondaryのButtonと同じ薄さを選んだ（2026-12-25、[text-field.md](components/text-field.md)）。CheckboxとRadioのオフの枠も、同じ理由と承知のうえで `border.default` にする（Lightは標準1.65・Sunken 1.62・Raised 1.66・Overlay 1.66、Darkは1.55・1.41・1.63・1.61。入力欄と並べたときに線の濃さをそろえるため。2026-12-27、[checkbox.md](components/checkbox.md)）。Selectの枠も、TextFieldと同じ部品を使うので同じ（2026-12-27、[select.md](components/select.md)）。
@@ -127,7 +127,7 @@
 | color.background.status.error.bold.hovered | red.700 | red.400 | 1 段強く（light は濃く、dark は明るく） |
 | color.background.status.error.bold.pressed | red.800 | red.300 | 2 段強く |
 | color.background.status.error.boldest | red.800 | red.300 | 最も強い塗り（light 白文字、dark 黒文字） |
-| color.text.status.error | red.700 | red.400 |  |
+| color.text.status.error | red.700 | red.300 | Darkだけほかのstatusより1段明るい（surface.overlayの上でも4.5に届くように。2026-12-28） |
 | color.text.status.error.bold | red.800 | red.200 | error.subtle の面に乗せる文字 |
 | color.border.status.error | red.600 | red.500 |  |
 | color.background.status.info.subtlest | sky.50 | sky.950 | ほのかな色の面 |

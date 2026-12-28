@@ -1068,7 +1068,7 @@ export const color = {
             "bold": "#fcda8d"
           },
           "error": {
-            "DEFAULT": "#f86e69",
+            "DEFAULT": "#fa958c",
             "bold": "#fab6ae"
           },
           "info": {
