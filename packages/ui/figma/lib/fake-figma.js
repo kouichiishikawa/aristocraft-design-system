@@ -32,6 +32,7 @@ export function createFakeFigma() {
     remove() { this.parent.kids.splice(this.parent.kids.indexOf(this), 1); this.parent = null; this.removed = true; }
     findAll(test) { return this.children.flatMap((n) => [...(test(n) ? [n] : []), ...(n.findAll?.(test) ?? [])]); }
     findOne(test) { return this.findAll(test)[0] ?? null; }
+    findChild(test) { return this.children.find(test) ?? null; }
     findAllWithCriteria({ types }) { return this.findAll((n) => types.includes(n.type)); }
     setBoundVariable(field, variable) {
       if (field === 'strokeWeight' && ['RECTANGLE', 'FRAME', 'COMPONENT'].includes(this.type)) return; // these keep one weight per side, and the real file has none here

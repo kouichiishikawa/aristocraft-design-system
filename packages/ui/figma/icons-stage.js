@@ -3,12 +3,13 @@
 //   node figma/icons-stage.js icons 2/2
 //   node figma/icons-stage.js brand       → brand/* components (Simple Icons, fills bound to color/icon/default)
 //   node figma/icons-stage.js wrapper     → "Icon" component set: size xs/sm/md/lg/xl/xxl (bound to dimension/size) + instance swap
-// Idempotent: existing components are matched by name and left in place.
+// Idempotent: existing components are matched by name and left in place; the variants of "Icon" are put in the order of `sizes`.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { BRAND_TITLES, SIZE_WORDS, figmaSegment } from '@aristocraft/tokens/figma-name';
+import { ORIGINAL_LIB } from './lib/original.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -41,7 +42,7 @@ if (stage === 'icons') {
   data = { kind: 'wrapper', defaultIcon: 'Icon/Arrow Right', sizes: [[SIZE_WORDS.lg, 600, 24], [SIZE_WORDS.xs, 300, 12], [SIZE_WORDS.sm, 400, 16], [SIZE_WORDS.md, 500, 20], [SIZE_WORDS.xl, 800, 32], ['Extra Extra Large', 1200, 48]] };
 } else { console.error('stage: icons [n/m] | brand | wrapper'); process.exit(1); }
 
-const script = String.raw`
+const script = String.raw`${ORIGINAL_LIB}
 const data = __DATA__;
 const out = { created: 0, updated: 0, errors: [], ids: [] };
 let page = figma.root.children.find((p) => p.name === 'Icons');
@@ -85,7 +86,13 @@ if (data.kind === 'icons') {
 }
 
 if (data.kind === 'wrapper') {
-  if (comps.has('Icon')) { out.errors.push('Icon component set already exists; delete it to rebuild'); return out; }
+  // the variants side by side, 24 apart (the approved page)
+  const arrange = (set) => {
+    let x = 16;
+    for (const [label] of data.sizes) { const c = set.children.find((n) => n.name === 'Size=' + label); if (!c) { out.errors.push('Icon has no variant Size=' + label); return; } c.x = x; c.y = 16; x += c.width + 24; }
+  };
+  const original = __originalSet(page, 'Icon');
+  if (original) { arrange(original); out.updated = original.children.length; out.ids.push(original.id); return out; }
   const glyph = comps.get(data.defaultIcon);
   if (!glyph) { out.errors.push(data.defaultIcon + ' missing: run the icons stage first'); return out; }
   const variants = [];
@@ -109,7 +116,7 @@ if (data.kind === 'wrapper') {
   const iconComps = [...comps.entries()].filter(([k]) => k.startsWith('Icon/') || k.startsWith('Brand/')).map(([, c]) => c);
   const prop = set.addComponentProperty('Glyph', 'INSTANCE_SWAP', glyph.id, { preferredValues: iconComps.map((c) => ({ type: 'COMPONENT', key: c.key })) });
   for (const c of variants) { const inst = c.findChild((n) => n.name === 'Glyph'); inst.componentPropertyReferences = { mainComponent: prop }; }
-  set.children.forEach((c, idx) => { c.x = idx * 48; c.y = 0; });
+  arrange(set); set.resizeWithoutConstraints(320, 80);
   out.created = set.children.length; out.ids.push(set.id); out.property = prop; out.preferred = iconComps.length;
 }
 return out;`;
