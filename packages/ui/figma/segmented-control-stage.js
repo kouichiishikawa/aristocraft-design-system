@@ -45,7 +45,7 @@ const create = (i) => {
   c.layoutMode = 'HORIZONTAL'; c.primaryAxisAlignItems = 'CENTER'; c.counterAxisAlignItems = 'CENTER'; c.fills = []; c.strokes = []; c.clipsContent = false;
   c.resize(S.px, S.px); c.counterAxisSizingMode = 'FIXED';
   const mark = icon(S.icon, 'Icon/Sun', 'Icon', 'Color/Icon/' + ink(i)); c.appendChild(mark); mark.isExposedInstance = true;
-  if (i.content === 'Label') c.appendChild(text('Label', S.style, 'ライト', 'Color/Text/' + ink(i)));
+  if (i.content === 'Label') c.appendChild(text('Label', S.style, LABEL, 'Color/Text/' + ink(i)));
   c.primaryAxisSizingMode = i.content === 'Label' ? 'AUTO' : 'FIXED';
   if (i.state === 'Focused') { // over the item, 2px larger on every side
     const r = ring.createInstance(); r.name = 'Focus Ring'; r.cornerRadius = i.shape === 'Pill' ? 9999 : S.ring; r.cornerSmoothing = i.shape === 'Pill' ? 0 : 0.6; c.appendChild(r);
@@ -53,7 +53,21 @@ const create = (i) => {
   }
   return c;
 };
+// Figma bug (see lib/label-set.js): a Text Style write on one linked label is copied to all of them. So when a label needs a write,
+// the property is deleted, the labels are written, and buildField links them all to a new one. Deleting drops the texts that the
+// instances set, also those inside Segmented Control and the instances of it: they are read here and put back at the end.
+const LABEL = 'ライト', set = await findLabelSet({ name: 'Segmented Control Item', variant: true }), labelKey = set && key(set.componentPropertyDefinitions, 'Label'), saved = [];
+const linked = (c) => c.children.find((n) => n.componentPropertyReferences?.characters === labelKey), before = labelKey ? set.children.filter(linked).map((c) => [c, linked(c)]) : [];
+const inked = (t, i) => t.fills.length === 1 && t.fills[0].visible !== false && t.fills[0].boundVariables?.color?.id === v('Color/Text/' + ink(i)).id;
+const wrong = (i) => { const c = set.children.find((x) => x.name.split(', ').sort().join() === i.name.split(', ').sort().join()), t = c && layer(c, 'Label'); return t && (t.textStyleId !== styles[SIZES[i.size].style].id || !inked(t, i) || t.componentPropertyReferences?.characters !== labelKey); };
+let relabel = !!labelKey && items.some((i) => i.content === 'Label' && wrong(i));
+if (relabel) {
+  const old = set.componentPropertyDefinitions[labelKey].defaultValue;
+  for (const c of set.children) for (const inst of await c.getInstancesAsync()) { const x = inst.componentProperties[labelKey]?.value; if (x !== undefined) saved.push({ inst, value: x === old ? LABEL : x }); }
+  saved.sort((a, b) => a.inst.id.split(';').length - b.inst.id.split(';').length); // the outer ones first: what sits inside them follows
+}
 const update = (c, i) => {
+  if (relabel) { relabel = false; write(set, 'Label is linked again', () => set.deleteComponentProperty(labelKey)); } // here, because buildField has checked everything by now
   const S = SIZES[i.size], on = i.selected === 'True', lifted = on && i.state !== 'Disabled';
   bind(c, { height: S.item, ...(i.content === 'Label' ? { paddingLeft: S.pad, paddingRight: S.pad, itemSpacing: S.gap } : { width: S.item }) });
   corners(c, S.inner, i.shape); color(c, 'fills', on ? 'Elevation/Surface/Overlay' : undefined);
@@ -62,7 +76,12 @@ const update = (c, i) => {
   if (i.content === 'Label') { const t = layer(c, 'Label'); put(t, 'textStyleId', styles[S.style].id); color(t, 'fills', 'Color/Text/' + ink(i)); }
 };
 out.item = await buildField({ page: 'Segmented Control', name: 'Segmented Control Item', description: DESCRIPTION.item, x: 0, y: 1200, isSet: true, size: [G.pad * 2 + 4 * G.colW, G.pad * 2 + row * G.rowH], items, create, update,
-  links: [['Icon', 'Show Icon', 'visible', true], ['Label', 'Label', 'characters', 'ライト']] });
+  links: [['Icon', 'Show Icon', 'visible', true], ['Label', 'Label', 'characters', LABEL]] });
+if (labelKey && !CHECK && !set.componentPropertyDefinitions[labelKey]) {
+  const now = key(set.componentPropertyDefinitions, 'Label');
+  for (const [c, t] of before) if (out.extra.includes(c.name)) t.componentPropertyReferences = { ...t.componentPropertyReferences, characters: now }; // variants added by hand
+  for (const { inst, value } of saved) if (inst.componentProperties[now].value !== value) inst.setProperties({ [now]: value });
+}
 // the colour of the track, so that the white face can be seen
 color(await figma.getNodeByIdAsync(out.item.id), 'fills', 'Color/Background/Neutral/Default');
 return report();`;
