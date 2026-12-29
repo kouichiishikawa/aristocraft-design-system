@@ -130,7 +130,6 @@
   box-sizing: border-box;
   width: max-content;
   min-width: calc((100% - var(--gap)) / 2);
-  max-width: 100%; /* then the label ends in "…", as in every Button */
 }
 @container overlay (min-width: 480px) {
   .actions { justify-content: flex-end; }

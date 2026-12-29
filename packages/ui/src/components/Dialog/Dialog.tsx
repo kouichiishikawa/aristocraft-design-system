@@ -3,9 +3,9 @@
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { useRef, type ComponentPropsWithRef, type ReactNode, type RefObject } from 'react';
-import { OverlayFrame, type OverlayContentProps, type OverlayStateProps } from '../Overlay/OverlayFrame';
-import overlay from '../Overlay/Overlay.module.css';
-import { useVisibleArea } from '../Overlay/useVisibleArea';
+import { OverlayFrame, type OverlayContentProps, type OverlayStateProps } from './OverlayFrame';
+import overlay from './Overlay.module.css';
+import { useVisibleArea } from './useVisibleArea';
 import styles from './Dialog.module.css';
 
 export type DialogSize = 'sm' | 'md' | 'lg';

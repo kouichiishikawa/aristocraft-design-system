@@ -72,6 +72,26 @@ export async function run({ open, plan: getPlan }: Session) {
         continue;
       }
       await page.keyboard.press('Enter');
+      if (opens!.what === 'dialog') {
+        await page.waitForFunction((at) => document.querySelector(at)?.contains(document.activeElement), OWN.dialog);
+        // The focus goes round in it. Each control has to come into view, up to the one that was seen first.
+        const seen: string[] = [];
+        for (;;) {
+          await page.keyboard.press('Tab');
+          await page.waitForTimeout(50);
+          const here = await page.evaluate((at) => String([...document.querySelectorAll(`${at} *`)].indexOf(document.activeElement!)), OWN.dialog);
+          if (here === '-1') throw new Error(`${component}: Tab leaves what has opened`);
+          if (seen.includes(here)) break;
+          seen.push(here);
+          const problem = await page.evaluate(() => window.audit.focusProblem());
+          if (problem) lost.push(`開いた窓: ${problem}`);
+        }
+        problems.push(...(await page.evaluate((at) => window.audit.layout(at), OWN.dialog)).map((p) => ({ ...p, what: `開いた窓の${p.what}` })));
+        await picture();
+        await page.keyboard.press('Escape');
+        await page.waitForFunction((at) => !document.querySelector(at), OWN.dialog);
+        continue;
+      }
       const list = OWN.list;
       await page.waitForFunction((at) => document.querySelector(at) && document.activeElement?.getAttribute('role') === 'option', list);
       const options = await page.locator(`${list} [role="option"]`).count();

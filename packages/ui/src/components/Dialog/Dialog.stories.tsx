@@ -5,7 +5,8 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../Button/Button';
 import { canPress, press } from '../Button/press.testing';
 import { IconButton } from '../IconButton/IconButton';
-import { closed, keys, middle, opened, withMedia, withScreen } from '../Overlay/overlay.testing';
+import { Link } from '../Link/Link';
+import { closed, keys, middle, opened, withMedia, withScreen } from './overlay.testing';
 import { Select } from '../Select/Select';
 import { TextField } from '../TextField/TextField';
 import { Dialog, type DialogProps } from './Dialog';
@@ -136,6 +137,15 @@ export const Confirmation: Story = {
       await opened('alertdialog');
       await waitFor(() => expect(button('キャンセル')).toHaveFocus());
     });
+  },
+};
+
+/** Also with something to press in the text, the focus starts on cancel. */
+export const ConfirmationWithLink: Story = {
+  args: { ...Confirmation.args, children: <p>削除した下書きは、元に戻せません。<Link href="#keep">残したまま隠す方法</Link></p> },
+  play: async ({ canvasElement }) => {
+    await openIt(canvasElement, 'alertdialog');
+    await waitFor(() => expect(button('キャンセル')).toHaveFocus());
   },
 };
 

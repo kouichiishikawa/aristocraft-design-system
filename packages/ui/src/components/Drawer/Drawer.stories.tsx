@@ -6,7 +6,7 @@ import { canPress, press } from '../Button/press.testing';
 import { Dialog } from '../Dialog/Dialog';
 import { DialogClose } from '../Dialog/DialogClose';
 import { Link } from '../Link/Link';
-import { closed, keys, middle, opened, swipe, withMedia, withScreen } from '../Overlay/overlay.testing';
+import { closed, drag, keys, middle, opened, swipe, withMedia, withScreen } from '../Dialog/overlay.testing';
 import { TextArea } from '../TextArea/TextArea';
 import { Drawer } from './Drawer';
 
@@ -130,6 +130,25 @@ export const SwipeDown: Story = {
       await closed();
       await openIt(canvasElement);
       await swipe(start, [120, top + 80], { steps: 5, ms: 10 }); // as far as the slow pull above
+      await closed();
+    });
+  },
+};
+
+/** The mouse moves it by the title. On the content it selects the text, as on every page. */
+export const SwipeWithMouse: Story = {
+  play: async ({ canvasElement }) => {
+    if (!canPress) return;
+    await withScreen(...COMPUTER, async () => {
+      const [dialog] = await openIt(canvasElement);
+      const { top, height } = dialog.getBoundingClientRect(), text = within(dialog).getByText(/^作品の種類/).getBoundingClientRect();
+      await drag([text.left + 2, text.top + 14], [text.left + 120, text.top + 14 + height * 0.7]);
+      await pause();
+      await expect(dialog).toHaveAttribute('data-open');
+      await expect(dialog.getBoundingClientRect().top).toBe(top);
+      await expect(String(getSelection())).not.toBe('');
+      getSelection()?.removeAllRanges();
+      await drag([300, top + 40], [300, top + 40 + height * 0.7]);
       await closed();
     });
   },

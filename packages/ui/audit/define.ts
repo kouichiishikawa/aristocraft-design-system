@@ -36,10 +36,11 @@ export interface Sample {
 }
 
 /** What opens at the end of the page, outside of the sample. */
-export type Own = 'list' | 'tooltip';
+export type Own = 'list' | 'tooltip' | 'dialog';
 export const OWN: Record<Own, string> = {
   list: '[data-open]:has(> [role="listbox"])',
   tooltip: '[data-open]:has(> [data-open][aria-hidden="true"])',
+  dialog: '[data-open]:is([role="dialog"], [role="alertdialog"])',
 };
 
 export interface Step {

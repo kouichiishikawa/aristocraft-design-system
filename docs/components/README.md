@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -25,7 +25,7 @@
 | P1 | Tag | 作品カードの分野 | — | 済（2026-12-24。[tag.md](tag.md)） |
 | P1 | Card | 作品カード（pf-01 §5）、Music のメディア一覧 | — | 案（§8） |
 | P2 | Header / Navigation | 全画面。Link（言語の切り替えを含む）+ SegmentedControl（テーマ）+ IconButton + Drawer のパターン | NavigationMenu は使わない案 | 一覧のみ |
-| P2 | Dialog / Drawer | 補助 AI、スマホのメニュー | Dialog | 一覧のみ |
+| P2 | Dialog / Drawer | 補助 AI、スマホのメニュー、取り消せない操作の確認 | Dialog、AlertDialog、Drawer | 済（2026-12-29。[dialog.md](dialog.md)、[drawer.md](drawer.md)） |
 | P2 | MediaPlayer | 音楽メディア（pf-01 §5） | Slider を部分的に | 一覧のみ。埋め込みか自前かは別 issue |
 | P2 | Tooltip | IconButton のラベル | Tooltip | 済（2026-12-28。[tooltip.md](tooltip.md)） |
 | P2 | Toast | 送信完了 | Toast | 一覧のみ |
@@ -94,6 +94,7 @@
 | Checkbox / Radio | ○ | ○ | ○ | ○ | — | — | ○ | ○ | ○ | — |
 | SegmentedControl | ○ | ○（hoveredと同じ） | ○ | ○ | — | ○ | — | — | — | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
+| Dialog / Drawer | — | — | — | — | — | — | — | — | — | ○ |
 | Card | ○ | — | ○ | — | ○（skeleton） | — | — | — | — | — |
 
 #### 無効の使い分け（2026-12-25、DEV-1242）
@@ -152,8 +153,8 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | 扱い | 規則 |
 |---|---|
 | breakpoint で変えないもの | 部品の size・variant・色・文字の大きさ。**部品は viewport を見ない**。size は置く側が選ぶ |
-| breakpoint で変えるもの（パターン・ページ側） | 列数（grid 4 / 4 / 6 / 12 …）、ヘッダーのメニューを畳むか（md 未満で Drawer）、フォームの段組（xs 1 列 → md 2 列）、Dialog と Drawer の切替（xs は下から） |
-| container query | 部品が **自分の幅で形を変える**ときだけ使う。Card（480px 以上で横並び）、MediaPlayer（狭いと時間表示を隠す）。値は breakpoint と同じ数（480 / 768）を使い、新しい数を作らない |
+| breakpoint で変えるもの（パターン・ページ側） | 列数（grid 4 / 4 / 6 / 12 …）、ヘッダーのメニューを畳むか（md 未満で Drawer）、フォームの段組（xs 1 列 → md 2 列）。DialogとDrawerは幅では切り替えない。別の部品で、Dialogはスマホでも中央に出る（2026-12-29、[dialog.md](dialog.md)） |
+| container query | 部品が **自分の幅で形を変える**ときだけ使う。Card（480px 以上で横並び）、DialogとDrawerのボタンの並び（窓を置く画面の幅が480px以上で右寄せ）、MediaPlayer（狭いと時間表示を隠す）。値は breakpoint と同じ数（480 / 768）を使い、新しい数を作らない |
 | fullWidth | Button は既定 false（`fullWidth` で親の幅）。TextField・Select は **既定 true**（§5 決定 3）。xs で Button を幅いっぱいにするかはパターン側が `fullWidth` を渡して決める |
 | 文字 | 部品の文字は breakpoint で変えない。見出しの大きさを変えるのはページ側（font.display / heading の段を選び替える） |
 
@@ -210,6 +211,8 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | _Doc（文書用、内部） | _Doc（119:264） | v3: `_Doc/Page Header` 157:35（Status 3）、Section Head 157:36、Caption 157:39、Caption Strong 157:41 | 3 | Status: Draft / Ready / Deprecated | — | なし | pf-10-figma.md（テンプレート v3） |
 | Segmented Control | Segmented Control（468:9076） | セット 468:16758 | 36 | Size: Small / Medium / Large（各 12）、Shape: Rounded / Pill（各 18）、Content: Icon and Label / Label / Icon Only（各 12）、State: Default / Disabled（各 18） | Show Item 3 / Show Item 4（boolean） | `SegmentedControl` | segmented-control.md |
 | Segmented Control Item | Segmented Control（468:9076）のParts | セット 468:9320 | 84 | Size: 3（各 28）、Shape: Rounded / Pill（各 42）、Content: Label / Icon Only（各 42）、Selected: False（48）/ True（36）、State: Default / Focused / Disabled（各 24）/ Hovered（12、Selected = Falseのみ） | Label（text）、Show Icon（boolean） | なし（`SegmentedControl.tsx` の中） | segmented-control.md |
+| Dialog | Dialog（489:1072） | セット 489:1319 | 8 | Variant: Default（5）/ Confirmation（3）、Size: Medium（1）/ Small（6）/ Large（1）、Layout: Wide（4）/ Narrow / Stacked（各 2） | Title（text）、Content / Actions（slot）、Show Title / Show Actions / Show Top Line / Show Bottom Line（boolean） | `Dialog` | dialog.md |
+| Drawer | Drawer（489:1320） | セット 489:1516 | 6 | Side: Bottom / Right（各 3）、Layout: Narrow / Wide / Stacked（各 2） | Dialogと同じ | `Drawer` | drawer.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:

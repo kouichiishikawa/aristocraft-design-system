@@ -110,9 +110,9 @@ ${table(['番号', '案', '対象', '箇所', '理由と中身'], layoutFound.ma
 
 ## 件数の数え方
 
-- 部品: \`packages/ui/src/index.ts\` が公開する${plan.entries.length}個すべて。\`TooltipProvider\` は自分では何も描かないので、色は測らず、操作と拡大だけを見る
+- 部品: \`packages/ui/src/index.ts\` が公開する${plan.entries.length}個すべて。\`TooltipProvider\` と \`DialogClose\` は自分では何も描かないので、色は測らず、操作と拡大だけを見る
 - 見本: 種類（variant、色、値）と状態の組で${samples}個。\`docs/components/README.md\` の「部品 × 状態」の表にある状態は、すべて見本にある
-- 色の件数 = 見本ごとに測るもの × 面4つ × テーマ2つ。Selectの開いた一覧とTooltipの吹き出しは自分の面を持つので、テーマごとに1回だけ測る。${targets(plan.samples) - targets(own)} × 8 + ${targets(own)} × 2 = ${planned(plan)}
+- 色の件数 = 見本ごとに測るもの × 面4つ × テーマ2つ。Selectの開いた一覧、Tooltipの吹き出し、DialogとDrawerは自分の面を持つので、テーマごとに1回だけ測る。${targets(plan.samples) - targets(own)} × 8 + ${targets(own)} × 2 = ${planned(plan)}
 - sizeとshapeは数に入れていない。sizeかshapeで色を変えるCSSが無いことを、文書を書くたびに確認している
 - 扱い: 文字 ${counts('text')}件（4.5。大きい文字は3）、図形 ${counts('graphic')}件（3）、対象外 ${counts('exempt')}件（無効の部品。WCAGが比を求めない）、参考 ${counts('reference')}件（無くても使える線や面。測るだけ）
 - 合否はWCAG 2.2 AAで決める。APCA（Lc）は参考で、暗い地に明るい文字だと負の数になる

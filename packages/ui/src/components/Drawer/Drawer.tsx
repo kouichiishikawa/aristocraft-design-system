@@ -2,9 +2,9 @@
 
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
 import type { ReactNode, RefObject } from 'react';
-import { OverlayFrame, type OverlayContentProps, type OverlayStateProps } from '../Overlay/OverlayFrame';
-import overlay from '../Overlay/Overlay.module.css';
-import { useVisibleArea } from '../Overlay/useVisibleArea';
+import { OverlayFrame, type OverlayContentProps, type OverlayStateProps } from '../Dialog/OverlayFrame';
+import overlay from '../Dialog/Overlay.module.css';
+import { useVisibleArea } from '../Dialog/useVisibleArea';
 import styles from './Drawer.module.css';
 
 export type DrawerSide = 'bottom' | 'right';

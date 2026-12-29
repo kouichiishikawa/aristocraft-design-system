@@ -1,4 +1,4 @@
-/* The window in the middle of the page. The rest is in Overlay/Overlay.module.css. Rules: docs/components/dialog.md */
+/* The window in the middle of the page. The rest is in Overlay.module.css. Rules: docs/components/dialog.md */
 .viewport {
   align-items: center;
   justify-content: center;

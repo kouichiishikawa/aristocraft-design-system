@@ -1,4 +1,4 @@
-/* The sheet at the edge of the page. The rest is in Overlay/Overlay.module.css. Rules: docs/components/drawer.md */
+/* The sheet at the edge of the page. The rest is in Dialog/Overlay.module.css. Rules: docs/components/drawer.md */
 .viewport { align-items: flex-end; }
 .viewport[data-side='right'] {
   align-items: stretch;
@@ -32,8 +32,8 @@
 }
 
 /* Pulled the other way, it gives a little. Its own color then follows, so that the page does not show at the edge. */
-.surface[data-side='bottom'][data-swiping] { box-shadow: var(--ac-elevation-shadow-overlay), 0 48px 0 0 var(--ac-elevation-surface-overlay); }
-.surface[data-side='right'][data-swiping] { box-shadow: var(--ac-elevation-shadow-overlay), 48px 0 0 0 var(--ac-elevation-surface-overlay); }
+.surface[data-side='bottom'][data-swiping] { box-shadow: var(--ac-elevation-shadow-overlay), 0 var(--ac-dimension-size-1200) 0 0 var(--ac-elevation-surface-overlay); }
+.surface[data-side='right'][data-swiping] { box-shadow: var(--ac-elevation-shadow-overlay), var(--ac-dimension-size-1200) 0 0 0 var(--ac-elevation-surface-overlay); }
 
 /* It can be swiped away. Only a sign: the keyboard and the screen reader have the close button. */
 .handle {
