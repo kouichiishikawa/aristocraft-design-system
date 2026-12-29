@@ -68,8 +68,11 @@
   min-height: var(--ac-dimension-size-1000);
   padding-inline: var(--ac-dimension-space-400);
   gap: var(--ac-dimension-space-200);
+  font-family: var(--ac-font-label-lg-font-family);
   font-size: var(--ac-font-label-lg-font-size);
+  font-weight: var(--ac-font-label-lg-font-weight);
   line-height: var(--ac-font-label-lg-line-height);
+  letter-spacing: var(--ac-font-label-lg-letter-spacing);
 }
 
 /* A square for each icon. */

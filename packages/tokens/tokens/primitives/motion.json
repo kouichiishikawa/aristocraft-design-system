@@ -24,7 +24,7 @@
           "value": 100,
           "unit": "ms"
         },
-        "$description": "控えめな押下、素早い退場。ポップアップの消去"
+        "$description": "ボタンのホバー・押下、素早い退場。ポップアップの消去"
       },
       "allegro": {
         "$type": "duration",
@@ -32,7 +32,7 @@
           "value": 150,
           "unit": "ms"
         },
-        "$description": "状態の強調と小さな入場。ボタンのホバー・押下、ポップアップの入場"
+        "$description": "状態の強調と小さな入場。ポップアップの入場"
       },
       "moderato": {
         "$type": "duration",

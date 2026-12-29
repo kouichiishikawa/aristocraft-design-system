@@ -15,12 +15,6 @@ export default [
   },
 
   // ---- Code ----
-  {
-    kind: 'code', title: '大きいSegmentedControlの文字が、label.mdの変数も使っている',
-    why: '書体・太さ・字間だけがlabel.mdの変数のまま。今は値が同じなので、見た目は変わらない。label.lgだけを変えたときに、Figmaと食い違う',
-    fix: '`SegmentedControl.module.css` の `[data-size=lg]` で、書体・太さ・字間もlabel.lgの変数にする（Buttonは2026-12-28に直した）',
-    where: { set: ['Segmented Control', 'Segmented Control Item'], variant: /^Size=Large/, layer: /^(Item \d\/)?Label$/, key: 'Text Style', figma: 'Font/Label/LG', code: 'Font/Label/MD + Font/Label/LG' },
-  },
 
   // ---- Known ----
   {

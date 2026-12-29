@@ -19,7 +19,7 @@ export interface ButtonProps extends ComponentProps<typeof BaseButton> {
   variant?: ButtonVariant;
   /** Control height: sm 32px, md 40px, lg 48px (dimension.size 800 / 1000 / 1200). */
   size?: ButtonSize;
-  /** `rounded` = radius.200 (sm) / radius.300 (md, lg), squircle. `pill` = radius.full. */
+  /** `rounded` = radius.200 (sm) / radius.300 (md, lg), with the smooth corners of styles/corner.module.css. `pill` = radius.full, round corners. */
   shape?: ButtonShape;
   /** Lucide icon before the label, e.g. `ArrowLeft`. 16px (sm, md) / 20px (lg). Prefer one side only. */
   iconBefore?: LucideIcon;

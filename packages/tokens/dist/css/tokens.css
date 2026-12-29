@@ -254,8 +254,8 @@
   --ac-typography-weight-bold: 700;
   --ac-motion-duration-instant: 0ms; /** 知覚できる遅延なし。リスト項目のホバー・選択・フォーカス、reduced-motion 時 */
   --ac-motion-duration-presto: 50ms; /** 即時フィードバック。フォーカスリング、選択状態 */
-  --ac-motion-duration-vivace: 100ms; /** 控えめな押下、素早い退場。ポップアップの消去 */
-  --ac-motion-duration-allegro: 150ms; /** 状態の強調と小さな入場。ボタンのホバー・押下、ポップアップの入場 */
+  --ac-motion-duration-vivace: 100ms; /** ボタンのホバー・押下、素早い退場。ポップアップの消去 */
+  --ac-motion-duration-allegro: 150ms; /** 状態の強調と小さな入場。ポップアップの入場 */
   --ac-motion-duration-moderato: 250ms; /** 中規模の入場。モーダル・フラグの入場 */
   --ac-motion-duration-andante: 400ms; /** 大きな遷移。パネル・ページ遷移・全画面オーバーレイ */
   --ac-motion-duration-adagio: 600ms; /** 最大。オンボーディング、全画面の演出 */
