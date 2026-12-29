@@ -200,8 +200,8 @@ duration は instant + テンポ記号（本人指定）。easing は Atlassian 
 |---|---|---|
 | `motion.duration.instant` | 0ms | 知覚できる遅延なし。リスト項目のホバー・選択・フォーカス、reduced-motion 時 |
 | `motion.duration.presto` | 50ms | 即時フィードバック |
-| `motion.duration.vivace` | 100ms | 控えめな押下、素早い退場 |
-| `motion.duration.allegro` | 150ms | 状態の強調と小さな入場（ボタンのホバー・押下、ポップアップ入場） |
+| `motion.duration.vivace` | 100ms | ボタンのホバー・押下、素早い退場 |
+| `motion.duration.allegro` | 150ms | 状態の強調と小さな入場（ポップアップ入場） |
 | `motion.duration.moderato` | 250ms | 中規模の入場（モーダル・フラグ） |
 | `motion.duration.andante` | 400ms | 大きな遷移（パネル・ページ遷移・全画面オーバーレイ） |
 | `motion.duration.adagio` | 600ms | 最大（オンボーディング、全画面の演出） |

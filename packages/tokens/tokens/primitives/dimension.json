@@ -291,7 +291,7 @@
       }
     },
     "radius": {
-      "$description": "4px = 100。両端は none / full。既定の角形状は continuous（shape 参照）",
+      "$description": "4px = 100。両端は none / full。既定の角の形はshapeのdefault",
       "none": {
         "$type": "dimension",
         "$value": {
@@ -364,7 +364,7 @@
         "$description": "円・ピル"
       },
       "shape": {
-        "$description": "角の形状。DTCG に型がないため string。CSS の corner-shape は Chromium 139+ のみ、非対応環境は円弧に自動フォールバック",
+        "$description": "角の形状。DTCG に型がないため string。CSSのcorner-shapeに対応するのはChromium 139+とSafari 27.3+。非対応の環境は円弧に自動フォールバック",
         "default": {
           "$type": "string",
           "$value": "superellipse(1.8)",

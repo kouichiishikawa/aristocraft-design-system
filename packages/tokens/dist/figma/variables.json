@@ -3283,7 +3283,7 @@
         {
           "name": "Motion/Duration/Vivace",
           "type": "FLOAT",
-          "description": "控えめな押下、素早い退場。ポップアップの消去",
+          "description": "ボタンのホバー・押下、素早い退場。ポップアップの消去",
           "scopes": [],
           "codeSyntax": "var(--ac-motion-duration-vivace)",
           "unit": "ms",
@@ -3294,7 +3294,7 @@
         {
           "name": "Motion/Duration/Allegro",
           "type": "FLOAT",
-          "description": "状態の強調と小さな入場。ボタンのホバー・押下、ポップアップの入場",
+          "description": "状態の強調と小さな入場。ポップアップの入場",
           "scopes": [],
           "codeSyntax": "var(--ac-motion-duration-allegro)",
           "unit": "ms",

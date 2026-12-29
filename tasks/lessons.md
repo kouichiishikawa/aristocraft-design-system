@@ -238,3 +238,13 @@
 **Rule**: 文字のまわりの値（下線、行の高さ、余白）は、日本語・英語・両方が混ざった文で描いて測ってから、おすすめにする
 **Verification**: 比較ページに、この3種類の文があること
 **Applies to**: this project
+
+### [2026-12-29] [test] Storybookの試験で本物のマウスを使ってリンクを押すときは、`preventDefault` で移動を止める
+
+**Mistake**: 試験の中で本物のマウスを使ってリンクを押すと、親のページごと移動し、Vitestの接続が切れた
+**Root cause**: Storybookは `<base target="_parent">` を持つので、リンクの移動先が親のページになる
+**Copied from**: none
+**Rule**: リンクを押すstoryでは、クリックの `preventDefault` で移動を止めてから押す
+**Check that would have caught it**: none（この間違いを見分ける検査はまだ無い）
+**Verification**: リンクを押すstoryを流しても、Vitestの接続が切れずに最後まで進む
+**Applies to**: all projects

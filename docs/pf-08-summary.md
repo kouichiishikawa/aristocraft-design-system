@@ -50,7 +50,7 @@
 1. gradient（工程 6）は部品の需要が出てから
 2. ~~`color.text.primary` の名前~~ → 2026-09-29 に `brand` へ改名して解決
 3. 二言語の実測（Noto Sans JP × Inter Display の混植、line box の見え方）は PF-13 の部品実装で確認
-4. corner-shape は Chromium のみ。角形状をブランドの識別要素にしない前提を実装時に守る
+4. corner-shapeに対応するのはChromium 139+とSafari 27.3+だけ。角形状をブランドの識別要素にしない前提を実装時に守る
 5. shadow の dark 値は暫定。実画面で調整
 
 ## 次（PF-04 / 05 / 09）
