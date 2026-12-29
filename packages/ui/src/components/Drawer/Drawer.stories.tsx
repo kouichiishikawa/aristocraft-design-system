@@ -53,6 +53,14 @@ const corners = (element: Element) => {
   return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map((r) => r !== '0px');
 };
 const pause = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
+/** After a swipe the content glides on, also from a new `scrollTop`. The next finger must not land before that has ended. */
+const still = async (body: HTMLElement) => {
+  for (let last = NaN; last !== body.scrollTop; ) {
+    last = body.scrollTop;
+    await pause(100);
+    await new Promise(requestAnimationFrame);
+  }
+};
 
 /** As high as its content. The focus goes to the drawer, stays in it, and comes back. */
 export const Default: Story = {
@@ -188,11 +196,13 @@ export const LongContent: Story = {
       await swipe([120, 450], [120, 250]);
       await waitFor(() => expect(body.scrollTop).toBeGreaterThan(50));
       await expect(shownLines(dialog)).toEqual([true, true]);
+      await still(body);
       body.scrollTop = 600;
-      await swipe([120, 250], [120, 480]);
-      await waitFor(() => expect(body.scrollTop).toBeLessThan(550));
-      await pause();
-      await expect(body.scrollTop).toBeGreaterThan(0);
+      await swipe([120, 250], [120, 480], { at: async () => {
+        await waitFor(() => expect(body.scrollTop).toBeLessThan(550));
+        await expect(body.scrollTop).toBeGreaterThan(0);
+      } });
+      await still(body);
       await expect(dialog).toHaveAttribute('data-open');
       // Back to the top in one pull, and on: it stops there.
       body.scrollTop = 60;
@@ -215,6 +225,7 @@ export const LongContentRight: Story = {
       const body = await within(dialog).findByRole('group', { name: '絞り込み' });
       await swipe([200, 500], [215, 200]);
       await waitFor(() => expect(body.scrollTop).toBeGreaterThan(50));
+      await still(body);
       await expect([dialog.hasAttribute('data-open'), dialog.getBoundingClientRect().left]).toEqual([true, 48]);
       await swipe([100, 300], [340, 305]);
       await closed();

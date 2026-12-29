@@ -33,6 +33,7 @@ transitionと、終わりのあるanimationは、試験のあいだだけその�
 
 | 日付 | 試験 | 受け取った値 | 原因 | 直し方 |
 |---|---|---|---|---|
+| 2026-12-29 | Drawerの `LongContent`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/52478061858)。CIの行番号は別のstoryを指す） | `data-open` があるはずが、無い（`null`） | 前に払った勢いのスクロールが、`scrollTop = 60` と置いたあとも続く。CIでは0まで戻ってから次の指を置き、一番上から払う正しい操作になって閉じたと見られる。手元では9〜22残って通る。前の待ちを300ミリ秒から200ミリ秒以下にすると、6回のうち6回同じ失敗が出た | 勢いが止まってから次の位置を置く（`still`。同じ6回のうち0回）。部品は変えていない |
 | 2026-12-29 | Dialogの `Form`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/52477383827)。CIの行番号は別の所を指す） | Selectの一覧の下の端が、窓の下の端554より下のはずが、510 | 試験の間違い。選択肢が2つの一覧は、窓の中に収まるのが正しい。手元では、一覧が最後の位置に着く前（506〜594）を測って通っていた | 選択肢を6つに増やし、一覧が欄の4px下に着いてから測る。部品は変えていない |
 | 2026-12-28 | Selectの `Leaving`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/52161783758)。CIの行番号は別のstoryを指す） | `data-ending-style` があるはずが、無い（`null`） | 一覧を開いた直後の、不透明度がまだ0のときにEscapeを押した。閉じる動きが始まらず、一瞬で閉じ終わった。CPUを4〜8倍に絞ると、45回のうち22回起きた | 一覧の不透明度が1になってからEscapeを押す（同じ条件で45回のうち0回）。部品は変えていない |
 | 2026-12-25 | Linkの `Variants`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/51799323916)） | `link-default`（`rgb(28, 85, 224)`）のはずが、`link-hovered` ちょうど（`rgb(22, 62, 179)`） | LinuxのChromiumでは、マウスを動かしていなくてもポインタが `(0, 0)` にあるとみなされ、少し遅れてそこの要素に `:hover` が付く。`Variants` の先頭のリンクは左上の角にあり、色を読む前に `:hover` が付くと落ちる。Macでは起きない | 試験のときは、ポインタを画面の外へ動かしてからstoryを描く（`packages/ui/src/pointer.testing.ts`、`DEV-1297`） |
