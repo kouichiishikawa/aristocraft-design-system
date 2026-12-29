@@ -1,0 +1,52 @@
+/* The sheet at the edge of the page. The rest is in Overlay/Overlay.module.css. Rules: docs/components/drawer.md */
+.viewport { align-items: flex-end; }
+.viewport[data-side='right'] {
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.surface {
+  --pad: var(--ac-dimension-space-600);
+  --safe-bottom: env(safe-area-inset-bottom);
+  /* Base UI sets these two while a finger or the mouse swipes. */
+  --moved: translate(var(--drawer-swipe-movement-x, 0px), var(--drawer-swipe-movement-y, 0px));
+  transform: var(--moved);
+}
+/* Only the corners away from the edge of the screen are round. */
+.surface[data-side='bottom'] {
+  --away: translateY(100%);
+  width: 100%;
+  max-height: 88%;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  border-bottom-left-radius: var(--ac-dimension-radius-none);
+  border-bottom-right-radius: var(--ac-dimension-radius-none);
+}
+.surface[data-side='right'] {
+  --away: translateX(100%);
+  width: 400px;
+  max-width: calc(100% - 56px);
+  padding-block-start: env(safe-area-inset-top);
+  padding-inline-end: env(safe-area-inset-right);
+  border-top-right-radius: var(--ac-dimension-radius-none);
+  border-bottom-right-radius: var(--ac-dimension-radius-none);
+}
+
+/* Pulled the other way, it gives a little. Its own color then follows, so that the page does not show at the edge. */
+.surface[data-side='bottom'][data-swiping] { box-shadow: var(--ac-elevation-shadow-overlay), 0 48px 0 0 var(--ac-elevation-surface-overlay); }
+.surface[data-side='right'][data-swiping] { box-shadow: var(--ac-elevation-shadow-overlay), 48px 0 0 0 var(--ac-elevation-surface-overlay); }
+
+/* It can be swiped away. Only a sign: the keyboard and the screen reader have the close button. */
+.handle {
+  position: absolute;
+  inset-block-start: var(--ac-dimension-space-200);
+  inset-inline: 0;
+  width: var(--ac-dimension-size-1000);
+  height: var(--ac-dimension-space-100);
+  margin-inline: auto;
+  border-radius: var(--ac-dimension-radius-full);
+  background: var(--ac-color-border-default);
+}
+
+@media (forced-colors: active) {
+  .handle { background: CanvasText; }
+}
