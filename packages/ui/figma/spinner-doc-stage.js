@@ -28,7 +28,7 @@ const SPEC = {
   components: {
     description: '全 6 variant（Size）。径は Dimension/Size 300 / 400 / 500 / 600 / 800 / 1200 = 12 / 16 / 20 / 24 / 32 / 48。',
     grid: {
-      cols: ['xs · 12', 'sm · 16', 'md · 20', 'lg · 24', 'xl · 32', 'xxl · 48'],
+      cols: ['lg · 24', 'xs · 12', 'sm · 16', 'md · 20', 'xl · 32', 'xxl · 48'],
       groups: ['Size'],
       sub: [[null, 48]],
       colW: 72, rowH: 48, pad: 24, groupStride: 0,

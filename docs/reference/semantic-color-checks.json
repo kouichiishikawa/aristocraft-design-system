@@ -2513,18 +2513,18 @@
  {
   "mode": "dark",
   "label": "text.error on surface.default",
-  "fg": "red.400",
+  "fg": "red.300",
   "bg": "neutral.950",
-  "ratio": 6.72,
+  "ratio": 8.81,
   "need": 4.5,
   "ok": true
  },
  {
   "mode": "dark",
   "label": "text.error on error.subtlest",
-  "fg": "red.400",
+  "fg": "red.300",
   "bg": "red.950",
-  "ratio": 5.85,
+  "ratio": 7.67,
   "need": 4.5,
   "ok": true
  },

@@ -1,5 +1,6 @@
 // Zooms every component to 200% and 400%, and its text alone to 200%, with usual and with long text: layout.json
 import type { BrowserContextOptions, Page } from 'playwright';
+import { OWN } from '../define.ts';
 import type { Problem } from '../lib/layout.ts';
 import { atOnce, outFile, save, withPage, type Session } from './page.ts';
 
@@ -54,10 +55,24 @@ export async function run({ open, plan: getPlan }: Session) {
     const { controls, lost } = await walk(page);
     const lists: string[] = [];
     // Every size has its own list.
-    for (const trigger of opens ? await page.locator(opens).all() : []) {
+    for (const trigger of opens ? await page.locator(opens.at).all() : []) {
       await trigger.focus();
+      const size = await trigger.getAttribute('data-size');
+      const picture = async () => { if (process.argv.includes('--pictures')) await page.screenshot({ path: outFile(`${component}-${text}-${zoom.id.replace('%', '')}-open-${size}.png`) }); };
+      lists.push(size ?? '');
+      if (opens!.what === 'tooltip') {
+        await page.waitForFunction((at) => document.querySelector(at), OWN.tooltip);
+        await page.waitForTimeout(50); // it is placed in the next frame
+        const problem = await page.evaluate((at) => window.audit.focusProblem(at), `${OWN.tooltip} > *`);
+        if (problem) lost.push(`吹き出し: ${problem}`);
+        problems.push(...(await page.evaluate((at) => window.audit.layout(at), OWN.tooltip)).map((p) => ({ ...p, what: `吹き出しの${p.what}` })));
+        await picture();
+        await page.keyboard.press('Escape');
+        await page.waitForFunction((at) => !document.querySelector(at), OWN.tooltip);
+        continue;
+      }
       await page.keyboard.press('Enter');
-      const list = '[data-open]:has(> [role="listbox"])';
+      const list = OWN.list;
       await page.waitForFunction((at) => document.querySelector(at) && document.activeElement?.getAttribute('role') === 'option', list);
       const options = await page.locator(`${list} [role="option"]`).count();
       await page.keyboard.press('Home');
@@ -68,9 +83,7 @@ export async function run({ open, plan: getPlan }: Session) {
         await page.keyboard.press('ArrowDown');
       }
       problems.push(...(await page.evaluate((at) => window.audit.layout(at), list)).map((p) => ({ ...p, what: `開いた一覧の${p.what}` })));
-      const size = await trigger.getAttribute('data-size');
-      if (process.argv.includes('--pictures')) await page.screenshot({ path: outFile(`${component}-${text}-${zoom.id.replace('%', '')}-open-${size}.png`) });
-      lists.push(size ?? '');
+      await picture();
       await page.keyboard.press('Escape');
       await page.waitForFunction((at) => !document.querySelector(at), list);
     }

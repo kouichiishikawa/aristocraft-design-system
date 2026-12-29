@@ -1,4 +1,5 @@
 /* For the stories of TextField and TextArea. */
+import type { CSSProperties } from 'react';
 import { expect } from 'storybook/test';
 
 /** Resolves a color token to the computed rgb() string, so a play function can compare it with an element. */
@@ -62,3 +63,9 @@ export async function expectStates(canvasElement: HTMLElement, controls: Record<
     control.blur();
   }
 }
+
+/** Text-only zoom to 200%: the font size and the line height double, and nothing else (WCAG 1.4.4). */
+export const doubledText = {
+  '--ac-font-body-md-font-size': '32px',
+  '--ac-font-body-md-line-height': '56px',
+} as CSSProperties;

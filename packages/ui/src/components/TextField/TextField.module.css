@@ -1,21 +1,22 @@
-/* Only the size, the shape and the slots. The line, the colors and the states are in Field.module.css. */
+/* Only the size, the shape and the slots. The line, the colors and the states are in Field.module.css.
+   `min-height`: with the text alone enlarged, the box grows with the line. */
 .box {
   align-items: center;
   gap: var(--ac-dimension-space-200);
   padding-inline: var(--field-inset);
 }
 .box[data-size='sm'] {
-  height: var(--ac-dimension-size-800);
+  min-height: var(--ac-dimension-size-800);
   --field-inset: var(--ac-dimension-space-300);
   --corner-radius: var(--ac-dimension-radius-200);
 }
 .box[data-size='md'] {
-  height: var(--ac-dimension-size-1000);
+  min-height: var(--ac-dimension-size-1000);
   --field-inset: var(--ac-dimension-space-300);
   --corner-radius: var(--ac-dimension-radius-300);
 }
 .box[data-size='lg'] {
-  height: var(--ac-dimension-size-1200);
+  min-height: var(--ac-dimension-size-1200);
   --field-inset: var(--ac-dimension-space-400);
   --corner-radius: var(--ac-dimension-radius-300);
 }

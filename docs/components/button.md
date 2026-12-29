@@ -29,6 +29,12 @@ Figma: `Button` ページの `Button` セット。部品ごとにページを分
 
 lgのアイコンとSpinnerは、2026-12-25に24から20へ変えた（本人決定。24は箱に対して大きく見えたため）。高さ・余白・間隔・文字はそのままで、幅はアイコン1つにつき4px狭い。
 
+### 長い文字（2026-12-28）
+
+文字は折り返さず、いつも1行。入りきらないときは、末尾を「…」で省略する。読み上げの名前は全文のまま。
+
+**省略された続きは画面では読めないので、短い文字にする。**幅320pxの画面（左右の余白16px）では、日本語で `sm` と `md` が18文字、`lg` が15文字まで入る（アイコンなし。2026-12-28に測った）。
+
 ## 色（variant × state）
 
 | variant | default | hovered | pressed | 文字 / アイコン | 枠 |
@@ -59,6 +65,8 @@ lgのアイコンとSpinnerは、2026-12-25に24から20へ変えた（本人決
 | default、focused | background.selected.hovered | text.selected | 4.61 / 4.75 |
 | hovered、pressed（押している間） | background.selected.pressed | text.brand.bold | 5.39 / 5.39 |
 | disabled | オフのdisabledと同じ | オフのdisabledと同じ | |
+
+オンとオフの違いは色だけ。塗った形に替えられるアイコン（星など）は使う側で替え、必要なら近くに文字で書く。
 
 オンとオフでラベルを変えない。面が地に紛れる場所と、使わない場面は [icon-button.md](icon-button.md) の「オンの状態」と同じ。
 

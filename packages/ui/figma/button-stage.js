@@ -8,6 +8,7 @@
 // Design: docs/components/button.md. Selected=False: variant 5 × size 3 × shape 2 × state 6 = 180. Selected=True looks the
 // same in every variant, so it exists on Default only: size 3 × shape 2 × state 5 = 30. Every value is bound to a variable
 // or text style. Re-run after changing the SPEC below.
+import { ORIGINAL_LIB } from './lib/original.js';
 import { SIZE_WORDS, figmaName } from '@aristocraft/tokens/figma-name';
 const SPEC = {
   // Row order in Figma = this order (default first). secondary / tertiary rest on neutral.subtle, which is transparent (Atlassian model).
@@ -25,9 +26,10 @@ const SPEC = {
   iconColor: { primary: 'color/icon/inverse', danger: 'color/icon/inverse' },
   // height token, padding-inline token, gap token, text style, icon size (Icon / Spinner sets: sm 16 / md 20), rounded radius token
   // 2026-10-05 (Figma is the source for these): gap sm 4 / md 6 / lg 8 (space.100 / 150 / 200), sm shares label.md with md.
+  // The first one is the default of the set (Figma takes the variant at the top left), so it is the default of the code: md.
   sizes: {
-    sm: ['dimension/size/800', 'dimension/space/300', 'dimension/space/100', 'font/label/md', 'sm', 'dimension/radius/200'],
     md: ['dimension/size/1000', 'dimension/space/400', 'dimension/space/150', 'font/label/md', 'sm', 'dimension/radius/300'],
+    sm: ['dimension/size/800', 'dimension/space/300', 'dimension/space/100', 'font/label/md', 'sm', 'dimension/radius/200'],
     lg: ['dimension/size/1200', 'dimension/space/500', 'dimension/space/200', 'font/label/lg', 'md', 'dimension/radius/300'],
   },
   // on (the pressed prop): [fill, fill hovered, fill pressed, text and icon, text and icon while hovered / pressed]; no Loading
@@ -62,7 +64,7 @@ SPEC.icon = fig(SPEC.icon);
 SPEC.iconColor = Object.fromEntries(Object.entries(SPEC.iconColor).map(([k, x]) => [k, fig(x)]));
 SPEC.borderWidth = fig('border/width/default');
 
-const script = String.raw`
+const script = String.raw`${ORIGINAL_LIB}
 const SPEC = __SPEC__;
 const out = { created: 0, errors: [] };
 const N = SPEC.names; const nm = (k) => N.values[k] ?? k;
@@ -90,7 +92,7 @@ const focusComp = focusPage.findOne((n) => n.type === 'COMPONENT' && n.name === 
 if (!focusComp) throw new Error('Focus Ring component missing: run figma/focus-ring-stage.js first');
 await figma.setCurrentPageAsync(page);
 // Idempotent: an existing set is kept (hand edits and instance links survive); only variants that are missing are added.
-let set = page.findOne((n) => n.type === 'COMPONENT_SET' && n.name === 'Button');
+let set = __originalSet(page, 'Button');
 const existing = new Set(set ? set.children.map((c) => c.name) : []);
 out.skipped = 0;
 const paint = (name) => figma.variables.setBoundVariableForPaint({ type: 'SOLID', color: { r: 0, g: 0, b: 0 } }, 'color', v(name));

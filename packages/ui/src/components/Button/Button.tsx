@@ -2,7 +2,7 @@
 
 import { Button as BaseButton } from '@base-ui/react/button';
 import type { LucideIcon } from 'lucide-react';
-import { isValidElement, type ComponentProps } from 'react';
+import { Children, isValidElement, type ComponentProps, type ReactNode } from 'react';
 import { Icon, type IconSize } from '../Icon/Icon';
 import { Spinner } from '../Spinner/Spinner';
 import styles from './Button.module.css';
@@ -38,6 +38,12 @@ export interface ButtonProps extends ComponentProps<typeof BaseButton> {
 
 /** Icon and Spinner share the same steps: sm (16) for sm / md buttons, md (20) for lg. */
 export const glyphSizeOf = (size: ButtonSize): IconSize => (size === 'lg' ? 'md' : 'sm');
+
+/** Only a label of plain text can end in "…". IconButton passes its icon as the children, and that stays as it is. */
+function isPlainText(children: ReactNode) {
+  const parts = Children.toArray(children);
+  return parts.length > 0 && parts.every((part) => typeof part === 'string' || typeof part === 'number');
+}
 
 /**
  * Button built on Base UI's accessible button primitive.
@@ -89,7 +95,7 @@ export function Button({
       ) : (
         iconBefore && <Icon icon={iconBefore} size={glyphSize} className={styles.glyph} />
       )}
-      {children}
+      {isPlainText(children) ? <span className={styles.label}>{children}</span> : children}
       {iconAfter && <Icon icon={iconAfter} size={glyphSize} className={styles.glyph} />}
     </BaseButton>
   );

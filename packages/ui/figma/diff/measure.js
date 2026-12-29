@@ -4,6 +4,8 @@
 //   from   pseudo-element that has the color of the text, e.g. '::placeholder'
 //   line   pseudo-element that draws the line, e.g. '::before'
 //   svg    a shape inside an <svg>: its own fill and stroke
+//   bar    a line on one side that Figma draws as a filled box (Divider): its color is the fill
+//   face   selector inside the element: a child that lies exactly on it and draws its ground and shadow (SegmentedControl)
 //   ring   an outline: true = of the element, '::after' = of that pseudo-element
 //   center the box is turned (a dot of Spinner): only its middle counts
 //   inline a text link: as high as its line, whatever the browser says about the box
@@ -31,6 +33,7 @@ export function read(el, rule, root, isText, hasRing = rule.ring === true) {
   out.string = stringOf(el, rule);
   out.cut = s.textOverflow === 'ellipsis';
   out.others = others(el, s, rule, hasRing);
+  if (rule.face) wearFace(out, el, s, el.querySelector(rule.face));
 
   if (rule.svg) {
     const line = s.stroke === 'none' ? 0 : parseFloat(s.strokeWidth);
@@ -40,6 +43,11 @@ export function read(el, rule, root, isText, hasRing = rule.ring === true) {
   const line = rule.line ? getComputedStyle(el, rule.line) : s;
   out.strokeWidths = SIDES.map((side) => (rule.line && isGone(line) ? 0 : parseFloat(line[`border${side}Width`]) || 0));
   out.stroke = SIDES.map((side, i) => (out.strokeWidths[i] ? faint(line[`border${side}Color`], rule.line ? line.opacity : 1) : null));
+  if (rule.bar) {
+    // Only when it is the one thing drawn: with a second line or a ground besides it, both stay lines and are differences.
+    const drawn = out.stroke.filter(Boolean);
+    if (drawn.length === 1 && /, 0\)$/.test(out.fill)) Object.assign(out, { fill: drawn[0], stroke: SIDES.map(() => null), strokeWidths: SIDES.map(() => 0) });
+  }
   if (rule.ring) {
     const ring = rule.ring === true ? s : getComputedStyle(el, rule.ring);
     const gap = parseFloat(ring.outlineOffset) || 0, isDrawn = ring.outlineStyle !== 'none' && (rule.ring === true || !isGone(ring));
@@ -51,6 +59,8 @@ export function read(el, rule, root, isText, hasRing = rule.ring === true) {
 
   Object.assign(out, { fontFamily: s.fontFamily, fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing, underline: s.textDecorationLine.includes('underline') });
   const text = isText && (rule.text ?? textRect(el));
+  // The place of what is typed into a field cannot be measured, so its alignment is read. Other text shows it in its place.
+  if (isText && rule.text) out.others.push(...aligned(rule.from ? getComputedStyle(el, rule.from) : s));
   if (text) Object.assign(out, placeText(text, el, out, s, base));
 
   out.tokens = {};
@@ -59,6 +69,20 @@ export function read(el, rule, root, isText, hasRing = rule.ring === true) {
     out.tokens[key] = from ? getComputedStyle(from)[css] : null;
   }
   return out;
+}
+
+/** Takes the ground and the shadow from `face`. What the element draws besides it, and a face that does not lie on it, is a difference. */
+function wearFace(out, el, s, face) {
+  const f = face && getComputedStyle(face);
+  if (!face?.checkVisibility({ visibilityProperty: true })) return;
+  if (!/, 0\)$/.test(s.backgroundColor)) out.others.push('ground besides the face');
+  if (s.boxShadow !== 'none') out.others.push('shadow besides the face');
+  const [a, b] = [el, face].map((e) => e.getBoundingClientRect());
+  for (const side of ['x', 'y', 'width', 'height']) if (Math.abs(a[side] - b[side]) > 0.05) out.others.push(`face ${side} ${b[side] - a[side]}px`);
+  for (const c of CORNERS) for (const key of [`border${c}Radius`, `corner${c}Shape`]) if (f[key] !== s[key]) out.others.push(`face ${key} ${f[key]}`);
+  out.others.push(...others(face, f, {}, false).map((look) => `face ${look}`));
+  if (SIDES.some((side) => parseFloat(f[`border${side}Width`]))) out.others.push('face border');
+  Object.assign(out, { fill: faint(f.backgroundColor, f.opacity), shadow: f.boxShadow });
 }
 
 /** 1.8 for `superellipse(1.8)`, 0 for a round corner. */
@@ -102,6 +126,12 @@ function stringOf(el, rule) {
 
 /** A pseudo-element that is not on the screen. It still has all its styles. */
 const isGone = (s) => ['none', 'normal'].includes(s.content) || s.display === 'none' || s.visibility !== 'visible';
+
+/** The alignment that is not that of Figma's text layers (left), written as reader.js writes it. */
+function aligned({ textAlign, direction }) {
+  const isRtl = direction === 'rtl', side = { start: isRtl ? 'right' : 'left', end: isRtl ? 'left' : 'right' }[textAlign] ?? textAlign;
+  return side === 'left' ? [] : [`textAlignHorizontal ${side.toUpperCase()}`];
+}
 
 /** Looks that have no key of their own. Moving a box is not one: its place is compared. */
 const USUAL = { mixBlendMode: 'normal', filter: 'none', backdropFilter: 'none', backgroundImage: 'none', clipPath: 'none', maskImage: 'none', textTransform: 'none', fontStyle: 'normal', textShadow: 'none', rotate: 'none', scale: 'none' };

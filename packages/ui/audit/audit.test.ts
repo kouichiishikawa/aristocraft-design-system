@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { apca, contrast, fromHex, hex, over } from './lib/color.ts';
 import { colorsBySize, differences, missingComponents, missingStates } from './lib/coverage.ts';
 import { colorProposals, proposalFor } from './proposals.ts';
+import { OWN } from './define.ts';
 import { judge, type Reading } from './lib/read.ts';
 import { act } from './run/colors.ts';
 import { seeRing, wrong } from './run/keyboard.ts';
@@ -83,4 +84,21 @@ test('in the page, a broken component is found', { timeout: 60_000 }, () => with
   assert.deepEqual(normal, []);
   assert.ok(wide.length > 0);
   assert.ok(cut.length > 0);
+}));
+
+test('in what opens, a broken tooltip is found', { timeout: 60_000 }, () => withPage(async ({ open, plan }) => {
+  const sample = (await plan()).samples.find((s) => s.own === 'tooltip')!;
+  const look = async (css: string) => {
+    const page = await open({ component: 'Tooltip' });
+    await page.addStyleTag({ content: css });
+    const undo = await act(page, sample);
+    const [reading] = await page.evaluate((index) => window.audit.read(index), sample.index);
+    const place = await page.evaluate((at) => window.audit.focusProblem(at), `${OWN.tooltip} > *`);
+    await undo();
+    return { passes: (reading as Reading).pass, place, gone: await page.evaluate((at) => !document.querySelector(at), OWN.tooltip) };
+  };
+  const [fine, pale, away] = await Promise.all([look('/* as it is */'), look(`${OWN.tooltip} > * { color: #555 !important; }`), look(`${OWN.tooltip} > * { margin-left: -2000px; }`)]);
+  assert.deepEqual(fine, { passes: true, place: null, gone: true });
+  assert.equal(pale.passes, false);
+  assert.match(away.place!, /画面の外/);
 }));

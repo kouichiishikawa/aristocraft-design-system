@@ -1,7 +1,7 @@
 {
-  "page": {"page":"Icons","pageId":"16:2","unread":0,"print":{"225:7 Icons":"109r44a1wm70oc","225:8 Icons > Header":"1pn0gaaph8zm2","225:19 Icons > Icon":"1rozd70s94b5w","225:30 Icons > Glyphs":"1wpc3ay1dl8u7k"}},
+  "page": {"page":"Icons","pageId":"16:2","unread":0,"print":{"225:7 Icons":"1dhefeu1dgpfa0","225:8 Icons > Header":"1pn0gaaph8zm2","225:19 Icons > Icon":"1rozd70s94b5w","225:30 Icons > Glyphs":"10mftft1kxculj"}},
   "sets": [
-    {"id":"22:413","name":"Icon","props":{"Glyph#22:0":{"type":"INSTANCE_SWAP","default":"16:35"},"Size":{"type":"VARIANT","default":"Extra Small","options":["Small","Medium","Extra Small","Large","Extra Large","Extra Extra Large"]}},"variants":{"Size=Extra Small":1,"Size=Small":3,"Size=Medium":5,"Size=Large":7,"Size=Extra Large":9,"Size=Extra Extra Large":11}},
+    {"id":"22:413","name":"Icon","props":{"Glyph#22:0":{"type":"INSTANCE_SWAP","default":"16:35"},"Size":{"type":"VARIANT","default":"Large","options":["Small","Medium","Extra Small","Large","Extra Large","Extra Extra Large"]}},"variants":{"Size=Extra Small":1,"Size=Small":3,"Size=Medium":5,"Size=Large":7,"Size=Extra Large":9,"Size=Extra Extra Large":11}},
     {"id":"16:7","name":"Icon/Menu","props":{},"variants":{"Icon/Menu":12}},
     {"id":"16:11","name":"Icon/X","props":{},"variants":{"Icon/X":13}},
     {"id":"16:14","name":"Icon/Chevron Down","props":{},"variants":{"Icon/Chevron Down":14}},

@@ -83,7 +83,7 @@ export const Statuses: Story = {
 
 export const StatusesDark: Story = { ...Statuses, globals: { theme: 'dark' } };
 
-/** sm 20px / md 24px, both with radius.100 (4px). */
+/** sm 20px / md 24px, both with radius.100 (4px), drawn 1.6 times larger with corner-shape. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={row}>
@@ -92,12 +92,13 @@ export const Sizes: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
+    const smooth = CSS.supports('corner-shape', 'superellipse(1.8)');
     for (const [label, height, inset] of [['Small', 20, '6px'], ['Medium', 24, '8px']] as const) {
       const badge = within(canvasElement).getByText(label);
       const style = getComputedStyle(badge);
       await expect(badge.getBoundingClientRect().height).toBe(height);
       await expect(style.paddingLeft).toBe(inset);
-      await expect(style.borderTopLeftRadius).toBe('4px');
+      await expect([style.borderTopLeftRadius, style.getPropertyValue('corner-top-left-shape')]).toEqual(smooth ? ['6.4px', 'superellipse(1.8)'] : ['4px', '']);
     }
   },
 };

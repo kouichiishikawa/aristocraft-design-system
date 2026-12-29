@@ -43,6 +43,21 @@
 .button:not([data-disabled]):active { scale: var(--button-press-scale); }
 .button:not([data-disabled]):active::after { scale: calc(1 / var(--button-press-scale)); }
 
+/* One line. A label that does not fit ends in "…" (docs/components/button.md). `clip` on one axis only, so that tall
+   letters are not cut above and below. `min-width: 0` lets a grid column stay narrower than the label, and without
+   `flex-shrink: 0` a short label next to a long text would be cut. :where() as above. */
+:where(.button:has(> .label)) {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+:where(.button[data-full-width]) { flex-shrink: 1; }
+.label {
+  min-width: 0;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+}
+
 /* size: height from dimension.size, inset and icon gap from dimension.space, type from font.label (sm and md share label.md).
    Figma is the source for these values (2026-10-05): gap 4 / 6 / 8. */
 .button[data-size='sm'] {
@@ -64,8 +79,11 @@
   min-height: var(--ac-dimension-size-1200);
   padding-inline: calc(var(--ac-dimension-space-500) - var(--ac-border-width-default));
   gap: var(--ac-dimension-space-200);
+  font-family: var(--ac-font-label-lg-font-family);
   font-size: var(--ac-font-label-lg-font-size);
+  font-weight: var(--ac-font-label-lg-font-weight);
   line-height: var(--ac-font-label-lg-line-height);
+  letter-spacing: var(--ac-font-label-lg-letter-spacing);
 }
 
 /* shape: rounded = sm 8 / md・lg 12 (above), pill = full. The focus ring's radius follows via outline (focus-ring.md).

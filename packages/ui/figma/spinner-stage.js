@@ -2,11 +2,14 @@
 //   node figma/spinner-stage.js → use_figma
 // Design: docs/components/spinner.md (loading-ui "dots-ring", MIT). 6 sizes = the Icon steps (12 / 16 / 20 / 24 / 32 / 48),
 // width / height bound to Dimension/Size, dots filled with Color/Icon/Default, opacity = one frame of the pulse bound to
-// Opacity variables (brightest dot at the top, fading clockwise). Idempotent: an existing set is kept, renamed "(old)".
+// Opacity variables (brightest dot at the top, fading clockwise). An existing set is updated in place
+// (lib/original.js): its variants stay, missing ones are added, and all of them are put in the order of SPEC.
 import { SIZE_WORDS } from '@aristocraft/tokens/figma-name';
+import { ORIGINAL_LIB } from './lib/original.js';
 
 const SPEC = {
-  sizes: [['xs', 300, 12], ['sm', 400, 16], ['md', 500, 20], ['lg', 600, 24], ['xl', 800, 32], ['xxl', 1200, 48]].map(([k, tok, px]) => [k === 'xxl' ? 'Extra Extra Large' : SIZE_WORDS[k], `Dimension/Size/${tok}`, px]),
+  // The first one is the default of the set (the variant at the top left), so it is the default of the code: lg.
+  sizes: [['lg', 600, 24], ['xs', 300, 12], ['sm', 400, 16], ['md', 500, 20], ['xl', 800, 32], ['xxl', 1200, 48]].map(([k, tok, px]) => [k === 'xxl' ? 'Extra Extra Large' : SIZE_WORDS[k], `Dimension/Size/${tok}`, px]),
   dots: 8, dotScale: 0.2, radiusScale: 0.34,
   // dot i (0 = top, clockwise) frozen at t = 0 of the CSS animation: dot 7 is at its brightest, then it fades clockwise
   opacity: { 7: 100, 6: 80, 5: 64, 4: 40, 3: 32, 2: 32, 1: 24, 0: 24 },
@@ -14,9 +17,9 @@ const SPEC = {
   description: 'ローディング表示。loading-ui の dots-ring（MIT）: 8 点の輪を 1 秒で脈が一周する。Size は Icon と同じ Extra Small 12 / Small 16 / Medium 20 / Large 24 / Extra Large 32 / Extra Extra Large 48（Dimension/Size 300 / 400 / 500 / 600 / 800 / 1200）。点の色は Color/Icon/Default、不透明度は脈の 1 コマ（Opacity 100 → 24）。コード: <Spinner size="lg" label="Loading" />。Button の loading 状態は Icon Before の位置にこれを置く。',
 };
 
-const script = String.raw`
+const script = String.raw`${ORIGINAL_LIB}
 const SPEC = __SPEC__;
-const out = { pageId: null, setId: null, variants: 0, dots: 0, missingVars: [], renamed: null };
+const out = { pageId: null, setId: null, variants: 0, dots: 0, missingVars: [] };
 let page = figma.root.children.find((p) => p.name === 'Spinner');
 if (!page) { page = figma.createPage(); page.name = 'Spinner'; }
 await figma.setCurrentPageAsync(page);
@@ -28,12 +31,12 @@ const opacityVars = Object.fromEntries(Object.entries(SPEC.opacity).map(([i, pct
 for (const [, tok] of SPEC.sizes) v(tok);
 if (out.missingVars.length) return out;
 
-// findOne, not children: the v3 page (spinner-doc-stage.js) nests the set inside Spinner > Components > Grid
-const prev = page.findOne((n) => n.type === 'COMPONENT_SET' && n.name === 'Spinner');
-if (prev) { prev.name = 'Spinner (old)'; out.renamed = prev.id; }
+let set = __originalSet(page, 'Spinner');
+const isNew = !set, existing = new Set(set ? set.children.map((c) => c.name) : []);
 
 const variants = [];
 for (const [word, sizeTok, px] of SPEC.sizes) {
+  if (existing.has('Size=' + word)) continue;
   const c = figma.createComponent();
   c.name = 'Size=' + word;
   c.resize(px, px);
@@ -56,14 +59,13 @@ for (const [word, sizeTok, px] of SPEC.sizes) {
   }
   variants.push(c);
 }
-const set = figma.combineAsVariants(variants, page);
-set.name = 'Spinner';
+if (isNew) { set = figma.combineAsVariants(variants, page); set.name = 'Spinner'; }
+else for (const c of variants) set.appendChild(c);
 set.description = SPEC.description;
-set.children.forEach((c, idx) => { c.x = 24 + idx * 72; c.y = 24; });
+SPEC.sizes.forEach(([word], idx) => { const c = set.children.find((n) => n.name === 'Size=' + word); c.x = 24 + idx * 72; c.y = 24; });
 set.resizeWithoutConstraints(24 * 2 + SPEC.sizes.length * 72, 24 * 2 + 48);
-const right = page.children.filter((n) => n !== set).reduce((m, n) => Math.max(m, n.x + n.width), -200);
-set.x = right + 200; set.y = 0;
-out.setId = set.id; out.variants = set.children.length;
+if (isNew) { set.x = page.children.filter((n) => n !== set).reduce((m, n) => Math.max(m, n.x + n.width), -200) + 200; set.y = 0; }
+out.setId = set.id; out.variants = set.children.length; out.added = variants.length;
 return out;`;
 
 process.stdout.write(script.replace('__SPEC__', JSON.stringify(SPEC)));

@@ -16,8 +16,7 @@ function choiceSamples(role: 'checkbox' | 'radio', values: string[], draw: (valu
     const off = state === 'disabled' ? DISABLED : {};
     const targets: Target[] = [text('文字', '[class*="_text_"]', off)];
     if (value === 'オフ') {
-      // Read only has no line. An empty one has no mark either, so its ground is all there is to see.
-      targets.push(state === 'readOnly' ? ground('形（地）', at) : line('形（枠）', at, undefined, off));
+      targets.push(line('形（枠）', at, undefined, off));
     } else {
       const mark = value === 'オン' && role === 'radio' ? { at: `${at} > [class*="_dot_"]`, prop: 'backgroundColor' as const } : { at: `${at} > [class*="${value === '一部' ? '_minus_' : '_check_'}"] svg`, prop: 'color' as const };
       targets.push(icon('印', at, { fg: mark, bg: { behind: at }, ...off }));

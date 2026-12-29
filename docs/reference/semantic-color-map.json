@@ -531,7 +531,7 @@
  },
  "color.text.status.error": {
   "light": "red.700",
-  "dark": "red.400",
+  "dark": "red.300",
   "desc": ""
  },
  "color.text.status.error.bold": {

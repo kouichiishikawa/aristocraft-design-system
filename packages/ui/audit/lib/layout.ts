@@ -6,7 +6,8 @@ const nameOf = (el: Element) => {
   const kind = el.closest('[data-size]')?.getAttribute('data-size');
   return `${words.slice(0, 10)}${words.length > 10 ? '…' : ''}${kind ? `（${kind}）` : ''}`;
 };
-const hidden = (el: Element) => { const s = getComputedStyle(el); return s.visibility === 'hidden' || s.clipPath !== 'none' || el.getBoundingClientRect().width === 0; };
+/** A box without width that still has something in it is not hidden: the whole text has been cut away. */
+const hidden = (el: Element) => { const s = getComputedStyle(el); return s.visibility === 'hidden' || s.clipPath !== 'none' || (el.getBoundingClientRect().width === 0 && el.scrollWidth === 0); };
 
 /** How far the glyphs reach above and below the baseline, and how far the font does. */
 function measure(el: Element, text: string) {
@@ -62,9 +63,9 @@ export function layoutProblems(at = '[data-sample]'): Problem[] {
 
 function* ancestors(from: Element, root: Element) { for (let el: Element | null = from; el && el !== root; el = el.parentElement) yield el; }
 
-/** Whether the element with the focus can be seen: inside the window, and with nothing on top of it (2.4.11). */
-export function focusProblem(): string | null {
-  const el = document.activeElement!;
+/** Whether the element with the focus (or the one at `at`) can be seen: inside the window, and with nothing on top of it (2.4.11). */
+export function focusProblem(at?: string): string | null {
+  const el = at ? document.querySelector(at)! : document.activeElement!;
   const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
   const name = nameOf(el);
   if (Math.min(right, innerWidth) - Math.max(left, 0) < Math.min(width, innerWidth) - 1) return `${name}の横が画面の外`;

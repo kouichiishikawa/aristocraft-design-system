@@ -74,7 +74,7 @@ import { Checkbox, CheckboxGroup } from '@aristocraft/ui';
 | フォーカス中 | 外にFocus Ring | 同じ |
 | エラー | 1px border.status.error | **青のまま、すぐ外に1pxのborder.status.error** |
 | 無効 | 地background.disabled、1px border.disabled、文字text.disabled | 同じ地と線、印icon.disabled |
-| 読み取り専用 | 枠なし、地background.neutral.subtlest | 同じ地、印icon.default |
+| 読み取り専用 | 1px border.default、地background.neutral.subtlest | 枠なし、同じ地、印icon.default |
 
 - 文字に乗せたり押したりしたときも、四角の色が変わる。文字の中のリンクに乗せたときは変わらない
 - どの状態でも、文字の位置と行の大きさは動かない
