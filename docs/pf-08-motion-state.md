@@ -20,6 +20,7 @@
 
 規則:
 1. 動かすのは transform と opacity だけ。height は grid-template-rows の 0fr → 1fr で。
+   - 例外: Linkの下線は、svgの線の形を書き換える（[link.md](components/link.md)）。まわりの配置は計算し直さない
 2. 退場は入場より短い。同じ役割で 2 つの組を使わない。
 3. `prefers-reduced-motion: reduce` では duration を `motion.duration.instant` にし、opacity のクロスフェード（100ms）だけ残す。進捗表示は止めない。押したときの縮み（scale 0.98）は付けない。durationを0にするだけでは、縮んだ形が一瞬で出るため（2026-12-25、DEV-1243）。
 4. スクロール出現（reveal）は 1 回だけ。Intersection Observer で観測し、出現後は解除。初期状態は表示（opacity 0 で待たせない。artifact-design の「ページは静止状態で読める」と同じ）。
