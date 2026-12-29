@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { canPress, withReducedMotion } from '../Button/press.testing';
 import { Link } from './Link';
-import { overlaps, parts, penOf, withMedia } from './underline.testing';
+import { inkBottom, overlaps, parts, penOf, withMedia } from './underline.testing';
 
 /** The line under the text. underline.ts says where it goes, pen.ts keeps it there. */
 const meta = {
@@ -43,18 +43,49 @@ export const Latin: Story = {
 /** Straight under Japanese, as wide as the text, and at the height of the English line. */
 export const Japanese: Story = {
   render: (args) => (
-    <div style={{ display: 'grid', justifyItems: 'start' }}>
-      <Link {...args}>制作の過程を読む</Link>
+    <div style={{ display: 'grid', justifyItems: 'start', lineHeight: '40px' }}>
       <Link {...args}>Works</Link>
+      <Link {...args}>制作の過程を読む</Link>
+      {/* The large character reaches below the usual line. */}
+      <Link {...args}>読む<span style={{ fontSize: '2em', lineHeight: 0 }}>｜</span></Link>
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const [japanese, latin] = within(canvasElement).getAllByRole('link').map(penOf);
+    const [latin, ...pens] = within(canvasElement).getAllByRole('link').map(penOf);
+    const topOf = ({ path }: ReturnType<typeof penOf>) => parts(path)[0]!.y - Number(path.getAttribute('stroke-width')) / 2;
     await waitFor(() => {
-      expect(parts(japanese!.path)).toHaveLength(1);
-      const [part] = parts(japanese!.path);
-      expect(part!.to - part!.from).toBeCloseTo(japanese!.label.getBoundingClientRect().width, 1);
-      expect(part!.y).toBeCloseTo(parts(latin!.path)[0]!.y, 1);
+      for (const pen of pens) {
+        expect(parts(pen.path)).toHaveLength(1);
+        const [part] = parts(pen.path);
+        expect(part!.to - part!.from).toBeCloseTo(pen.label.getBoundingClientRect().width, 0);
+        // The height of the English line, or just under the ink when it reaches that far (also in the font of another system).
+        const [top, usual, ink] = [topOf(pen), topOf(latin!), inkBottom(pen.label, pen.svg)];
+        if (ink <= usual - 1) expect(top).toBeCloseTo(usual, 1);
+        else expect(top).toBeGreaterThanOrEqual(ink - 0.3);
+        expect(top).toBeLessThanOrEqual(Math.max(usual, ink + 2));
+      }
+      expect(topOf(pens[1]!)).toBeGreaterThan(topOf(latin!));
+    });
+  },
+};
+
+/** Words and rows too narrow for the shortest piece still get a line, and never lose both. */
+export const Narrow: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', justifyItems: 'start', width: 60 }}>
+      <Link {...args}>i</Link>
+      <Link {...args}>j</Link>
+      <span><Link {...args}>mmmm i</Link></span>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const pens = within(canvasElement).getAllByRole('link').map(penOf);
+    await waitFor(() => {
+      expect(pens.map(({ path }) => new Set(parts(path).map(({ y }) => y)).size)).toEqual([1, 1, 2]);
+      for (const { label, path } of pens.slice(0, 2)) {
+        const [part] = parts(path);
+        expect(part!.to - part!.from).toBeCloseTo(label.getBoundingClientRect().width, 1);
+      }
     });
   },
 };

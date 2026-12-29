@@ -27,6 +27,20 @@ export function overlaps(label: HTMLElement, path: SVGPathElement, letters: stri
   });
 }
 
+/** Where the ink of the text ends, in px from the top of the svg. Asks the font, not underline.ts. */
+export function inkBottom(label: HTMLElement, svg: SVGSVGElement) {
+  const context = document.createElement('canvas').getContext('2d')!;
+  const metrics = (element: HTMLElement, text: string) => {
+    context.font = getComputedStyle(element).font;
+    return context.measureText(text);
+  };
+  const baseline = label.getBoundingClientRect().top + Math.round(metrics(label, 'x').fontBoundingBoxAscent);
+  const deepest = Math.max(...[...label.childNodes].map((node) => (
+    metrics(node instanceof HTMLElement ? node : label, node.textContent!).actualBoundingBoxDescent
+  )));
+  return baseline + deepest - svg.getBoundingClientRect().top;
+}
+
 /** Paper or forced colors, through Chromium: only in the tests. */
 export async function withMedia(media: object, run: () => Promise<void>) {
   const { cdp } = await import('vitest/browser');

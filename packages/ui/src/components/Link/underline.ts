@@ -161,7 +161,9 @@ export function measure(label: HTMLElement, origin: Element): Underline | undefi
   const pen = penOf(fontOf(style), size, dot);
   const { thickness: t, room } = pen;
   const reach = room + t / 2;
-  const lines = rowsOf(label, scale).map((row): Line => {
+  const rows = rowsOf(label, scale);
+  if (!rows.length) return; // no text to measure
+  const lines = rows.map((row): Line => {
     const width = (row.to - row.from) / scale;
     const lay = (top: number) => {
       // On whole dots of the screen, so that a thin line stays sharp.
@@ -197,7 +199,12 @@ export function measure(label: HTMLElement, origin: Element): Underline | undefi
       return { y, pieces, sum };
     };
     let line = lay(Math.max(pen.foot / 2 + pen.over, pen.over + room));
-    if (line.sum <= width / 4) line = lay(pen.deepest + room + dot / 2 / scale); // almost nothing left: under the descenders
+    if (line.sum <= width / 4) {
+      // Almost nothing left: one whole line under all the ink of the row. A row narrower than SHORTEST gets it too.
+      const deepest = Math.max(pen.deepest, ...row.glyphs.map(({ char, font, size: own }) => inkOf(char, font, own).bottom));
+      const middle = width / 2, half = Math.max(width, t) / 2;
+      line = { ...lay(deepest + room + dot / 2 / scale), pieces: [[middle - half, middle + half]] };
+    }
     return { left: (row.from - zero.left) / scale, y: (row.base - zero.top) / scale + line.y, width, pieces: line.pieces };
   });
   return { lines, thickness: t };
