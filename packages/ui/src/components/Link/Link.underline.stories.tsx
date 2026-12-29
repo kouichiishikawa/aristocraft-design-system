@@ -62,9 +62,9 @@ export const Japanese: Story = {
 /** The line follows the text to another width and another size, and stays out of the way of the arrow. */
 export const Wrapped: Story = {
   args: { children: 'Read about typography and joy, then more on layout', external: true },
-  render: (args) => <p style={{ margin: 0, width: 200 }}><Link {...args} /></p>,
+  render: (args) => <div style={{ width: 200 }}><p style={{ margin: 0 }}><Link {...args} /></p></div>,
   play: async ({ canvasElement }) => {
-    const paragraph = canvasElement.querySelector('p')!;
+    const around = canvasElement.querySelector('p')!.parentElement!; // outside the block that pen.ts watches for words
     const { label, svg, path } = penOf(linkIn(canvasElement));
     const inPlace = () => {
       const origin = svg.getBoundingClientRect();
@@ -80,15 +80,19 @@ export const Wrapped: Story = {
       });
     };
     for (const [width, fontSize] of [[200, 16], [320, 16], [320, 32], [900, 16]] as const) {
-      paragraph.style.width = `${width}px`;
-      paragraph.style.fontSize = `${fontSize}px`;
+      around.style.width = `${width}px`;
+      around.style.fontSize = `${fontSize}px`;
       await waitFor(inPlace);
     }
     const thin = Number(path.getAttribute('stroke-width'));
-    paragraph.style.fontSize = '48px';
+    around.style.fontSize = '48px';
     await waitFor(() => expect(Number(path.getAttribute('stroke-width'))).toBeGreaterThan(thin));
-    // New words, without a new width or size.
+    // New words, while the paragraph keeps its size: one line before and after.
+    around.style.fontSize = '16px';
+    await waitFor(inPlace);
+    const height = around.offsetHeight;
     label.firstChild!.nodeValue = 'ooo';
+    await expect(around.offsetHeight).toBe(height);
     await waitFor(() => expect(parts(path)).toHaveLength(1));
   },
 };
