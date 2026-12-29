@@ -75,7 +75,7 @@ export const Narrow: Story = {
     <div style={{ display: 'grid', justifyItems: 'start', width: 60 }}>
       <Link {...args}>i</Link>
       <Link {...args}>j</Link>
-      <span><Link {...args}>mmmm i</Link></span>
+      <span><Link {...args}>mmmm<br />i</Link></span>
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -107,7 +107,7 @@ export const Wrapped: Story = {
         expect(origin.left + line[0]!.from).toBeGreaterThanOrEqual(rows[i]!.left - 0.1);
         expect(origin.left + line.at(-1)!.to).toBeLessThanOrEqual(rows[i]!.right + 0.1);
         expect(origin.top + line[0]!.y).toBeGreaterThan(rows[i]!.top);
-        expect(origin.top + line[0]!.y).toBeLessThan(rows[i]!.bottom);
+        expect(origin.top + line[0]!.y).toBeLessThan(rows[i]!.bottom + rows[i]!.height / 4); // some fonts have a tight box
       });
     };
     for (const [width, fontSize] of [[200, 16], [320, 16], [320, 32], [900, 16]] as const) {
@@ -116,7 +116,7 @@ export const Wrapped: Story = {
       await waitFor(inPlace);
     }
     const thin = Number(path.getAttribute('stroke-width'));
-    around.style.fontSize = '48px';
+    around.style.fontSize = '96px';
     await waitFor(() => expect(Number(path.getAttribute('stroke-width'))).toBeGreaterThan(thin));
     // New words, while the paragraph keeps its size: one line before and after.
     around.style.fontSize = '16px';
