@@ -198,9 +198,10 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 
 - 部品は `dialog-stage.js` と `drawer-stage.js`、ページは `dialog-doc-stage.js` と `drawer-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ。2つに共通の作りは `figma/lib/overlay.js`
 - 中身（`Content`）とボタン（`Actions`）はスロット。部品を外さずに入れ替えられ、部品を流し直しても残る
-- ×は40のIcon Buttonを、幅16・高さ28の `Close Area` からはみ出させて置く。アイコンの端が余白の端にそろう
-- 題名を隠しても×が右端に残るように、`Header` を右寄せにした（2026-12-29）。はじめは左寄せで、比べで見つかった
-- 角ごとに変数が違うDrawerでは、比べの読み取りが変数の名前を `mixed` としか返さない。`figma/lib/overlay.test.js` で角ごとに見る
+- ×は40のIcon Buttonを、大きさを変えずに `Header` へ直に置く。題名は `Title Area` に入れ、上下に6ずつ空けて×と同じ高さ40にする。アイコンの端が余白の端にそろう
+- 題名を隠しても `Title Area` は残るので、×は右端のまま
+- 部品のページの `Blanket` の余白が、画面の端との間（Drawerは8）
+- Figmaの癖: 余白を変えて日本語の文字の幅が変わると、同じ呼び出しで `Noto Sans JP` を読み込んでいないかぎり、文字が消えて描かれる（`characters` は残る）
 
 ## コンポーネントページのテンプレート v3（2026-10-23 承認）
 

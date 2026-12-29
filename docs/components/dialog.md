@@ -39,7 +39,7 @@ import { Button, Dialog, DialogClose } from '@aristocraft/ui';
 | `children` | 中身。文、入力欄、画像など何でも。長いときはここだけがスクロールする | 必須 |
 | `actions` | 下に並べるボタン。主のボタンを最後に書く。無ければ、ボタンの場所ごと無くなる | 確認の窓だけ必須 |
 | `variant` | `default`、`confirmation`（確認の窓） | `default` |
-| `size` | `sm`（400）、`md`（560）、`lg`（720）。確認の窓はいつも400で、書くと型エラー | `md` |
+| `size` | `sm`（400）、`md`（560）、`lg`（720 = layout.container.prose）。確認の窓はいつも400で、書くと型エラー | `md` |
 | `trigger` | 開くボタン。ほかのきっかけで開くときは省き、`open` を使う | 無し |
 | `open`、`defaultOpen`、`onOpenChange` | 開いているかを自分で持つとき。`onOpenChange` は、閉じたいという合図でも呼ばれる。`open` を変えなければ開いたまま | 無し |
 | `initialFocus` | 開いたときにフォーカスを受ける要素の `ref` | 下の「操作」 |
@@ -56,13 +56,13 @@ import { Button, Dialog, DialogClose } from '@aristocraft/ui';
 | 面 / 影 | elevation.surface.overlay / elevation.shadow.overlay |
 | 後ろの幕 | color.background.blanket |
 | 角 | radius.600 = 24（ほかの部品と同じ角の形） |
-| 余白 | space.400 = 16（上下左右とも） |
+| 余白 | space.500 = 20（上下左右とも） |
 | 画面の端との間 | space.400 = 16。スマホでも中央に出る |
 | 題名 | font.heading.md（20 / 28）、text.default。文字だけ |
 | 中身 | font.body.md（16 / 28）、text.subtle。入れたものどうしの間はspace.400 = 16 |
-| 題名と中身の間 | 12 |
+| 題名と中身の間 | 14。題名の行は×と同じ高さ40で、その下に4、中身の上に4（フォーカスの輪が切れないための空き） |
 | ボタンどうしの間 | space.200 = 8 |
-| × | [IconButton](icon-button.md) のtertiary、40。アイコンの右端を余白の端にそろえる |
+| × | [IconButton](icon-button.md) のtertiary、40。窓の上と右からspace.200 = 8に置く。アイコンは上と右のどちらからも20になり、余白とそろう。フォーカスの輪はボタンの標準の形のまま、窓の中に収まる |
 | 続きの線 | border.subtle、1。隠れている側にだけ出る |
 
 ボタンの並びは、画面の幅で決まる（画面が480以上か）。
@@ -74,7 +74,7 @@ import { Button, Dialog, DialogClose } from '@aristocraft/ui';
 | 480未満で、文字が半分の幅に入らない | 縦に積む。主のボタンが上 |
 
 - 見る幅は窓ではなく、窓を置く画面の幅。400の窓も、パソコンではボタンを右に寄せるため
-- **中のボタンの角は12のまま。**`pf-08-radius-border-shadow.md` の規則1では24 − 16 = 8になるが、Buttonの角は大きさで決まり、置く場所で変えない。ボタンは窓の角から離れていて、角の曲線が並んで見えない
+- **中のボタンの角は12のまま。**`pf-08-radius-border-shadow.md` の規則1では24 − 20 = 4になるが、Buttonの角は大きさで決まり、置く場所で変えない。ボタンは窓の角から離れていて、角の曲線が並んで見えない
 
 文字は、Lightで8.66以上、Darkで6.77以上（`packages/ui/audit` で測った）。
 
