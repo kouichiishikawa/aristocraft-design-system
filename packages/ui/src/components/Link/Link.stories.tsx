@@ -75,7 +75,7 @@ export const Variants: Story = {
       const link = canvas.getByRole('link', { name });
       await expect(getComputedStyle(link).color).toBe(tokenColor(canvasElement, token));
       await expect(underlineOf(link)).toBe(underline);
-      const icons = [...link.querySelectorAll('svg')];
+      const icons = [...link.querySelectorAll('.lucide')];
       await expect(icons).toHaveLength(icon ? 1 : 0);
       if (icon) await expect(icons[0]).toHaveClass(icon);
     }

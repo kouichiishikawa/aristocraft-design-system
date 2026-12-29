@@ -8,6 +8,7 @@
   transition: color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
 }
 
+/* The browser's underline: before JavaScript runs, without it, on paper and in forced colors. */
 .label {
   text-decoration: none 1px;
   text-underline-offset: 0.2em;
@@ -34,6 +35,37 @@
 .link[data-variant='standalone']:active { color: var(--ac-color-link-hovered); }
 .link[data-variant='subtle']:active { color: var(--ac-color-text-default); }
 .link:active .label { text-decoration-line: underline; }
+
+/* The drawn line (pen.ts) takes the place of the browser's underline, which stays where it is and turns transparent.
+   The 1em box tells pen.ts when the text changes its size. The path runs outside it, over every line of the text. */
+.pen {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor; /* also :visited, which JavaScript cannot read */
+  stroke-linecap: round;
+}
+@media screen and (forced-colors: none) {
+  .label[data-drawn] { text-decoration-color: transparent; }
+  .link[data-variant='default'] .label[data-drawn] ~ .pen,
+  .link:active .label[data-drawn] ~ .pen { visibility: visible; }
+}
+@media screen and (forced-colors: none) and (hover: hover) {
+  .link:hover .label[data-drawn] ~ .pen { visibility: visible; }
+}
+/* pen.ts reads these to write the line again under the pointer. There are no keyframes: 0s = no motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pen {
+    animation-duration: var(--ac-motion-duration-andante);
+    animation-timing-function: var(--ac-motion-easing-in-out-bold);
+  }
+}
 
 /* The word joiner keeps the arrow on the same line as the last character of the text. */
 .arrow {
