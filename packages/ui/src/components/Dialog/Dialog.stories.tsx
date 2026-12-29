@@ -247,7 +247,8 @@ export const HiddenTitle: Story = {
   },
 };
 
-const years = [{ value: '2026', label: '2026年' }, { value: '2025', label: '2025年' }];
+// Enough for the list to reach out of the window.
+const years = [2026, 2025, 2024, 2023, 2022, 2021].map((year) => ({ value: `${year}`, label: `${year}年` }));
 function WithForm() {
   const field = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -272,10 +273,14 @@ export const Form: Story = {
     if (!canPress) return;
     await withScreen(...COMPUTER, async () => {
       const isOnTop = (element: Element) => element.contains(document.elementFromPoint(...middle(element)));
-      await userEvent.click(screen.getByRole('combobox', { name: '年' }));
-      const list = await screen.findByRole('listbox');
-      await waitFor(() => expect(isOnTop(list)).toBe(true));
-      await expect(list.getBoundingClientRect().bottom).toBeGreaterThan(dialog.getBoundingClientRect().bottom); // not cut
+      const year = screen.getByRole('combobox', { name: '年' });
+      await userEvent.click(year);
+      const list = (await screen.findByRole('listbox')).parentElement!; // with its arrows
+      await waitFor(() => expect(Math.round(list.getBoundingClientRect().top - year.getBoundingClientRect().bottom)).toBe(4)); // in its place
+      await expect(isOnTop(list)).toBe(true);
+      const { left, bottom } = list.getBoundingClientRect();
+      await expect(bottom).toBeGreaterThan(dialog.getBoundingClientRect().bottom + 20);
+      await expect(list.contains(document.elementFromPoint(left + 20, bottom - 12))).toBe(true); // not cut
       await keys('{Escape}');
       await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
       await expect(dialog).toHaveAttribute('data-open');
