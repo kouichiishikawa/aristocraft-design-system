@@ -34,6 +34,9 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  /* --edge: how far it stays from the edges of the screen. A side may have its own. */
+  margin: var(--edge-top, var(--edge)) var(--edge-right, var(--edge)) var(--edge-bottom, var(--edge)) var(--edge-left, var(--edge));
+  max-height: calc(100% - var(--edge-top, var(--edge)) - var(--edge-bottom, var(--edge)));
   overflow-y: auto; /* only when the title and the buttons leave no room: see .body[data-cramped] */
   overscroll-behavior: contain;
   outline: none; /* it takes the focus when nothing in it should have it; it is no control */
@@ -53,13 +56,18 @@
 .header {
   display: flex;
   align-items: flex-start;
-  justify-content: flex-end; /* the close button, when the title is not shown */
-  gap: var(--ac-dimension-space-300);
-  padding: var(--pad) var(--pad) var(--ac-dimension-space-200);
+  gap: var(--ac-dimension-space-200);
+  /* The close button is 40px with an icon of 16px. At --inset, its icon is as far from the top and the side as --pad. */
+  padding: var(--inset) var(--inset) var(--ac-dimension-space-100) var(--pad);
 }
-.title {
+.header:not(:has(> button)) { padding-inline-end: var(--pad); }
+/* As high as the close button: a line of 28px, and 6px above and below. */
+.titleArea {
   flex: 1;
   min-width: 0;
+  padding-block: var(--ac-dimension-space-150);
+}
+.title {
   margin: 0;
   font-family: var(--ac-font-heading-md-font-family);
   font-size: var(--ac-font-heading-md-font-size);
@@ -76,14 +84,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Takes as much room as its icon, in the middle of the first line of the title: the icon ends where the text ends. */
-.close {
-  margin-block: calc((var(--ac-font-heading-md-line-height) - var(--ac-dimension-size-1000)) / 2);
-  margin-inline: calc((var(--ac-dimension-size-400) - var(--ac-dimension-size-1000)) / 2);
-}
-/* The ring goes inside: outside, the round corner of a Dialog would cut it. */
-.close:focus-visible { outline-offset: calc(-1 * var(--ac-border-width-focused)); }
-
 .body {
   flex: 1 1 auto; /* in a surface as high as the screen, the buttons stay at its end */
   box-sizing: border-box;
@@ -115,8 +115,8 @@
 }
 :where(.content > p) { margin: 0; }
 
-.footer { padding: calc(var(--pad) - var(--ring-room)) var(--pad) max(var(--pad), var(--safe-bottom, 0px)); }
-.footer:not(:has(> .actions)) { padding-block: 0 max(calc(var(--pad) - var(--ring-room)), var(--safe-bottom, 0px)); }
+.footer { padding: calc(var(--pad) - var(--ring-room)) var(--pad) var(--pad); }
+.footer:not(:has(> .actions)) { padding-block: 0 calc(var(--pad) - var(--ring-room)); }
 /* On a phone: the same width for each. When a label does not fit into its half, they stack, and the last one, the main
    one, comes on top. */
 .actions {

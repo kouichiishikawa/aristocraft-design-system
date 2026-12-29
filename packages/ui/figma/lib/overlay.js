@@ -21,12 +21,10 @@ const stretch = (parent, child) => { parent.appendChild(child); child.layoutSizi
 // i = { w, h?, close, layout: 'Wide' | 'Narrow' | 'Stacked', title, body, actions: [[look, label], …] (the main one last), handle? }
 const createOverlay = (i) => {
   const c = component('VERTICAL'); c.resize(i.w, i.h ?? 200); c.counterAxisSizingMode = 'FIXED'; c.primaryAxisSizingMode = i.h ? 'FIXED' : 'AUTO'; c.clipsContent = true;
-  const header = auto('Header', 'HORIZONTAL', 'Dimension/Space/300'); stretch(c, header);
-  const title = text('Title', 'Font/Heading/MD', i.title, 'Color/Text/Default'); header.appendChild(title); fillText(title);
-  if (i.close) {
-    const area = auto('Close Area', 'HORIZONTAL'); header.appendChild(area); area.resize(16, TITLE_LINE); area.primaryAxisSizingMode = 'FIXED'; area.counterAxisSizingMode = 'FIXED'; area.primaryAxisAlignItems = 'CENTER'; area.counterAxisAlignItems = 'CENTER';
-    const x = variant(iconButtons, 'Variant=Tertiary, Size=Medium, Shape=Rounded, Selected=False, State=Default').createInstance(); x.name = 'Close'; props(x.children.find((n) => n.name === 'Icon'), { Glyph: iconX.id }); area.appendChild(x);
-  }
+  const header = auto('Header', 'HORIZONTAL', 'Dimension/Space/200'); stretch(c, header);
+  const area = auto('Title Area', 'VERTICAL'); header.appendChild(area); area.layoutSizingHorizontal = 'FILL';
+  const title = text('Title', 'Font/Heading/MD', i.title, 'Color/Text/Default'); area.appendChild(title); fillText(title);
+  if (i.close) { const x = variant(iconButtons, 'Variant=Tertiary, Size=Medium, Shape=Rounded, Selected=False, State=Default').createInstance(); x.name = 'Close'; props(x.children.find((n) => n.name === 'Icon'), { Glyph: iconX.id }); header.appendChild(x); }
   const body = auto('Body', 'VERTICAL'); stretch(c, body); body.clipsContent = true;
   const content = slot(c, body, 'Content', true); content.layoutMode = 'VERTICAL'; content.counterAxisAlignItems = 'MIN'; content.layoutSizingHorizontal = 'FILL'; content.layoutSizingVertical = 'HUG';
   const copy = text('Text', 'Font/Body/MD', i.body, 'Color/Text/Subtle'); content.appendChild(copy); fillText(copy);
@@ -38,13 +36,12 @@ const createOverlay = (i) => {
   if (i.handle) { const r = figma.createRectangle(); r.name = 'Handle'; c.appendChild(r); r.layoutPositioning = 'ABSOLUTE'; r.resize(40, 4); r.x = (i.w - 40) / 2; r.y = 8; r.constraints = { horizontal: 'CENTER', vertical: 'MIN' }; }
   return c;
 };
-// i.pad = the padding token, i.radius = { corner: token } for the four corners
+// i.pad = the padding token, i.inset = the one around the close button, i.radius = { corner: token } for the four corners
 const updateOverlay = (c, i) => {
   color(c, 'fills', 'Elevation/Surface/Overlay'); bind(c, { ...i.radius, paddingBottom: i.pad }); put(c, 'cornerSmoothing', 0.6);
   if (c.effectStyleId !== shadow.id) write(c, 'effect → ' + shadow.name, () => { c.effectStyleId = shadow.id; });
-  bind(layer(c, 'Header'), { paddingTop: i.pad, paddingLeft: i.pad, paddingRight: i.pad, paddingBottom: 'Dimension/Space/200', itemSpacing: 'Dimension/Space/300' });
-  put(layer(c, 'Header'), 'primaryAxisAlignItems', 'MAX'); // the close button stays at the end when the title is hidden
-  if (i.close) bind(layer(c, 'Header/Close Area'), { width: 'Dimension/Size/400' });
+  bind(layer(c, 'Header'), { paddingTop: i.inset, paddingLeft: i.pad, paddingRight: i.close ? i.inset : i.pad, paddingBottom: 'Dimension/Space/100', itemSpacing: 'Dimension/Space/200' });
+  bind(layer(c, 'Header/Title Area'), { paddingTop: 'Dimension/Space/150', paddingBottom: 'Dimension/Space/150' }); // as high as the close button
   put(layer(c, 'Body'), 'layoutGrow', i.h ? 1 : 0); // a growing Body would stop the surface from hugging → only where the height is fixed
   bind(layer(c, 'Body'), { paddingTop: 'Dimension/Space/100', paddingLeft: i.pad, paddingRight: i.pad });
   bind(layer(c, 'Body/Content'), { itemSpacing: 'Dimension/Space/400' });
@@ -56,11 +53,11 @@ const updateOverlay = (c, i) => {
 const shadow = (await figma.getLocalEffectStylesAsync()).find((s) => s.name === 'Elevation/Shadow/Overlay'); if (!shadow) throw new Error('style missing: Elevation/Shadow/Overlay');
 // spec = { page, name, description, size, items (as above, with name, x, y, pad, radius) }
 async function buildOverlay(spec) {
-  const items = spec.items.map((i) => ({ ...i, layers: ['Header/Title', 'Header/Top Line', 'Body/Content', 'Footer/Actions', 'Footer/Bottom Line', ...(i.close ? ['Header/Close Area/Close'] : []), ...(i.handle ? ['Handle'] : [])] }));
+  const items = spec.items.map((i) => ({ ...i, layers: ['Header/Title Area/Title', 'Header/Top Line', 'Body/Content', 'Footer/Actions', 'Footer/Bottom Line', ...(i.close ? ['Header/Close'] : []), ...(i.handle ? ['Handle'] : [])] }));
   const { id } = await buildField({ ...spec, items, x: 0, y: 0, isSet: true, create: createOverlay, update: updateOverlay, links: [
-    ['Header/Title', 'Show Title', 'visible', true], ['Footer', 'Show Actions', 'visible', true],
+    ['Header/Title Area/Title', 'Show Title', 'visible', true], ['Footer', 'Show Actions', 'visible', true],
     ['Header/Top Line', 'Show Top Line', 'visible', false], ['Footer/Bottom Line', 'Show Bottom Line', 'visible', false],
-    ['Header/Title', 'Title', 'characters', spec.items[0].title]] });
+    ['Header/Title Area/Title', 'Title', 'characters', spec.items[0].title]] });
   const owner = await figma.getNodeByIdAsync(id), notes = {
     Content: { description: '中身。何を入れてもよい。部品は外さない。幅は「コンテナに合わせる」にする' },
     Actions: { description: 'ボタン。主のボタンは右（縦に積むときは上）。使わないときはShow Actionsをオフにする', preferredValues: [{ type: 'COMPONENT_SET', key: buttons.key }] } };

@@ -47,7 +47,7 @@ async function overlayExample(out, pageName, setName, rows) {
       for (const p of list) part(slot(), p, s.variant.includes('Layout=Wide'));
     }
     __setProps(i, { Title: s.title, 'Show Actions': !!s.actions, ...(s.h ? { 'Show Bottom Line': true } : {}) }); // after the slots: a hidden layer of an instance cannot be read
-    if (side === 'Right') i.resize(i.width, H); else if (s.h) { i.resize(i.width, s.h); i.children.find((n) => n.name === 'Body').layoutSizingVertical = 'FILL'; }
+    if (side) { __pad(over, 'Dimension/Space/200'); if (side === 'Right') i.layoutSizingVertical = 'FILL'; else i.layoutSizingHorizontal = 'FILL'; } else if (s.h) { i.resize(i.width, s.h); i.children.find((n) => n.name === 'Body').layoutSizingVertical = 'FILL'; }
     made.push([i.id, i.type, s.caption, Math.round(i.width) + 'x' + Math.round(i.height)]);
     return box;
   };

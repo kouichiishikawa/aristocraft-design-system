@@ -5,13 +5,12 @@
 }
 
 .surface {
-  --pad: var(--ac-dimension-space-400);
+  --pad: var(--ac-dimension-space-500);
+  --inset: var(--ac-dimension-space-200);
+  --edge: var(--ac-dimension-space-400);
   --away: translateY(var(--ac-dimension-space-400));
   --away-opacity: 0;
-  --margin: var(--ac-dimension-space-400);
   width: 560px;
-  max-width: calc(100% - 2 * var(--margin));
-  max-height: calc(100% - 2 * var(--margin));
 }
 .surface[data-size='sm'] { width: 400px; }
-.surface[data-size='lg'] { width: 720px; }
+.surface[data-size='lg'] { width: var(--ac-layout-container-prose); }

@@ -65,13 +65,14 @@ export const Default: Story = {
         let [dialog, trigger] = await openIt(canvasElement);
         await expect(dialog).toHaveAccessibleName('送信する内容');
         await expect(button('閉じる')).toHaveFocus();
-        await expect(getComputedStyle(button('閉じる')).outlineOffset).toBe('-2px'); // not cut by the corner of the window
+        await expect(getComputedStyle(button('閉じる')).outlineOffset).toBe('2px'); // the same ring as every button
         const box = dialog.getBoundingClientRect();
         await expect([box.width, box.left + box.width / 2, box.top + box.height / 2]).toEqual([560, 512, 384]);
-        // The icon of the close button ends where the text ends, 16px from the edge.
-        await expect(box.right - button('閉じる').querySelector('svg')!.getBoundingClientRect().right).toBe(16);
+        // The icon of the close button is as far from the top as from the side, and in the middle of the title.
+        const icon = button('閉じる').querySelector('svg')!.getBoundingClientRect(), title = screen.getByRole('heading').getBoundingClientRect();
+        await expect([icon.top - box.top, box.right - icon.right, icon.top + icon.bottom - title.top - title.bottom]).toEqual([20, 20, 0]);
         // The buttons are on the right, the main one last.
-        await expect(box.right - button('送信する').getBoundingClientRect().right).toBe(16);
+        await expect(box.right - button('送信する').getBoundingClientRect().right).toBe(20);
         await expect(button('送信する').getBoundingClientRect().left - button('戻る').getBoundingClientRect().right).toBe(8);
 
         for (const name of ['戻る', '送信する', '閉じる']) {
@@ -164,7 +165,7 @@ export const Phone: Story = {
     await withScreen(...PHONE, async () => {
       const box = dialog.getBoundingClientRect(), [back, send] = [button('戻る'), button('送信する')].map((b) => b.getBoundingClientRect());
       await expect([box.left, box.width]).toEqual([16, 343]);
-      await expect([back!.width, send!.width, send!.left - back!.right, send!.top - back!.top]).toEqual([151.5, 151.5, 8, 0]);
+      await expect([back!.width, send!.width, send!.left - back!.right, send!.top - back!.top]).toEqual([147.5, 147.5, 8, 0]);
     });
   },
 };
@@ -177,11 +178,11 @@ export const PhoneLongLabels: Story = {
     if (!canPress) return;
     await withScreen(...PHONE, async () => {
       const [later, main] = [button('あとで入力する'), button('この内容で申し込みを完了する')].map((b) => b.getBoundingClientRect());
-      await expect([later!.width, main!.width, later!.top - main!.bottom]).toEqual([311, 311, 8]);
+      await expect([later!.width, main!.width, later!.top - main!.bottom]).toEqual([303, 303, 8]);
     });
     // Narrower than the label, as with large text: the label ends in "…", and nothing sticks out.
     await withScreen(240, 500, async () => {
-      await expect([dialog.scrollWidth - dialog.clientWidth, button('この内容で申し込みを完了する').offsetWidth]).toEqual([0, 176]);
+      await expect([dialog.scrollWidth - dialog.clientWidth, button('この内容で申し込みを完了する').offsetWidth]).toEqual([0, 168]);
     });
   },
 };
@@ -241,8 +242,8 @@ export const HiddenTitle: Story = {
     await expect(dialog).toHaveAccessibleName('送信する内容');
     await expect(screen.getByRole('heading', { name: '送信する内容' }).getBoundingClientRect().width).toBe(1);
     const box = dialog.getBoundingClientRect();
-    await expect(box.right - button('閉じる').querySelector('svg')!.getBoundingClientRect().right).toBe(16);
-    await expect(box.bottom - dialog.querySelector('[class*=content]')!.getBoundingClientRect().bottom).toBe(16);
+    await expect(box.right - button('閉じる').querySelector('svg')!.getBoundingClientRect().right).toBe(20);
+    await expect(box.bottom - dialog.querySelector('[class*=content]')!.getBoundingClientRect().bottom).toBe(20);
   },
 };
 

@@ -13,7 +13,7 @@ const SPEC = {
   },
   example: { description: '上から、スマホの下から出るメニューと補助AI、条件を選ぶ面と右から出るメニュー、パソコンの右から出る補助AI。LightとDarkは同じ構成。', rows: [] },
   components: {
-    description: '出す向きは下（Bottom）と右（Right）。画面の端に付く側の角は丸めない。下から出るものの上の線は、払って閉じられる印。',
+    description: '出す向きは下（Bottom）と右（Right）。画面の端から8px離して浮かせる。下から出るものの上の線は、払って閉じられる印。',
     grid: { cols: ['Narrow', 'Wide', 'Stacked'], groups: ['Bottom', 'Right'], sub: [[null, 336]], colW: 592, rowH: 336, pad: 32, groupStride: 336 },
   },
 };

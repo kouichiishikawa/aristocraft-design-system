@@ -89,12 +89,7 @@ export default [
   {
     kind: 'limit', title: 'DialogとDrawerでボタンが無いとき、下の余白の変数を読めない',
     why: 'コードは、中身の下に置いたフォーカスの輪のための4pxを余白から引く（`calc()`）。引いた値からは名前を引けない。余白の値は、窓の高さで比べる',
-    where: { set: ['Dialog', 'Drawer'], layer: '', key: '下の余白の変数', figma: ['Dimension/Space/400', 'Dimension/Space/600'], code: null },
-  },
-  {
-    kind: 'limit', title: 'Drawerの角丸の変数を、角ごとに読めない',
-    why: '角ごとに変数が違うと、読み取りは `mixed` としか返さない。4つの角の値は「角丸」で比べる。角ごとの変数は `figma/lib/overlay.test.js` で見る',
-    where: { set: 'Drawer', layer: '', key: '角丸の変数', figma: 'mixed', code: 'Dimension/Radius/600 + 変数なし' },
+    where: { set: ['Dialog', 'Drawer'], layer: '', key: '下の余白の変数', figma: ['Dimension/Space/500', 'Dimension/Space/600'], code: null },
   },
   {
     kind: 'limit', title: '開いたSelectの矢印を、コードは下向きの絵の上下を返して描く',

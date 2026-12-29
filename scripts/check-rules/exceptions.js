@@ -48,26 +48,14 @@ export const rawValues = [
   {
     file: 'packages/ui/src/components/Dialog/Dialog.module.css',
     where: '.surface',
-    values: { width: ['560px'], 'max-width': ['2'], 'max-height': ['2'] },
-    reason: 'The approved width, for this component only (docs/components/dialog.md). The 2 is for the space on both sides, which is a token.',
+    values: { width: ['560px'] },
+    reason: 'The approved width, for this component only (docs/components/dialog.md).',
   },
   {
     file: 'packages/ui/src/components/Dialog/Dialog.module.css',
     where: ".surface[data-size='sm']",
     values: { width: ['400px'] },
     reason: 'The approved width, for this component only (docs/components/dialog.md).',
-  },
-  {
-    file: 'packages/ui/src/components/Dialog/Dialog.module.css',
-    where: ".surface[data-size='lg']",
-    values: { width: ['720px'] },
-    reason: 'The approved width, for this component only (docs/components/dialog.md).',
-  },
-  {
-    file: 'packages/ui/src/components/Dialog/Overlay.module.css',
-    where: '.close',
-    values: { 'margin-block': ['2'], 'margin-inline': ['2'] },
-    reason: 'Shares the difference between the 40px button and its smaller place between both sides. The sizes are tokens.',
   },
   {
     file: 'packages/ui/src/components/Dialog/Overlay.module.css',
@@ -83,15 +71,9 @@ export const rawValues = [
   },
   {
     file: 'packages/ui/src/components/Drawer/Drawer.module.css',
-    where: ".surface[data-side='bottom']",
-    values: { 'max-height': ['88%'] },
-    reason: 'The approved share of the screen (docs/components/drawer.md).',
-  },
-  {
-    file: 'packages/ui/src/components/Drawer/Drawer.module.css',
     where: ".surface[data-side='right']",
-    values: { width: ['400px'], 'max-width': ['56px'] },
-    reason: 'The approved width, and what stays free of the page on a phone (docs/components/drawer.md).',
+    values: { width: ['400px'] },
+    reason: 'The approved width, for this component only (docs/components/drawer.md).',
   },
   {
     file: 'packages/ui/src/components/IconButton/IconButton.module.css',

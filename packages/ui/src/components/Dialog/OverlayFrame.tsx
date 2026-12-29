@@ -43,9 +43,11 @@ export function OverlayFrame({ title, hideTitle, children, actions, actionsRef, 
   return (
     <>
       <div className={styles.header}>
-        <BaseDialog.Title id={titleId} className={hideTitle ? styles.visuallyHidden : styles.title}>{title}</BaseDialog.Title>
+        <div className={styles.titleArea}>
+          <BaseDialog.Title id={titleId} className={hideTitle ? styles.visuallyHidden : styles.title}>{title}</BaseDialog.Title>
+        </div>
         {/* No tooltip: the button takes the focus when a Dialog opens, so the name would pop up each time, and Escape would first close that. */}
-        {closeLabel !== false && <BaseDialog.Close render={<IconButton label={closeLabel} icon={X} tooltip={false} className={styles.close} />} />}
+        {closeLabel !== false && <BaseDialog.Close render={<IconButton label={closeLabel} icon={X} tooltip={false} />} />}
         <div className={styles.line} data-shown={above || undefined} />
       </div>
       {/* Where it scrolls, the keyboard must reach it: Safari does not see to that by itself. */}

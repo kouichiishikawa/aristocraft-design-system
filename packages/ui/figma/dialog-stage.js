@@ -14,7 +14,7 @@ const COPY = {
 export const ITEMS = [
   ['Default', 'Medium', 'Wide'], ['Default', 'Small', 'Wide'], ['Default', 'Large', 'Wide'], ['Default', 'Small', 'Narrow'], ['Default', 'Small', 'Stacked'],
   ['Confirmation', 'Small', 'Wide'], ['Confirmation', 'Small', 'Narrow'], ['Confirmation', 'Small', 'Stacked'],
-].map(([kind, size, layout], n) => ({ name: `Variant=${kind}, Size=${size}, Layout=${layout}`, x: 32, y: 32 + n * ROW, w: layout === 'Wide' ? WIDTH[size] : PHONE, layout, close: kind === 'Default', pad: 'Dimension/Space/400', radius, ...COPY[kind] }));
+].map(([kind, size, layout], n) => ({ name: `Variant=${kind}, Size=${size}, Layout=${layout}`, x: 32, y: 32 + n * ROW, w: layout === 'Wide' ? WIDTH[size] : PHONE, layout, close: kind === 'Default', pad: 'Dimension/Space/500', inset: 'Dimension/Space/200', radius, ...COPY[kind] }));
 const description = 'ページの中央に出る窓。中身とボタンはスロットなので、部品を外さずに入れ替えられる。Confirmationは実行するかやめるかを選ぶ確認で、×が無い。幅は400・560・720（はじめは560、確認は400）。スマホでは左右に16pxを残し、LayoutをNarrow（ボタンを同じ幅で2つ）かStacked（入らないときに縦）にする。中身が長いときは窓の高さを決めてBodyの縦を「コンテナに合わせる」にすると、中身だけが縮む。隠れている側はShow Top Line / Show Bottom Lineで線を出す。実装: <Dialog title size actions>';
 process.stdout.write(`${fieldLib()}${OVERLAY_LIB}
 await buildOverlay({ page: 'Dialog', name: 'Dialog', size: [784, ${32 + ITEMS.length * ROW}], description: ${JSON.stringify(description)}, items: ${JSON.stringify(ITEMS)} });

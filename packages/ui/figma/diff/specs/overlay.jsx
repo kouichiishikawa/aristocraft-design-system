@@ -1,6 +1,6 @@
 import { Button, Dialog, Drawer } from '../../../src/index.ts';
 import { BUTTON, ICON_BUTTON } from './button.jsx';
-import { FRAME_ONLY, SIZE, lower, nested } from './shared.js';
+import { SIZE, lower, nested } from './shared.js';
 
 const LENGTH = '見本の中身の長さで決まる';
 const ROOM = 'コードは中身の下に、フォーカスの輪が切れないための4pxを置き、その分だけFooterの上の余白を減らす。見える位置は、中身とボタンの層で比べる';
@@ -8,9 +8,9 @@ const line = (at, omit) => ({ at, bar: true, omit, tokens: { 高さの変数: { 
 const SURFACE = { at: '', tokens: { 下の余白の変数: { at: '.Overlay-footer', css: 'paddingBottom' } } };
 const LAYERS = {
   Header: { at: '.Overlay-header' },
-  'Header/Title': { at: '.Overlay-title' },
-  'Header/Close Area': { skip: FRAME_ONLY },
-  ...nested('Header/Close Area/Close', '.Overlay-close', ICON_BUTTON),
+  'Header/Title Area': { at: '.Overlay-titleArea' },
+  'Header/Title Area/Title': { at: '.Overlay-title' },
+  ...nested('Header/Close', '.Overlay-header > button', ICON_BUTTON),
   'Header/Top Line': line('.Overlay-header > .Overlay-line'),
   Body: { at: '.Overlay-body', omit: { h: ROOM } },
   'Body/Content': { at: '.Overlay-content' },
@@ -39,7 +39,7 @@ const contents = ({ v, on, text }, size) => {
   // The main button is the last one in the code. In Figma the layers follow the screen, where it is on top when stacked.
   const [cancel, main] = isStacked ? [2, 1] : [1, 2];
   return {
-    title: text('Header/Title'),
+    title: text('Header/Title Area/Title'),
     hideTitle: !on('Show Title'),
     trigger: <Button>開く</Button>,
     actions: on('Show Actions') && <><Button data-layer={cancel}>{text(`Footer/Actions/Button#${cancel}/Label`)}</Button><Button data-layer={main} variant="primary">{text(`Footer/Actions/Button#${main}/Label`)}</Button></>,
@@ -62,7 +62,7 @@ export default {
   },
   Drawer: {
     scope: 'page', root: '.Overlay-surface', steps, configs: CONFIGS, layers: { '': SURFACE, Handle: { at: '.Drawer-handle' }, ...LAYERS },
-    render: (c) => <Drawer {...contents(c, c.v.Side === 'Right' ? [c.v.Layout === 'Wide' ? 900 : 375, 480] : [c.v.Layout === 'Wide' ? 560 : 375, 800])} side={lower(c.v.Side)} />,
+    render: (c) => <Drawer {...contents(c, c.v.Side === 'Right' ? [c.v.Layout === 'Wide' ? 900 : 375, 496] : [c.v.Layout === 'Wide' ? 576 : 375, 800])} side={lower(c.v.Side)} />,
     code: { component: 'Drawer', props: { ...CODE, Side: 'side' } },
   },
 };

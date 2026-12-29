@@ -10,7 +10,7 @@ import styles from './Drawer.module.css';
 export type DrawerSide = 'bottom' | 'right';
 
 export interface DrawerProps extends OverlayContentProps, OverlayStateProps {
-  /** `bottom`: as high as its content, up to 88% of the screen. `right`: 400px wide, and 56px of the page stay in view on a phone. */
+  /** `bottom`: as high as its content, `right`: 400px wide, as high as the screen. Both leave 48px of the page in view. */
   side?: DrawerSide;
   /** Buttons at the bottom, the main one last. One that closes goes into a DialogClose. */
   actions?: ReactNode;
@@ -20,7 +20,7 @@ export interface DrawerProps extends OverlayContentProps, OverlayStateProps {
   initialFocus?: RefObject<HTMLElement | null>;
 }
 
-/** A sheet that comes from the edge of the page and can be swiped away. While it is open, the page behind cannot be used. */
+/** A sheet that comes from the edge of the page, floats 8px off it, and can be swiped away. While it is open, the page behind cannot be used. */
 export function Drawer({ title, hideTitle, children, side = 'bottom', actions, trigger, open, defaultOpen, onOpenChange, initialFocus, closeLabel = 'Close' }: DrawerProps) {
   const viewportRef = useVisibleArea();
   return (

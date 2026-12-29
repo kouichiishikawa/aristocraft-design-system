@@ -63,9 +63,9 @@ export const Default: Story = {
         await expect(dialog).toHaveAccessibleName('絞り込み');
         await expect(dialog).toHaveFocus();
         const box = dialog.getBoundingClientRect();
-        await expect([box.left, box.right, box.bottom]).toEqual([0, 1024, 768]);
+        await expect([box.left, box.right, box.bottom]).toEqual([8, 1016, 760]);
         await expect(box.height).toBeLessThan(250);
-        await expect(corners(dialog)).toEqual([true, true, false, false]);
+        await expect(corners(dialog)).toEqual([true, true, true, true]);
         for (const name of ['閉じる', 'キャンセル', '適用する', '閉じる']) {
           await keys('{Tab}');
           await waitFor(() => expect(button(name)).toHaveFocus());
@@ -88,19 +88,19 @@ export const Default: Story = {
 
 export const Dark: Story = { globals: { theme: 'dark' }, play: async ({ canvasElement }) => { await openIt(canvasElement); } };
 
-/** 400px, as high as the screen, with the buttons at its end. 56px of the page stay in view on a phone. */
+/** 400px, as high as the screen, with the buttons at its end. 48px of the page stay in view on a phone. */
 export const Right: Story = {
   args: { side: 'right' },
   play: async ({ canvasElement }) => {
     const [dialog] = await openIt(canvasElement);
-    await expect(corners(dialog)).toEqual([true, false, false, true]);
+    await expect(corners(dialog)).toEqual([true, true, true, true]);
     if (!canPress) return;
     const box = () => { const { left, right, top, bottom } = dialog.getBoundingClientRect(); return [left, right, top, bottom]; };
     await withScreen(...COMPUTER, async () => {
-      await expect(box()).toEqual([624, 1024, 0, 768]);
-      await expect(768 - button('適用する').getBoundingClientRect().bottom).toBe(24);
+      await expect(box()).toEqual([616, 1016, 8, 760]);
+      await expect(760 - button('適用する').getBoundingClientRect().bottom).toBe(24);
     });
-    await withScreen(...PHONE, async () => { await expect(box()).toEqual([56, 375, 0, 667]); });
+    await withScreen(...PHONE, async () => { await expect(box()).toEqual([48, 367, 8, 659]); });
   },
 };
 
@@ -112,9 +112,9 @@ export const SwipeDown: Story = {
       const [dialog] = await openIt(canvasElement);
       const { top, height } = dialog.getBoundingClientRect(), start = [120, top + 20] as const;
       await swipe(start, [120, top - 120], { at: async () => {
-        // It gives a little, and its own color follows below it.
-        await expect(dialog.getBoundingClientRect().bottom).toBeGreaterThan(667 - 48);
-        await expect(getComputedStyle(dialog).boxShadow).toContain('0px 48px 0px 0px');
+        // It gives a little, as a whole.
+        const box = dialog.getBoundingClientRect();
+        await expect([box.height, box.top < top, box.top > top - 48]).toEqual([height, true, true]);
       } });
       await swipe(start, [320, top + 20]);
       await swipe(start, [120, top + 80], { ms: 60 });
@@ -164,7 +164,7 @@ export const SwipeRight: Story = {
       await swipe([300, 300], [100, 300]);
       await pause();
       await expect(dialog).toHaveAttribute('data-open');
-      await expect(dialog.getBoundingClientRect().left).toBe(56);
+      await expect(dialog.getBoundingClientRect().left).toBe(48);
       await swipe([100, 300], [340, 300]);
       await closed();
     });
@@ -174,7 +174,7 @@ export const SwipeRight: Story = {
 const lines = Array.from({ length: 40 }, (_, i) => <p key={i}>{i + 1}. この文は、中身が長いときの見え方を確認するための例です。</p>);
 const shownLines = (dialog: HTMLElement) => [...dialog.querySelectorAll('[class*=line]')].map((line) => getComputedStyle(line).visibility === 'visible');
 
-/** Up to 88% of the screen. A finger on the content scrolls it, and never closes the drawer from the middle of it. */
+/** 48px of the page stay in view. A finger on the content scrolls it, and never closes the drawer from the middle of it. */
 export const LongContent: Story = {
   args: { children: lines },
   play: async ({ canvasElement }) => {
@@ -182,7 +182,7 @@ export const LongContent: Story = {
     if (!canPress) return;
     await withScreen(...PHONE, async () => {
       const body = await within(dialog).findByRole('group', { name: '絞り込み' });
-      await expect(dialog.getBoundingClientRect().height).toBeCloseTo(667 * 0.88, 0);
+      await expect(dialog.getBoundingClientRect().top).toBe(48);
       await waitFor(() => expect(shownLines(dialog)).toEqual([false, true]));
       const place = button('適用する').getBoundingClientRect().top;
       await swipe([120, 450], [120, 250]);
@@ -215,7 +215,7 @@ export const LongContentRight: Story = {
       const body = await within(dialog).findByRole('group', { name: '絞り込み' });
       await swipe([200, 500], [215, 200]);
       await waitFor(() => expect(body.scrollTop).toBeGreaterThan(50));
-      await expect([dialog.hasAttribute('data-open'), dialog.getBoundingClientRect().left]).toEqual([true, 56]);
+      await expect([dialog.hasAttribute('data-open'), dialog.getBoundingClientRect().left]).toEqual([true, 48]);
       await swipe([100, 300], [340, 305]);
       await closed();
     });
@@ -290,7 +290,7 @@ export const MotionAndColors: Story = {
       dialog.removeAttribute(state);
     };
     await expect(style.transitionDuration).toBe('0.4s');
-    await at('data-ending-style', async () => { await expect([style.transitionDuration, new DOMMatrix(style.transform).f]).toEqual(['0.25s', dialog.offsetHeight]); });
+    await at('data-ending-style', async () => { await expect([style.transitionDuration, new DOMMatrix(style.transform).f]).toEqual(['0.25s', dialog.offsetHeight + 8]); });
     if (!canPress) return;
     await withMedia('prefers-reduced-motion', 'reduce', async () => {
       for (const state of ['data-starting-style', 'data-ending-style']) await at(state, async () => { await expect([new DOMMatrix(style.transform).isIdentity, style.opacity, style.transitionDuration]).toEqual([true, '0', '0.1s']); });

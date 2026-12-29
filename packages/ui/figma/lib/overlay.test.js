@@ -47,10 +47,10 @@ test('created once, and what was created matches the approved page', async () =>
   const part = (name, start) => owners(f, name)[0].children.find((c) => c.name.startsWith(start)), layer = (c, name) => c.children.find((n) => n.name === name), header = (c) => layer(c, 'Header');
   const corners = (c) => ['topLeftRadius', 'topRightRadius', 'bottomRightRadius', 'bottomLeftRadius'].map((key) => bound(c, key).split('/').at(-1));
   assert.deepEqual([['Dialog', 'Variant=Default'], ['Drawer', 'Side=Bottom'], ['Drawer', 'Side=Right']].map((a) => [bound(header(part(...a)), 'paddingLeft'), ...corners(part(...a))]), [
-    ['Dimension/Space/400', '600', '600', '600', '600'], ['Dimension/Space/600', '600', '600', 'None', 'None'], ['Dimension/Space/600', '600', 'None', 'None', '600']]);
-  assert.deepEqual([['Dialog', 'Variant=Default'], ['Drawer', 'Side=Bottom']].map((a) => { const c = part(...a); return [bound(c, 'paddingBottom'), bound(header(c), 'paddingTop'), bound(header(c), 'paddingBottom'), bound(layer(c, 'Body'), 'paddingTop'), bound(layer(c, 'Footer'), 'paddingTop'), header(c).primaryAxisAlignItems]; }), [
-    ['400', '400', '200', '100', '400', 'MAX'], ['600', '600', '200', '100', '600', 'MAX']].map((row) => row.map((n) => (n === 'MAX' ? n : `Dimension/Space/${n}`))));
-  assert.deepEqual(['Default', 'Confirmation'].map((v) => header(part('Dialog', `Variant=${v}`)).children.some((n) => n.name === 'Close Area')), [true, false], 'only the confirmation has no close button');
+    ['Dimension/Space/500', '600', '600', '600', '600'], ['Dimension/Space/600', '600', '600', '600', '600'], ['Dimension/Space/600', '600', '600', '600', '600']]);
+  assert.deepEqual([['Dialog', 'Variant=Default'], ['Dialog', 'Variant=Confirmation'], ['Drawer', 'Side=Bottom']].map((a) => { const c = part(...a); return [bound(c, 'paddingBottom'), bound(header(c), 'paddingTop'), bound(header(c), 'paddingBottom'), bound(layer(c, 'Body'), 'paddingTop'), bound(layer(c, 'Footer'), 'paddingTop'), bound(header(c), 'paddingRight'), bound(layer(header(c), 'Title Area'), 'paddingTop')]; }), [
+    ['500', '200', '100', '100', '500', '200', '150'], ['500', '200', '100', '100', '500', '500', '150'], ['600', '300', '100', '100', '600', '300', '150']].map((row) => row.map((n) => `Dimension/Space/${n}`)));
+  assert.deepEqual(['Default', 'Confirmation'].map((v) => header(part('Dialog', `Variant=${v}`)).children.some((n) => n.name === 'Close')), [true, false], 'only the confirmation has no close button');
 });
 
 const PLACES = {
