@@ -5,6 +5,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Icon } from '../Icon/Icon';
 import styles from './Link.module.css';
+import { usePen } from './pen';
 
 export type LinkVariant = 'default' | 'subtle' | 'standalone';
 
@@ -32,6 +33,7 @@ export function Link({
   children,
   ...rest
 }: LinkProps) {
+  const pen = usePen();
   const arrow = external ? ArrowUpRight : variant === 'standalone' ? ArrowRight : undefined;
   const ownProps = {
     className: styles.link,
@@ -40,9 +42,10 @@ export function Link({
     children: (
       <>
         {/* The underline is on this span, not on the <a>, so that it never runs under the arrow. */}
-        <span className={styles.label}>{children}</span>
+        <span ref={pen.label} className={styles.label}>{children}</span>
         {arrow && <span className={styles.arrow} aria-hidden="true"><Icon icon={arrow} className={styles.glyph} /></span>}
         {external && <span className={styles.visuallyHidden}>{` ${externalLabel}`}</span>}
+        <svg ref={pen.svg} className={styles.pen} aria-hidden="true" focusable="false"><path /></svg>
       </>
     ),
   };

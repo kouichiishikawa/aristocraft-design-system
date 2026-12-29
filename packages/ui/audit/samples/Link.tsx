@@ -11,7 +11,7 @@ const samples: Sample[] = variants.flatMap((variant) => states.map((state) => ({
   act: act[state] && { do: act[state], at: 'a' },
   // An address of its own, never opened: not visited.
   node: <Link variant={variant} href={`https://not-visited.invalid/${variant}/${state}`}>配色の記事</Link>,
-  targets: [text('文字', LABEL), ...(variant === 'standalone' ? [icon('矢印', 'svg')] : []), ...(state === 'focused' ? [ring('a')] : [])],
+  targets: [text('文字', LABEL), ...(variant === 'standalone' ? [icon('矢印', '.lucide')] : []), ...(state === 'focused' ? [ring('a')] : [])],
 })));
 samples.push({
   look: 'default', state: 'visited', visited: true,

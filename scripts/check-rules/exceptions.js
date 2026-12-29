@@ -100,6 +100,12 @@ export const rawValues = [
     reason: 'The arrow is as large as the text around it and centered on its line (docs/components/link.md).',
   },
   {
+    file: 'packages/ui/src/components/Link/Link.module.css',
+    where: '.pen',
+    values: { width: ['1em'], height: ['1em'] },
+    reason: 'The box of the underline is as large as the text: pen.ts sees a new text size in it (docs/components/link.md).',
+  },
+  {
     file: 'packages/ui/src/components/Spinner/Spinner.module.css',
     where: '.spinner',
     values: { '--spinner-duration': ['1s'] },
