@@ -31,7 +31,7 @@ export default [
   {
     kind: 'known', title: 'ButtonとTagの長い文字を「…」で省略するのは、コードだけ',
     why: '`docs/components/button.md` と `tag.md`（本人の決定、2026-12-28）。Figmaの部品は文字の長さに合わせて伸びるので、入りきらないことが無い',
-    where: { set: ['Button', 'Tag', 'Text Area'], layer: ['Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label'], key: '省略', figma: false, code: true },
+    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer'], layer: ['Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', /^Footer\/Actions\/Button#\d\/Label$/], key: '省略', figma: false, code: true },
   },
   {
     kind: 'known', title: 'IconButtonのSecondaryとDangerは、コードだけにある',
@@ -79,8 +79,23 @@ export default [
     why: '`docs/components/segmented-control.md`。Figmaの `Show Icon` は文字つきの項目のための切り替え。コードは `iconOnly` に `icon` が無いと型エラーになる',
     where: { set: 'Segmented Control Item', variant: /Content=Icon Only/, layer: 'Icon', key: 'layer', figma: 'ない', code: 'ある' },
   },
+  {
+    kind: 'known', title: 'DialogとDrawerのLayoutと上下の線は、Figmaだけの切り替え',
+    why: '`docs/components/dialog.md`、`drawer.md`。コードは画面の幅・ボタンの文字の長さ・隠れた中身の有無から自分で決める。`Content` は `children` に当たる',
+    where: [{ set: ['Dialog', 'Drawer'], key: ['Layout', 'Show Top Line', 'Show Bottom Line'], code: 'なし' }, name(['Dialog', 'Drawer'], 'Content', 'children')],
+  },
 
   // ---- Limit ----
+  {
+    kind: 'limit', title: 'DialogとDrawerでボタンが無いとき、下の余白の変数を読めない',
+    why: 'コードは、中身の下に置いたフォーカスの輪のための4pxを余白から引く（`calc()`）。引いた値からは名前を引けない。余白の値は、窓の高さで比べる',
+    where: { set: ['Dialog', 'Drawer'], layer: '', key: '下の余白の変数', figma: ['Dimension/Space/400', 'Dimension/Space/600'], code: null },
+  },
+  {
+    kind: 'limit', title: 'Drawerの角丸の変数を、角ごとに読めない',
+    why: '角ごとに変数が違うと、読み取りは `mixed` としか返さない。4つの角の値は「角丸」で比べる。角ごとの変数は `figma/lib/overlay.test.js` で見る',
+    where: { set: 'Drawer', layer: '', key: '角丸の変数', figma: 'mixed', code: 'Dimension/Radius/600 + 変数なし' },
+  },
   {
     kind: 'limit', title: '開いたSelectの矢印を、コードは下向きの絵の上下を返して描く',
     why: 'Figmaは上向きの矢印の絵。見た目は同じ',
