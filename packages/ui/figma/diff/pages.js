@@ -18,4 +18,6 @@ export const PAGES = {
   Tooltip: '451:9691',
   Divider: '451:9687',
   'Segmented Control': '468:9076',
+  Dialog: '489:1072',
+  Drawer: '489:1320',
 };

@@ -46,6 +46,36 @@ export const rawValues = [
     reason: 'The size while pressed has no token by decision ("pressed" in docs/pf-08-motion-state.md, DEV-1243).',
   },
   {
+    file: 'packages/ui/src/components/Dialog/Dialog.module.css',
+    where: '.surface',
+    values: { width: ['560px'] },
+    reason: 'The approved width, for this component only (docs/components/dialog.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Dialog/Dialog.module.css',
+    where: ".surface[data-size='sm']",
+    values: { width: ['400px'] },
+    reason: 'The approved width, for this component only (docs/components/dialog.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Dialog/Overlay.module.css',
+    where: '.actions > *',
+    values: { 'min-width': ['2'] },
+    reason: 'Half of the row for each of two buttons.',
+  },
+  {
+    file: 'packages/ui/src/components/Dialog/Overlay.module.css',
+    where: '@container',
+    values: { width: ['480px'] },
+    reason: 'breakpoint.sm: no CSS variable works here (docs/components/README.md §2.4).',
+  },
+  {
+    file: 'packages/ui/src/components/Drawer/Drawer.module.css',
+    where: ".surface[data-side='right']",
+    values: { width: ['400px'] },
+    reason: 'The approved width, for this component only (docs/components/drawer.md).',
+  },
+  {
     file: 'packages/ui/src/components/IconButton/IconButton.module.css',
     where: '.iconButton[data-size][data-shape]::after',
     values: { inset: ['50%'], translate: ['-50%'] },
@@ -108,6 +138,9 @@ export const coverage = {
   a2ui: {
     Tooltip: { reason: 'IconButton shows its name by itself, and a tooltip never appears on touch: an agent could hide needed text in it (docs/a2ui.md).' },
     TooltipProvider: { reason: 'Only timing for the tooltips of IconButton; it draws nothing.' },
+    Dialog: { reason: 'An action of A2UI only tells the app: it cannot close the window first, so a forgotten answer would block the page (docs/a2ui.md).' },
+    DialogClose: { reason: 'Only works inside a Dialog or a Drawer.' },
+    Drawer: { reason: 'The same as Dialog (docs/a2ui.md).' },
     Radio: { reason: 'RadioGroup draws it from its options. It does not work outside a RadioGroup.' },
   },
 };

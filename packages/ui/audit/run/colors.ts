@@ -30,6 +30,17 @@ export async function act(page: Page, { act, own, index }: PlannedSample) {
     await page.waitForFunction((popup) => { const box = document.querySelector(`${popup} > *`); return box && getComputedStyle(box).opacity === '1'; }, OWN.tooltip);
     return async () => { await at.blur(); await page.waitForFunction((popup) => !document.querySelector(popup), OWN.tooltip); };
   }
+  if (own === 'dialog' && act.do === 'keys') {
+    for (const key of act.keys) {
+      await page.keyboard.press(key);
+      await page.waitForFunction((popup) => { const box = document.querySelector(popup); return box && getComputedStyle(box).opacity === '1' && box.contains(document.activeElement); }, OWN.dialog);
+    }
+    return async () => {
+      await page.keyboard.press('Escape');
+      await page.waitForFunction((popup) => !document.querySelector(popup), OWN.dialog);
+      await at.blur();
+    };
+  }
   if (act.do === 'keys') {
     for (const key of act.keys) {
       await page.keyboard.press(key);

@@ -73,7 +73,7 @@ pf-01 §5 の「作品カード（Works 一覧）」。画像 + タイトル + �
 | 部品 | 要点 |
 |---|---|
 | Header / Navigation | パターン。Link（subtle、言語の切り替えを含む）+ SegmentedControl（テーマ）+ IconButton。md 未満でメニューを IconButton + Drawer に畳む。現在地は `aria-current="page"` + selected の色 |
-| Dialog / Drawer | Base UI `Dialog`。補助 AI とスマホのメニュー。blanket、surface.overlay、shadow.overlay、enter.large / exit.large。xs では下から出る Drawer、md 以上は中央の Dialog |
+| Dialog / Drawer | 済。[dialog.md](dialog.md)、[drawer.md](drawer.md) |
 | MediaPlayer | 音楽メディア。Base UI に無い。IconButton（再生）+ Slider（シーク、Base UI `Slider`）+ 時間表示。YouTube / SoundCloud の埋め込みを包む形か自前の `<audio>` かは別 issue |
 | Tooltip | 済。[tooltip.md](tooltip.md) |
 | Toast | 送信完了の通知。Base UI `Toast` |

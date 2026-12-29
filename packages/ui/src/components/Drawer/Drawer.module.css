@@ -1,0 +1,47 @@
+/* The sheet that floats at the edge of the page. The rest is in Dialog/Overlay.module.css. Rules: docs/components/drawer.md */
+.viewport { align-items: flex-end; }
+.viewport[data-side='right'] {
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.surface {
+  --pad: var(--ac-dimension-space-600);
+  --inset: var(--ac-dimension-space-300);
+  /* It floats. Where the screen has round corners or a bar, it stays clear of those too. */
+  --edge: var(--ac-dimension-space-200);
+  --edge-top: max(var(--edge), env(safe-area-inset-top));
+  --edge-right: max(var(--edge), env(safe-area-inset-right));
+  --edge-bottom: max(var(--edge), env(safe-area-inset-bottom));
+  --edge-left: max(var(--edge), env(safe-area-inset-left));
+  /* Base UI sets these two while a finger or the mouse swipes. */
+  --moved: translate(var(--drawer-swipe-movement-x, 0px), var(--drawer-swipe-movement-y, 0px));
+  transform: var(--moved);
+}
+/* On the side it opens to, some of the page stays in view, to press and close it. */
+.surface[data-side='bottom'] {
+  --edge-top: max(var(--ac-dimension-space-1200), env(safe-area-inset-top));
+  --away: translateY(calc(100% + var(--edge-bottom)));
+  width: 100%;
+}
+.surface[data-side='right'] {
+  --edge-left: max(var(--ac-dimension-space-1200), env(safe-area-inset-left));
+  --away: translateX(calc(100% + var(--edge-right)));
+  width: 400px;
+}
+
+/* It can be swiped away. Only a sign: the keyboard and the screen reader have the close button. */
+.handle {
+  position: absolute;
+  inset-block-start: var(--ac-dimension-space-200);
+  inset-inline: 0;
+  width: var(--ac-dimension-size-1000);
+  height: var(--ac-dimension-space-100);
+  margin-inline: auto;
+  border-radius: var(--ac-dimension-radius-full);
+  background: var(--ac-color-border-default);
+}
+
+@media (forced-colors: active) {
+  .handle { background: CanvasText; }
+}

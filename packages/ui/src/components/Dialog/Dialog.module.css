@@ -1,0 +1,16 @@
+/* The window in the middle of the page. The rest is in Overlay.module.css. Rules: docs/components/dialog.md */
+.viewport {
+  align-items: center;
+  justify-content: center;
+}
+
+.surface {
+  --pad: var(--ac-dimension-space-500);
+  --inset: var(--ac-dimension-space-200);
+  --edge: var(--ac-dimension-space-400);
+  --away: translateY(var(--ac-dimension-space-400));
+  --away-opacity: 0;
+  width: 560px;
+}
+.surface[data-size='sm'] { width: 400px; }
+.surface[data-size='lg'] { width: var(--ac-layout-container-prose); }

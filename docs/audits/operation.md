@@ -15,6 +15,12 @@
 | Checkbox | 読み取り専用 | Tab → Space | 操作できる。輪 204（要る量 128） | 操作できる。輪 208（要る量 128） |
 | CheckboxGroup | ふつう | Tab → Space → Tab、Space | 操作できる。輪 204（要る量 128） | 操作できる。輪 208（要る量 128） |
 | RadioGroup | ふつう | Tab → Space → ArrowDown → ArrowUp | 操作できる。輪 168（要る量 128） | 操作できる。輪 178（要る量 128） |
+| Dialog | ふつう | Tab → Enter → Tab → Tab、Tab、Tab → Shift+Tab → Escape → Enter → Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
+| Dialog | 確認 | Tab、Enter → Enter → Space → Escape | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
+| Dialog | 長い中身を動かす | Tab、Enter、Tab → End → Escape | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
+| Drawer | 下 | Tab、Enter → Tab → Tab、Tab、Tab → Escape → Enter → Tab、Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
+| Drawer | 右 | Tab、Enter → Tab → Tab、Tab、Tab → Escape → Enter → Tab、Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
+| DialogClose | 囲んだボタンで閉じる | Tab、Enter、Tab → Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | IconButton | ふつう | Tab → Enter → Space | 操作できる。輪 333（要る量 256） | 操作できる。輪 359（要る量 256） |
 | IconButton | リンク | Tab → Enter | 操作できる。輪 333（要る量 256） | 操作できる。輪 359（要る量 256） |
 | Link | default | Tab → Enter | 操作できる。輪 428（要る量 320） | 操作できる。輪 434（要る量 320） |
@@ -61,6 +67,9 @@
 | CheckboxGroup | 欠けない | 欠けない | 欠けない | 欠けない |
 | Radio | 欠けない | 欠けない | 欠けない | 欠けない |
 | RadioGroup | 欠けない | 欠けない | 欠けない | 欠けない |
+| Dialog | 欠けない | 欠けない | 欠けない | 欠けない |
+| Drawer | 欠けない | 欠けない | 欠けない | 欠けない |
+| DialogClose | 欠けない | 欠けない | 欠けない | 欠けない |
 | Divider | 欠けない | 欠けない | 欠けない | 欠けない |
 | Icon | 欠けない | 欠けない | 欠けない | 欠けない |
 | BrandIcon | 欠けない | 欠けない | 欠けない | 欠けない |

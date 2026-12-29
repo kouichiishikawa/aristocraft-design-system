@@ -46,3 +46,9 @@ export { SegmentedControl } from './components/SegmentedControl/SegmentedControl
 export type {
   SegmentedControlOption, SegmentedControlProps, SegmentedControlShape, SegmentedControlSize,
 } from './components/SegmentedControl/SegmentedControl';
+export { Dialog } from './components/Dialog/Dialog';
+export type { DialogProps, DialogSize } from './components/Dialog/Dialog';
+export { DialogClose } from './components/Dialog/DialogClose';
+export type { DialogCloseProps } from './components/Dialog/DialogClose';
+export { Drawer } from './components/Drawer/Drawer';
+export type { DrawerProps, DrawerSide } from './components/Drawer/Drawer';

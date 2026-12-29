@@ -1,0 +1,183 @@
+/* What Dialog and Drawer share. Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/dialog.md, drawer.md */
+
+/* Above everything on the page, such as a fixed header. One below Tooltip. The list of a Select inside goes into this same
+   box, after the surface, so it lies on top of it without a number of its own. */
+.portal {
+  position: relative;
+  z-index: 2147483646;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--ac-color-background-blanket);
+  /* --drawer-swipe-progress: Base UI sets it while a Drawer is swiped */
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--ac-motion-duration-andante) var(--ac-motion-easing-out-bold);
+}
+
+/* The part of the screen above the software keyboard (useVisibleArea). The buttons ask for its width, not for that of the
+   surface: a Dialog of 400px on a computer still has its buttons on the right. */
+.viewport {
+  position: fixed;
+  inset: var(--visible-top, 0) 0 var(--visible-bottom, 0);
+  display: flex;
+  container: overlay / inline-size;
+}
+
+.surface {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-600);
+  /* The focus ring, 2px and 2px off its element, would be cut at the edge of the part that scrolls. */
+  --ring-room: var(--ac-dimension-space-100);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* --edge: how far it stays from the edges of the screen. A side may have its own. */
+  margin: var(--edge-top, var(--edge)) var(--edge-right, var(--edge)) var(--edge-bottom, var(--edge)) var(--edge-left, var(--edge));
+  max-height: calc(100% - var(--edge-top, var(--edge)) - var(--edge-bottom, var(--edge)));
+  overflow-y: auto; /* only when the title and the buttons leave no room: see .body[data-cramped] */
+  overscroll-behavior: contain;
+  outline: none; /* it takes the focus when nothing in it should have it; it is no control */
+  background: var(--ac-elevation-surface-overlay);
+  box-shadow: var(--ac-elevation-shadow-overlay);
+  color: var(--ac-color-text-default);
+  transition-property: opacity, transform;
+  transition-duration: var(--ac-motion-duration-andante);
+  transition-timing-function: var(--ac-motion-easing-out-bold);
+}
+
+.header,
+.footer {
+  position: relative; /* for the line */
+  flex-shrink: 0;
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ac-dimension-space-200);
+  /* The close button is 40px with an icon of 16px. At --inset, its icon is as far from the top and the side as --pad. */
+  padding: var(--inset) var(--inset) var(--ac-dimension-space-100) var(--pad);
+}
+.header:not(:has(> button)) { padding-inline-end: var(--pad); }
+/* As high as the close button: a line of 28px, and 6px above and below. */
+.titleArea {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--ac-dimension-space-150);
+}
+.title {
+  margin: 0;
+  font-family: var(--ac-font-heading-md-font-family);
+  font-size: var(--ac-font-heading-md-font-size);
+  font-weight: var(--ac-font-heading-md-font-weight);
+  line-height: var(--ac-font-heading-md-line-height);
+  letter-spacing: var(--ac-font-heading-md-letter-spacing);
+  overflow-wrap: anywhere;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.body {
+  flex: 1 1 auto; /* in a surface as high as the screen, the buttons stay at its end */
+  box-sizing: border-box;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--ring-room) var(--pad);
+}
+/* The title and the buttons leave too little room to read in. Then the whole surface scrolls. */
+.body[data-cramped] {
+  flex-shrink: 0;
+  overflow: visible;
+}
+.body:focus-visible {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: calc(-1 * var(--ac-border-width-focused));
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-400);
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-body-md-font-family);
+  font-size: var(--ac-font-body-md-font-size);
+  font-weight: var(--ac-font-body-md-font-weight);
+  line-height: var(--ac-font-body-md-line-height);
+  letter-spacing: var(--ac-font-body-md-letter-spacing);
+  overflow-wrap: anywhere;
+}
+:where(.content > p) { margin: 0; }
+
+.footer { padding: calc(var(--pad) - var(--ring-room)) var(--pad) var(--pad); }
+.footer:not(:has(> .actions)) { padding-block: 0 calc(var(--pad) - var(--ring-room)); }
+/* On a phone: the same width for each. When a label does not fit into its half, they stack, and the last one, the main
+   one, comes on top. */
+.actions {
+  --gap: var(--ac-dimension-space-200);
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: var(--gap);
+}
+.actions > * {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: calc((100% - var(--gap)) / 2);
+}
+@container overlay (min-width: 480px) {
+  .actions { justify-content: flex-end; }
+  .actions > * {
+    flex-grow: 0;
+    min-width: 0;
+  }
+}
+
+/* There is more above or below. A border, so that it stays in forced colors. */
+.line {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: var(--ac-border-width-default) solid var(--ac-color-border-subtle);
+  pointer-events: none;
+  visibility: hidden;
+}
+.line[data-shown] { visibility: visible; }
+.header > .line { inset-block-end: 0; }
+.footer > .line { inset-block-start: 0; }
+
+/* In: enter.large. Out: exit.large. A swipe that lets go fast ends sooner (--drawer-swipe-strength).
+   --away is where the surface comes from and goes to. */
+.backdrop:is([data-starting-style], [data-ending-style]) { opacity: 0; }
+.surface:is([data-starting-style], [data-ending-style]) {
+  opacity: var(--away-opacity, 1);
+  transform: var(--away);
+}
+:is(.surface, .backdrop)[data-ending-style] {
+  transition-duration: calc(var(--ac-motion-duration-moderato) * var(--drawer-swipe-strength, 1));
+  transition-timing-function: var(--ac-motion-easing-in-practical);
+}
+:is(.surface, .backdrop)[data-swiping] { transition-duration: var(--ac-motion-duration-instant); }
+
+/* Forced colors: the shadow and the ground drop out, so the surface gets a line. Inside, where the screen ends. */
+@media (forced-colors: active) {
+  .surface {
+    outline: var(--ac-border-width-default) solid CanvasText;
+    outline-offset: calc(-1 * var(--ac-border-width-default));
+  }
+}
+
+/* Nothing moves: only the fade stays, 100ms. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.surface, .backdrop),
+  :is(.surface, .backdrop)[data-ending-style] { transition-duration: var(--ac-motion-duration-vivace); }
+  .surface:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: var(--moved, none); /* a Drawer that was swiped fades where the finger left it */
+  }
+}
