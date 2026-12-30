@@ -9,6 +9,9 @@ const nameOf = (el: Element) => {
 /** A box without width that still has something in it is not hidden: the whole text has been cut away. */
 const hidden = (el: Element) => { const s = getComputedStyle(el); return s.visibility === 'hidden' || s.clipPath !== 'none' || (el.getBoundingClientRect().width === 0 && el.scrollWidth === 0); };
 
+/** What does not fit in here can be scrolled to. The walk with Tab checks that the focus does so. */
+const scrollsSideways = (el: Element) => /auto|scroll/.test(getComputedStyle(el).overflowX);
+
 /** How far the glyphs reach above and below the baseline, and how far the font does. */
 function measure(el: Element, text: string) {
   const style = getComputedStyle(el);
@@ -41,6 +44,7 @@ export function layoutProblems(at = '[data-sample]'): Problem[] {
       const edge = box.getBoundingClientRect();
       if (/auto|scroll/.test(style.overflowY)) { clipped = true; break; } // the rest can be scrolled to
       if (style.textOverflow === 'ellipsis' && box.scrollWidth > box.clientWidth) { add('…で省く', el, box.scrollWidth - box.clientWidth); clipped = true; }
+      if (scrollsSideways(box)) clipped = true; // the same, but only sideways
       // Once something has cut the text to its width, only the height can still be wrong.
       const over = Math.max(...(clipped ? [] : [rect.right - edge.right, edge.left - rect.left]), rect.bottom - edge.bottom, edge.top - rect.top);
       if (style.overflowX !== 'visible') { add('切れる', el, over); clipped = true; if (over > 1) break; }
@@ -48,7 +52,7 @@ export function layoutProblems(at = '[data-sample]'): Problem[] {
       const frame = getComputedStyle(box, '::before');
       if (style.backgroundColor !== 'rgba(0, 0, 0, 0)' || (frame.content !== 'none' && frame.borderTopStyle === 'solid')) { add('はみ出し（部品）', el, over); break; }
     }
-    if (!clipped) add('はみ出し（画面）', el, rect.right - width);
+    if (!clipped && ![...ancestors(el, root)].some(scrollsSideways)) add('はみ出し（画面）', el, rect.right - width);
   }
   for (const el of root.querySelectorAll<HTMLInputElement>('input:not([type="checkbox"], [type="radio"], [aria-hidden="true"])')) {
     add('切れる', el, inkHeight(el) - el.clientHeight);
@@ -56,7 +60,7 @@ export function layoutProblems(at = '[data-sample]'): Problem[] {
   }
   for (const el of root.querySelectorAll('textarea')) add('切れる', el, Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth));
   for (const el of root.querySelectorAll('button, a, input, textarea, [role="checkbox"], [role="radio"], [role="img"], [role="status"], svg')) {
-    if (!hidden(el) && el.getAttribute('aria-hidden') !== 'true') add('はみ出し（画面）', el, el.getBoundingClientRect().right - width);
+    if (!hidden(el) && el.getAttribute('aria-hidden') !== 'true' && ![...ancestors(el, root)].some(scrollsSideways)) add('はみ出し（画面）', el, el.getBoundingClientRect().right - width);
   }
   return problems.filter((p, i) => problems.findIndex((q) => q.kind === p.kind && q.what === p.what) === i);
 }

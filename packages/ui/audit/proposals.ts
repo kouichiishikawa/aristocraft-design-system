@@ -39,6 +39,9 @@ export const colorProposals: Proposal<Row>[] = [
   { id: 'C10', plan: '文書に書いた', title: 'LightのSunkenの上の、Card（枠なし・枠線）の下の段',
     note: 'この面では枠なしと枠線を使わないと、`card.md` に書いてある（色の規則1）。影のカードは自分の面を持つので届く',
     match: (r) => r.component === 'Card' && r.target === '下の段' && r.theme === 'light' && r.surface === 'sunken' },
+  { id: 'C11', plan: '承知', title: 'Tabsの、選んだ所の灰色の面と、まわりの面の差',
+    note: '薄い灰色にすると本人が絵を見て決めた（2026-12-30、`tabs.md`）。選んだ見出しは、文字の濃さと読み上げでも分かり、中身がすぐ下に出る。強制カラーでは、システムの選択の色になる',
+    match: (r) => r.component === 'Tabs' && r.target === '選んだ所の面' },
 ];
 
 export interface LayoutItem { component: string; text: string; zoom: string; problem: Problem | null; lost: string | null }
@@ -56,6 +59,9 @@ export const layoutProposals: Proposal<LayoutItem>[] = [
   { id: 'L5', plan: '仕様', title: '長い値は、欄の中で「…」になる',
     note: '1行の欄なので決めてある（`select.md`）。TextFieldは欄の中で動かして、Selectは一覧を開いて、全部を読める',
     match: ({ component, problem }) => ['TextField', 'Select'].includes(component) && problem?.kind === '…で省く' },
+  { id: 'L6', plan: '文書に書いた', title: '400%で、画面の幅より長い名前の見出しが、一度に全部は見えない',
+    note: '列は横に動かせるので、続きは読める。名前は1〜2語にすると、`tabs.md` に書いてある',
+    match: ({ component, text, zoom, lost }) => component === 'Tabs' && text === 'long' && zoom === '400%' && !!lost },
 ];
 
 export function proposalFor<T>(list: Proposal<T>[], item: T): Proposal<T> {

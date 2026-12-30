@@ -14,7 +14,11 @@ type Ground = { behind: string } | { outside: string } | { paint: Where };
  */
 export type Rule = 'text' | 'graphic' | 'exempt' | 'reference';
 
-export interface Target { id: string; fg: Where; bg: Ground; rule: Rule; why?: string }
+export interface Target {
+  id: string; fg: Where; bg: Ground; rule: Rule; why?: string;
+  /** A ground that lies below the element without being around it, such as the face of the chosen tab. It may be translucent. */
+  surface?: string;
+}
 
 export type Act =
   | { do: 'hover' | 'press' | 'focus'; at: string }
