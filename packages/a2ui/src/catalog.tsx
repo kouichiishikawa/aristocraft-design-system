@@ -2,8 +2,9 @@ import { createComponentImplementation } from '@a2ui/react';
 import { Catalog } from '@a2ui/web_core';
 import { V10_VALIDATION_FUNCTION_IMPLEMENTATIONS } from '@a2ui/web_core/v1_0';
 import { Badge, BadgeCount, BrandIcon, Button, Divider, Icon, IconButton, Link, Spinner, Tag, TextArea, TextField } from '@aristocraft/ui';
-import { Fragment, type ReactNode } from 'react';
 import { A2uiAvatar, A2uiAvatarGroup } from './avatars';
+import { A2uiCard } from './cards';
+import { renderChildren } from './children';
 import { A2uiCheckbox, A2uiCheckboxGroup, A2uiRadioGroup } from './choices';
 import { Stack } from './components/Stack';
 import { Text } from './components/Text';
@@ -128,16 +129,6 @@ const A2uiIconButton = createComponentImplementation(IconButtonApi, ({ props, ac
   );
 });
 
-// A list of ids gives strings; a template ({ path, componentId }) gives one id with the data path of each item.
-type ChildRef = string | { id: string; basePath?: string };
-function renderChildren(children: readonly ChildRef[] | undefined, buildChild: (id: string, basePath?: string) => ReactNode) {
-  if (!children?.length) return undefined;
-  return children.map((child) => {
-    const { id, basePath } = typeof child === 'string' ? { id: child, basePath: undefined } : child;
-    return <Fragment key={`${id}:${basePath ?? ''}`}>{buildChild(id, basePath)}</Fragment>;
-  });
-}
-
 /** The part of TextField and TextArea that is the same: the value goes both ways, and the first failing check is the error. */
 function useFieldProps(props: {
   value?: unknown;
@@ -229,6 +220,7 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiMultiSelect,
   A2uiSegmentedControl,
   A2uiSwitch,
+  A2uiCard,
   A2uiText,
   A2uiDivider,
   A2uiStack,

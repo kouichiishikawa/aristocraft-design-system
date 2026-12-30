@@ -6,11 +6,15 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --ac-color-background-blanket: rgba(0, 0, 0, 0.6); /** モーダル背後の暗幕。neutral.1000 の 40% / 60% */
+  --ac-color-background-scrim-subtle: rgba(0, 0, 0, 0.23921568627450981); /** 画像の上に置くTagなどの地。黒の 24%（テーマに依存しない） */
+  --ac-color-background-scrim-default: rgba(0, 0, 0, 0.4); /** 画像の上の端にかける幕の、いちばん濃い所。黒の 40%（テーマに依存しない） */
+  --ac-color-background-scrim-bold: rgba(0, 0, 0, 0.5019607843137255); /** 画像の下の端にかける幕の、いちばん濃い所。黒の 50%（テーマに依存しない） */
   --ac-color-background-neutral-subtle: rgba(248, 246, 244, 0); /** 面なしの二次ボタン・チップ（hover で初めて面が出る） */
   --ac-elevation-shadow-rest: 0px 1px 2px 0px #0000004D, 0px 1px 3px 0px #00000033; /** 静止したカード、区切りの補助 */
   --ac-elevation-shadow-lifted: 0px 2px 4px 0px #00000066, 0px 4px 12px -2px #0000004D; /** 浮いたカード、ホバーで持ち上がる面、ドロップダウン */
   --ac-elevation-shadow-floating: 0px 4px 8px 0px #00000073, 0px 12px 24px -4px #00000073; /** ポップオーバー、固定バー、ドラッグ中の要素 */
   --ac-elevation-shadow-overlay: 0px 8px 16px 0px #00000080, 0px 24px 48px -8px #00000099; /** モーダル、ダイアログ、最上位のオーバーレイ */
+  --ac-elevation-shadow-text: 0px 0px 2px #0000004D, 0px 0px 10px #00000066; /** 画像の上に置く白い文字の影。text-shadow で使う（テーマに依存しない） */
   --ac-color-text-default: var(--ac-color-neutral-50); /** 本文・見出し */
   --ac-color-text-subtle: var(--ac-color-neutral-200); /** 副次テキスト */
   --ac-color-text-subtlest: var(--ac-color-neutral-300); /** キャプション・メタ */
@@ -270,11 +274,15 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --ac-color-background-blanket: rgba(0, 0, 0, 0.6); /** モーダル背後の暗幕。neutral.1000 の 40% / 60% */
+    --ac-color-background-scrim-subtle: rgba(0, 0, 0, 0.23921568627450981); /** 画像の上に置くTagなどの地。黒の 24%（テーマに依存しない） */
+    --ac-color-background-scrim-default: rgba(0, 0, 0, 0.4); /** 画像の上の端にかける幕の、いちばん濃い所。黒の 40%（テーマに依存しない） */
+    --ac-color-background-scrim-bold: rgba(0, 0, 0, 0.5019607843137255); /** 画像の下の端にかける幕の、いちばん濃い所。黒の 50%（テーマに依存しない） */
     --ac-color-background-neutral-subtle: rgba(248, 246, 244, 0); /** 面なしの二次ボタン・チップ（hover で初めて面が出る） */
     --ac-elevation-shadow-rest: 0px 1px 2px 0px #0000004D, 0px 1px 3px 0px #00000033; /** 静止したカード、区切りの補助 */
     --ac-elevation-shadow-lifted: 0px 2px 4px 0px #00000066, 0px 4px 12px -2px #0000004D; /** 浮いたカード、ホバーで持ち上がる面、ドロップダウン */
     --ac-elevation-shadow-floating: 0px 4px 8px 0px #00000073, 0px 12px 24px -4px #00000073; /** ポップオーバー、固定バー、ドラッグ中の要素 */
     --ac-elevation-shadow-overlay: 0px 8px 16px 0px #00000080, 0px 24px 48px -8px #00000099; /** モーダル、ダイアログ、最上位のオーバーレイ */
+    --ac-elevation-shadow-text: 0px 0px 2px #0000004D, 0px 0px 10px #00000066; /** 画像の上に置く白い文字の影。text-shadow で使う（テーマに依存しない） */
     --ac-color-text-default: var(--ac-color-neutral-50); /** 本文・見出し */
     --ac-color-text-subtle: var(--ac-color-neutral-200); /** 副次テキスト */
     --ac-color-text-subtlest: var(--ac-color-neutral-300); /** キャプション・メタ */

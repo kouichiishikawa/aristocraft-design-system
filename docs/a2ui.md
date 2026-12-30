@@ -118,6 +118,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `MultiSelect` | A field that opens a list with boxes, where any number can be chosen. | 一覧を開いて、いくつでも選べる欄。 |
 | `SegmentedControl` | Two to four options side by side in one control, where one is always chosen. | 2〜4個を横に並べた切り替えボタン。いつも1つが選ばれている。 |
 | `Switch` | A setting with its name at the left and an on/off switch at the right, which takes effect at once. | 左に名前、右にオンとオフの切り替えがある、すぐに効く設定。 |
+| `Card` | A picture with a title and a short text, for a work or a piece of music in a list. With href the whole card is a link. | 一覧に並べる作品や音楽を、画像・題名・短い文で見せるカード。hrefを書くと全体がリンクになる。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
 | `Divider` | A thin line that separates things in a Stack. | Stackの中のものを分ける、細い線。 |
 | `Stack` | A container that lays out components in a column or a row with an even gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
@@ -125,7 +126,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 この要約と、部品ごとの「いつ使う（When to use）」「いつ使わない（When not to use）」、プロパティごとの説明は、カタログのJSON（`aristocraftCatalog.toJson()`）に英語で入っている。部品を選ぶAIには、このJSONを渡す。「日本語で言うと」の列は人が読むためのもので、JSONには入らない。
 
 - 部品の説明: `components.<部品>.description`（書く場所は `packages/a2ui/src/usage.ts`）
-- プロパティの説明: `components.<部品>.properties.<プロパティ>.description`（書く場所は `packages/a2ui/src/schemas.ts`）
+- プロパティの説明: `components.<部品>.properties.<プロパティ>.description`（書く場所は `packages/a2ui/src/schemas.ts` と、`card-schemas.ts` のような部品ごとのファイル）
 - 1行の一覧と、部品をまたぐ決まり: `instructions`（書く場所は `packages/a2ui/src/usage.ts`）
 
 ### フォームの送信
@@ -180,6 +181,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 |---|---|---|---|
 | 作品の詳細 | 分類・状態・移動・操作・オンとオフの、部品の使い分け | `packages/a2ui/src/examples/work-detail.json` | [Work Detail](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--work-detail) |
 | 事例の一覧 | データの項目の数だけ、同じ部品を繰り返す。「事例Aを見る」は、アプリに知らせて開くのでButton。URLで別のページへ移るならLinkにする | `packages/a2ui/src/examples/works.json` | [Works](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--works) |
+| 作品のカード | 画像つきの一覧。題名だけがリンクとして読まれ、カードのどこを押しても移る。画像の場所はデータで渡す | `packages/a2ui/src/examples/work-cards.json` | [Work Cards](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--work-cards) |
 | ご相談 | 見出し・本文・主要な操作。ロゴは表示だけなので、押せるようにするなら `IconButton` に替える | `packages/a2ui/src/examples/contact.json` | [Contact](https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/a2ui-examples--contact) |
 
 ### プロパティと値
@@ -303,6 +305,15 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `description` | 文字（データ可） | 無し |
 | | `size` | `sm`、`md` | `md` |
 | | `disabled`、`readOnly` | `true`、`false`（データ可） | `false` |
+| `Card` | **`title`** | 題名（データ可） | |
+| | **`media`** | `{ "src": "…", "alt": "…" }`。どちらもデータ可。`src` に書ける場所は `Avatar` と同じ。飾りの画像は `alt` を `""` にする | |
+| | `href` | リンク先（データ可） | 無し（押しても何も起きない） |
+| | `headingLevel` | `h2`〜`h6` | `h3` |
+| | `variant` | `plain`、`outlined`、`elevated`、`cover` | `plain` |
+| | `children`、`footer` | idの配列。題名の下の中身と、下の段 | 無し |
+| | `top` | idの配列。画像の上の段。`cover` だけ | 無し |
+| | `orientation` | `auto`、`vertical`、`horizontal` | `auto` |
+| | `ratio` | `4/3`、`16/9`、`1/1`。`cover` には書けない | `4/3` |
 
 - **Text Style**: `display-`（`sm` `md` `lg` `xl` `xxl`）、`heading-`（`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`）、`body-`（`sm` `md` `lg` `xl`）、`label-` と `label-mono-`（`xs` `sm` `md` `lg`）
 - **`gap` の段**: `0` `050` `100` `150` `200` `300` `400` `500` `600` `800` `1000` `1200` `1600` `2000` `2400` `3200` `4000` `4800` `6400`（`100` が4px）。数字ではなく文字列で書く
@@ -310,6 +321,8 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **`href` に書けるもの**: `https://`・`http://`・`mailto:` と、サイト内の `/` `#` `?` で始まる場所。ほかの値はエラーにならず、リンクの無いTagや文字、アイコンとして描く
 - **`IconButton` の組み合わせ**: `href` と一緒に `pressed`・`loading`・`disabled`・`@checks` は書けない。`pressed` は押しても自動では変わらない。`action` を受けた側が `updateDataModel` で値を変える
 - **`Avatar` の組み合わせ**: `status` と `badgeIcon` は、どちらか1つ。`count` には `countLabel` が要る。`badgeIcon` と `count` は、`xs` と `sm` では出ない。`src` に書けない値はエラーにならず、頭文字を出す
+- **`Card` の画像**: `src` に書けない値はエラーにならず、画像の場所を灰色のまま残す。`cover` には、白に近い画像を使わない（[card.md](components/card.md#背景に使う画像)）
+- **`Card` の中の `Text` の色**: 置いた場所の色になる。`children` は少し薄く、`footer` はもっと薄い。`cover` では白。カードの外の `Text` は、いつも本文の色
 - **id**: 文字・数字・`_` だけを使い、数字で始めない（`send_button` は可、`send-button` は不可）
 
 ### データから繰り返す
@@ -331,7 +344,6 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **データの数だけの人**: `AvatarGroup` の `people` は、データの配列から繰り返せない。人数の分だけ書く。1人ずつの名前と画像はデータから出せる
 - **Tooltip**: 登録していない。`IconButton` の名前は自動で出るので、書かなくてよい。Tooltipはタッチでは出ず、読めないと困ることを書かれるおそれもあるため、ほかの補足は `Text` で隣に置く
 - **DialogとDrawer**: 登録していない。ボタンの `action` はアプリに知らせるだけで、「窓を閉じてから知らせる」を書けない。開いているかをデータで持たせると、アプリが閉じ忘れたときに、後ろのページを使えないまま残る。A2UIのレンダラーは部品を別の要素で包むので、ボタンの並びと `DialogClose` もそのままでは効かない。取り消せない操作の確認は、A2UIで描かずアプリの側で出す。使う画面が決まったら、閉じ方の決まりと一緒に見直す
-- **カード**: 作品カードの例は、Cardができたときに足す
 - **値を調べる以外の関数**（`formatString` など）: 登録していないのでエラーになる
 - **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）
 

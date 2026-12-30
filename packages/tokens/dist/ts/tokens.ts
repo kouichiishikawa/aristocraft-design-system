@@ -725,6 +725,11 @@ export const color = {
           "hovered": "#c5c2bd"
         },
         "blanket": "rgba(0, 0, 0, 0.4)",
+        "scrim": {
+          "subtle": "rgba(0, 0, 0, 0.23921568627450981)",
+          "default": "rgba(0, 0, 0, 0.4)",
+          "bold": "rgba(0, 0, 0, 0.5019607843137255)"
+        },
         "neutral": {
           "subtlest": "rgba(18, 16, 13, 0.054901960784313725)",
           "subtle": {
@@ -1037,7 +1042,8 @@ export const color = {
         "rest": "0px 1px 2px 0px #0000000A, 0px 1px 3px 0px #0000000F",
         "lifted": "0px 2px 4px 0px #0000000F, 0px 4px 12px -2px #0000001F",
         "floating": "0px 4px 8px 0px #00000014, 0px 12px 24px -4px #00000029",
-        "overlay": "0px 8px 16px 0px #00000014, 0px 24px 48px -8px #0000003D"
+        "overlay": "0px 8px 16px 0px #00000014, 0px 24px 48px -8px #0000003D",
+        "text": "0px 0px 2px #0000004D, 0px 0px 10px #00000066"
       }
     }
   },
@@ -1178,6 +1184,11 @@ export const color = {
           "hovered": "#25221e"
         },
         "blanket": "rgba(0, 0, 0, 0.6)",
+        "scrim": {
+          "subtle": "rgba(0, 0, 0, 0.23921568627450981)",
+          "default": "rgba(0, 0, 0, 0.4)",
+          "bold": "rgba(0, 0, 0, 0.5019607843137255)"
+        },
         "neutral": {
           "subtlest": "rgba(248, 246, 244, 0.03137254901960784)",
           "subtle": {
@@ -1490,7 +1501,8 @@ export const color = {
         "rest": "0px 1px 2px 0px #0000004D, 0px 1px 3px 0px #00000033",
         "lifted": "0px 2px 4px 0px #00000066, 0px 4px 12px -2px #0000004D",
         "floating": "0px 4px 8px 0px #00000073, 0px 12px 24px -4px #00000073",
-        "overlay": "0px 8px 16px 0px #00000080, 0px 24px 48px -8px #00000099"
+        "overlay": "0px 8px 16px 0px #00000080, 0px 24px 48px -8px #00000099",
+        "text": "0px 0px 2px #0000004D, 0px 0px 10px #00000066"
       }
     }
   },

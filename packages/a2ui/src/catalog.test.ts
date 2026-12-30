@@ -34,9 +34,9 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the twenty-two components and the functions that check a value', () => {
+  it('holds exactly the twenty-four components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'MultiSelect',
+      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'MultiSelect',
       'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Switch', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
@@ -92,6 +92,8 @@ describe('descriptions', () => {
     expect(ref('MultiSelect', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('SegmentedControl', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Switch', 'checked')).toBe('common_types.json#/$defs/DynamicBoolean');
+    expect(ref('Card', 'title')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('Card', 'footer')).toBe('common_types.json#/$defs/ChildList');
     expect(ref('Stack', 'children')).toBe('common_types.json#/$defs/ChildList');
   });
 
@@ -229,6 +231,8 @@ describe('processor', () => {
     ['a Switch', { component: 'Switch', label: 'x', description: { '@path': '/note' }, checked: { '@path': '/x' }, size: 'sm', readOnly: true }],
     ['an Avatar with a status and a count', { component: 'Avatar', name: { '@path': '/name' }, src: '/a.png', status: 'busy', count: { '@path': '/n' }, countLabel: '未読{count}件' }],
     ['an AvatarGroup', { component: 'AvatarGroup', label: 'x', max: 3, people: [{ name: { '@path': '/a' }, src: '/a.png' }, { name: 'b', color: 'teal' }] }],
+    ['a Card', { component: 'Card', title: { '@path': '/title' }, href: '/works/a', media: { src: { '@path': '/src' }, alt: '' }, headingLevel: 'h2', ratio: '1/1', children: [], footer: [] }],
+    ['a Card on its picture', { component: 'Card', title: 'x', variant: 'cover', media: { src: '/a.png', alt: 'x' }, top: [] }],
     ['an AvatarGroup of nobody', { component: 'AvatarGroup', label: 'x', people: [] }],
   ])('accepts %s', (_, component) => {
     expect(errorsFor(component)).toEqual([]);
@@ -275,6 +279,12 @@ describe('processor', () => {
     ['an AvatarGroup of large avatars', { component: 'AvatarGroup', label: 'x', people: [{ name: 'a' }], size: 'xxl' }],
     ['a person in a group with a status', { component: 'AvatarGroup', label: 'x', people: [{ name: 'a', status: 'online' }] }],
     ['an AvatarGroup that shows nobody', { component: 'AvatarGroup', label: 'x', people: [{ name: 'a' }], max: 0 }],
+    ['a Card without a picture', { component: 'Card', title: 'x' }],
+    ['a Card whose picture has no text', { component: 'Card', title: 'x', media: { src: '/a.png' } }],
+    ['a Card whose picture is a component', { component: 'Card', title: 'x', media: 'picture' }],
+    ['a top without the picture under it', { component: 'Card', title: 'x', media: { src: '/a.png', alt: '' }, top: [] }],
+    ['a ratio on cover', { component: 'Card', title: 'x', media: { src: '/a.png', alt: '' }, variant: 'cover', ratio: '1/1' }],
+    ['a Card as the title of the page', { component: 'Card', title: 'x', media: { src: '/a.png', alt: '' }, headingLevel: 'h1' }],
     ['a property that is not offered', { component: 'Text', text: 'x', className: 'mine' }],
     ['a function call', { component: 'Text', text: { '@call': 'formatString', args: { value: 'x' } } }],
   ])('rejects %s', (_, component) => {

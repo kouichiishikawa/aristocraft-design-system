@@ -4,7 +4,7 @@
 
 - **radius**: semantic は持たない。primitive `dimension.radius.*` を直接使う。理由: 制御したいのは「役割ごとの値」ではなく「重なったときの内外の関係」で、それは規則で扱う（下記）
 - **border.width**: semantic を 3 つ持つ（`tokens/semantic/border.json`）
-- **shadow**: 追加なし。工程 7b の `elevation.shadow.{rest, lifted, floating, overlay}` をそのまま使う
+- **shadow**: 追加なし。工程 7b の `elevation.shadow.{rest, lifted, floating, overlay}` をそのまま使う（2026-12-30に、画像の上の文字のための `elevation.shadow.text` を足した）
 
 ## border.width
 
@@ -29,5 +29,6 @@
 | surface.raised（ホバーで持ち上がる、ドロップダウン） | shadow.lifted |
 | surface.overlay（ポップオーバー、固定バー） | shadow.floating |
 | surface.overlay（モーダル） | shadow.overlay |
+| 画像の上の文字 | shadow.text（`text-shadow` に渡す。Cardの `cover`） |
 
 dark では影の代わりに surface の明度差が主役。影は同じ段を濃くして持つが、頼らない。

@@ -62,7 +62,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'line', 'actions', 'links', 'detail', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -100,6 +100,7 @@ export const AllComponents: Story = {
           { id: 'mail', component: 'Icon', icon: 'mail', label: 'メール' },
           { id: 'github', component: 'BrandIcon', brand: 'github' },
           { id: 'detail', component: 'Link', label: '制作の過程を読む', href: '/works/a', variant: 'standalone' },
+          { id: 'work', component: 'Card', title: '見本の事例A', href: '/works/a', media: { src: '', alt: '' }, orientation: 'horizontal' },
           { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
         ],
         { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', owner: '青木 陽', email: 'hanako@example.com', help: ['site'], fields: ['music', 'web'], view: 'list', sound: true },
@@ -136,6 +137,7 @@ export const AllComponents: Story = {
     await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: '閉じる' })).toHaveAttribute('data-variant', 'tertiary');
     await expect(canvas.getByRole('link', { name: '制作の過程を読む' })).toHaveAttribute('data-variant', 'standalone');
+    await expect(canvas.getByRole('link', { name: '見本の事例A' })).toHaveAttribute('href', '/works/a');
     await expect(canvas.getByRole('status', { name: '読み込み中' })).toBeVisible();
 
     // gap applies through the renderer's wrapper elements: space.600 in the column, space.200 in the row.
@@ -609,6 +611,98 @@ export const Avatars: Story = {
     await expect(await waitFor(() => canvas.getAllByRole('img', { name: '青木 陽' }).length === 2 ? canvas.getAllByRole('img', { name: '青木 陽' })[0] : Promise.reject(new Error('the count is still there')))).toBeVisible();
     await expect(args.onError).not.toHaveBeenCalled();
   },
+};
+
+/** The slots hold components of the catalog, through the renderer's wrappers. A picture or a link that is not allowed is left out. */
+export const Cards: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['cover', 'blocked'] },
+          {
+            id: 'cover', component: 'Card', variant: 'cover', orientation: 'horizontal', headingLevel: 'h2', title: { '@path': '/name' }, href: '/songs/a',
+            media: { src: '', alt: '' }, top: ['owner'], children: ['about'], footer: ['play'],
+          },
+          { id: 'owner', component: 'Avatar', name: 'Mika Sato', size: 'xs' },
+          { id: 'about', component: 'Text', text: 'ピアノと環境音の小さな曲。', variant: 'body-sm' },
+          { id: 'play', component: 'IconButton', icon: 'play', label: '再生する', size: 'sm', action: { event: { name: 'play' } } },
+          { id: 'blocked', component: 'Card', title: '見本の事例B', href: 'javascript:alert(1)', media: { src: 'data:image/svg+xml,x', alt: '画像' }, orientation: 'horizontal' },
+        ],
+        {},
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    (loaded.processor as Processor).processMessages([updateDataModel('/name', '夜の散歩')]);
+    const link = await canvas.findByRole('link', { name: '夜の散歩' });
+    await expect(canvas.getByRole('heading', { level: 2 })).toContainElement(link);
+    await expect(canvas.getAllByRole('link')).toHaveLength(1);
+    await expect(canvas.getByRole('heading', { level: 3, name: '見本の事例B' })).toBeVisible();
+    await expect(canvasElement.querySelector('img')).toBeNull();
+    // White on the picture, whatever the page has: Text takes the color of the dark theme.
+    await expect(getComputedStyle(canvas.getByText('ピアノと環境音の小さな曲。')).color).toBe(getComputedStyle(link).color);
+
+    const button = canvas.getByRole('button', { name: '再生する' }).getBoundingClientRect();
+    await userEvent.click(document.elementFromPoint(button.left + button.width / 2, button.top + button.height / 2)!);
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ name: 'play' }));
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+const expectTextColors = async (canvasElement: HTMLElement, colors: Record<string, string>) => {
+  const canvas = within(canvasElement);
+  await canvas.findByText('カードの外');
+  const shown = Object.keys(colors).map((text) => [text, getComputedStyle(canvas.getByText(text)).color]);
+  await expect(Object.fromEntries(shown)).toEqual(colors);
+};
+const WHITE = 'rgb(248, 246, 244)'; // text.default of the dark theme
+
+/** Text takes the color of its place in the card, as plain words do in the React Card. Outside a card it keeps text.default. */
+export const CardTextColors: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['outside', 'plain', 'cover'] },
+          { id: 'outside', component: 'Text', text: 'カードの外' },
+          { id: 'plain', component: 'Card', title: '枠なし', media: { src: '', alt: '' }, orientation: 'horizontal', children: ['about', 'nested'], footer: ['year'] },
+          { id: 'about', component: 'Text', text: '枠なしの説明', variant: 'body-sm' },
+          { id: 'nested', component: 'Stack', children: ['deep'] },
+          { id: 'deep', component: 'Text', text: 'Stackの中の説明', variant: 'body-sm' },
+          { id: 'year', component: 'Text', text: '枠なしの年', variant: 'label-sm' },
+          { id: 'cover', component: 'Card', variant: 'cover', title: '背景が画像', media: { src: '', alt: '' }, orientation: 'horizontal', top: ['owner'], children: ['coverAbout'], footer: ['coverYear'] },
+          { id: 'owner', component: 'Text', text: '画像の上の名前', variant: 'label-sm' },
+          { id: 'coverAbout', component: 'Text', text: '画像の上の説明', variant: 'body-sm' },
+          { id: 'coverYear', component: 'Text', text: '画像の上の年', variant: 'label-sm' },
+        ],
+        {},
+      ),
+    ],
+  },
+  play: async ({ canvasElement }) =>
+    expectTextColors(canvasElement, {
+      カードの外: 'rgb(18, 16, 13)', // text.default
+      枠なしの説明: 'rgb(79, 75, 69)', // text.subtle
+      Stackの中の説明: 'rgb(79, 75, 69)',
+      枠なしの年: 'rgb(101, 97, 90)', // text.subtlest
+      画像の上の名前: WHITE, 画像の上の説明: WHITE, 画像の上の年: WHITE,
+    }),
+};
+
+export const CardTextColorsDark: Story = {
+  ...CardTextColors,
+  globals: { theme: 'dark' },
+  play: async ({ canvasElement }) =>
+    expectTextColors(canvasElement, {
+      カードの外: WHITE,
+      枠なしの説明: 'rgb(197, 194, 189)',
+      Stackの中の説明: 'rgb(197, 194, 189)',
+      枠なしの年: 'rgb(172, 169, 162)',
+      画像の上の名前: WHITE, 画像の上の説明: WHITE, 画像の上の年: WHITE,
+    }),
 };
 
 /** Opening the list is not leaving the field, so nothing is red while the user chooses for the first time. */

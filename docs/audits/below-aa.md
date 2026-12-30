@@ -1,6 +1,6 @@
 # WCAG 2.2 AAに届かない組
 
-`packages/ui/audit/run/report.ts` が書いた文書。299件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
+`packages/ui/audit/run/report.ts` が書いた文書。307件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
 
 ## K1 入力欄・Select・Checkbox・Radioの薄い枠
 
@@ -132,3 +132,18 @@
 | --- | --- | --- | --- | --- |
 | Switch | オン | 丸 | hovered | Dark Default 2.64 / -56.4、Dark Sunken 2.64 / -56.4、Dark Raised 2.64 / -56.4、Dark Overlay 2.64 / -56.4 |
 | Switch | オン | 丸 | pressed | Dark Default 2.06 / -44.7、Dark Sunken 2.06 / -44.7、Dark Raised 2.06 / -44.7、Dark Overlay 2.06 / -44.7 |
+
+## C10 LightのSunkenの上の、Card（枠なし・枠線）の下の段
+
+案: 文書に書いた（8件）
+
+| 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
+| --- | --- | --- | --- | --- |
+| Card | plain | 下の段 | default | Light Sunken 4.49 / 60.3 |
+| Card | plain | 下の段 | hovered | Light Sunken 4.49 / 60.3 |
+| Card | plain | 下の段 | pressed | Light Sunken 4.49 / 60.3 |
+| Card | plain | 下の段 | focused | Light Sunken 4.49 / 60.3 |
+| Card | outlined | 下の段 | default | Light Sunken 4.49 / 60.3 |
+| Card | outlined | 下の段 | hovered | Light Sunken 4.49 / 60.3 |
+| Card | outlined | 下の段 | pressed | Light Sunken 4.49 / 60.3 |
+| Card | outlined | 下の段 | focused | Light Sunken 4.49 / 60.3 |

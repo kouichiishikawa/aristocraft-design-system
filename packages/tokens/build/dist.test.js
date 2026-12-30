@@ -41,8 +41,8 @@ test('css counts: 271 primitives, light and dark declare the same names twice fo
   assert.equal(declared(css.primitives).length, 271); // 272 source primitives − 1 Figma-only
   const l = declared(css.light);
   const d = declared(css.dark);
-  assert.equal(l.length, 259); // 255 colours + 4 shadows (2026-10-05: hovered / pressed for subtle and default)
-  assert.equal(d.length, 518, 'dark = data-theme block + prefers-color-scheme block');
+  assert.equal(l.length, 263); // 258 colours + 5 shadows (2026-12-30: 3 scrims and the text shadow for Card)
+  assert.equal(d.length, 526, 'dark = data-theme block + prefers-color-scheme block');
   assert.deepEqual([...new Set(d)].sort(), [...l].sort());
   assert.match(css.dark, /\[data-theme="dark"\]/);
   assert.match(css.dark, /@media \(prefers-color-scheme: dark\)/);
@@ -60,12 +60,18 @@ test('every theme block declares its color-scheme once, light with `only`', () =
   assert.deepEqual(schemes(css.all), [[':root', []], [':root', []], ...light, ...dark], 'primitives and semantic have no theme');
 });
 
-test('flat json: 591 public names (dark merged as a mode), themed entries carry light and dark', () => {
+test('the text shadow has no spread, which text-shadow does not take; the box shadows keep theirs', () => {
+  const values = (name) => [...css.all.matchAll(new RegExp(`^ *--ac-elevation-shadow-${name}: ([^;]+);`, 'gm'))].map((m) => m[1]);
+  assert.deepEqual(values('text'), Array(3).fill('0px 0px 2px #0000004D, 0px 0px 10px #00000066'), 'the same in light and dark');
+  assert.match(values('rest')[0], /^0px 1px 2px 0px #/);
+});
+
+test('flat json: 595 public names (dark merged as a mode), themed entries carry light and dark', () => {
   const names = Object.keys(flat);
-  assert.equal(names.length, 591);
+  assert.equal(names.length, 595);
   assert.ok(!names.some((n) => n.includes('$root')));
   const themed = names.filter((n) => flat[n].$set === 'semantic/color.light');
-  assert.equal(themed.length, 259);
+  assert.equal(themed.length, 263);
   for (const n of themed) assert.deepEqual(Object.keys(flat[n].$value), ['light', 'dark'], n);
   assert.equal(flat['color.text.brand'].$ref.light, '{color.blue.700}');
   assert.ok(figma.collections.some((c) => c.variables.some((v) => v.name === 'Color/Text/Brand')), 'Figma names are Title Case');
@@ -83,10 +89,10 @@ test('figma json: aliases resolve, styles and skips are accounted for', () => {
   }
   assert.deepEqual(figma.collections.map((c) => c.name), ['Primitives', 'Semantic - Typography', 'Semantic - Layout', 'Semantic - Border', 'Semantic - Color']);
   assert.equal(figma.textStyles.length, 24);
-  assert.equal(figma.effectStyles.light.length, 4);
-  assert.equal(figma.effectStyles.dark.length, 4);
+  assert.equal(figma.effectStyles.light.length, 5);
+  assert.equal(figma.effectStyles.dark.length, 5);
   const layerVars = [...names].filter((n) => /^Elevation\/Shadow\/.*\/Layer \d$/.test(n)).length;
-  assert.equal(layerVars, 8, 'shadow layers become themed colour variables');
+  assert.equal(layerVars, 10, 'shadow layers become themed colour variables');
   const total = names.size - layerVars + figma.textStyles.length + figma.effectStyles.light.length + figma.skipped.length;
   assert.equal(total, Object.keys(flat).length + FIGMA_ONLY.length, 'every public name (and every Figma-only token) is a variable, a style, or an explicit skip');
   for (const c of figma.collections) for (const v of c.variables) {

@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -23,7 +23,7 @@
 | P1 | Checkbox / Radio | Contact の同意・選択 | Checkbox / Radio(Group) | 済（2026-12-27。[checkbox.md](checkbox.md)、[radio.md](radio.md)） |
 | P1 | SegmentedControl | テーマ切替。LanguageSwitcherは作らない（2026-12-28、本人。§5 決定 7） | RadioGroup + Radio | 済（2026-12-28。[segmented-control.md](segmented-control.md)） |
 | P1 | Tag | 作品カードの分野 | — | 済（2026-12-24。[tag.md](tag.md)） |
-| P1 | Card | 作品カード（pf-01 §5）、Music のメディア一覧 | — | 案（§8） |
+| P1 | Card | 作品カード（pf-01 §5）、Music のメディア一覧 | — | 済（2026-12-30。[card.md](card.md)） |
 | P2 | Header / Navigation | 全画面。Link（言語の切り替えを含む）+ SegmentedControl（テーマ）+ IconButton + Drawer のパターン | NavigationMenu は使わない案 | 一覧のみ |
 | P2 | Dialog / Drawer | 補助 AI、スマホのメニュー、取り消せない操作の確認 | Dialog、AlertDialog、Drawer | 済（2026-12-29。[dialog.md](dialog.md)、[drawer.md](drawer.md)） |
 | P2 | MediaPlayer | 音楽メディア（pf-01 §5） | Slider を部分的に | 一覧のみ。埋め込みか自前かは別 issue |
@@ -70,7 +70,7 @@
 |---|---|---|---|
 | default | 何もしていない | — | |
 | hovered | ポインタが乗っている | `@media (hover: hover) { :hover }`。`[data-disabled]` と `[data-loading]` では当てない | background.*.hovered（1 段濃く）。タッチでは出さない |
-| pressed | 押している最中 | `:active` | background.*.pressed（2 段濃く）。ButtonとIconButtonは0.98に縮む（2026-12-25、DEV-1243）。Tagとカードにも使うかは未決 |
+| pressed | 押している最中 | `:active` | background.*.pressed（2 段濃く）。ButtonとIconButtonは0.98に縮む（2026-12-25、DEV-1243）。Cardも同じ（2026-12-30）。Tagにも使うかは未決 |
 | focused | キーボードの現在地 | `:focus-visible`（入力欄だけは `:focus`） | Focus Ring（2px 空けて 2px、角丸 +2px）。入力欄だけは、リングを出さずに枠そのものを2pxのborder.focusedにする（2026-12-25、[text-field.md](text-field.md)） |
 | disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けてFocus Ringを出す（下の「無効の使い分け」） |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
@@ -97,7 +97,7 @@
 | Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
 | Dialog / Drawer | — | — | — | — | — | — | — | — | — | ○ |
-| Card | ○ | — | ○ | — | ○（skeleton） | — | — | — | — | — |
+| Card | href のときだけ | href のときだけ（全体が縮む） | href のときだけ | — | — | — | — | — | — | — |
 
 #### 無効の使い分け（2026-12-25、DEV-1242）
 
@@ -217,6 +217,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Drawer | Drawer（489:1320） | セット 489:1516 | 6 | Side: Bottom / Right（各 3）、Layout: Narrow / Wide / Stacked（各 2） | Dialogと同じ | `Drawer` | drawer.md |
 | Switch | Switch（524:11620） | セット 524:19925 | 24 | Size: Medium / Small（各 12）、Checked: Off / On（各 12）、State: Default / Hovered / Pressed / Focused / Read Only / Disabled（各 4） | Label（text）、Show Support Text（boolean） | `Switch` | switch.md |
 | Switch Control | Switch（524:11620）のParts | セット 524:11673 | 24 | Switchと同じ | — | なし（`Switch.tsx` の中） | switch.md |
+| Card | Card（516:18753） | セット 518:11320 | 16 | Variant: Plain / Outlined / Elevated / Cover（各 4）、Orientation: Vertical（12）/ Horizontal（4、Defaultのみ）、State: Default（8）/ Hovered / Focused（各 4） | Title（text）、Media / Content / Footer / Top（slot）、Show Content / Show Footer / Show Top（boolean） | `Card` | card.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:
@@ -249,5 +250,5 @@ DEV-129 で「判断待ち」として出した 9 点は、2026-10-24 にユー�
 5. **Select**: Base UI（見た目と Field の検証をそろえる）。選択肢が 10 を超える入力が出たらネイティブを再検討する
 6. **Link の size**: 持たない（親の文字を継承）。standalone も親の文字に合わせる
 7. **言語切替**: 決定時は、SegmentedControlと同じ見た目でLinkを並べる別部品 `LanguageSwitcher` を作るとした。**2026-12-28に、本人が「部品としては作らない」と変えた。**公開サイトの言語の切り替え（pf-01 §5）は残り、画面を作るときにLinkなどで組む。SegmentedControlの土台も、ToggleGroupからRadioGroupに変えた（[segmented-control.md](segmented-control.md)）
-8. **カードのホバー**: plain / outlined は画像 scale 1.02 + タイトルの下線。lift（−2px + shadow.lifted）は elevated だけ。pf-08-motion-state.md の未決 1 もこれで閉じた
+8. **カードのホバー**: plain / outlined は画像 scale 1.02 + タイトルの下線。lift（−2px + shadow.lifted）は elevated だけ。pf-08-motion-state.md の未決 1 もこれで閉じた。`cover`（2026-12-30に追加）は plain と同じ
 9. **値の状態**: State と別の軸にする（§2.1 規則 2）。Button の格子（横 = State）とは矛盾しない

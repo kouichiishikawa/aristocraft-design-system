@@ -23,7 +23,7 @@
       }
     },
     "shadow": {
-      "$description": "4 段。surface の階層とは独立に、部品側で強さを選ぶ",
+      "$description": "面の影は 4 段。surface の階層とは独立に、部品側で強さを選ぶ。text は文字の影",
       "rest": {
         "$type": "shadow",
         "$value": [
@@ -199,6 +199,50 @@
           }
         ],
         "$description": "モーダル、ダイアログ、最上位のオーバーレイ"
+      },
+      "text": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#0000004D",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 2,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          {
+            "color": "#00000066",
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 0,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 10,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ],
+        "$description": "画像の上に置く白い文字の影。text-shadow で使う（テーマに依存しない）"
       }
     }
   },
@@ -624,6 +668,23 @@
         "$type": "color",
         "$value": "#00000066",
         "$description": "モーダル背後の暗幕。neutral.1000 の 40% / 60%"
+      },
+      "scrim": {
+        "subtle": {
+          "$type": "color",
+          "$value": "#0000003D",
+          "$description": "画像の上に置くTagなどの地。黒の 24%（テーマに依存しない）"
+        },
+        "default": {
+          "$type": "color",
+          "$value": "#00000066",
+          "$description": "画像の上の端にかける幕の、いちばん濃い所。黒の 40%（テーマに依存しない）"
+        },
+        "bold": {
+          "$type": "color",
+          "$value": "#00000080",
+          "$description": "画像の下の端にかける幕の、いちばん濃い所。黒の 50%（テーマに依存しない）"
+        }
       },
       "neutral": {
         "subtlest": {

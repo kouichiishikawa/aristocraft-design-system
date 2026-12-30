@@ -54,3 +54,5 @@ export { Drawer } from './components/Drawer/Drawer';
 export type { DrawerProps, DrawerSide } from './components/Drawer/Drawer';
 export { Switch } from './components/Switch/Switch';
 export type { SwitchProps, SwitchSize } from './components/Switch/Switch';
+export { Card } from './components/Card/Card';
+export type { CardOrientation, CardProps, CardRatio, CardVariant } from './components/Card/Card';

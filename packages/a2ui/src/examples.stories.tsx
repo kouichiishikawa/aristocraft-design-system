@@ -4,6 +4,10 @@ import type { ActionListener, RendererErrorMessage } from '@a2ui/web_core';
 import type { CSSProperties } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import contact from './examples/contact.json?raw';
+import festival from './example-pictures/festival.svg?no-inline';
+import plants from './example-pictures/plants.svg?no-inline';
+import print from './example-pictures/print.svg?no-inline';
+import workCards from './examples/work-cards.json?raw';
 import workDetail from './examples/work-detail.json?raw';
 import works from './examples/works.json?raw';
 import { createAristocraftProcessor } from './processor';
@@ -115,6 +119,27 @@ export const WorkDetail: Story = {
     await userEvent.click(surface.getByRole('button', { name: 'この作品について相談する' }));
     await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
     await expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ name: 'contact', context: { id: 'a' } }));
+
+    await expect(shownJson(canvasElement)).toBe(args.json);
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** The same list with pictures: each card is one link, named by its title. The addresses of the pictures come with the data. */
+export const WorkCards: Story = {
+  args: {
+    // Where this Storybook serves the pictures: another place in dev, in the tests and in the published one.
+    json: Object.entries({ festival, plants, print }).reduce((json, [name, url]) => json.replace(`/pictures/${name}.svg`, new URL(url, document.baseURI).href), workCards),
+  },
+  play: async ({ args, canvasElement }) => {
+    const surface = within(within(canvasElement).getByTestId('surface'));
+    const links = await surface.findAllByRole('link');
+    await expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([['見本の事例A', '#work-a'], ['見本の事例B', '#work-b'], ['見本の事例C', '#work-c']]);
+    await expect(surface.getAllByRole('heading', { level: 3 })).toHaveLength(3);
+    const pictures = [...within(canvasElement).getByTestId('surface').querySelectorAll('img')];
+    await expect(pictures).toHaveLength(3);
+    await waitFor(() => expect(pictures.every((picture) => picture.complete && picture.naturalWidth > 0)).toBe(true));
+    await expect(surface.getByText('アプリ')).toBeVisible();
 
     await expect(shownJson(canvasElement)).toBe(args.json);
     await expect(args.onError).not.toHaveBeenCalled();

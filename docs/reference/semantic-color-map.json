@@ -169,6 +169,21 @@
   "dark": "neutral.1000@60",
   "desc": "モーダル背後の暗幕。neutral.1000 の 40% / 60%"
  },
+ "color.background.scrim.subtle": {
+  "light": "neutral.1000@24",
+  "dark": "neutral.1000@24",
+  "desc": "画像の上に置くTagなどの地。黒の 24%（テーマに依存しない）"
+ },
+ "color.background.scrim.default": {
+  "light": "neutral.1000@40",
+  "dark": "neutral.1000@40",
+  "desc": "画像の上の端にかける幕の、いちばん濃い所。黒の 40%（テーマに依存しない）"
+ },
+ "color.background.scrim.bold": {
+  "light": "neutral.1000@50",
+  "dark": "neutral.1000@50",
+  "desc": "画像の下の端にかける幕の、いちばん濃い所。黒の 50%（テーマに依存しない）"
+ },
  "color.icon.status.success": {
   "light": "green.700",
   "dark": "green.400",

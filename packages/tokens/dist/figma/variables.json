@@ -5287,6 +5287,48 @@
           }
         },
         {
+          "name": "Color/Background/Scrim/Subtle",
+          "type": "COLOR",
+          "description": "画像の上に置くTagなどの地。黒の 24%（テーマに依存しない）",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": "var(--ac-color-background-scrim-subtle)",
+          "values": {
+            "Light": "#0000003D",
+            "Dark": "#0000003D"
+          }
+        },
+        {
+          "name": "Color/Background/Scrim/Default",
+          "type": "COLOR",
+          "description": "画像の上の端にかける幕の、いちばん濃い所。黒の 40%（テーマに依存しない）",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": "var(--ac-color-background-scrim-default)",
+          "values": {
+            "Light": "#00000066",
+            "Dark": "#00000066"
+          }
+        },
+        {
+          "name": "Color/Background/Scrim/Bold",
+          "type": "COLOR",
+          "description": "画像の下の端にかける幕の、いちばん濃い所。黒の 50%（テーマに依存しない）",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": "var(--ac-color-background-scrim-bold)",
+          "values": {
+            "Light": "#00000080",
+            "Dark": "#00000080"
+          }
+        },
+        {
           "name": "Color/Background/Neutral/Subtlest",
           "type": "COLOR",
           "description": "ホバー面・薄いタグ",
@@ -8604,6 +8646,32 @@
             "Light": "#0000003D",
             "Dark": "#00000099"
           }
+        },
+        {
+          "name": "Elevation/Shadow/Text/Layer 1",
+          "type": "COLOR",
+          "description": "画像の上に置く白い文字の影。text-shadow で使う（テーマに依存しない） (layer 1)",
+          "scopes": [
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": "var(--ac-elevation-shadow-text)",
+          "values": {
+            "Light": "#0000004D",
+            "Dark": "#0000004D"
+          }
+        },
+        {
+          "name": "Elevation/Shadow/Text/Layer 2",
+          "type": "COLOR",
+          "description": "画像の上に置く白い文字の影。text-shadow で使う（テーマに依存しない） (layer 2)",
+          "scopes": [
+            "EFFECT_COLOR"
+          ],
+          "codeSyntax": "var(--ac-elevation-shadow-text)",
+          "values": {
+            "Light": "#00000066",
+            "Dark": "#00000066"
+          }
         }
       ]
     }
@@ -9471,6 +9539,35 @@
             "spread": -8
           }
         ]
+      },
+      {
+        "name": "Elevation/Shadow/Text",
+        "description": "画像の上に置く白い文字の影。text-shadow で使う（テーマに依存しない）",
+        "codeSyntax": "var(--ac-elevation-shadow-text)",
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": "#0000004D",
+            "colorVariable": "Elevation/Shadow/Text/Layer 1",
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "radius": 2,
+            "spread": 0
+          },
+          {
+            "type": "DROP_SHADOW",
+            "color": "#00000066",
+            "colorVariable": "Elevation/Shadow/Text/Layer 2",
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "radius": 10,
+            "spread": 0
+          }
+        ]
       }
     ],
     "dark": [
@@ -9587,6 +9684,35 @@
             },
             "radius": 48,
             "spread": -8
+          }
+        ]
+      },
+      {
+        "name": "Elevation/Shadow/Text",
+        "description": "画像の上に置く白い文字の影。text-shadow で使う（テーマに依存しない）",
+        "codeSyntax": "var(--ac-elevation-shadow-text)",
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": "#0000004D",
+            "colorVariable": "Elevation/Shadow/Text/Layer 1",
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "radius": 2,
+            "spread": 0
+          },
+          {
+            "type": "DROP_SHADOW",
+            "color": "#00000066",
+            "colorVariable": "Elevation/Shadow/Text/Layer 2",
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "radius": 10,
+            "spread": 0
           }
         ]
       }

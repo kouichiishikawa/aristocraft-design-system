@@ -30,9 +30,9 @@
 
 | 状態 | 見た目 | 動き | 規則 |
 |---|---|---|---|
-| hover | background.*.hovered（1 段濃く）。カードは plain / outlined が画像 scale 1.02 + タイトルの下線、lift（translateY −2px + shadow.lifted）は elevated だけ（2026-10-24 決定） | transition.feedback | `@media (hover: hover)` のみ。タッチでは適用しない |
-| pressed | background.*.pressed（2 段濃く）。ボタンは scale 0.98 | transition.feedback | 「沈まないボタン」にしない（本人の言葉）。ButtonとIconButtonに実装した。押せる範囲は縮めない（2026-12-25、DEV-1243） |
-| focus-visible | outline: border.width.focused（2px）color.border.focused、outline-offset 2px（空白 2px → リング 2px、リングの角丸は要素 + 2px） | transition.feedback | マウス操作では出さない。決して消さない。box-shadow ではなく outline（角形状に追従）。Figma は `Focus Ring` 部品を絶対配置（docs/components/focus-ring.md、2026-10-05） |
+| hover | background.*.hovered（1 段濃く）。カードは4つの見た目とも画像 scale 1.02 + 題名の下線、lift（translateY −2px + shadow.lifted）は elevated だけ（2026-10-24 決定、2026-12-30に [card.md](components/card.md) で実装） | transition.feedback | `@media (hover: hover)` のみ。タッチでは適用しない |
+| pressed | background.*.pressed（2 段濃く）。ボタンとカードは scale 0.98 | transition.feedback | 「沈まないボタン」にしない（本人の言葉）。ButtonとIconButtonに実装した。押せる範囲は縮めない（2026-12-25、DEV-1243）。カードは面の色を変えず、縮むだけ（2026-12-30） |
+| focus-visible | outline: border.width.focused（2px）color.border.focused、outline-offset 2px（空白 2px → リング 2px、リングの角丸は要素 + 2px）。枠なしのCardだけは8px空ける（文字が端から始まるため。2026-12-30、本人） | transition.feedback | マウス操作では出さない。決して消さない。box-shadow ではなく outline（角形状に追従）。Figma は `Focus Ring` 部品を絶対配置（docs/components/focus-ring.md、2026-10-05） |
 | selected | background.selected + border.selected（2px）+ text.selected | transition.state | ナビの現在地、タブ、選択行。ButtonとIconButtonのオン・オフだけはtransition.feedback。hover・pressedと同じ `background-color` を動かすので、押した手応えを優先して100msにそろえた（2026-12-25、DEV-1243） |
 | disabled | text.disabled / background.disabled / border.disabled。画像・アイコンは opacity.40 | なし | hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けて輪を出す（使い分けは [components/README.md](components/README.md) の「無効の使い分け」）。cursor: not-allowed。文字に opacity を重ねない |
 | loading | 面の不透明度は変えず Spinner を置く（2026-10-06。それまでは opacity.64）、skeleton は background.neutral.subtlest | なし | 高さを確保して CLS を出さない |
@@ -43,4 +43,4 @@
 ## 未決
 
 1. ~~hover の lift（−2px）を持つか~~ → 2026-10-24 決定（ユーザー、DEV-132）: lift は持つが Card の elevated だけ。plain / outlined は画像 scale 1.02 + タイトルの下線（docs/components/README.md §5 の 8）
-2. pressed の scale 0.98 をボタン以外（カード、タグ）にも使うか。
+2. pressed の scale 0.98 をタグにも使うか。カードには使う（2026-12-30に決定。リンクのあるカードだけ、[card.md](components/card.md)）。

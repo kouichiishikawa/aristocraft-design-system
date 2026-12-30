@@ -36,6 +36,9 @@ export const colorProposals: Proposal<Row>[] = [
   { id: 'C9', plan: '文書に書いた', title: 'DarkのSwitchの、オンに乗せている間と押している間の白い丸',
     note: 'その間だけのことで、ふだんは3.44。`switch.md` に書いてある',
     match: (r) => r.component === 'Switch' && r.look === 'オン' && r.target === '丸' && r.theme === 'dark' && ['hovered', 'pressed'].includes(r.state) },
+  { id: 'C10', plan: '文書に書いた', title: 'LightのSunkenの上の、Card（枠なし・枠線）の下の段',
+    note: 'この面では枠なしと枠線を使わないと、`card.md` に書いてある（色の規則1）。影のカードは自分の面を持つので届く',
+    match: (r) => r.component === 'Card' && r.target === '下の段' && r.theme === 'light' && r.surface === 'sunken' },
 ];
 
 export interface LayoutItem { component: string; text: string; zoom: string; problem: Problem | null; lost: string | null }

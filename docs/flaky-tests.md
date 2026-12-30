@@ -33,6 +33,8 @@ transitionと、終わりのあるanimationは、試験のあいだだけその�
 
 | 日付 | 試験 | 受け取った値 | 原因 | 直し方 |
 |---|---|---|---|---|
+| 2026-12-30 | uiの12ファイル127件（手元のMac、mainを取り込んだ直後の1回目） | `Vite unexpectedly reloaded a test`、`Failed to fetch dynamically imported module` | 取り込んだSwitchが使う `@base-ui/react/switch` が、手元のViteのキャッシュ（`packages/ui/node_modules/.vite`）に無かった。試験の途中でキャッシュが作り直され、ページが読み込み直された | もう一度流す（キャッシュはできている）。新しい部品を取り込んだ直後だけ起きる |
+| 2026-12-30 | uiの全体（手元のMac、`npm test`。CIの記録は無い）。試験の名前が出る前に、vitestごと終わった | `SyntaxError: Unexpected end of JSON input`（`playwright-core` の `pipeTransport.ts`） | 不明。Playwrightがブラウザから、空の知らせを1つ受け取った。どのstoryの途中かは記録に出ない | 直していない。もう一度出たら、`DEBUG=pw:browser` を付けて流し、ブラウザの側の記録を見る |
 | 2026-12-29 | Drawerの `LongContent`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/52478061858)。CIの行番号は別のstoryを指す） | `data-open` があるはずが、無い（`null`） | 前に払った勢いのスクロールが、`scrollTop = 60` と置いたあとも続く。CIでは0まで戻ってから次の指を置き、一番上から払う正しい操作になって閉じたと見られる。手元では9〜22残って通る。前の待ちを300ミリ秒から200ミリ秒以下にすると、6回のうち6回同じ失敗が出た | 勢いが止まってから次の位置を置く（`still`。同じ6回のうち0回）。部品は変えていない |
 | 2026-12-29 | Dialogの `Form`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/52477383827)。CIの行番号は別の所を指す） | Selectの一覧の下の端が、窓の下の端554より下のはずが、510 | 試験の間違い。選択肢が2つの一覧は、窓の中に収まるのが正しい。手元では、一覧が最後の位置に着く前（506〜594）を測って通っていた | 選択肢を6つに増やし、一覧が欄の4px下に着いてから測る。部品は変えていない |
 | 2026-12-28 | Selectの `Leaving`（[1回目](https://github.com/kouichiishikawa/aristocraft-design-system/actions/runs/52161783758)。CIの行番号は別のstoryを指す） | `data-ending-style` があるはずが、無い（`null`） | 一覧を開いた直後の、不透明度がまだ0のときにEscapeを押した。閉じる動きが始まらず、一瞬で閉じ終わった。CPUを4〜8倍に絞ると、45回のうち22回起きた | 一覧の不透明度が1になってからEscapeを押す（同じ条件で45回のうち0回）。部品は変えていない |
