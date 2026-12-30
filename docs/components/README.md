@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -31,7 +31,7 @@
 | — | MediaPlayer | 公開サイトのMusicだけ | — | 作らない（2026-12-30、本人）。サイトの側で作る |
 | P2 | Tooltip | IconButton のラベル | Tooltip | 済（2026-12-28。[tooltip.md](tooltip.md)） |
 | P2 | Menu | ボタンから開く操作の一覧 | Menu | 済（2026-12-30。[menu.md](menu.md)） |
-| P2 | Tabs | 同じ場所の中身の切り替え | Tabs | 次に作る（2番目） |
+| P2 | Tabs | 同じ場所の中身の切り替え | Tabs | 済（2026-12-30。[tabs.md](tabs.md)） |
 | P2 | Banner | ページの中に残る警告や案内 | — | 次に作る（3番目） |
 | P2 | Toast | 「送信しました」などの短い通知 | Toast | 次に作る（4番目） |
 | P2 | Accordion | よくある質問、長い設定の画面 | Accordion | 次に作る（5番目） |
@@ -59,7 +59,7 @@
 | size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon・Avatar は xs → Extra Small、xl → Extra Large、xxl → Extra Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
 | shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea / Select / SegmentedControl / Avatar |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
-| 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / Switch / SegmentedControl / Button と IconButton（トグル） |
+| 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / Switch / SegmentedControl / Tabs / Button と IconButton（トグル） |
 | 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、CheckboxGroup / RadioGroup、Divider |
 | 要素の有無 | `iconBefore` / `iconAfter`、`description`、`error` など | boolean（`Icon Before`、`Show Description`）+ instance swap | — | |
 | 文字 | `label`、`title` など | text（`Label`、`Title`） | — | |
@@ -81,7 +81,7 @@
 | focused | キーボードの現在地 | `:focus-visible`（入力欄だけは `:focus`） | Focus Ring（2px 空けて 2px、角丸 +2px）。入力欄だけは、リングを出さずに枠そのものを2pxのborder.focusedにする（2026-12-25、[text-field.md](text-field.md)） |
 | disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けてFocus Ringを出す（下の「無効の使い分け」） |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
-| selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビは `[aria-current]` | background.selected + border.selected + text.selected。Selectの項目だけは、地と文字を変えずに印（右のチェックか左の四角）だけにする（2026-12-27、[select.md](select.md)）。SegmentedControlはRadioなので `[data-checked]` で、白い面を浮かせる（[segmented-control.md](segmented-control.md)） |
+| selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビは `[aria-current]` | background.selected + border.selected + text.selected。Selectの項目だけは、地と文字を変えずに印（右のチェックか左の四角）だけにする（2026-12-27、[select.md](select.md)）。SegmentedControlはRadioなので `[data-checked]` で、白い面を浮かせる（[segmented-control.md](segmented-control.md)）。**Tabsは青も線も使わず**、薄い灰色の面（background.neutral.selected）とtext.defaultで示す（2026-12-30、本人。[tabs.md](tabs.md)） |
 | highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.hovered。キーボードで動かしたときは、内側に2pxのborder.focusedの輪も付ける（2026-12-30、[select.md](select.md)、[menu.md](menu.md)）。Figmaの名前は、マウスがHighlighted、キーボードがFocused |
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
@@ -102,6 +102,7 @@
 | Menu | — | — | — | ○（項目） | — | — | ○（項目） | — | — | ○ |
 | Checkbox / Radio | ○ | ○ | ○ | ○ | — | — | ○ | ○ | ○ | — |
 | SegmentedControl | ○ | ○（hoveredと同じ） | ○ | ○ | — | ○ | — | — | — | — |
+| Tabs | ○ | ○（hoveredと同じ） | ○ | ○（項目） | — | ○ | — | — | — | — |
 | Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
 | Dialog / Drawer | — | — | — | — | — | — | — | — | — | ○ |
@@ -228,6 +229,8 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Menu | Menu（537:12390） | セット 537:13378 | 3 | Size: Medium / Small / Large | Items（slot） | `Menu` | menu.md |
 | Menu Item | Menu（537:12390）のParts | セット 537:13231 | 60 | Size: Medium / Small / Large（各 20）、Type: Default / Danger / Check / Submenu（各 15）、State: Default / Highlighted / Focused / Disabled / Disabled Focused（各 12） | Label / Description / Shortcut（text）、Show Icon / Show Description / Show Shortcut / Checked（boolean）、Icon（中の部品の差し替え） | なし（`MenuList.tsx` の中） | menu.md |
 | Menu Group Label、Menu Divider | Menu（537:12390）のParts | セット 537:13238、537:13245 | 各3 | Size: Medium / Small / Large | Label（text、見出しだけ） | なし（`MenuList.tsx` の中） | menu.md |
+| Tabs | Tabs（545:404） | セット 545:976 | 6 | Size: Medium / Small / Large（各 2）、Width: Hug / Fill（各 3） | Show Tab 3〜Show Tab 6（boolean） | `Tabs` | tabs.md |
+| Tab | Tabs（545:404）のParts | セット 545:609 | 18 | Size: Medium / Small / Large（各 6）、Selected: False（12）/ True（6）、State: Default / Focused（各 6）/ Hovered / Disabled（各 3、Selected = Falseのみ） | Label（text）、Show Icon / Show Count（boolean） | なし（`Tabs.tsx` の中） | tabs.md |
 | Card | Card（516:18753） | セット 518:11320 | 16 | Variant: Plain / Outlined / Elevated / Cover（各 4）、Orientation: Vertical（12）/ Horizontal（4、Defaultのみ）、State: Default（8）/ Hovered / Focused（各 4） | Title（text）、Media / Content / Footer / Top（slot）、Show Content / Show Footer / Show Top（boolean） | `Card` | card.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 

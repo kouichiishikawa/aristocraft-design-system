@@ -722,6 +722,11 @@
             "$value": "{color.neutral.300a}"
           }
         },
+        "selected": {
+          "$type": "color",
+          "$value": "{color.neutral.100a}",
+          "$description": "選んだ見出しの灰色の面（Tabs）。青い background.selected とは別"
+        },
         "bold": {
           "$type": "color",
           "$value": "{color.neutral.700}",

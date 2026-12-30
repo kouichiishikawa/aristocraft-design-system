@@ -97,7 +97,7 @@ semantic を持つカテゴリは semantic だけを参照する。semantic を�
 
 ## 4. 既存トークンとの対応表
 
-数え方: `tokens/$metadata.json` の `tokenSetOrder` の順に各ファイルを読み、`$value` を持つ葉を数えた（使い捨てスクリプト、PR 本文にコマンドと出力）。ファイル上の項目は 859 件（semantic 色の 263 件が light と dark に 1 回ずつ）。そこから Figma 専用の 1 件（§2 規則 6）を除いた**公開名は 595 件**（2026-10-24、DEV-124 で 592 から 1 減。2026-12-30に幕3つと文字の影で 4 増）。`dist/json/tokens.json` の 595 件、`dist/css` の primitive 271 本・color 263 本と一致する。Figma の出力は Figma 専用の 1 件を含めた 596 件を、変数・Style・skipped のどれかとして持つ
+数え方: `tokens/$metadata.json` の `tokenSetOrder` の順に各ファイルを読み、`$value` を持つ葉を数えた（使い捨てスクリプト、PR 本文にコマンドと出力）。ファイル上の項目は 861 件（semantic 色の 264 件が light と dark に 1 回ずつ）。そこから Figma 専用の 1 件（§2 規則 6）を除いた**公開名は 596 件**（2026-10-24、DEV-124 で 592 から 1 減。2026-12-30に幕3つと文字の影で 4 増、Tabsの選んだ面で 1 増）。`dist/json/tokens.json` の 596 件、`dist/css` の primitive 271 本・color 264 本と一致する。Figma の出力は Figma 専用の 1 件を含めた 597 件を、変数・Style・skipped のどれかとして持つ
 
 ### primitive（271。Figma 専用の 1 件を除く）
 
@@ -123,7 +123,7 @@ semantic を持つカテゴリは semantic だけを参照する。semantic を�
 | easing | `motion.easing.inOut.bold` | `--ac-motion-easing-in-out-bold` | （skipped の名前は `Motion/Easing/In Out/Bold`。spring だけ変数 `Motion/Easing/Spring`） | 5 | 合う（DEV-124 で `inout` から改名。旧 外れ 2） |
 | opacity | `opacity.40` | `--ac-opacity-40` | `Opacity/40` | 11 | 合う |
 
-### semantic（324。色は light / dark の各 263）
+### semantic（325。色は light / dark の各 264）
 
 | カテゴリ | パス例 | CSS 変数例 | Figma 名例 | 件数 | 規則 |
 |---|---|---|---|---|---|
@@ -132,7 +132,7 @@ semantic を持つカテゴリは semantic だけを参照する。semantic を�
 | 文字色 | `color.text.brand.bold` | `--ac-color-text-brand-bold` | `Color/Text/Brand/Bold` | 42 | 合う |
 | アイコン色 | `color.icon.status.error` | `--ac-color-icon-status-error` | `Color/Icon/Status/Error` | 12 | 合う |
 | 線の色 | `color.border.focused` | `--ac-color-border-focused` | `Color/Border/Focused` | 15 | 合う |
-| 背景色 | `color.background.brand.bold.hovered` | `--ac-color-background-brand-bold-hovered` | `Color/Background/Brand/Bold/Hovered` | 182 | 合う |
+| 背景色 | `color.background.brand.bold.hovered` | `--ac-color-background-brand-bold-hovered` | `Color/Background/Brand/Bold/Hovered` | 183 | 合う |
 | リンク色 | `color.link.visited` | `--ac-color-link-visited` | `Color/Link/Visited` | 3 | **外れ 3**（state 語） |
 | 面 | `elevation.surface.raised` | `--ac-elevation-surface-raised` | `Elevation/Surface/Raised` | 4 | 合う |
 | 影 | `elevation.shadow.rest` | `--ac-elevation-shadow-rest` | Effect Style `Elevation/Shadow/Rest` | 5 | 合う |
@@ -142,7 +142,7 @@ semantic を持つカテゴリは semantic だけを参照する。semantic を�
 | layout section | `layout.section.lg` | `--ac-layout-section-lg` | `Layout/Section/LG` | 4 | 合う |
 | border width | `border.width.focused` | `--ac-border-width-focused` | `Border/Width/Focused` | 3 | 合う |
 
-合計: primitive 271 + semantic 324 = **595**（背景色 182 の内訳: neutral 9、brand 11、status 4 × 11、accent 12 × 9、単独の disabled 1・selected 3・input 2・blanket 1・scrim 3）。
+合計: primitive 271 + semantic 325 = **596**（背景色 183 の内訳: neutral 10、brand 11、status 4 × 11、accent 12 × 9、単独の disabled 1・selected 3・input 2・blanket 1・scrim 3）。
 
 ## 5. 規則から外れるもの（1〜3 は DEV-124、4・5 は DEV-125 で決着）
 
@@ -156,7 +156,7 @@ semantic を持つカテゴリは semantic だけを参照する。semantic を�
 
 - primitive の書体は `typography.*`、semantic の書体は `font.*` で、1 段目が違う。`font.family.default` は混植スタック、`typography.family.sans` は単一の書体
 - `layout.breakpoint.*` は `dimension.breakpoint.*` の alias で、名前の段も値も同じ
-- `selected` は state ではなく role として使う（`color.background.selected.hovered`）
+- `selected` は state ではなく role として使う（`color.background.selected.hovered`）。例外は `color.background.neutral.selected`（2026-12-30、本人）で、neutralの面の状態として末尾に付く。青の `background.selected` ではなく、灰色で選択を示すTabsが使う
 - `build/emit.js` は semantic のファイルを名前で振り分け、どれにも当たらないものを `Semantic - Border` に入れる。semantic のファイルを足すときは振り分けを足す
 
 ## 6. docs と実装の食い違い（実装を正とした）

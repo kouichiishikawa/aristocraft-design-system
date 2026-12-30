@@ -24,6 +24,7 @@ def run_checks(M,hx):
         chk(mode,'text.inverse on neutral.boldest','color.text.inverse','color.background.neutral.boldest',4.5)
         for lvl in ('subtle','default'):
             for st in ('','.hovered','.pressed'): chk(mode,f'text.default on neutral.{lvl}{st}','color.text.default',f'color.background.neutral.{lvl}{st}',4.5)
+        chk(mode,'text.default on neutral.selected','color.text.default','color.background.neutral.selected',4.5)
         chk(mode,'inverse-ish on neutral.bold',W,'color.background.neutral.bold',4.5)
         groups=[('brand','color.background.brand','color.text.brand',PRIMARY)]+[(r,f'color.background.status.{r}',f'color.text.status.{r}',h) for r,h in STATUS.items()]+[(f'accent.{h}',f'color.background.accent.{h}',f'color.text.accent.{h}',h) for h in HUES]
         for name,base,tr,h in groups:

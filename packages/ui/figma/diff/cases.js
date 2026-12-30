@@ -4,13 +4,14 @@ import { childPaths, layout } from './layout.js';
 /** `Variant=Primary, Size=Small` → `{ Variant: 'Primary', Size: 'Small' }` */
 export const parseVariant = (name = '') => Object.fromEntries(name.split(', ').filter((s) => s.includes('=')).map((s) => s.split('=')));
 
-/** One case per variant and per configuration of the spec (`{ switches, only }`). */
+/** One case per variant and per configuration of the spec (`{ switches, only, variant }`). `variant`: only the variants with these values. */
 export function casesOf(set, spec) {
   return Object.entries(set.variants).flatMap(([name, tree]) => {
     const facts = factsOf(tree);
     return spec.configs
       .map((config, i) => ({ key: `${set.name}|${name}|${i}`, name, tree, config }))
       .filter(({ config }) => Object.keys(config.switches).every((s) => s in facts.on || s in facts.shown))
+      .filter(({ config }) => Object.entries(config.variant ?? {}).every(([k, value]) => parseVariant(name)[k] === value))
       .map((c) => ({ ...c, variant: parseVariant(name), ...facts, on: { ...facts.on, ...c.config.switches } }));
   });
 }

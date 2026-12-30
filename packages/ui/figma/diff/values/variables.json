@@ -568,7 +568,8 @@
   "Color/Background/Scrim/Default": "#000000/0.4",
   "Color/Background/Scrim/Bold": "#000000/0.5",
   "Elevation/Shadow/Text/Layer 1": "#000000/0.3",
-  "Elevation/Shadow/Text/Layer 2": "#000000/0.4"
+  "Elevation/Shadow/Text/Layer 2": "#000000/0.4",
+  "Color/Background/Neutral/Selected": "#12100d/0.05|#f8f6f4/0.08"
  },
  "styles": {
   "Font/Display/SM": "48|60px|-2%|Bold|NONE",
@@ -887,7 +888,8 @@
   "Color/Background/Accent/Sky/Subtle/Hovered": "Color/Sky/100|Color/Sky/900",
   "Color/Background/Accent/Sky/Subtle/Pressed": "Color/Sky/200|Color/Sky/800",
   "Color/Background/Accent/Sky/Default/Hovered": "Color/Sky/200|Color/Sky/800",
-  "Color/Background/Accent/Sky/Default/Pressed": "Color/Sky/300|Color/Sky/700"
+  "Color/Background/Accent/Sky/Default/Pressed": "Color/Sky/300|Color/Sky/700",
+  "Color/Background/Neutral/Selected": "Color/Neutral/100a|Color/Neutral/800a"
  },
  "bindings": {
   "Font/Display/SM": "Font/Family/Default|Typography/Size/1200|Typography/Weight/Bold",

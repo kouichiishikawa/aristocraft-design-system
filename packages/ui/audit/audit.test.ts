@@ -86,6 +86,28 @@ test('in the page, a broken component is found', { timeout: 60_000 }, () => with
   assert.ok(cut.length > 0);
 }));
 
+test('in the page, the face below a tab counts as its ground, and a row that scrolls is not cut', { timeout: 60_000 }, () => withPage(async ({ open, plan }) => {
+  const sample = (await plan()).samples.find((s) => s.component === 'Tabs' && s.look === '選んだ見出し' && s.state === 'default')!;
+  const label = async (css: string) => {
+    const page = await open({ component: 'Tabs' });
+    await page.addStyleTag({ content: css });
+    return ((await page.evaluate((index) => window.audit.read(index), sample.index))[sample.targets.findIndex((t) => t.id === '文字')] as Reading).bg;
+  };
+  const problems = async (css: string) => {
+    const page = await open({ view: 'layout', component: 'Tabs', text: 'long' }, { viewport: { width: 320, height: 256 } });
+    await page.addStyleTag({ content: css });
+    return (await page.evaluate(() => window.audit.layout())).length;
+  };
+  const face = '[role="tab"] > [data-surface]', row = ':has(> [role="tablist"])';
+  const [half, none, scrolls, cut] = await Promise.all([
+    label(`main { background: #fff !important; } ${face} { background: rgba(0, 0, 0, 0.5) !important; }`), label(`main { background: #fff !important; } ${face} { background: none !important; }`),
+    problems('/* as it is */'), problems(`${row} { overflow: hidden !important; }`),
+  ]);
+  assert.deepEqual([half, none], ['#808080', '#FFFFFF']);
+  assert.equal(scrolls, 0);
+  assert.ok(cut > 0);
+}));
+
 test('in what opens, a broken tooltip is found', { timeout: 60_000 }, () => withPage(async ({ open, plan }) => {
   const sample = (await plan()).samples.find((s) => s.own === 'tooltip')!;
   const look = async (css: string) => {

@@ -208,6 +208,15 @@
  },
  {
   "mode": "light",
+  "label": "text.default on neutral.selected",
+  "fg": "neutral.950",
+  "bg": "neutral.100a",
+  "ratio": 15.68,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "mode": "light",
   "label": "inverse-ish on neutral.bold",
   "fg": "neutral.0",
   "bg": "neutral.700",
@@ -2138,6 +2147,15 @@
   "fg": "neutral.50",
   "bg": "neutral.700a",
   "ratio": 11.34,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "mode": "dark",
+  "label": "text.default on neutral.selected",
+  "fg": "neutral.50",
+  "bg": "neutral.800a",
+  "ratio": 14.72,
   "need": 4.5,
   "ok": true
  },

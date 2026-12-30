@@ -2,7 +2,7 @@
 
 - 方向: A（Atlassian 型）。ライトは影、ダークは明度で階層を出す
 - 正本: `tokens/semantic/color.light.json` / `color.dark.json`（DTCG、primitive 参照）。生成 `docs/reference/semantic_color_build.py`、対応表 `semantic-color-map.json`、検証 `semantic-color-checks.json`
-- 規模: color 258 + shadow 5 × 2 テーマ。検証 430 組み合わせ、全合格（2026-12-30に幕3つと文字の影を足した。それまでは 255 + 4。2026-10-05 は 255 / 420、それ以前は 187 / 276）
+- 規模: color 259 + shadow 5 × 2 テーマ。検証 432 組み合わせ、全合格（2026-12-30に幕3つと文字の影、Tabsの選んだ面を足した。それまでは 255 + 4。2026-10-05 は 255 / 420、それ以前は 187 / 276）
 - 命名: ブランドの青は `brand`（2026-09-29 に primary から改名）。意味を持たない色は `accent.{12 色相}`（brand と status の色相も accent として使える。Atlassian と同じ設計）。status は success / warning / error / info
 - emphasis: subtlest / subtle / default / bold / boldest。状態: hovered / pressed（subtle と default は全 role、bold は brand と status）。Atlassian 式（2026-10-05）: subtle ほど薄く（neutral.subtle は透明）、hovered / pressed で 1 段 / 2 段強く。両テーマとも「強く」= 地から離れる向き（light は濃く、dark は明るく）
 - 反転: `inverse`（テーマで反転）。テーマ非依存: `static.white / static.black`
@@ -78,6 +78,7 @@
 | color.background.neutral.default | neutral.100a | neutral.900a | 塗りの二次ボタン（default variant） |
 | color.background.neutral.default.hovered | neutral.200a | neutral.800a |  |
 | color.background.neutral.default.pressed | neutral.300a | neutral.700a |  |
+| color.background.neutral.selected | neutral.100a | neutral.800a | 選んだ見出しの面（Tabs）。文字はtext.defaultのまま |
 | color.background.neutral.bold | neutral.700 | neutral.300 | 強い塗り |
 | color.background.neutral.boldest | neutral.950 | neutral.50 | 反転面。inverse の文字を乗せる |
 | color.background.brand.subtlest | blue.50 | blue.950 | ほのかな色の面 |
