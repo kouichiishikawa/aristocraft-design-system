@@ -62,7 +62,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'line', 'actions', 'links', 'detail', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -99,6 +99,7 @@ export const AllComponents: Story = {
           { id: 'mail', component: 'Icon', icon: 'mail', label: 'メール' },
           { id: 'github', component: 'BrandIcon', brand: 'github' },
           { id: 'detail', component: 'Link', label: '制作の過程を読む', href: '/works/a', variant: 'standalone' },
+          { id: 'work', component: 'Card', title: '見本の事例A', href: '/works/a', media: { src: '', alt: '' }, orientation: 'horizontal' },
           { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
         ],
         { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', owner: '青木 陽', email: 'hanako@example.com', help: ['site'], fields: ['music', 'web'], view: 'list' },
@@ -134,6 +135,7 @@ export const AllComponents: Story = {
     await expect(canvas.getByRole('img', { name: 'GitHub' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: '閉じる' })).toHaveAttribute('data-variant', 'tertiary');
     await expect(canvas.getByRole('link', { name: '制作の過程を読む' })).toHaveAttribute('data-variant', 'standalone');
+    await expect(canvas.getByRole('link', { name: '見本の事例A' })).toHaveAttribute('href', '/works/a');
     await expect(canvas.getByRole('status', { name: '読み込み中' })).toBeVisible();
 
     // gap applies through the renderer's wrapper elements: space.600 in the column, space.200 in the row.
@@ -568,6 +570,45 @@ export const Avatars: Story = {
     await expect(within(canvas.getByRole('list', { name: '参加者' })).getAllByRole('img').map((avatar) => avatar.getAttribute('aria-label'))).toEqual(['青木 陽', 'Mina Sato']);
     processor.processMessages([updateDataModel('/unread', 0)]);
     await expect(await waitFor(() => canvas.getAllByRole('img', { name: '青木 陽' }).length === 2 ? canvas.getAllByRole('img', { name: '青木 陽' })[0] : Promise.reject(new Error('the count is still there')))).toBeVisible();
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** The slots hold components of the catalog, through the renderer's wrappers. A picture or a link that is not allowed is left out. */
+export const Cards: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['cover', 'blocked'] },
+          {
+            id: 'cover', component: 'Card', variant: 'cover', orientation: 'horizontal', headingLevel: 'h2', title: { '@path': '/name' }, href: '/songs/a',
+            media: { src: '', alt: '' }, top: ['owner'], children: ['about'], footer: ['play'],
+          },
+          { id: 'owner', component: 'Avatar', name: 'Mika Sato', size: 'xs' },
+          { id: 'about', component: 'Text', text: 'ピアノと環境音の小さな曲。', variant: 'body-sm' },
+          { id: 'play', component: 'IconButton', icon: 'play', label: '再生する', size: 'sm', action: { event: { name: 'play' } } },
+          { id: 'blocked', component: 'Card', title: '見本の事例B', href: 'javascript:alert(1)', media: { src: 'data:image/svg+xml,x', alt: '画像' }, orientation: 'horizontal' },
+        ],
+        {},
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    (loaded.processor as Processor).processMessages([updateDataModel('/name', '夜の散歩')]);
+    const link = await canvas.findByRole('link', { name: '夜の散歩' });
+    await expect(canvas.getByRole('heading', { level: 2 })).toContainElement(link);
+    await expect(canvas.getAllByRole('link')).toHaveLength(1);
+    await expect(canvas.getByRole('heading', { level: 3, name: '見本の事例B' })).toBeVisible();
+    await expect(canvasElement.querySelector('img')).toBeNull();
+    // White on the picture, whatever the page has: Text takes the color of the dark theme.
+    await expect(getComputedStyle(canvas.getByText('ピアノと環境音の小さな曲。')).color).toBe(getComputedStyle(link).color);
+
+    const button = canvas.getByRole('button', { name: '再生する' }).getBoundingClientRect();
+    await userEvent.click(document.elementFromPoint(button.left + button.width / 2, button.top + button.height / 2)!);
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ name: 'play' }));
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

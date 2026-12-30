@@ -110,6 +110,11 @@ const USAGE = {
     use: 'When the choice changes at once what is shown, such as the theme, the order of a short list, or a grid or a list.',
     avoid: 'For an answer in a form, use RadioGroup. With more than four options or long names, use Select. To go to another page, use Link. For on and off, use IconButton with pressed.',
   },
+  Card: {
+    summary: 'A picture with a title and a short text, for a work or a piece of music in a list. With href the whole card is a link.',
+    use: 'Showing works, articles or pieces of music in a list, each with its picture. Repeat it over the data with a Stack.',
+    avoid: 'Without a picture, use a Stack of Text and Link. For a person, use Avatar. Do not put a Link or a second title in it; its title is the link.',
+  },
   Text: {
     summary: 'Text, such as headings and body text.',
     use: 'Headings, body text, and short text such as dates and notes.',
@@ -162,6 +167,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - For one person, use Avatar; for several at once, AvatarGroup. Next to the same name as text, set skipName of Avatar.
 - Use only one primary Button per screen.
 - ${SUBMIT_RULE}
+- For a work, an article or a piece of music with a picture, use Card.
 - For one line of text from the user, use TextField; for more, TextArea.
 - To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
 - To switch at once how something is shown, use SegmentedControl. It is not an answer in a form.
