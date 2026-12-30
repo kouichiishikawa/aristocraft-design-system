@@ -4,8 +4,9 @@ import { apca, contrast, hex, over, parse, type Rgba } from './color.ts';
 
 export interface Reading { fg: string; bg: string; ratio: number; lc: number; need: number | null; pass: boolean | null; fontSize?: number }
 
+/** `:scope` is the root itself: the box of what has opened. */
 const find = (root: ParentNode, at: string) => {
-  const found = root.querySelector<HTMLElement | SVGElement>(at);
+  const found = at === ':scope' ? (root as HTMLElement) : root.querySelector<HTMLElement | SVGElement>(at);
   if (!found) throw new Error(`Nothing matches "${at}"`);
   return found;
 };
@@ -36,6 +37,7 @@ export function read(root: ParentNode, target: Target): Reading {
   const below = prop === 'outlineColor' || prop === 'backgroundColor' ? groundOf(el.parentElement) : groundOf(el, surface);
   const fg = over(raw, below);
   const bg = 'behind' in target.bg ? groundOf(find(root, target.bg.behind), surface)
+    : 'page' in target.bg ? groundOf(document.querySelector('main'))
     : 'outside' in target.bg ? groundOf(find(root, target.bg.outside).parentElement)
     : parse(getComputedStyle(find(root, target.bg.paint.at), target.bg.paint.pseudo)[target.bg.paint.prop]);
   return judge(target, fg, bg, parseFloat(style.fontSize), +style.fontWeight);

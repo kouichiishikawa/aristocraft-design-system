@@ -5,7 +5,7 @@ import { announced, box, boxes, buttonIn, drawn, gone, isOnTop, rect, region, sh
 import { ToastRegion } from './ToastRegion';
 import { realMotion } from '../../motion.testing';
 import { Button } from '../Button/Button';
-import { canPress, withReducedMotion } from '../Button/press.testing';
+import { canPress, settled, withReducedMotion } from '../Button/press.testing';
 import { Dialog } from '../Dialog/Dialog';
 import { keys, middle, swipe } from '../Dialog/overlay.testing';
 
@@ -147,6 +147,21 @@ export const Keyboard: Story = {
   },
 };
 
+/** The button closes the toast and does its work, and the × only closes it. The focus stays where it was. */
+export const Press: Story = {
+  play: async ({ canvasElement }) => {
+    const before = within(canvasElement).getByRole('button');
+    before.focus();
+    for (const [name, calls] of [['閉じる', 0], ['元に戻す', 1]] as const) {
+      toast('押します。', { action });
+      await userEvent.click(buttonIn(await shown('押します。'), name));
+      await gone('押します。');
+      await expect(undo).toHaveBeenCalledTimes(calls);
+      await expect(before).toHaveFocus();
+    }
+  },
+};
+
 /** With the mouse on it, the stack opens, and each one has its own height. */
 export const Expand: Story = {
   play: async () => {
@@ -158,6 +173,7 @@ export const Expand: Story = {
     await expect(boxes().map((element) => Math.round(element.offsetHeight))).toEqual([48, 48, 48, 48]);
     await userEvent.hover(front);
     await waitFor(() => expect(front).toHaveAttribute('data-expanded'));
+    await settled(region());
     const [a, b, c] = boxes().map(rect);
     await expect([a!.top - b!.bottom, b!.top - c!.bottom].map(Math.round)).toEqual([8, 8]);
     await userEvent.click(buttonIn(front, '閉じる'));
@@ -165,7 +181,7 @@ export const Expand: Story = {
     // The oldest one is back.
     await waitFor(() => expect(getComputedStyle(box('1つ目です。')).opacity).toBe('1'));
     await expect(box('1つ目です。')).not.toHaveAttribute('inert');
-    await expect(rect(box('1つ目です。')).height).toBe(72);
+    await waitFor(() => expect(rect(box('1つ目です。')).height).toBe(72));
   },
 };
 
@@ -216,13 +232,13 @@ export const Touch: Story = {
 
 /** Above an open Dialog, pressed with the mouse and the keyboard, without closing the Dialog. */
 export const OverDialog: Story = {
-  render: (args) => <><Dialog title="設定" closeLabel="閉じる" trigger={<Button>設定を開く</Button>}><p>内容です。</p></Dialog><ToastRegion {...args} /></>,
+  render: (args) => <><Dialog title="設定" closeLabel="閉じる" trigger={<Button>設定を開く</Button>} actions={<Button variant="primary" onClick={() => toast('保存しました。', { action })}>保存する</Button>}><p>内容です。</p></Dialog><ToastRegion {...args} /></>,
   play: async ({ canvasElement }) => {
     if (!canPress) return;
     await userEvent.click(within(canvasElement).getByRole('button'));
     const dialog = await screen.findByRole('dialog', { name: '設定' });
     await waitFor(() => expect(dialog).not.toHaveAttribute('data-starting-style'));
-    toast('保存しました。', { action });
+    await userEvent.click(within(dialog).getByRole('button', { name: '保存する' }));
     let button = buttonIn(await shown('保存しました。'), '元に戻す');
     await waitFor(() => expect(isOnTop(button)).toBe(true));
     await expect(button.closest('[aria-hidden=true], [inert]')).toBeNull();

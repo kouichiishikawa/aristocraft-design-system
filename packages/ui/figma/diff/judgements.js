@@ -25,7 +25,7 @@ export default [
   {
     kind: 'known', title: 'ButtonとTagの長い文字を「…」で省略するのは、コードだけ',
     why: '`docs/components/button.md` と `tag.md`（本人の決定、2026-12-28）。Figmaの部品は文字の長さに合わせて伸びるので、入りきらないことが無い',
-    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card'], layer: ['Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/], key: '省略', figma: false, code: true },
+    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card', 'Toast'], layer: ['Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', 'End/Action/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/], key: '省略', figma: false, code: true },
   },
   {
     kind: 'known', title: 'IconButtonのSecondaryとDangerは、コードだけにある',
@@ -89,6 +89,11 @@ export default [
     kind: 'known', title: 'Menu ItemのCheckedは、Figmaではオンから始まる',
     why: 'チェックの形を見せるための見本。コードの `checked` は必ず渡すもので、既定は無い（`docs/components/menu.md`）',
     where: { set: 'Menu Item', key: 'Checked: 既定', figma: 'true', code: 'checked = false' },
+  },
+  {
+    kind: 'known', title: 'Toastの種類と説明の有無は、コードでは呼び方で決まる',
+    why: '`docs/components/toast.md`。種類は `toast.success()` のように関数の名前で、説明は `description` を渡すと出る。1文だけのMessageと、説明が付くときのTitleは、コードでは同じ文',
+    where: [{ set: 'Toast', key: ['Type', 'Described'], code: 'なし' }, name('Toast', 'Title', 'message')],
   },
   {
     kind: 'known', title: 'DialogとDrawerのLayoutと上下の線は、Figmaだけの切り替え',

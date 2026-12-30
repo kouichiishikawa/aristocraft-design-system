@@ -73,8 +73,9 @@
 
 .content {
   display: flex;
+  flex-wrap: wrap; /* see .words */
   align-items: flex-start;
-  gap: var(--ac-dimension-space-300);
+  column-gap: var(--ac-dimension-space-300);
   box-sizing: border-box;
   height: 100%;
   min-height: var(--ac-dimension-size-1200);
@@ -97,9 +98,10 @@
 .toast[data-type='success'] .glyph { color: var(--ac-color-icon-status-success); }
 .toast[data-type='error'] .glyph { color: var(--ac-color-icon-status-error); }
 
+/* With less room than 8 letters beside the buttons, they go below: at 400% zoom, or with large text. */
 .words {
   flex: 1;
-  min-width: 0;
+  min-width: calc(8 * var(--ac-font-body-sm-font-size));
   padding-block: var(--ac-dimension-space-100);
   overflow-wrap: anywhere;
 }
@@ -128,6 +130,7 @@
   display: flex;
   flex: none;
   gap: var(--ac-dimension-space-100);
+  margin-inline-start: auto;
 }
 
 /* In and out at the bottom. Swiped: on in the direction of the finger. */

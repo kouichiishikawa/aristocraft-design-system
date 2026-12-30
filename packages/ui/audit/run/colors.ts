@@ -30,6 +30,18 @@ export async function act(page: Page, { act, own, index }: PlannedSample) {
     await page.waitForFunction((popup) => { const box = document.querySelector(`${popup} > *`); return box && getComputedStyle(box).opacity === '1'; }, OWN.tooltip);
     return async () => { await at.blur(); await page.waitForFunction((popup) => !document.querySelector(popup), OWN.tooltip); };
   }
+  if (own === 'toast' && act.do === 'keys') {
+    for (const key of act.keys) {
+      await page.keyboard.press(key);
+      await page.waitForFunction((popup) => { const box = document.querySelector(popup); return box && getComputedStyle(box).opacity === '1'; }, OWN.toast);
+    }
+    // The second button of the sample takes it away. A loading one cannot be closed from the inside.
+    return async () => {
+      await page.locator(`[data-sample="${index}"] button`).nth(1).press('Enter');
+      await page.waitForFunction(() => !document.querySelector('[data-toast]'));
+      await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    };
+  }
   if (own === 'dialog' && act.do === 'keys') {
     for (const key of act.keys) {
       await page.keyboard.press(key);

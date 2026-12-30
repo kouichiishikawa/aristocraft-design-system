@@ -4,8 +4,9 @@ import type { ReactNode } from 'react';
 type Paint = 'color' | 'backgroundColor' | 'borderTopColor' | 'outlineColor' | 'fill';
 /** `at` is a CSS selector inside the sample. With `own`, inside what has opened. */
 interface Where { at: string; prop: Paint; pseudo?: string }
-/** `behind`: the grounds of the element and of everything around it, on top of each other. `outside`: without its own. */
-type Ground = { behind: string } | { outside: string } | { paint: Where };
+/** `behind`: the grounds of the element and of everything around it, on top of each other. `outside`: without its own.
+    `page`: the surface of the sample, for what lies over it but is drawn at the end of the page. */
+type Ground = { behind: string } | { outside: string } | { page: true } | { paint: Where };
 
 /**
  * `text` 4.5, or 3 when the text is large (1.4.3). `graphic` 3 (1.4.11).
@@ -40,12 +41,13 @@ export interface Sample {
 }
 
 /** What opens at the end of the page, outside of the sample. */
-export type Own = 'list' | 'menu' | 'tooltip' | 'dialog';
+export type Own = 'list' | 'menu' | 'tooltip' | 'dialog' | 'toast';
 export const OWN: Record<Own, string> = {
   list: '[data-open]:has(> [role="listbox"])',
   menu: '[data-open][role="menu"]:not([data-nested])', // the first level
   tooltip: '[data-open]:has(> [data-open][aria-hidden="true"])',
   dialog: '[data-open]:is([role="dialog"], [role="alertdialog"])',
+  toast: '[data-toast]:not([data-ending-style])',
 };
 
 /** What takes the focus in an open list or menu. */

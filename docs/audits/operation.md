@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | Button | ふつう | Tab → Enter → Space | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Button | フォーカスできる無効 | Tab → Enter、Space | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
-| Button | 処理中 | Tab → Enter、Space | 操作できる。輪 501（要る量 390） | 操作できる。輪 527（要る量 390） |
+| Button | 処理中 | Tab → Enter、Space | 操作できる。輪 534（要る量 390） | 操作できる。輪 527（要る量 390） |
 | Card | plain | Tab → Enter → Tab → Enter → Space | 操作できる。輪 2519（要る量 2016） | 操作できる。輪 2549（要る量 2016） |
 | Card | outlined | Tab → Enter → Tab → Enter → Space | 操作できる。輪 2455（要る量 1952） | 操作できる。輪 2497（要る量 1952） |
 | Card | elevated | Tab → Enter → Tab → Enter → Space | 操作できる。輪 2455（要る量 1952） | 操作できる。輪 2497（要る量 1952） |
@@ -48,6 +48,8 @@
 | TextField | 消す× | Tab → Tab → Enter | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
 | TextField | 読み取り専用 | Tab → 「a」を打つ | 操作できる。輪 5026（要る量 4045） | 操作できる。輪 5042（要る量 4045） |
 | TextArea | ふつう | Tab → 「a」を打つ → Enter | 操作できる。輪 5240（要る量 4224） | 操作できる。輪 5265（要る量 4224） |
+| ToastRegion | F6で入って閉じる | Tab → Enter → F6 → Escape → Enter → F6、Tab → Enter → Enter → F6、Tab、Tab → Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
+| ToastRegion | 出たまま、Tabで元の場所に戻る | Tab、Enter → F6、Shift+Tab → F6、Tab、Tab、Tab | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Tooltip | ふつう | Tab → Escape → Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | TooltipProvider | 並んだボタン | Tab → Tab → Escape | 操作できる。輪 333（要る量 256） | 操作できる。輪 359（要る量 256） |
 
@@ -96,6 +98,7 @@
 | Tag | 欠けない | 欠けない | L2 | 欠けない |
 | TextField | 欠けない | 欠けない | L5 | 欠けない |
 | TextArea | 欠けない | 欠けない | 欠けない | 欠けない |
+| ToastRegion | 欠けない | 欠けない | 欠けない | 欠けない |
 | Tooltip | 欠けない | 欠けない | 欠けない | 欠けない |
 | TooltipProvider | 欠けない | 欠けない | 欠けない | 欠けない |
 

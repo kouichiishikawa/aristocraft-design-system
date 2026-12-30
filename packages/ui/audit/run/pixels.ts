@@ -5,6 +5,8 @@ import { OWN } from '../define.ts';
 import { act, forceVisited, type Row } from './colors.ts';
 import { atOnce, outFile, save, SURFACES, THEMES, withPage, type Session } from './page.ts';
 
+const AROUND = 64;
+
 /** Says which colors.json was compared, so that an old comparison is not taken for a new one. */
 export const colorsHash = () => createHash('sha256').update(readFileSync(outFile('colors.json'))).digest('hex');
 
@@ -28,7 +30,11 @@ export async function run({ open, plan: getPlan }: Session) {
       // The list of an open Select lies over its own label.
       const hide = sample.own ? null : await page.addStyleTag({ content: `${OWN.list} { visibility: hidden }` });
       const at = page.locator(sample.own ? OWN[sample.own] : `[data-sample="${sample.index}"]`);
-      const png = (await at.screenshot({ caret: 'hide', animations: 'allow' })).toString('base64');
+      // The line and the ring of a toast stand on the page around it, beyond its shadow.
+      const box = sample.own === 'toast' ? (await at.boundingBox())! : null;
+      const png = (await (box
+        ? page.screenshot({ caret: 'hide', animations: 'allow', clip: { x: Math.max(0, box.x - AROUND), y: box.y - AROUND, width: box.width + 2 * AROUND, height: box.height + AROUND } })
+        : at.screenshot({ caret: 'hide', animations: 'allow' }))).toString('base64');
       await hide?.evaluate((el) => (el as Element).remove());
       const lost = await page.evaluate(async ({ png, wanted }) => {
         const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
