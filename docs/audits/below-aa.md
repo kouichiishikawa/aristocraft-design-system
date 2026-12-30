@@ -1,6 +1,6 @@
 # WCAG 2.2 AAに届かない組
 
-`packages/ui/audit/run/report.ts` が書いた文書。243件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
+`packages/ui/audit/run/report.ts` が書いた文書。299件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
 
 ## K1 入力欄・Select・Checkbox・Radioの薄い枠
 
@@ -108,3 +108,27 @@
 | SegmentedControl | 選んだ項目 | 選んだ所の面 | hovered | Light Default 1.21 / -12.1、Light Sunken 1.52 / -27.6、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.48 / 0.0、Dark Sunken 1.67 / 0.0、Dark Raised 1.21 / 0.0、Dark Overlay 1.09 / 0.0 |
 | SegmentedControl | 選んだ項目 | 選んだ所の面 | pressed | Light Default 1.21 / -12.1、Light Sunken 1.52 / -27.6、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.48 / 0.0、Dark Sunken 1.67 / 0.0、Dark Raised 1.21 / 0.0、Dark Overlay 1.09 / 0.0 |
 | SegmentedControl | 選んだ項目 | 選んだ所の面 | focused | Light Default 1.21 / -12.1、Light Sunken 1.52 / -27.6、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.48 / 0.0、Dark Sunken 1.67 / 0.0、Dark Raised 1.21 / 0.0、Dark Overlay 1.09 / 0.0 |
+
+## C8 Switchの、オフの薄い溝と、Lightの白い丸
+
+案: 承知（48件）
+
+| 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
+| --- | --- | --- | --- | --- |
+| Switch | オフ | 丸 | default | Light Default 1.36 / -20.6、Light Sunken 1.72 / -35.0、Light Raised 1.27 / -15.6、Light Overlay 1.27 / -15.6 |
+| Switch | オフ | 溝 | default | Light Default 1.26 / 12.8、Light Sunken 1.25 / 10.7、Light Raised 1.27 / 13.5、Light Overlay 1.27 / 13.5、Dark Default 1.19 / 0.0、Dark Sunken 1.13 / 0.0、Dark Raised 1.26 / 0.0、Dark Overlay 1.26 / 0.0 |
+| Switch | オフ | 丸 | hovered | Light Default 1.77 / -36.7、Light Sunken 2.21 / -48.4、Light Raised 1.65 / -32.7、Light Overlay 1.65 / -32.7 |
+| Switch | オフ | 溝 | hovered | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
+| Switch | オフ | 丸 | pressed | Light Default 1.77 / -36.7、Light Sunken 2.21 / -48.4、Light Raised 1.65 / -32.7、Light Overlay 1.65 / -32.7 |
+| Switch | オフ | 溝 | pressed | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
+| Switch | オフ | 丸 | focused | Light Default 1.36 / -20.6、Light Sunken 1.72 / -35.0、Light Raised 1.27 / -15.6、Light Overlay 1.27 / -15.6 |
+| Switch | オフ | 溝 | focused | Light Default 1.26 / 12.8、Light Sunken 1.25 / 10.7、Light Raised 1.27 / 13.5、Light Overlay 1.27 / 13.5、Dark Default 1.19 / 0.0、Dark Sunken 1.13 / 0.0、Dark Raised 1.26 / 0.0、Dark Overlay 1.26 / 0.0 |
+
+## C9 DarkのSwitchの、オンに乗せている間と押している間の白い丸
+
+案: 文書に書いた（8件）
+
+| 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
+| --- | --- | --- | --- | --- |
+| Switch | オン | 丸 | hovered | Dark Default 2.64 / -56.4、Dark Sunken 2.64 / -56.4、Dark Raised 2.64 / -56.4、Dark Overlay 2.64 / -56.4 |
+| Switch | オン | 丸 | pressed | Dark Default 2.06 / -44.7、Dark Sunken 2.06 / -44.7、Dark Raised 2.06 / -44.7、Dark Overlay 2.06 / -44.7 |

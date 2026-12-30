@@ -1,0 +1,181 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/switch.md
+   Not shared with Choice.module.css: the text and the control change sides, the row is as wide as its parent, and there is
+   no error. What is left in common is short, and a change here must not move a Checkbox. */
+
+/* The row */
+.root {
+  --switch-thumb: var(--ac-dimension-size-600);
+  --switch-gap: var(--ac-dimension-space-050); /* around the thumb */
+  --switch-width: var(--ac-dimension-size-1200);
+  --switch-line-height: var(--ac-font-body-md-line-height);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: var(--ac-color-text-default);
+  font-family: var(--ac-font-body-md-font-family);
+  font-size: var(--ac-font-body-md-font-size);
+  font-weight: var(--ac-font-body-md-font-weight);
+  line-height: var(--switch-line-height);
+  letter-spacing: var(--ac-font-body-md-letter-spacing);
+}
+.root[data-size='sm'] {
+  --switch-thumb: var(--ac-dimension-size-500);
+  --switch-width: var(--ac-dimension-size-1000);
+  --switch-line-height: var(--ac-font-body-sm-line-height);
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}
+.label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ac-dimension-space-400);
+  cursor: pointer;
+}
+/* All of the row can be pressed, the description too, and half of the gap to the next row. It lies below the texts, so a
+   link in them is pressed on its own. */
+.label::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: calc(-1 * var(--ac-dimension-space-150));
+  inset-inline: 0;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Ends where the label ends, before the switch. */
+.support {
+  padding-inline-end: calc(var(--switch-width) + var(--ac-dimension-space-400));
+  pointer-events: none; /* a press goes to the label below it */
+}
+.support :is(a, button) { pointer-events: auto; }
+
+/* As high as the first line, so that the track is in its middle when the text is made larger. */
+.line {
+  flex: 0 0 var(--switch-width); /* long texts do not make it narrower. Without the width here, WebKit makes it as wide as the thumb */
+  display: flex;
+  align-items: center;
+  min-height: var(--switch-line-height);
+}
+
+/* The track. A superellipse cannot reach a semicircle, so it uses round corners. */
+.track {
+  --switch-track: var(--ac-color-background-neutral-default-hovered); /* one step darker than .default, which is lost on the page. At rest, not hovered */
+  --switch-track-hovered: var(--ac-color-background-neutral-default-pressed);
+  --switch-track-pressed: var(--ac-color-background-neutral-default-pressed);
+  --switch-line: transparent;
+  --switch-thumb-color: var(--ac-color-icon-static-white);
+  --switch-thumb-shadow: var(--ac-elevation-shadow-rest);
+  position: relative;
+  flex: 0 0 var(--switch-width);
+  box-sizing: border-box;
+  padding: var(--switch-gap);
+  border-radius: var(--ac-dimension-radius-full);
+  corner-shape: round;
+  background: var(--switch-track);
+  transition: background-color var(--ac-motion-duration-allegro) var(--ac-motion-easing-out-practical);
+}
+/* The line takes no room, so the thumb stays where it is. */
+.track::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--ac-border-width-default) solid var(--switch-line);
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+/* It moves by inset and not by translate, which does not turn around from right to left. */
+.thumb {
+  position: relative;
+  inset-inline-start: 0;
+  display: block;
+  width: var(--switch-thumb);
+  height: var(--switch-thumb);
+  border-radius: var(--ac-dimension-radius-full);
+  corner-shape: round;
+  background: var(--switch-thumb-color);
+  box-shadow: var(--switch-thumb-shadow);
+  transition: inset-inline-start var(--ac-motion-duration-allegro) var(--ac-motion-easing-out-practical);
+}
+.thumb[data-checked] { inset-inline-start: calc(100% - var(--switch-thumb)); }
+
+/* States. Order: the later one wins. */
+.track[data-checked] {
+  --switch-track: var(--ac-color-background-brand-bold);
+  --switch-track-hovered: var(--ac-color-background-brand-bold-hovered);
+  --switch-track-pressed: var(--ac-color-background-brand-bold-pressed);
+}
+.track[data-readonly] {
+  --switch-track: var(--ac-color-background-neutral-subtlest);
+  --switch-track-hovered: var(--switch-track);
+  --switch-track-pressed: var(--switch-track);
+  --switch-line: var(--ac-color-border-default);
+  --switch-thumb-color: var(--ac-color-icon-subtlest);
+  --switch-thumb-shadow: none;
+}
+.track[data-readonly][data-checked] {
+  --switch-line: transparent;
+  --switch-thumb-color: var(--ac-color-icon-default);
+}
+.track[data-disabled][data-disabled] {
+  --switch-track: var(--ac-color-background-disabled);
+  --switch-track-hovered: var(--switch-track);
+  --switch-track-pressed: var(--switch-track);
+  --switch-line: var(--ac-color-border-disabled);
+  --switch-thumb-color: var(--ac-color-icon-disabled);
+  --switch-thumb-shadow: none;
+}
+.track:focus-visible {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}
+
+/* The text of the row counts as the switch. A link in it does not: it goes somewhere else. */
+@media (hover: hover) {
+  .label:hover:not(:has(a:hover)) .track { background: var(--switch-track-hovered); }
+}
+.label:active:not(:has(a:active)) .track { background: var(--switch-track-pressed); }
+.label:has(.track[data-readonly]) { cursor: default; }
+.root[data-disabled] > .label {
+  color: var(--ac-color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* Forced colors: grounds and shadows drop out, so the track gets a line. On turns the two colors around, and the side of the
+   thumb says it too. Disabled is GrayText. */
+@media (forced-colors: active) {
+  .track {
+    forced-color-adjust: none;
+    --switch-track: Canvas;
+    --switch-track-hovered: var(--switch-track);
+    --switch-track-pressed: var(--switch-track);
+    --switch-line: CanvasText;
+    --switch-thumb-color: CanvasText;
+    --switch-thumb-shadow: none;
+  }
+  .track[data-checked] {
+    --switch-track: Highlight;
+    --switch-track-hovered: var(--switch-track);
+    --switch-track-pressed: var(--switch-track);
+    --switch-thumb-color: HighlightText;
+  }
+  .track[data-readonly] { --switch-track: Canvas; --switch-line: CanvasText; --switch-thumb-color: CanvasText; }
+  .track[data-readonly][data-checked] { --switch-track: CanvasText; --switch-line: CanvasText; --switch-thumb-color: Canvas; }
+  .track[data-disabled][data-disabled] { --switch-track: Canvas; --switch-line: GrayText; --switch-thumb-color: GrayText; }
+  .track[data-disabled][data-disabled][data-checked] { --switch-track: GrayText; --switch-thumb-color: Canvas; }
+  .track:focus-visible { outline-color: Highlight; }
+  .root[data-disabled] > .label { color: GrayText; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .thumb { transition-duration: var(--ac-motion-duration-instant); }
+}

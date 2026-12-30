@@ -62,7 +62,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'line', 'actions', 'links', 'detail', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'line', 'actions', 'links', 'detail', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -86,6 +86,7 @@ export const AllComponents: Story = {
           { id: 'fields', component: 'MultiSelect', label: '作品の分野', value: { '@path': '/fields' }, options: [{ value: 'web', label: 'Web' }, { value: 'music', label: '音楽' }] },
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
           { id: 'view', component: 'SegmentedControl', label: '見せ方', value: { '@path': '/view' }, options: [{ value: 'grid', label: '格子', icon: 'layout-grid' }, { value: 'list', label: '一覧', icon: 'list' }] },
+          { id: 'sound', component: 'Switch', label: '音を出す', checked: { '@path': '/sound' } },
           { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'split', 'close'] },
           { id: 'line', component: 'Divider' },
           { id: 'split', component: 'Divider', orientation: 'vertical' },
@@ -101,7 +102,7 @@ export const AllComponents: Story = {
           { id: 'detail', component: 'Link', label: '制作の過程を読む', href: '/works/a', variant: 'standalone' },
           { id: 'status', component: 'Spinner', size: 'sm', label: '読み込み中' },
         ],
-        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', owner: '青木 陽', email: 'hanako@example.com', help: ['site'], fields: ['music', 'web'], view: 'list' },
+        { title: 'デザインシステムの相談', body: '要件の整理から、部品とトークンの設計まで手伝います。', owner: '青木 陽', email: 'hanako@example.com', help: ['site'], fields: ['music', 'web'], view: 'list', sound: true },
       ),
     ],
   },
@@ -124,6 +125,7 @@ export const AllComponents: Story = {
     await expect(canvas.getByRole('textbox', { name: 'メールアドレス' })).toBeRequired();
     await expect(canvas.getByRole('textbox', { name: 'ご相談の内容' })).toHaveValue(''); // no value in the data yet
     await expect(canvas.getByRole('group', { name: 'お手伝いできること' })).toBeVisible();
+    await expect(canvas.getByRole('switch', { name: '音を出す' })).toBeChecked();
     await expect(canvas.getByRole('checkbox', { name: 'サイト' })).toBeChecked();
     for (const radio of within(canvas.getByRole('radiogroup', { name: '連絡の方法' })).getAllByRole('radio')) await expect(radio).not.toBeChecked(); // no value in the data yet
     await expect(canvas.getByRole('combobox', { name: '作品の年' })).toHaveTextContent('選んでください'); // no value in the data yet
@@ -457,6 +459,43 @@ export const Segments: Story = {
     await userEvent.click(canvas.getByRole('radio', { name: '古い順' }));
     await userEvent.click(canvas.getByRole('button', { name: '保存' }));
     await waitFor(() => expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ context: { theme: 'system', order: 'old' } })));
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** Settings: a change goes to the data at once, and a change of the data goes to the screen. Without a value in the data it is off. */
+export const Switches: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['sound', 'line', 'news', 'line2', 'fixed', 'send'] },
+          { id: 'sound', component: 'Switch', label: '音を出す', description: { '@path': '/note' }, checked: { '@path': '/sound' } },
+          { id: 'line', component: 'Divider' },
+          { id: 'news', component: 'Switch', label: 'お知らせを受け取る', checked: { '@path': '/news' } },
+          { id: 'line2', component: 'Divider' },
+          { id: 'fixed', component: 'Switch', label: '安全な接続を使う', checked: { '@path': '/fixed' }, readOnly: true, size: 'sm' },
+          { id: 'send', component: 'Button', label: '今の設定を送る', action: { event: { name: 'settings', context: { sound: { '@path': '/sound' }, news: { '@path': '/news' }, fixed: { '@path': '/fixed' } } } } },
+        ],
+        { sound: true, fixed: true, note: '曲を小さな音で流します。' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement);
+    const [sound, news, fixed] = [await canvas.findByRole('switch', { name: '音を出す' }), ...['お知らせを受け取る', '安全な接続を使う'].map((name) => canvas.getByRole('switch', { name }))] as [HTMLElement, HTMLElement, HTMLElement];
+    await expect(sound).toBeChecked();
+    await expect(sound).toHaveAccessibleDescription('曲を小さな音で流します。');
+    await expect(news).not.toBeChecked(); // no value in the data yet
+    // At the right end of the Stack, though a column Stack does not stretch its children.
+    await expect(sound.getBoundingClientRect().right).toBe(sound.closest<HTMLElement>('[data-direction]')!.getBoundingClientRect().right);
+    await userEvent.click(canvas.getByText('お知らせを受け取る'));
+    await userEvent.click(fixed);
+    await waitFor(() => expect(news).toBeChecked());
+    (loaded.processor as Processor).processMessages([updateDataModel('/sound', false)]);
+    await waitFor(() => expect(sound).not.toBeChecked());
+    await userEvent.click(canvas.getByRole('button', { name: '今の設定を送る' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ context: { sound: false, news: true, fixed: true } })));
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };
