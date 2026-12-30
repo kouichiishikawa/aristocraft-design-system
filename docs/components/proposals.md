@@ -51,22 +51,7 @@
 
 ## 8. Card（作品カード）
 
-pf-01 §5 の「作品カード（Works 一覧）」。画像 + タイトル + 説明 + Tag。カード全体を 1 つのリンクにする。
-
-| prop | 値 | 既定 | 備考 |
-|---|---|---|---|
-| `variant` | `elevated` / `outlined` / `plain` | plain | plain = 枠も影もなし（画像と文字だけ、ポートフォリオの一覧で多い形）、outlined = border.subtle、elevated = surface.raised + shadow.rest |
-| `media` | node | 必須 | 画像。比率は `ratio`（`16/9` / `4/3` / `1/1`、既定 4/3） |
-| `title` / `description` / `meta` | string / node | title 必須 | title は heading.sm、description は body.sm、meta（年・役割）は label.sm + text.subtlest |
-| `tags` | Tag[] | なし | 最大 3 つ |
-| `href` | string | 必須 | カード全体を押せるようにする（タイトルの `<a>` に `::after` を広げる。中に別のリンクを置かない） |
-| `orientation` | `auto` / `vertical` / `horizontal` | auto | auto はカード自身の幅で決める（下記） |
-
-- 状態: default / hovered / focused。hovered は画像を scale 1.02（transition.feedback）+ タイトルに下線。lift（translateY −2px + shadow.lifted）は elevated のときだけ（決定、README §5 の 8。pf-08-motion-state.md の未決 1 もこれで閉じた）。focused は Focus Ring をカードの外側（角丸 = カード + 2px）
-- 角丸: 画像 radius.400、elevated / outlined はカード radius.400 + 画像は「外側 − padding」（pf-08-radius-border-shadow.md の入れ子の規則）
-- **レスポンシブ: container query を使う部品の代表**。カードを `container-type: inline-size` にし、幅 480px（breakpoint.sm と同じ値）以上で `horizontal`（画像左 2/5、文字右）に切り替える。一覧の列数（xs 1 / md 2 / lg 3）はページ側の grid が決め、カードは自分の幅だけを見る
-- loading: 画像の位置に skeleton（background.neutral.subtlest）。高さは `aspect-ratio` で確保して CLS を出さない
-- Figma: `Card` セット `Variant`（3）× `Orientation = Vertical / Horizontal`（2）× `State = Default / Hovered / Focused`（3）= **18**。プロパティ `Title` / `Description` / `Meta`（text）、`Show Tags` / `Show Meta`（boolean）、`Media`（instance swap か画像の塗り）
+済（2026-12-30）。[card.md](card.md)。案から変わった所は、`cover`（背景が画像）を足したこと、下の段と画像と中身を入れ替えられるようにしたこと、`href` を必須にしなかったこと、カードの角を24にしたこと、押すと縮むようにしたこと。
 
 ## P2 以降（一覧の要点のみ）
 

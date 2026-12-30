@@ -2,20 +2,20 @@
 
 - 方向: A（Atlassian 型）。ライトは影、ダークは明度で階層を出す
 - 正本: `tokens/semantic/color.light.json` / `color.dark.json`（DTCG、primitive 参照）。生成 `docs/reference/semantic_color_build.py`、対応表 `semantic-color-map.json`、検証 `semantic-color-checks.json`
-- 規模: color 255 + shadow 4 × 2 テーマ。検証 430 組み合わせ、全合格（2026-10-06 改訂後。2026-10-05 は 255 / 420、それ以前は 187 / 276）
+- 規模: color 258 + shadow 5 × 2 テーマ。検証 430 組み合わせ、全合格（2026-12-30に幕3つと文字の影を足した。それまでは 255 + 4。2026-10-05 は 255 / 420、それ以前は 187 / 276）
 - 命名: ブランドの青は `brand`（2026-09-29 に primary から改名）。意味を持たない色は `accent.{12 色相}`（brand と status の色相も accent として使える。Atlassian と同じ設計）。status は success / warning / error / info
 - emphasis: subtlest / subtle / default / bold / boldest。状態: hovered / pressed（subtle と default は全 role、bold は brand と status）。Atlassian 式（2026-10-05）: subtle ほど薄く（neutral.subtle は透明）、hovered / pressed で 1 段 / 2 段強く。両テーマとも「強く」= 地から離れる向き（light は濃く、dark は明るく）
 - 反転: `inverse`（テーマで反転）。テーマ非依存: `static.white / static.black`
-- surface 4 種（default / raised / overlay / sunken、状態なし）、shadow 4 段（rest / lifted / floating / overlay、surface と独立）
+- surface 4 種（default / raised / overlay / sunken、状態なし）、shadow 4 段（rest / lifted / floating / overlay、surface と独立）と、画像の上の文字に付ける `text`
 
 ## 規則
 
 1. **文字**: `text.{default, subtle, subtlest}` は neutral 面（default / raised / overlay）上で AA。sunken 上は default / subtle まで。
 2. **色つき文字**: `text.{brand | status.* | accent.*}`（700 / 400。`text.status.error` のdarkだけ300）は neutral 面と `{role}.subtlest` 上で使う。`{role}.subtle`（hovered / pressed 含む）の面には `.bold`（800 / 200。dark は subtle.pressed = 800 の上でも AA になる 200）。`{role}.default` の面には `text.default`。
 3. **bold 塗りの文字**: `text.inverse`（light = neutral.0 の白、dark = neutral.950。アイコンは `icon.inverse`）。light の amber / lime だけ `static.black`。bold の塗りは light 600（amber / lime 400）、dark 500（amber / lime 400）で、hovered / pressed は地から離れる向き（light は濃く、dark は明るく。Atlassian 式、2026-10-06）。boldest は light で static.white、dark で static.black。
-4. **inverse**: `neutral.boldest`（反転面）の上でだけ使う。写真・スクリム・固定色の面には static を使う。
+4. **inverse**: `neutral.boldest`（反転面）の上でだけ使う。写真・スクリム・固定色の面には static を使う。**例外**: Cardの `cover` は、画像の上の文字と部品をDarkの色（`data-theme="dark"`）にする。文字の白はDarkのtext.default（本人の決定、[card.md](components/card.md)）。
 5. **境界線**: subtlest / subtle / default は装飾（3:1 の要件なし）。機能的な境界は `border.bold`、フォーカスは `border.focused`。**例外**: TextFieldとTextAreaの枠は `border.default`（標準の面で1.65 / 1.55）。WCAG 1.4.11の解説が枠に求める3:1に届かず、欄の場所に気づけない人が増えることを伝えたうえで、本人がSecondaryのButtonと同じ薄さを選んだ（2026-12-25、[text-field.md](components/text-field.md)）。CheckboxとRadioのオフの枠も、同じ理由と承知のうえで `border.default` にする（Lightは標準1.65・Sunken 1.62・Raised 1.66・Overlay 1.66、Darkは1.55・1.41・1.63・1.61。入力欄と並べたときに線の濃さをそろえるため。2026-12-27、[checkbox.md](components/checkbox.md)）。Selectの枠も、TextFieldと同じ部品を使うので同じ（2026-12-27、[select.md](components/select.md)）。
-6. **影**: rest / lifted / floating / overlay。surface の種類とは対応させず、部品側で強さを選ぶ。dark は同じ 4 段を濃くして持つが、階層の主役は surface の明度。
+6. **影**: rest / lifted / floating / overlay。surface の種類とは対応させず、部品側で強さを選ぶ。dark は同じ 4 段を濃くして持つが、階層の主役は surface の明度。`text` は面の影ではなく、画像の上の文字を読みやすくするためのもので、両テーマで同じ値。
 
 ## 対応表（light / dark）
 
@@ -55,6 +55,9 @@
 | color.background.input | neutral.100 | neutral.1000 | 入力欄の地（surface.sunken と同値） |
 | color.background.input.hovered | neutral.200 | neutral.900 |  |
 | color.background.blanket | neutral.1000@40 | neutral.1000@60 | モーダル背後の暗幕。neutral.1000 の 40% / 60% |
+| color.background.scrim.subtle | neutral.1000@24 | neutral.1000@24 | 画像の上に置く、灰色のTagの地 |
+| color.background.scrim.default | neutral.1000@40 | neutral.1000@40 | 画像の上端の幕のいちばん濃い所 |
+| color.background.scrim.bold | neutral.1000@50 | neutral.1000@50 | 画像の下端の幕のいちばん濃い所。どの幕も、下の画像で決まるのでテーマで変えない（2026-12-30） |
 | color.icon.status.success | green.700 | green.400 | 状態アイコン |
 | color.icon.status.warning | amber.700 | amber.400 | 状態アイコン |
 | color.icon.status.error | red.700 | red.400 | 状態アイコン |
@@ -285,6 +288,7 @@
 | elevation.shadow.lifted | 0 2 4 0 #0000000F, 0 4 12 -2 #0000001F | 0 2 4 0 #00000066, 0 4 12 -2 #0000004D | 浮いたカード、ホバーで持ち上がる面、ドロップダウン |
 | elevation.shadow.floating | 0 4 8 0 #00000014, 0 12 24 -4 #00000029 | 0 4 8 0 #00000073, 0 12 24 -4 #00000073 | ポップオーバー、固定バー、ドラッグ中の要素 |
 | elevation.shadow.overlay | 0 8 16 0 #00000014, 0 24 48 -8 #0000003D | 0 8 16 0 #00000080, 0 24 48 -8 #00000099 | モーダル、ダイアログ、最上位のオーバーレイ |
+| elevation.shadow.text | 0 0 2 0 #0000004D, 0 0 10 0 #00000066 | 同じ | 画像の上の文字。`text-shadow` で使うので、CSSには広がり（4つ目の数）を出さない（2026-12-30） |
 
 影の色は neutral.1000（#000）のアルファ。primitive には持たず、shadow トークン内の値として記録する。
 

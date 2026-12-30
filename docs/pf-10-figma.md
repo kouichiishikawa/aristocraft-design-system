@@ -13,11 +13,11 @@
 | Collection `Semantic - Typography` | mode: Value。Font/Family | 3 |
 | Collection `Semantic - Layout` | mode: Value。Layout/Breakpoint / Grid / Container / Section。数値は Primitives へ alias | 30 |
 | Collection `Semantic - Border` | mode: Value。Border/Width | 3 |
-| Collection `Semantic - Color` | modes: Light / Dark。Text / Icon / Border / Background / Link / Elevation は Primitives へ alias。Blanket と影の色は実値 | 263（色 259 − 影 4 + 影の層の色 8。2026-09-29 の投入時は 195、2026-10-05 の再投入で 263） |
-| Text Styles | font/display 5・heading 7・body 4・label 4・label/mono 4（size / weight / family を変数に束縛。+ Figma だけの `Font/Label/MD Underlined` / `LG Underlined`） | 24 (+2) |
-| Effect Styles | elevation/shadow rest / lifted / floating / overlay。各 2 層、色は `elevation/shadow/*/layerN` 変数に束縛 | 4 |
+| Collection `Semantic - Color` | modes: Light / Dark。Text / Icon / Border / Background / Link / Elevation は Primitives へ alias。Blanket と影の色は実値 | 268（色 263 − 影 5 + 影の層の色 10。2026-09-29 の投入時は 195、2026-10-05 の再投入で 263、2026-12-30に幕3つと文字の影の層2つで 268） |
+| Text Styles | font/display 5・heading 7・body 4・label 4・label/mono 4（size / weight / family を変数に束縛。+ Figma だけの `Font/Label/MD Underlined` / `LG Underlined` / `Font/Heading/SM Underlined`） | 24 (+3) |
+| Effect Styles | elevation/shadow rest / lifted / floating / overlay / text。各 2 層、色は `elevation/shadow/*/layerN` 変数に束縛 | 5 |
 
-検証（2026-09-29）: 496 変数、重複なし。2026-10-05 の再投入後は 564（下の「変更分だけ再投入する」）。`color/text/brand` は light で blue/700 (#1C55E0)、dark で blue/400 (#6C9FF8) に解決。全変数に WEB code syntax（`var(--ac-…)`）を設定。
+検証（2026-09-29）: 496 変数、重複なし。2026-10-05 の再投入後は 564（下の「変更分だけ再投入する」）、2026-12-30に 569。`color/text/brand` は light で blue/700 (#1C55E0)、dark で blue/400 (#6C9FF8) に解決。全変数に WEB code syntax（`var(--ac-…)`）を設定。
 
 ## トークン名と Figma 名の対応
 
@@ -39,7 +39,7 @@
 | scopes | 名前の先頭で決める（`build/emit.js` の SCOPES）。text/link → TEXT_FILL、icon → SHAPE_FILL、border → STROKE_COLOR、background / surface → FRAME_FILL + SHAPE_FILL、primitive の色 → ALL_FILLS + STROKE_COLOR + EFFECT_COLOR、space / gutter / margin / section → GAP、size / breakpoint / container → WIDTH_HEIGHT、radius → CORNER_RADIUS、border 幅 → STROKE_FLOAT、size → FONT_SIZE、lineHeight → LINE_HEIGHT、weight → FONT_WEIGHT、family → FONT_FAMILY、opacity → OPACITY。duration / easing / shape / grid.columns は `[]`（ピッカーに出さない） |
 | フォント名 | `Typography/Family/Sans` の値は本人が Figma 上で管理する（2026-10-06 時点 `Inter Display`、ローカルフォント。スクリプトは触らない。MCP から Text Style を更新する必要が出たら本人が `Inter` に直してから指示する）。Text Style は作成時に Google Fonts の `Inter` で作り、family の束縛で実際の書体に切り替わる。weight は Inter が Regular / Medium / Semi Bold / Bold、Geist Mono が Regular / Medium / SemiBold / Bold |
 | 不透明度 | Figma のレイヤー不透明度は 0–100 なので、`opacity/*` 変数は ×100 の値で投入する（トークンは 0–1 のまま） |
-| 影 | Effect Style は 1 つで、各層の色を `color` コレクションの変数に束縛。light / dark はモード切替で追従する。この 8 変数は shadow トークンから生成した派生値 |
+| 影 | Effect Style は 1 つで、各層の色を `color` コレクションの変数に束縛。light / dark はモード切替で追従する。この 10 変数は shadow トークンから生成した派生値 |
 | Text Style | フォントは 1 書体しか持てないので Inter（mono は Geist Mono）。和文の Noto Sans JP はテキストごとに設定する（例外） |
 
 ## 正本へ戻す手順と例外
@@ -54,7 +54,7 @@
 - `typography.letterSpacing.*`（em）、`layout.container.full`（%）、`motion.easing.*`（cubicBezier）は変数にならない（`skipped` に列挙）。Text Style の letterSpacing は em → % に換算して入れている
 - `font.family.default` の混植スタック（Inter + Noto Sans JP）は Figma で表現できない。変数の値は `Inter`
 - Text Style の `fontSize` / `fontWeight` / `fontFamily` は `text` ステージが変数に束縛する（`TextStyle.setBoundVariable`、2026-10-06 に使えることを確認。それ以前の「不可」は誤り）。`lineHeight` / `letterSpacing` は束縛しない（本人決定: Figma は束縛した数値をスタイルの単位で読むが、トークンは倍率 / em）。**`fontFamily` の束縛は、変数の値のフォントを MCP 側で読み込める場合だけ**動く。Figma の `Typography/Family/Sans` は `Inter Display`（ローカルフォント、本人管理）で MCP の sandbox には無いため、**Text Style の再投入（`text` ステージ）と Sans の値変更は MCP からできない**。やるときは本人が値を `Inter` に直してから指示する（運用決定 2026-10-06）。変数の再投入は `--changed-since` で差分だけ送れば Sans に触れないので従来どおり MCP で可能。24 スタイルすべて family / size / weight が束縛済み
-- `Font/Label/MD Underlined` / `Font/Label/LG Underlined` は Figma だけの派生 Text Style（トークンにない）。同じ Text プロパティに繋いだ文字は下線の上書きを保てない（Figma の既知バグ）ため、下線は Text Style で表現する。Button の link variant 用に作り、link → tertiary（下線なし）後は **Link 部品で使う予定**として残す（本人決定 2026-10-06）。書体・大きさ・太さは、元のMDとLGと同じ変数に束縛してある（2026-12-28）
+- `Font/Label/MD Underlined` / `Font/Label/LG Underlined` は Figma だけの派生 Text Style（トークンにない）。同じ Text プロパティに繋いだ文字は下線の上書きを保てない（Figma の既知バグ）ため、下線は Text Style で表現する。Button の link variant 用に作り、link → tertiary（下線なし）後は **Link 部品で使う予定**として残す（本人決定 2026-10-06）。書体・大きさ・太さは、元のMDとLGと同じ変数に束縛してある（2026-12-28）。`Font/Heading/SM Underlined` も同じ理由の派生で、Cardの `Hovered` の題名に使う（本人の承認、2026-12-30）
 - `motion.duration.*` は FLOAT（ms）だが Figma のプロトタイプ設定には束縛できない。参照用
 
 ## 制約
@@ -202,6 +202,17 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - 題名を隠しても `Title Area` は残るので、×は右端のまま
 - 部品のページの `Blanket` の余白が、画面の端との間（Drawerは8）
 - Figmaの癖: 余白を変えて日本語の文字の幅が変わると、同じ呼び出しで `Noto Sans JP` を読み込んでいないかぎり、文字が消えて描かれる（`characters` は残る）
+
+## Cardページ（2026-12-30承認）
+
+テンプレートv3のページ（516:18753）。`Card` セット（518:11320、16 variant）を `node packages/ui/figma/card-stage.js` → `card-doc-stage.js` で生成する。設計は `docs/components/card.md`。変数5つ（幕3つ、文字の影の層2つ）、Effect Style 1つ、Text Style 1つを足した。
+
+- 値は `card-spec.js`。例の中身を入れる処理は `figma/lib/card-example.js`
+- `Media`・`Content`・`Footer`・`Top` はスロット。部品を外さずに入れ替えられ、部品を流し直しても残る
+- `Cover` だけは、中に `Surface` の枠を1つ持つ。角で切り抜く枠の外に、フォーカスの輪を出すため
+- `Cover` の文字の枠は、Darkのモードに固定してある。ページがLightでも、中に入れたTagやボタンがDarkの色になる
+- 幕は `Mask` と `Shade` の2枚。`Shade` の色を変数につなぎ、濃さの変わり方は `Mask` のグラデーションで作る。グラデーションの途中の透け具合は変数につなげない
+- ぼかしは背景のぼかし（Progressive）1枚。コードは画像のコピー4枚で作る
 
 ## コンポーネントページのテンプレート v3（2026-10-23 承認）
 

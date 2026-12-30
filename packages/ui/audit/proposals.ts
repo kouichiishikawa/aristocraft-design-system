@@ -30,6 +30,9 @@ export const colorProposals: Proposal<Row>[] = [
   { id: 'C7', plan: '承知', title: 'SegmentedControlの、選んだ所の白い面と溝の差',
     note: '本人が絵と値を見て選んだ（2026-12-28、`segmented-control.md`）。選んだ所は文字の濃さと影、読み上げでも分かる',
     match: (r) => r.component === 'SegmentedControl' && r.target === '選んだ所の面' },
+  { id: 'C8', plan: '文書に書いた', title: 'LightのSunkenの上の、Card（枠なし・枠線）の下の段',
+    note: 'この面では枠なしと枠線を使わないと、`card.md` に書いてある（色の規則1）。影のカードは自分の面を持つので届く',
+    match: (r) => r.component === 'Card' && r.target === '下の段' && r.theme === 'light' && r.surface === 'sunken' },
 ];
 
 export interface LayoutItem { component: string; text: string; zoom: string; problem: Problem | null; lost: string | null }
