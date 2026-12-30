@@ -30,12 +30,17 @@
 | P2 | Dialog / Drawer | 補助 AI、スマホのメニュー、取り消せない操作の確認 | Dialog、AlertDialog、Drawer | 済（2026-12-29。[dialog.md](dialog.md)、[drawer.md](drawer.md)） |
 | — | MediaPlayer | 公開サイトのMusicだけ | — | 作らない（2026-12-30、本人）。サイトの側で作る |
 | P2 | Tooltip | IconButton のラベル | Tooltip | 済（2026-12-28。[tooltip.md](tooltip.md)） |
-| P2 | Toast | 送信完了 | Toast | 一覧のみ |
+| P2 | Menu | ボタンから開く操作の一覧 | Menu | 次に作る（1番目） |
+| P2 | Tabs | 同じ場所の中身の切り替え | Tabs | 次に作る（2番目） |
+| P2 | Banner | ページの中に残る警告や案内 | — | 次に作る（3番目） |
+| P2 | Toast | 「送信しました」などの短い通知 | Toast | 次に作る（4番目） |
+| P2 | Accordion | よくある質問、長い設定の画面 | Accordion | 次に作る（5番目） |
+| P2 | Table / DatePicker | 管理画面や予約の画面。作る予定がある（2026-12-30、本人） | 土台なし | 上の5つのあと |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
 | P3 | Avatar / Avatar Group | 人や会社を表す画像と、参加者のまとまり | Avatar | 済（2026-12-28。[avatar.md](avatar.md)） |
 | P3 | Divider | 一覧の間、ボタンのまとまりの間 | 使わない（[divider.md](divider.md)） | 済（2026-12-28） |
 | P3 | Switch | すぐに効く設定のオンとオフ | Switch | 済（2026-12-30。[switch.md](switch.md)） |
-| P3 | Tabs / Accordion / Chip | 現時点の画面で必須ではない | 各部品あり | — |
+| P3 | Chip | 現時点の画面で必須ではない | — | — |
 
 見出し・本文・リード・キャプション（pf-01 §5）は部品にしない。Text Style（`font.*`）を直接使う。
 
@@ -247,6 +252,7 @@ DEV-129 で「判断待ち」として出した 9 点は、2026-10-24 にユー�
 1. **一覧**: P1 は 12 部品（決定時は済 4 + 案 8）。言語切替の `LanguageSwitcher` は SegmentedControl の行に同居させ、12 部品のまま数えた（2026-12-28に作らないと決まり、行の数は変わらない。7）。Header / Dialog / MediaPlayer は P1 がそろってから P2 で設計する
    - 2026-12-28に、順番だけを変えた。ほかの部品や画面の材料になるものから作る: Divider・Tooltip → SegmentedControl → Dialog / Drawer → Card → Header。優先度（P1〜P3）とv1の完成条件は変えない
    - 2026-12-30に、HeaderとMediaPlayerを一覧から外した。どのプロダクトでも使う部品だけを置くため（本人。§1）
+   - 2026-12-30に、次に作る共通部品と順番を決めた: Menu → Tabs → Banner → Toast → Accordion を1つずつ。そのあとTableとDatePicker（本人）。候補19個は https://claude.ai/artifact/3gSX4oEaBemmJiy83Rykfj で比べた
 2. **sm 32 とターゲット 48**: sm は見た目 32 のまま、当たり判定を疑似要素で 48 に広げる。WCAG 2.2 AA（2.5.8）の最小 24 は sm でも満たしている
 3. **TextField / Select の fullWidth 既定**: true（フォームは親の幅で組む）。Button は false のまま
 4. **IconButton**: 既定 variant は tertiary。Figma の Variant は Default / Primary / Tertiary の 3 種で、secondary / danger はコードだけで持つ（件数は、形とオンの状態を足して138件になった。2026-12-25）
