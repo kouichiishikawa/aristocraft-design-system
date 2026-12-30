@@ -93,6 +93,7 @@
 }
 /* The button is 32 with an icon of 16, so 4 on each side go back: the icon ends 16 from the edge. */
 .close {
+  display: flex; /* no line box: the font of the page around would make it higher than the button */
   flex-shrink: 0;
   margin-inline: calc(-1 * var(--ac-dimension-space-100));
 }

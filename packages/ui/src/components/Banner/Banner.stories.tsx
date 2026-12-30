@@ -47,6 +47,11 @@ export const Default: Story = {
     const [banner] = bannersIn(canvasElement);
     const { box, icon, close } = partsOf(banner!);
     await expect(banner!.getBoundingClientRect().height).toBe(56);
+    for (const text of ['32px / 3 serif', '12px / 1 monospace']) { // the text of the page around it adds nothing
+      canvasElement.style.font = text;
+      await expect(banner!.getBoundingClientRect().height).toBe(56);
+    }
+    canvasElement.style.font = '';
     await expect(gaps(icon, box)).toEqual([18, 604, 18, 16]);
     await expect(gaps(close!.querySelector('svg')!, box)).toEqual([20, 16, 20, 608]);
     await expect(within(canvasElement).getAllByRole('button', { name: '閉じる' })).toHaveLength(1);
