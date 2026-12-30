@@ -322,6 +322,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **`IconButton` の組み合わせ**: `href` と一緒に `pressed`・`loading`・`disabled`・`@checks` は書けない。`pressed` は押しても自動では変わらない。`action` を受けた側が `updateDataModel` で値を変える
 - **`Avatar` の組み合わせ**: `status` と `badgeIcon` は、どちらか1つ。`count` には `countLabel` が要る。`badgeIcon` と `count` は、`xs` と `sm` では出ない。`src` に書けない値はエラーにならず、頭文字を出す
 - **`Card` の画像**: `src` に書けない値はエラーにならず、画像の場所を灰色のまま残す。`cover` には、白に近い画像を使わない（[card.md](components/card.md#背景に使う画像)）
+- **`Card` の中の `Text` の色**: 置いた場所の色になる。`children` は少し薄く、`footer` はもっと薄い。`cover` では白。カードの外の `Text` は、いつも本文の色
 - **id**: 文字・数字・`_` だけを使い、数字で始めない（`send_button` は可、`send-button` は不可）
 
 ### データから繰り返す
