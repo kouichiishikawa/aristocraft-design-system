@@ -52,3 +52,5 @@ export { DialogClose } from './components/Dialog/DialogClose';
 export type { DialogCloseProps } from './components/Dialog/DialogClose';
 export { Drawer } from './components/Drawer/Drawer';
 export type { DrawerProps, DrawerSide } from './components/Drawer/Drawer';
+export { Card } from './components/Card/Card';
+export type { CardOrientation, CardProps, CardRatio, CardVariant } from './components/Card/Card';

@@ -1,0 +1,299 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/card.md */
+
+/* The card looks at its own width, never at the screen. An element cannot query itself, so the look is on .surface. */
+.card {
+  container: card / inline-size;
+  display: grid; /* .surface fills a card that the row of a grid makes taller */
+  --card-ratio: 4 / 3;
+  --card-feedback: var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+}
+/* A size container has no width of its own: in a flex row it would be 0. */
+:where(.card) { min-width: 0; width: 100%; }
+.card[data-ratio='16/9'] { --card-ratio: 16 / 9; }
+.card[data-ratio='1/1'] { --card-ratio: 1; }
+
+.surface {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-600);
+  --card-ring-gap: var(--ac-dimension-space-050);
+  position: relative; /* for the link that covers the card */
+  isolation: isolate; /* for .backdrop, which lies under the text */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  box-sizing: border-box;
+  color: var(--ac-color-text-default);
+  transition: scale var(--card-feedback), translate var(--card-feedback), box-shadow var(--card-feedback);
+  /* The size while pressed, as on Button (docs/pf-08-motion-state.md). */
+  --card-press-scale: 0.98;
+  --card-border: 0px;
+}
+/* The text of plain starts at the very edge, so the ring stands 8px away. Its corner, 16 + 8, is the 24 of the other cards. */
+.card[data-variant='plain'] > .surface {
+  --corner-radius: var(--ac-dimension-radius-400);
+  --card-ring-gap: var(--ac-dimension-space-200);
+}
+/* The border is inside the 8px. elevated has one too, transparent: in forced colors it is the only edge left. */
+.card:is([data-variant='outlined'], [data-variant='elevated']) > .surface {
+  --card-border: var(--ac-border-width-default);
+  border: var(--card-border) solid transparent;
+  padding: calc(var(--ac-dimension-space-200) - var(--card-border));
+}
+.card[data-variant='outlined'] > .surface { border-color: var(--ac-color-border-subtle); }
+.card[data-variant='elevated'] > .surface {
+  background: var(--ac-elevation-surface-raised) border-box;
+  box-shadow: var(--ac-elevation-shadow-rest);
+}
+
+/* The picture. The ratio is on ::before, so that the area can also grow (side by side, next to a long text). */
+.media {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-400);
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  background: var(--ac-color-background-neutral-subtlest); /* while the picture loads */
+}
+.media::before {
+  content: '';
+  aspect-ratio: var(--card-ratio);
+}
+.picture {
+  position: absolute;
+  inset: 0;
+  transition: scale var(--card-feedback);
+}
+:where(.picture > *, .picture img, .picture video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-300);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card[data-variant='plain'] .text { padding-block-start: var(--ac-dimension-space-300); }
+.card:is([data-variant='outlined'], [data-variant='elevated']) .text {
+  padding: var(--ac-dimension-space-300) var(--ac-dimension-space-200) var(--ac-dimension-space-200);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-100);
+}
+.title {
+  margin: 0;
+  color: var(--ac-color-text-default);
+  font-family: var(--ac-font-heading-sm-font-family);
+  font-size: var(--ac-font-heading-sm-font-size);
+  font-weight: var(--ac-font-heading-sm-font-weight);
+  line-height: var(--ac-font-heading-sm-line-height);
+  letter-spacing: var(--ac-font-heading-sm-letter-spacing);
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-200);
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  line-height: var(--ac-font-body-sm-line-height);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}
+:where(.content > p) { margin: 0; }
+.footer,
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-dimension-space-200);
+  color: var(--ac-color-text-subtlest);
+  font-family: var(--ac-font-label-sm-font-family);
+  font-size: var(--ac-font-label-sm-font-size);
+  font-weight: var(--ac-font-label-sm-font-weight);
+  line-height: var(--ac-font-label-sm-line-height);
+  letter-spacing: var(--ac-font-label-sm-letter-spacing);
+}
+
+/* Side by side: 2/5 picture, 3/5 text. The same rules twice, because a container query cannot be joined with a selector. */
+.card[data-orientation='horizontal']:not([data-variant='cover']) {
+  & > .surface { grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); }
+  & .text { justify-content: center; padding: var(--ac-dimension-space-200); padding-inline-start: var(--ac-dimension-space-400); }
+  &[data-variant='plain'] .text { padding: 0; padding-inline-start: var(--ac-dimension-space-500); }
+}
+/* 480 = breakpoint.sm. A container query cannot read a variable. */
+@container card (min-width: 480px) {
+  .card[data-orientation='auto']:not([data-variant='cover']) {
+    & > .surface { grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); }
+    & .text { justify-content: center; padding: var(--ac-dimension-space-200); padding-inline-start: var(--ac-dimension-space-400); }
+    &[data-variant='plain'] .text { padding: 0; padding-inline-start: var(--ac-dimension-space-500); }
+  }
+}
+
+/* cover: the picture fills the card, and the text lies on it. ::before holds the ratio, and a long text makes the card taller.
+   Rows: the top slot, the room between, the text. */
+.card[data-variant='cover'] > .surface { grid-template-rows: auto 1fr auto; }
+.card[data-variant='cover'] > .surface::before {
+  content: '';
+  grid-area: 1 / 1 / -1 / 1;
+  align-self: start;
+  aspect-ratio: 3 / 4;
+}
+.card[data-variant='cover'][data-orientation='horizontal'] > .surface::before { aspect-ratio: 16 / 9; }
+@container card (min-width: 480px) {
+  .card[data-variant='cover'][data-orientation='auto'] > .surface::before { aspect-ratio: 16 / 9; }
+}
+/* Everything behind the text, cut to the shape of the card. Its rows are those of the card, so the veil and the blur follow
+   the height of the text. Not cut on .surface: the target of the link reaches outside it while pressed. */
+.backdrop {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-600);
+  position: relative;
+  z-index: -1;
+  isolation: isolate;
+  grid-area: 1 / 1 / -1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  overflow: hidden;
+  /* Dark in both themes (data-theme): the white text has to be readable before the picture is there, too. */
+  background: var(--ac-elevation-surface-overlay);
+}
+.backdrop .media {
+  --corner-radius: 0px;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: none; /* at the edge a blurred copy is half clear, and the picture under it has to show there */
+}
+.backdrop .media::before { content: none; }
+.card[data-variant='cover'] .text {
+  grid-area: 3 / 1;
+  padding: var(--ac-dimension-space-400);
+}
+.card[data-variant='cover'] .top {
+  grid-area: 1 / 1;
+  padding: var(--ac-dimension-space-400);
+}
+.card[data-variant='cover'] :is(.text, .top) { text-shadow: var(--ac-elevation-shadow-text); }
+.card[data-variant='cover'] :is(.content, .footer, .top) { color: var(--ac-color-text-default); }
+/* A neutral Tag gets a dark ground instead of its light one (Tag reads the variable). */
+.card[data-variant='cover'] :is(.text, .top) [data-color='neutral'] {
+  --tag-background: var(--ac-color-background-scrim-subtle);
+  text-shadow: none;
+}
+
+/* The veil. It lies in the row of the text and reaches above it. smoothstep, t²(3 − 2t): no edge shows where it starts.
+   The color is one token; the mask makes it fade. */
+.scrim,
+.topScrim {
+  --card-fade: transparent, rgb(0 0 0 / 0.028) 10%, rgb(0 0 0 / 0.104) 20%, rgb(0 0 0 / 0.216) 30%, rgb(0 0 0 / 0.352) 40%,
+    rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.648) 60%, rgb(0 0 0 / 0.784) 70%, rgb(0 0 0 / 0.896) 80%, rgb(0 0 0 / 0.972) 90%, #000;
+  pointer-events: none;
+}
+.scrim {
+  grid-area: 3 / 1;
+  margin-block-start: -88px;
+  background: var(--ac-color-background-scrim-bold);
+  mask: linear-gradient(to bottom, var(--card-fade));
+}
+.topScrim {
+  grid-area: 1 / 1;
+  margin-block-end: -48px;
+  rotate: 180deg; /* the same shape as below, upside down */
+  background: var(--ac-color-background-scrim-default);
+  mask: linear-gradient(to bottom, var(--card-fade));
+}
+
+/* The blur grows downwards: four copies of the picture, each blurrier than the one before and starting lower.
+   A mask does not hold absolute children, so the copy inside keeps the place and size of the card, while the mask is measured
+   from the text. Not backdrop-filter: it does nothing in WebKit here, and pulls in the page at the corners in Chromium. */
+.blur {
+  grid-area: 3 / 1;
+  z-index: -1;
+  margin-block-start: -96px;
+  mask: linear-gradient(to bottom, transparent var(--card-blur-from), #000 calc(var(--card-blur-from) + 48px));
+  pointer-events: none;
+}
+.blur .picture { filter: blur(var(--card-blur)); }
+.blur[data-step='1'] { --card-blur: 1px; --card-blur-from: 0px; }
+.blur[data-step='2'] { --card-blur: 2px; --card-blur-from: 32px; }
+.blur[data-step='3'] { --card-blur: 4px; --card-blur-from: 64px; }
+.blur[data-step='4'] { --card-blur: 6px; --card-blur-from: 96px; }
+
+/* The link covers the card. What is in the slots stays out of its way, except the controls, which lie above it. */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+.link::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--card-border)); /* counted from inside the border, which belongs to the target too */
+  transition: scale var(--card-feedback);
+}
+.surface:has(.link) :is(.content, .footer, .top) {
+  z-index: 1;
+  position: relative;
+  pointer-events: none;
+}
+.surface:has(.link) :is(.content, .footer, .top) :is(a, button, input, select, textarea, label, summary, [role='button'], [tabindex]) {
+  pointer-events: auto;
+}
+
+/* Only the link reacts: over a button of the card, nothing says that a click would open the card. */
+@media (hover: hover) {
+  .link:hover {
+    text-decoration: underline 0.08em;
+    text-underline-offset: 0.2em;
+  }
+  .surface:has(.link:hover) .picture { scale: var(--card-picture-scale, 1.02); }
+  .card[data-variant='elevated'] > .surface:has(.link:hover) {
+    translate: 0 var(--card-lift, -2px);
+    box-shadow: var(--ac-elevation-shadow-lifted);
+  }
+  /* Down to where the card was, or the pointer at the lower edge would lose the card and catch it again. */
+  .card[data-variant='elevated'] .link:hover::after { inset-block-end: calc(var(--card-lift, -2px) - var(--card-border)); }
+}
+.surface:has(.link:active) { scale: var(--card-press-scale); }
+/* The target keeps its size, as on Button. */
+.link:active::after { scale: calc(1 / var(--card-press-scale)); }
+
+.link:focus-visible { outline: none; }
+.surface:has(.link:focus-visible) {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--card-ring-gap);
+}
+
+/* Forced colors: the shadow and the fill are gone, and the user has chosen the colors of the text. On cover the text gets
+   a plain ground instead of the veil. */
+@media (forced-colors: active) {
+  .card[data-variant='cover'] :is(.text, .top) {
+    background: Canvas;
+    text-shadow: none;
+  }
+  .card[data-variant='cover'] > .surface {
+    --card-border: var(--ac-border-width-default);
+    border: var(--card-border) solid;
+  }
+  .blur,
+  .scrim,
+  .topScrim { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface,
+  .picture,
+  .link::after { transition-duration: var(--ac-motion-duration-instant); }
+  .surface {
+    --card-press-scale: 1;
+    --card-picture-scale: 1;
+    --card-lift: 0px;
+  }
+}
