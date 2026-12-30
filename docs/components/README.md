@@ -33,7 +33,7 @@
 | P2 | Menu | ボタンから開く操作の一覧 | Menu | 済（2026-12-30。[menu.md](menu.md)） |
 | P2 | Tabs | 同じ場所の中身の切り替え | Tabs | 済（2026-12-30。[tabs.md](tabs.md)） |
 | P2 | Banner | ページの中に残る警告や案内 | — | 済（2026-12-30。[banner.md](banner.md)） |
-| P2 | Toast | 「送信しました」などの短い通知 | Toast | 次に作る（4番目） |
+| P2 | Toast | 「送信しました」などの短い通知 | Toast | 済（2026-12-30。[toast.md](toast.md)） |
 | P2 | Accordion | よくある質問、長い設定の画面 | Accordion | 次に作る（5番目） |
 | P2 | Table / DatePicker | 管理画面や予約の画面。作る予定がある（2026-12-30、本人） | 土台なし | 上の5つのあと |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
@@ -106,6 +106,7 @@
 | Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
 | Dialog / Drawer | — | — | — | — | — | — | — | — | — | ○ |
+| ToastRegion | — | — | — | — | — | — | — | — | — | ○ |
 | Card | href のときだけ | href のときだけ（全体が縮む） | href のときだけ | — | — | — | — | — | — | — |
 
 #### 無効の使い分け（2026-12-25、DEV-1242）
@@ -232,6 +233,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Tabs | Tabs（545:404） | セット 545:976 | 6 | Size: Medium / Small / Large（各 2）、Width: Hug / Fill（各 3） | Show Tab 3〜Show Tab 6（boolean） | `Tabs` | tabs.md |
 | Tab | Tabs（545:404）のParts | セット 545:609 | 18 | Size: Medium / Small / Large（各 6）、Selected: False（12）/ True（6）、State: Default / Focused（各 6）/ Hovered / Disabled（各 3、Selected = Falseのみ） | Label（text）、Show Icon / Show Count（boolean） | なし（`Tabs.tsx` の中） | tabs.md |
 | Banner | Banner（553:13591） | セット 553:14096 | 20 | Status: Info / Success / Warning / Error / Neutral（各 4）、Titled: False / True（各 10）、Layout: Wide / Narrow（各 10） | Title / Message（text）、Actions（slot）、Show Actions / Show Close（boolean） | `Banner` | banner.md |
+| Toast | Toast（561:14167） | セット 561:14328 | 8 | Type: Default / Success / Error / Loading（各 2）、Described: False / True（各 4） | Message / Title / Description（text）、Show Action（boolean） | `toast()`、`ToastRegion` | toast.md |
 | Card | Card（516:18753） | セット 518:11320 | 16 | Variant: Plain / Outlined / Elevated / Cover（各 4）、Orientation: Vertical（12）/ Horizontal（4、Defaultのみ）、State: Default（8）/ Hovered / Focused（各 4） | Title（text）、Media / Content / Footer / Top（slot）、Show Content / Show Footer / Show Top（boolean） | `Card` | card.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 

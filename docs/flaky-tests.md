@@ -33,6 +33,7 @@ transitionと、終わりのあるanimationは、試験のあいだだけその�
 
 | 日付 | 試験 | 受け取った値 | 原因 | 直し方 |
 |---|---|---|---|---|
+| 2026-12-30 | `npm run audit` のキーボードの点検、`DialogClose` の「囲んだボタンで閉じる」（Light。手元のMac、Toastを足した枝。CIでは流していない） | 下の行と同じ。手順1で、フォーカスが窓の中のボタンのはずが、別の `<button>`。手順2で、呼ばれた値が `click` のはずが、空 | 不明。88件中この1件だけ。今度はLightなので、テーマには関係しない | 直していない。2回目なので、下の行の「直し方」を試す時期 |
 | 2026-12-30 | `npm run audit` のキーボードの点検、`DialogClose` の「囲んだボタンで閉じる」（Dark。手元のMac。CIでは流していない） | 手順1で、フォーカスが窓の中のボタンのはずが、別の `<button>`。手順2で、呼ばれた値が `click` のはずが、空 | 不明。84件中この1件だけで、同じ点検はそのあと4回とも通った。窓が開き終わる前に次のTabを押した可能性がある（推測。再現していない） | 直していない。もう一度出たら、開いた窓にフォーカスが移るのを待ってから次のキーを押す形を試す |
 | 2026-12-30 | uiの12ファイル127件（手元のMac、mainを取り込んだ直後の1回目） | `Vite unexpectedly reloaded a test`、`Failed to fetch dynamically imported module` | 取り込んだSwitchが使う `@base-ui/react/switch` が、手元のViteのキャッシュ（`packages/ui/node_modules/.vite`）に無かった。試験の途中でキャッシュが作り直され、ページが読み込み直された | もう一度流す（キャッシュはできている）。新しい部品を取り込んだ直後だけ起きる |
 | 2026-12-30 | uiの全体（手元のMac、`npm test`。CIの記録は無い）。試験の名前が出る前に、vitestごと終わった | `SyntaxError: Unexpected end of JSON input`（`playwright-core` の `pipeTransport.ts`） | 不明。Playwrightがブラウザから、空の知らせを1つ受け取った。どのstoryの途中かは記録に出ない | 直していない。もう一度出たら、`DEBUG=pw:browser` を付けて流し、ブラウザの側の記録を見る |

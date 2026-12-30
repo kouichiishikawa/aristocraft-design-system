@@ -59,7 +59,7 @@
 |---|---|
 | Dialog / Drawer | 済。[dialog.md](dialog.md)、[drawer.md](drawer.md) |
 | Tooltip | 済。[tooltip.md](tooltip.md) |
-| Toast | 送信完了の通知。Base UI `Toast` |
+| Toast | 済。[toast.md](toast.md) |
 | Divider | 済。[divider.md](divider.md) |
 | Switch | 済。[switch.md](switch.md) |
 | Tabs | 済。[tabs.md](tabs.md) |

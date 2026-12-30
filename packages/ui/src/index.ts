@@ -65,3 +65,7 @@ export type {
 } from './components/Menu/items';
 export { Banner } from './components/Banner/Banner';
 export type { BannerProps, BannerStatus } from './components/Banner/Banner';
+export { toast } from './components/Toast/toast';
+export type { ToastAction, ToastContent, ToastOptions, ToastPromiseMessages } from './components/Toast/toast';
+export { ToastRegion } from './components/Toast/ToastRegion';
+export type { ToastRegionProps } from './components/Toast/ToastRegion';

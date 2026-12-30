@@ -201,6 +201,18 @@ export const rawValues = [
     values: { opacity: ['0.25', '0.75', '0.35'], transform: ['0.65', '0.85', '0.7'] },
     reason: 'The pulse of the original drawing (docs/components/spinner.md).',
   },
+  {
+    file: 'packages/ui/src/components/Toast/Toast.module.css',
+    where: '.toast',
+    values: { '--scale': ['0.05'], 'max-width': ['400px'] },
+    reason: 'How much smaller each one behind is, and the approved width, for this component only (docs/components/toast.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Toast/Toast.module.css',
+    where: '@media',
+    values: { width: ['480px'] },
+    reason: 'breakpoint.sm: no CSS variable works here (docs/components/README.md §2.4).',
+  },
 ];
 
 /**
@@ -220,5 +232,6 @@ export const coverage = {
     DialogClose: { reason: 'Only works inside a Dialog or a Drawer.' },
     Drawer: { reason: 'The same as Dialog (docs/a2ui.md).' },
     Radio: { reason: 'RadioGroup draws it from its options. It does not work outside a RadioGroup.' },
+    ToastRegion: { reason: 'A toast tells about something that has just ended, not a part of a screen: the app calls toast() when it gets the action (docs/components/toast.md).' },
   },
 };

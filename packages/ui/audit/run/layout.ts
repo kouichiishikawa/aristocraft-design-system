@@ -72,6 +72,24 @@ export async function run({ open, plan: getPlan }: Session) {
         continue;
       }
       await page.keyboard.press('Enter');
+      if (opens!.what === 'toast') {
+        await page.waitForFunction((at) => document.querySelector(at) && !document.querySelector('[data-starting-style]'), OWN.toast);
+        await page.keyboard.press('F6');
+        // The toast, and then each of its buttons.
+        const stops = 1 + await page.locator(`${OWN.toast} button`).count();
+        for (let i = 0; i < stops; i++) {
+          await page.waitForTimeout(50);
+          if (!(await page.evaluate((at) => document.activeElement!.closest(at), OWN.toast))) throw new Error(`${component}: Tab leaves the toast too early`);
+          const problem = await page.evaluate(() => window.audit.focusProblem());
+          if (problem) lost.push(`通知: ${problem}`);
+          if (i < stops - 1) await page.keyboard.press('Tab');
+        }
+        problems.push(...(await page.evaluate((at) => window.audit.layout(at), OWN.toast)).map((p) => ({ ...p, what: `通知の${p.what}` })));
+        await picture();
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.querySelector('[data-toast]'));
+        continue;
+      }
       if (opens!.what === 'dialog') {
         await page.waitForFunction((at) => document.querySelector(at)?.contains(document.activeElement), OWN.dialog);
         // The focus goes round in it. Each control has to come into view, up to the one that was seen first.
