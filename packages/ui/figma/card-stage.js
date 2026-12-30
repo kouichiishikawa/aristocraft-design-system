@@ -75,7 +75,9 @@ const create = (i) => {
   if (i.state === 'Focused') { const r = ring.createInstance(); r.name = 'Focus Ring'; const g = ringGap(i); absolute(c, r, -g, -g, c.width + 2 * g, c.height + 2 * g); }
   return c;
 };
+const titleStyle = (i) => styles['Font/Heading/SM' + (i.state === 'Hovered' ? ' Underlined' : '')]; // a Text Style, because an underline set on the text itself is lost when the text is linked to a property
 const update = (c, i) => {
+  if (relink) { relink = false; write(set, 'Title is linked again', () => set.deleteComponentProperty(titleKey)); } // here, because buildField has checked everything by now
   const cover = i.variant === 'Cover', wide = i.orientation === 'Horizontal', framed = i.variant === 'Outlined' || i.variant === 'Elevated', box = root(c, i);
   if (framed) { bind(c, { paddingTop: 'Dimension/Space/200', paddingRight: 'Dimension/Space/200', paddingBottom: 'Dimension/Space/200', paddingLeft: 'Dimension/Space/200' }); }
   if (i.variant !== 'Plain') corners(box, 'Dimension/Radius/600');
@@ -87,7 +89,7 @@ const update = (c, i) => {
   const pad = cover ? [400, 400, 400, 400] : framed ? (wide ? [200, 200, 200, 400] : [300, 200, 200, 200]) : wide ? [0, 0, 0, 500] : [300, 0, 0, 0]; // top, right, bottom, left
   ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].forEach((k, n) => (pad[n] ? bind(words, { [k]: S(pad[n]) }) : put(words, k, 0)));
   bind(words, { itemSpacing: S(300) }); bind(layer(words, 'Body'), { itemSpacing: S(100) }); bind(layer(words, 'Body/Content'), { itemSpacing: S(200) }); bind(layer(words, 'Footer'), { itemSpacing: S(200) });
-  const title = layer(words, 'Body/Title'); color(title, 'fills', 'Color/Text/Default'); const style = styles['Font/Heading/SM' + (i.state === 'Hovered' ? ' Underlined' : '')]; // a Text Style, because an underline set on the text itself is lost when the text is linked to a property
+  const title = layer(words, 'Body/Title'); color(title, 'fills', 'Color/Text/Default'); const style = titleStyle(i);
   if (title.textStyleId !== style.id) write(title, 'text style → ' + style.name, () => { title.textStyleId = style.id; });
   if (cover) {
     for (const [n, name, up] of [[layer(words, 'Scrim'), 'Bold'], [layer(box, 'Top Area/Top Scrim'), 'Default', true]]) { raw(layer(n, 'Mask'), 'fills', fade(up)); color(layer(n, 'Shade'), 'fills', 'Color/Background/Scrim/' + name); }
@@ -100,7 +102,25 @@ const update = (c, i) => {
 };
 for (const i of items) i.layers = [at(i, 'Media Area/Media'), at(i, 'Text/Body/Title'), at(i, 'Text/Body/Content'), at(i, 'Text/Footer'), ...(i.variant === 'Cover' ? ['Surface/Text/Scrim/Mask', 'Surface/Text/Scrim/Shade', 'Surface/Text/Blur', 'Surface/Top Area/Top', 'Surface/Top Area/Top Scrim/Mask', 'Surface/Top Area/Top Scrim/Shade'] : []), ...(i.state === 'Focused' ? ['Focus Ring'] : [])];
 const twice = (path, ...rest) => [[path, ...rest], ['Surface/' + path, ...rest]];
+// Figma bug (see lib/label-set.js): a Text Style write on one linked title is copied to all of them, and Hovered has its own style. So when
+// a title needs a write, the property is deleted, the titles are written, and buildField links them all to a new one. Deleting drops the
+// titles that the instances set: they are read here and put back at the end. As in switch-stage.js.
+const TITLE = '題名', set = await findLabelSet({ name: 'Card', variant: true }), titleKey = set && key(set.componentPropertyDefinitions, 'Title'), saved = [];
+const pairs = (name) => name.split(',').map((x) => x.trim()).sort().join(), inked = (t) => t.fills.length === 1 && t.fills[0].visible !== false && t.fills[0].boundVariables?.color?.id === v('Color/Text/Default').id;
+const wrong = (i) => { const c = set.children.find((x) => pairs(x.name) === pairs(i.name)), t = c && layer(c, at(i, 'Text/Body/Title')); return t && (t.textStyleId !== titleStyle(i).id || !inked(t) || t.componentPropertyReferences?.characters !== titleKey); };
+const linked = (c) => c.findOne((n) => n.type === 'TEXT' && n.componentPropertyReferences?.characters === titleKey), before = titleKey ? set.children.filter(linked).map((c) => [c, linked(c)]) : [];
+let relink = !!titleKey && items.some(wrong);
+if (relink) {
+  const old = set.componentPropertyDefinitions[titleKey].defaultValue;
+  for (const c of set.children) for (const inst of await c.getInstancesAsync()) { const x = inst.componentProperties[titleKey]?.value; if (x !== undefined) saved.push({ inst, value: x === old ? TITLE : x }); }
+  saved.sort((a, b) => a.inst.id.split(';').length - b.inst.id.split(';').length); // the outer ones first: what sits inside them follows
+}
 await buildField({ page: 'Card', name: 'Card', x: 0, y: 0, isSet: true, size: ${JSON.stringify(SIZE)}, items, description: ${JSON.stringify(description)}, create, update, links: [
   ...twice('Text/Body/Content', 'Show Content', 'visible', true), ...twice('Text/Footer', 'Show Footer', 'visible', true), ['Surface/Top Area', 'Show Top', 'visible', false],
-  ...twice('Text/Body/Title', 'Title', 'characters', '題名')] });
+  ...twice('Text/Body/Title', 'Title', 'characters', TITLE)] });
+if (titleKey && !CHECK && !set.componentPropertyDefinitions[titleKey]) {
+  const now = key(set.componentPropertyDefinitions, 'Title');
+  for (const [c, t] of before) if (out.extra.includes(c.name)) t.componentPropertyReferences = { ...t.componentPropertyReferences, characters: now }; // variants added by hand
+  for (const { inst, value } of saved) if (inst.componentProperties[now].value !== value) inst.setProperties({ [now]: value });
+}
 return { ...report(), changes: out.changes.length > 60 ? out.changes.length : out.changes, props: Object.keys((await figma.getNodeByIdAsync(items[0].c.parent.id)).componentPropertyDefinitions), at: items.map((i) => [i.c.id, i.c.width, i.c.height]) };`}`);
