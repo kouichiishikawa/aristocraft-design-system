@@ -55,9 +55,9 @@ async function measure(page, spec, name, cases, vars) {
   const out = await read(cases.filter((c) => !stepsOf(c)).map((c) => c.key));
   // A list has to be opened for real, one at a time.
   for (const c of cases.filter(stepsOf)) {
-    for (const [action, selector] of stepsOf(c)) {
+    for (const [action, selector, ...rest] of stepsOf(c)) {
       const at = selector.replace('{case}', `[data-case="${c.key}"]`);
-      await page.locator(at).first()[action]();
+      await page.locator(at).first()[action](...rest);
     }
     // The list fades in, also with reduced motion.
     await page.waitForTimeout(60);

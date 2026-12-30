@@ -82,7 +82,7 @@
 | disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けてFocus Ringを出す（下の「無効の使い分け」） |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
 | selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビは `[aria-current]` | background.selected + border.selected + text.selected。Selectの項目だけは、地と文字を変えずに印（右のチェックか左の四角）だけにする（2026-12-27、[select.md](select.md)）。SegmentedControlはRadioなので `[data-checked]` で、白い面を浮かせる（[segmented-control.md](segmented-control.md)） |
-| highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.pressed（2026-12-27。hoveredでは、開いた一覧の面との差が小さいため） |
+| highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.hovered。キーボードで動かしたときは、内側に2pxのborder.focusedの輪も付ける（2026-12-30、[select.md](select.md)）。Figmaの名前は、マウスがHighlighted、キーボードがFocused |
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
 | readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 枠なし、地はbackground.neutral.subtlest（2026-12-25）。選んでいないCheckboxとRadio、オフのSwitchだけは、形が見えるようにborder.defaultの枠を持つ（2026-12-28）。focus は持つ |
@@ -212,7 +212,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Radio Group | Radio（414:4647） | セット 414:5314 | 8 | Checkbox Groupと同じ | Checkbox Groupと同じ | `RadioGroup` | radio.md |
 | Checkbox Control、Radio Control | それぞれのページのParts | セット 414:3658、414:4696 | 42、28 | CheckboxとRadioと同じ | — | なし（`CheckboxControl.tsx`、`RadioControl.tsx`。外に出していない） | checkbox.md |
 | Select | Select（422:4972） | セット 422:6928 | 84 | Size: Small / Medium / Large（各 28）、Shape: Rounded / Pill（各 42）、Filled: False / True（各 42）、State: Default / Hovered / Focused / Open / Invalid / Disabled / Read Only（各 12） | Placeholder / Value（text）、Show Label / Show Icon / Show Support Text（boolean） | `Select` | select.md |
-| Select Item | Select（422:4972）のParts | セット 422:5450 | 36 | Size: 3（各 12）、Multiple: False / True（各 18）、Selected: False / True（各 18）、State: Default / Highlighted / Disabled（各 12） | Label / Description（text）、Show Icon / Show Description（boolean） | なし（`Select/SelectList.tsx`。外に出していない） | select.md |
+| Select Item | Select（422:4972）のParts | セット 422:5450 | 48 | Size: 3（各 16）、Multiple: False / True（各 24）、Selected: False / True（各 24）、State: Default / Highlighted / Focused / Disabled（各 12） | Label / Description（text）、Show Icon / Show Description（boolean） | なし（`Select/SelectList.tsx`。外に出していない） | select.md |
 | Select Popup、Select Group Label | Select（422:4972）のParts | 部品 422:5458、セット 422:5457 | 1、3 | Select Group LabelのSize: 3 | Select Popup: Items（slot）、Show Scroll Up / Show Scroll Down（boolean）。Select Group Label: Label（text） | なし（同上） | select.md |
 | Link | Link（344:81） | セット 344:183 | 13 | Variant: Default（5）/ Subtle（4）/ Standalone（4）、State: Default / Hovered / Pressed / Focused（各 3）/ Visited（1、Default のみ） | Label（text）、External（boolean） | `Link` | link.md |
 | Tooltip | Tooltip（451:9691） | 部品 451:9692（セットではない） | — | — | Label（text） | `Tooltip` | tooltip.md |

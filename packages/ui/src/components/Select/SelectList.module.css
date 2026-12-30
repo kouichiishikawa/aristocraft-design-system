@@ -1,29 +1,20 @@
-/* The list of a Select. Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/select.md */
+/* The list of a Select. What it shares with a Menu is in styles/list.module.css.
+   Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/select.md */
 .positioner { outline: none; }
 
 .popup {
-  composes: corner from '../../styles/corner.module.css';
-  --corner-radius: var(--ac-dimension-radius-300);
+  composes: surface from '../../styles/list.module.css';
   --item-size: var(--ac-dimension-size-1000);
   --item-inset: var(--ac-dimension-space-200); /* + 4 of the list = the inset of the field, so the names line up */
   --item-block: var(--ac-dimension-space-150);
-  position: relative;
-  box-sizing: border-box;
   width: var(--anchor-width);
   max-width: var(--available-width);
-  overflow: hidden;
-  outline: none;
-  background: var(--ac-elevation-surface-overlay);
-  box-shadow: var(--ac-elevation-shadow-floating);
   color: var(--ac-color-text-default);
   font-family: var(--ac-font-body-md-font-family);
   font-size: var(--ac-font-body-md-font-size);
   font-weight: var(--ac-font-body-md-font-weight);
   line-height: var(--ac-font-body-md-line-height);
   letter-spacing: var(--ac-font-body-md-letter-spacing);
-  transition-property: opacity, transform;
-  transition-duration: var(--ac-motion-duration-moderato);
-  transition-timing-function: var(--ac-motion-easing-out-bold);
 }
 .popup[data-size='sm'] {
   --item-size: var(--ac-dimension-size-800);
@@ -34,50 +25,23 @@
   --item-inset: var(--ac-dimension-space-300);
   --item-block: var(--ac-dimension-space-200);
 }
-/* The line, above the items and the arrows */
-.popup::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  border: var(--ac-border-width-default) solid var(--ac-color-border-default);
-  border-radius: inherit;
-  corner-shape: inherit;
-  pointer-events: none;
-}
-/* It comes out of the field, whichever side it is on. */
-.popup:is([data-starting-style], [data-ending-style]) {
-  opacity: 0;
-  transform: translateY(calc(-1 * var(--ac-dimension-space-100)));
-}
-.popup[data-side='top']:is([data-starting-style], [data-ending-style]) { transform: translateY(var(--ac-dimension-space-100)); }
-.popup[data-ending-style] {
-  transition-duration: var(--ac-motion-duration-allegro);
-  transition-timing-function: var(--ac-motion-easing-in-practical);
-}
 
 .list {
+  composes: items from '../../styles/list.module.css';
   position: relative; /* the arrows of Base UI count from here */
-  box-sizing: border-box;
   max-height: min(var(--ac-dimension-size-6000), var(--available-height));
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: var(--ac-dimension-size-800); /* an arrow never covers the highlighted item */
-  outline: none;
-  padding: var(--ac-dimension-space-100);
 }
 
 .item {
-  composes: corner from '../../styles/corner.module.css';
-  --corner-radius: var(--ac-dimension-radius-200);
+  composes: item from '../../styles/list.module.css';
   display: flex;
   align-items: center;
-  box-sizing: border-box;
   min-height: var(--item-size);
-  outline: none; /* the ground shows where the focus is */
   padding: var(--item-block) var(--item-inset);
   cursor: pointer;
-  user-select: none;
 }
 .row {
   display: flex;
@@ -113,8 +77,6 @@
   letter-spacing: var(--ac-font-body-sm-letter-spacing);
 }
 
-/* The ground only says which item is highlighted, by the keyboard or the mouse. It is the only sign of the focus. */
-.item[data-highlighted] { background: var(--ac-color-background-neutral-subtle-pressed); }
 .item[data-highlighted] > .row > .box > * { background: var(--choice-ground-hovered); }
 .item[data-disabled] {
   color: var(--ac-color-text-disabled);
@@ -122,8 +84,6 @@
 }
 .item[data-disabled] .description { color: inherit; }
 .item[data-disabled] :is(.icon, .check) { color: var(--ac-color-icon-disabled); }
-/* The keyboard also goes to disabled items, so that they are read. The mouse has nothing to do there. */
-.item[data-disabled]:not(:focus-visible) { background: none; }
 
 .heading {
   padding: var(--ac-dimension-space-200) var(--item-inset) var(--ac-dimension-space-100);
@@ -150,21 +110,8 @@
 .up { inset-block-start: 0; }
 .down { inset-block-end: 0; }
 
-/* Forced colors: grounds drop out, so the highlighted item gets a line. */
 @media (forced-colors: active) {
-  .item[data-highlighted] {
-    outline: var(--ac-border-width-focused) solid Highlight;
-    outline-offset: calc(-1 * var(--ac-border-width-focused));
-  }
   .item[data-disabled] { color: GrayText; }
-  .item[data-disabled]:not(:focus-visible) { outline: none; }
   .icon, .check, .arrow,
   .item[data-disabled] :is(.icon, .check) { color: inherit; }
-}
-
-/* Only the fade stays, 100ms. */
-@media (prefers-reduced-motion: reduce) {
-  .popup,
-  .popup[data-ending-style] { transition-duration: var(--ac-motion-duration-vivace); }
-  .popup:is([data-starting-style], [data-ending-style]) { transform: none; }
 }

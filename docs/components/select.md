@@ -1,10 +1,10 @@
-# Select（2026-12-27承認）
+# Select（2026-12-27承認、一覧の見た目は2026-12-30に変更）
 
 一覧を開いて選ぶ欄。1つだけ選ぶ形と、`multiple` を付けて、いくつも選べる形がある。
 
 項目が少なく、置く場所があるときは、全部が初めから見える [Radio](radio.md) か [Checkbox](checkbox.md) を使う。Selectは、項目が7つくらいより多いときと、場所が狭いときに向く。
 
-Figma: `Select` ページ（422:4972）の `Select`（422:6928、84 variant）。一覧の部品の `Select Popup`（422:5458）、`Select Item`（422:5450、36）、`Select Group Label`（422:5457、3）は同じページのPartsにある。コード: `packages/ui/src/components/Select/`（土台はBase UIのSelect。欄の枠・ラベル・説明は [TextField](text-field.md) と共通）。
+Figma: `Select` ページ（422:4972）の `Select`（422:6928、84 variant）。一覧の部品の `Select Popup`（422:5458）、`Select Item`（422:5450、48）、`Select Group Label`（422:5457、3）は同じページのPartsにある。コード: `packages/ui/src/components/Select/`（土台はBase UIのSelect。欄の枠・ラベル・説明は [TextField](text-field.md) と共通）。
 
 ## 使い方
 
@@ -68,24 +68,28 @@ import { Select } from '@aristocraft/ui';
 | | 値 |
 |---|---|
 | 場所 | 欄の4px下。下に場所が無いときだけ上。幅は欄と同じ |
-| 面 | elevation.surface.overlay、1px border.default、elevation.shadow.floating、角丸radius.300 = 12、内側の余白4 |
+| 面 | elevation.surface.overlay、1px border.subtle、elevation.shadow.floating、角丸radius.400 = 16、内側の余白4 |
 | 高さ | 240まで。続きがあると、その端に32の矢印が出る。指で動かす画面では出ない |
 | 項目の高さ | 欄と同じ32・40・48。説明が付くか、名前が折り返すと伸びる |
-| 項目の左右の余白 | `sm` と `md` は8、`lg` は12。角丸radius.200 = 8 |
+| 項目の左右の余白 | `sm` と `md` は8、`lg` は12。角丸radius.300 = 12（面の16から余白の4を引いた値） |
 | 動き | 開くときはenter（250ms）、閉じるときはexit（150ms）。欄の側へ4px動く。動きを減らす設定では、100msのフェードだけ |
 
 項目の文字は、`rounded` の欄の文字と左端がそろう。`pill` では、欄の文字が4px右に寄る。
 
 | 項目の状態 | 見た目 |
 |---|---|
-| 指している（キーボードとマウス） | 地background.neutral.subtle.pressed |
+| 指している（マウス） | 地background.neutral.subtle.hovered |
+| 指している（キーボード） | 同じ地と、内側に2pxの輪（border.focused） |
 | 選んだ（1つだけ） | **右に青いチェック（text.selected）だけ。**地と文字の色は変えない |
 | 選んだ（いくつも） | **左の四角だけ。**`CheckboxControl` の16（`sm`）か20 |
 | 使えない | 文字・アイコン・チェックがtext.disabled |
 
+- 輪は、最後に使ったのがキーボードのときだけ出る。マウスで動かすと消え、キーを押すとまた出る。`:focus-visible` を使わないのは、キーボードのあとにマウスで動かしても残るため（ChromiumとWebKitで確認、2026-12-30）
+- 使えない項目は、マウスでは何も変わらない。キーボードでは地と輪が付く
 - 地の色は「今どこを指しているか」だけに使う。選んだ項目にも地を付けると、どちらの意味か分からなくなる
 - チェックと四角は、説明が付いても1行目の高さにそろえる。選んでも選ばなくても、文字の位置は動かない
-- Forced Colors（Windowsのコントラストテーマ）では、指している項目はHighlightの線、選んだ項目は印の有無、使えない項目はGrayTextで区別する
+- Forced Colors（Windowsのコントラストテーマ）では、指している項目はHighlightの線（キーボードでもマウスでも1本）、選んだ項目は印の有無、使えない項目はGrayTextで区別する
+- 面・線・余白・角・地・輪・動きは `packages/ui/src/styles/list.module.css` にあり、Menuと共通にする。輪を出すかどうかは、同じ場所の `useListKeyboard.ts` が決める。幅・高さ・左右の余白・矢印はSelectだけのもの
 
 ## キーボード
 
@@ -109,17 +113,18 @@ import { Select } from '@aristocraft/ui';
 
 ## コントラスト
 
-2026-12-27に、描いた色から計算した値。
+2026-12-30に、描いた色から計算した値（[docs/audits/colors.csv](../audits/colors.csv)）。
 
 | | Light | Dark |
 |---|---|---|
-| 青いチェック / 指しているとき | 6.13 / 4.82 | 4.55 / 3.67 |
-| 説明の文字（指しているとき） | 6.81 | 5.45 |
-| 指している地と、一覧の面 | 1.27 | 1.24 |
+| 青いチェック / 指しているとき | 6.13 / 5.47 | 4.55 / 4.15 |
+| 説明の文字（指しているとき） | 7.73 | 6.18 |
+| 指している地と、一覧の面 | 1.11 | 1.09 |
+| キーボードの輪と、一覧の面 / 指している地 | 18.99 / 16.96 | 11.15 / 10.18 |
 
 - 選ぶ前の文字は、LightのSunkenの上で4.5に届かない（4.49）。この面にはできるだけ置かない
 - 欄の枠は、TextFieldと同じく3に届かない。[色の規則5](../pf-08-semantic-color.md) の例外
-- 指している地と面の差は小さい。隣の項目との違いで見分ける
+- 指している地と面の差は小さく、Darkでは特に薄い。キーボードでは輪で見分ける。マウスでは、ポインターのある所が指している項目
 - Darkでは、選んでいない四角の枠が薄く見える（[checkbox.md](checkbox.md#コントラスト) のOverlayの1.61）
 
 ## 使う側で気を付けること
@@ -131,6 +136,8 @@ import { Select } from '@aristocraft/ui';
 - `Filled` は、選ぶ前と選んだあとの文字の色の違いを見せるための軸で、コードには無い
 - `Open` の欄と一覧は、別の部品。使うときは、4空けて同じ幅で縦に並べる
 - エラーとフォーカスが重なった状態は、Figmaには無い
+- `Select Item` の `Highlighted` はマウスで、`Focused` はキーボードで指した状態。コードにはどちらのpropも無い
+- 使えない項目をキーボードで指した状態は、Figmaには無い
 
 ## Figmaの生成
 

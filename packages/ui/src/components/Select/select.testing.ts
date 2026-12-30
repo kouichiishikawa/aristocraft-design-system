@@ -1,6 +1,6 @@
 /* For the stories of Select. The list is in a portal, outside the canvas. */
 import type { ComponentType } from 'react';
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
 import { Select, type SelectProps } from './Select';
 
 type Args = Omit<SelectProps, 'multiple' | 'value' | 'defaultValue' | 'onValueChange'> & {
@@ -22,6 +22,30 @@ export async function open(field: HTMLElement) {
   const opened = await list();
   await waitFor(() => expect(opened.closest('[data-side]')!.contains(document.activeElement)).toBe(true));
   return opened;
+}
+
+/** Moves the mouse onto an option. The move needs a distance: without one it is a list that scrolls under a mouse at rest. */
+export async function moveOnto(item: HTMLElement) {
+  await userEvent.hover(item);
+  fireEvent.pointerMove(item, { movementX: 4 });
+}
+
+/** The width and the color of the ring of an option, or null. */
+export function ringOf(item: HTMLElement) {
+  const { content, borderTopWidth, borderTopColor } = getComputedStyle(item, '::before');
+  return content === 'none' ? null : [borderTopWidth, borderTopColor];
+}
+
+/** Windows contrast themes. Works only in the tests, like `withReducedMotion`. */
+export async function withForcedColors(run: () => Promise<void>) {
+  const { cdp } = await import('vitest/browser');
+  const emulate = (features: object[]) => cdp().send('Emulation.setEmulatedMedia' as never, { features } as never);
+  await emulate([{ name: 'forced-colors', value: 'active' }]);
+  try {
+    await run();
+  } finally {
+    await emulate([]);
+  }
 }
 
 export const highlighted = () => options().find((item) => item.hasAttribute('data-highlighted'))?.textContent ?? null;

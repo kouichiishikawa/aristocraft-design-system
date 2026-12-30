@@ -45,7 +45,9 @@ const items = [false, true].flatMap((multiple) => [false, true].flatMap((chosen)
     if (chosen) targets.push(icon('印', `${square} > [class*="_check_"] svg`, off), ground('四角（地）', square, off));
     else targets.push(line('四角（枠）', square, undefined, off));
   } else if (chosen) targets.push(icon('チェック', `${at} [class*="_check_"] svg`, off));
-  if (state.endsWith('highlighted')) targets.push(ground('今いる項目の地（フォーカスの印）', at));
+  if (state.endsWith('highlighted')) targets.push(
+    line('今いる項目の輪（外側と）', at, '::before'), line('今いる項目の輪（内側と）', at, '::before', { bg: { behind: at } }), ground('今いる項目の地', at),
+  );
   return {
     look: `一覧・${multiple ? 'いくつも' : '1つだけ'}・${chosen ? '選んだ' : '選んでいない'}`, state, own: 'list', act: { do: 'keys', at: FIELD, keys }, targets,
     node: multiple ? <Select label="分野" multiple options={options} defaultValue={[value]} /> : <Select label="分野" options={options} defaultValue={value} />,

@@ -1,0 +1,83 @@
+/* The look of a list that opens over the page: Select, and Menu. Use it from a component's CSS Module, together with
+   useListKeyboard.ts, which puts `data-keyboard` on the surface:
+     .popup { composes: surface from '../../styles/list.module.css'; }   around everything
+     .list  { composes: items from '../../styles/list.module.css'; }     around the items
+     .item  { composes: item from '../../styles/list.module.css'; }      `data-highlighted` and `data-disabled` come from Base UI
+   What only one component needs (width, height, insets) stays in that component. Rules: docs/components/select.md */
+.surface {
+  composes: corner from './corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-400); /* = the corner of an item + the inset of the items */
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  outline: none;
+  background: var(--ac-elevation-surface-overlay);
+  box-shadow: var(--ac-elevation-shadow-floating);
+  transition-property: opacity, transform;
+  transition-duration: var(--ac-motion-duration-moderato);
+  transition-timing-function: var(--ac-motion-easing-out-bold);
+}
+/* The line, above everything in the list */
+.surface::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border: var(--ac-border-width-default) solid var(--ac-color-border-subtle);
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+/* It comes out of what opened it, whichever side it is on. */
+.surface:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--ac-dimension-space-100)));
+}
+.surface[data-side='top']:is([data-starting-style], [data-ending-style]) { transform: translateY(var(--ac-dimension-space-100)); }
+.surface[data-ending-style] {
+  transition-duration: var(--ac-motion-duration-allegro);
+  transition-timing-function: var(--ac-motion-easing-in-practical);
+}
+
+.items {
+  box-sizing: border-box;
+  outline: none;
+  padding: var(--ac-dimension-space-100);
+}
+
+.item {
+  composes: corner from './corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-300);
+  position: relative;
+  box-sizing: border-box;
+  outline: none; /* the ground and the ring show where the focus is */
+  user-select: none;
+}
+/* The ground only says which item is highlighted, by the keyboard or the mouse. */
+.item[data-highlighted] { background: var(--ac-color-background-neutral-subtle-hovered); }
+/* The keyboard also goes to disabled items, so that they are read. The mouse has nothing to do there. */
+.surface:not([data-keyboard]) .item[data-disabled] { background: none; }
+/* The ring, inside the item. Not :focus-visible: it stays on when the mouse takes over from the keyboard. */
+.item[data-highlighted]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+.surface:not([data-keyboard]) .item[data-highlighted]::before { content: none; }
+
+/* Forced colors: grounds drop out, so the item under the mouse gets the line too. */
+@media (forced-colors: active) {
+  .item[data-highlighted]::before { border-color: Highlight; }
+  .surface:not([data-keyboard]) .item[data-highlighted]:not([data-disabled])::before { content: ''; }
+}
+
+/* Only the fade stays, 100ms. */
+@media (prefers-reduced-motion: reduce) {
+  .surface,
+  .surface[data-ending-style] { transition-duration: var(--ac-motion-duration-vivace); }
+  .surface:is([data-starting-style], [data-ending-style]) { transform: none; }
+}
