@@ -63,6 +63,19 @@ export const OverflowAtFirst: Story = {
   },
 };
 
+/** A parent that lets its children be as wide as they like: the row still scrolls, and `fullWidth` still fills it. */
+export const FlexParent: Story = {
+  args: { items: many },
+  decorators: [(Story) => <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: 343 }}><Story /></div>],
+  render: (args) => <><Tabs {...args} /><Tabs {...args} items={items.slice(0, 2)} fullWidth /></>,
+  play: async ({ canvasElement }) => {
+    const [row, full] = within(canvasElement).getAllByRole('tablist').map((list) => list.parentElement!.parentElement!) as [HTMLElement, HTMLElement];
+    await expect(row.offsetWidth).toBe(343);
+    await expect(fades(row)).toEqual([false, true]);
+    await expect(full.offsetWidth).toBe(343);
+  },
+};
+
 /** From right to left: the arrows, the fades and the first place follow the eye. */
 export const RightToLeft: Story = {
   args: { items: many },

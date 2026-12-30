@@ -1,6 +1,13 @@
 /* Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/tabs.md */
 
-.root { min-width: 0; } /* in a flex or grid parent, the row scrolls instead of making the parent wider */
+/* The column may be narrower than the row, so the row scrolls instead of making the parent wider. As a block, the whole
+   row would count as the smallest width. */
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.root[data-full-width] { width: 100%; } /* also in a flex parent that does not stretch its children */
 
 /* The row scrolls in here. It is larger than the row by the focus ring (2px + 2px) on every side, or the ring would be
    cut, and the margin takes that back: the face of the first tab starts where the content below starts. */
