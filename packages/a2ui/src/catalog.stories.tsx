@@ -62,7 +62,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'tabs', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -87,6 +87,9 @@ export const AllComponents: Story = {
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
           { id: 'view', component: 'SegmentedControl', label: '見せ方', value: { '@path': '/view' }, options: [{ value: 'grid', label: '格子', icon: 'layout-grid' }, { value: 'list', label: '一覧', icon: 'list' }] },
           { id: 'sound', component: 'Switch', label: '音を出す', checked: { '@path': '/sound' } },
+          { id: 'tabs', component: 'Tabs', label: '見本の事例A', items: [{ value: 'overview', label: '概要', content: 'overview' }, { value: 'files', label: 'ファイル', content: 'files', count: 3, countLabel: '{count}件' }] },
+          { id: 'overview', component: 'Text', text: '公開した日と、使った道具をまとめています。' },
+          { id: 'files', component: 'Text', text: '書き出した画像が3枚あります。' },
           { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'split', 'menu', 'close'] },
           { id: 'menu', component: 'Menu', label: '作品の操作', iconOnly: true, items: [{ label: '複製する', action: { event: { name: 'copy' } } }, { label: '作品を見る', href: '/works/a' }] },
           { id: 'line', component: 'Divider' },
@@ -769,6 +772,63 @@ export const Selects: Story = {
     processor.processMessages([updateDataModel('/kind', 'system'), updateDataModel('/fields', ['app'])]);
     await waitFor(() => expect(kind).toHaveTextContent('デザインシステム'));
     await expect(fields).toHaveTextContent('アプリ');
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** The content of a tab is a component. Without `value` the tabs keep what is chosen to themselves; with it, it is in the data. */
+export const TabsInData: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', gap: '600', children: ['own', 'bound'] },
+          { id: 'own', component: 'Tabs', label: '連絡先', size: 'sm', items: [{ value: 'mail', label: 'メール', content: 'mail' }, { value: 'phone', label: '電話', content: 'phone' }] },
+          { id: 'mail', component: 'TextField', label: 'メールアドレス', value: { '@path': '/mail' } },
+          { id: 'phone', component: 'Text', text: '平日の10時から18時まで' },
+          {
+            id: 'bound', component: 'Tabs', label: '作品A', value: { '@path': '/tab' },
+            items: [
+              { value: 'overview', label: '概要', icon: 'file-text', content: 'overview' },
+              { value: 'files', label: { '@path': '/files/name' }, icon: 'image', content: 'files', count: { '@path': '/files/count' }, countLabel: '{count}件' },
+              { value: 'settings', label: '設定', icon: 'settings', content: 'settings', disabled: { '@path': '/locked' } },
+            ],
+          },
+          { id: 'overview', component: 'Text', text: '公開した日と、使った道具' },
+          { id: 'files', component: 'Stack', gap: '200', children: ['sum', 'open'] },
+          { id: 'sum', component: 'Text', text: '書き出した画像' },
+          { id: 'open', component: 'Button', label: '開く', action: { event: { name: 'open', context: { tab: { '@path': '/tab' } } } } },
+          { id: 'settings', component: 'Text', text: '公開の範囲' },
+        ],
+        { tab: 'files', files: { name: 'ファイル', count: 12 }, locked: true },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const tab = (name: string) => canvas.findByRole('tab', { name });
+    const chosen = async (name: string) => waitFor(async () => expect(await tab(name)).toHaveAttribute('aria-selected', 'true'));
+    // Without a value the first one is shown, and what is typed there is in the data.
+    await chosen('メール');
+    await expect(await tab('メール')).toHaveProperty('offsetHeight', 32);
+    await userEvent.type(canvas.getByRole('textbox', { name: 'メールアドレス' }), 'a@example.com');
+    await userEvent.click(await tab('電話'));
+    await canvas.findByText('平日の10時から18時まで');
+    await waitFor(() => expect(canvas.queryByRole('textbox')).toBeNull());
+    await userEvent.click(await tab('メール'));
+    await expect(await canvas.findByRole('textbox', { name: 'メールアドレス' })).toHaveValue('a@example.com');
+    // With a value the data says which one is open, both ways.
+    await chosen('ファイル, 12件');
+    await userEvent.click(await canvas.findByRole('button', { name: '開く' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'open', context: { tab: 'files' } })));
+    await userEvent.click(await tab('概要'));
+    await canvas.findByText('公開した日と、使った道具');
+    await expect(processor.getSurface(surfaceId)!.dataModel.get('/tab')).toBe('overview');
+    await expect(await tab('設定')).toHaveAttribute('aria-disabled', 'true');
+    processor.processMessages([updateDataModel('/locked', false), updateDataModel('/tab', 'settings'), updateDataModel('/files/count', 13)]);
+    await chosen('設定');
+    await canvas.findByText('公開の範囲');
+    await tab('ファイル, 13件');
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

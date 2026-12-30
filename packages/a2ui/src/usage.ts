@@ -120,6 +120,12 @@ const USAGE = {
     use: 'A setting that works as soon as it is pressed, without a save button, such as sound or notifications. It is as wide as its container, so several in a Stack line up as a list; put a Divider between them.',
     avoid: 'For an answer or a consent that is sent with a form, use Checkbox. To choose how something is shown from two or more names, such as a grid or a list, use SegmentedControl. For an action, use Button.',
   },
+  Tabs: {
+    summary: 'A row of names, where the content of the chosen one is shown below.',
+    use: 'When one thing has a few contents of different kinds and one at a time is enough, such as an overview, files and members of a project.',
+    avoid:
+      'When the same content is shown in another way, such as a grid or a list, or when a value is chosen, use SegmentedControl. To go to another page, use Link. When the user needs to compare the contents or read them in order, put them below each other in a Stack with headings. Do not put Tabs in Tabs, and do not hide an error or a field that must be filled in behind a tab.',
+  },
   Card: {
     summary: 'A picture with a title and a short text, for a work or a piece of music in a list. With href the whole card is a link.',
     use: 'Showing works, articles or pieces of music in a list, each with its picture. Repeat it over the data with a Stack.',
@@ -182,6 +188,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - For one line of text from the user, use TextField; for more, TextArea.
 - To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
 - To switch at once how something is shown, use SegmentedControl. It is not an answer in a form.
+- To show one of a few contents in the same place, use Tabs. Do not put Tabs and SegmentedControl right next to each other: they look alike.
 - For a setting that is on or off and takes effect at once, use Switch; for a yes or no that is sent with a form, Checkbox.
 
 ## Composing a screen
