@@ -63,3 +63,7 @@ export type { MenuAlign, MenuProps, MenuSize } from './components/Menu/Menu';
 export type {
   MenuAction, MenuCheck, MenuChoice, MenuChoiceGroup, MenuEntry, MenuGroup, MenuItem, MenuItems, MenuLink, MenuSubmenu,
 } from './components/Menu/items';
+export { toast } from './components/Toast/toast';
+export type { ToastAction, ToastContent, ToastOptions, ToastPromiseMessages } from './components/Toast/toast';
+export { ToastRegion } from './components/Toast/ToastRegion';
+export type { ToastRegionProps } from './components/Toast/ToastRegion';
