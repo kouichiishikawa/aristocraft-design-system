@@ -5,7 +5,7 @@ import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import type { LucideIcon } from 'lucide-react';
 import { useRef, useState, type ComponentPropsWithRef } from 'react';
-import { useSlide } from './useSlide';
+import { useSlide } from '../../styles/useSlide';
 import { Icon } from '../Icon/Icon';
 import { TooltipProvider } from '../Tooltip/Tooltip';
 import { TooltipBase, type TooltipSide } from '../Tooltip/TooltipBase';

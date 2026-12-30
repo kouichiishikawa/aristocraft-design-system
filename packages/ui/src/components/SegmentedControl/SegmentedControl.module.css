@@ -88,7 +88,7 @@
   corner-shape: round;
 }
 
-/* Every option has one, and the chosen one shows it. It slides below the labels of the others (useSlide.ts). */
+/* Every option has one, and the chosen one shows it. It slides below the labels of the others (styles/useSlide.ts). */
 .surface {
   position: absolute;
   inset: 0;

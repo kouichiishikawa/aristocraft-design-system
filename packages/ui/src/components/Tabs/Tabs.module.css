@@ -1,0 +1,171 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/tabs.md */
+
+.root { min-width: 0; } /* in a flex or grid parent, the row scrolls instead of making the parent wider */
+
+/* The row scrolls in here. It is larger than the row by the focus ring (2px + 2px) on every side, or the ring would be
+   cut, and the margin takes that back: the face of the first tab starts where the content below starts. */
+.scroller {
+  --tabs-ring: var(--ac-dimension-space-100);
+  --tabs-fade: var(--ac-dimension-space-800);
+  /* A mask only looks at the alpha, so any opaque token does. */
+  --tabs-fade-left: var(--ac-color-text-static-black);
+  --tabs-fade-right: var(--ac-color-text-static-black);
+  margin: calc(-1 * var(--tabs-ring));
+  overflow: auto hidden;
+  overscroll-behavior-x: contain; /* the end of the row is not a swipe back */
+  scroll-behavior: smooth;
+  scroll-padding-inline: var(--tabs-fade); /* where the browser stops when the focus moves. useTabsScroll reads it too */
+  scrollbar-width: none; /* the fades say that the row goes on */
+}
+.scroller::-webkit-scrollbar { display: none; }
+.scroller[data-more-left] { --tabs-fade-left: transparent; }
+.scroller[data-more-right] { --tabs-fade-right: transparent; }
+.scroller:is([data-more-left], [data-more-right]) {
+  mask-image: linear-gradient(to right, var(--tabs-fade-left), var(--ac-color-text-static-black) var(--tabs-fade), var(--ac-color-text-static-black) calc(100% - var(--tabs-fade)), var(--tabs-fade-right));
+}
+
+.list {
+  display: flex;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  gap: var(--ac-dimension-space-100);
+  padding: var(--tabs-ring);
+  isolation: isolate; /* the layers of the tabs stay inside */
+}
+/* No scrolling: the labels wrap inside their share. */
+.root[data-full-width] .list { width: auto; }
+
+/* A superellipse cannot reach a semicircle, so the pill uses round corners, as in Button. */
+.tab {
+  --tab-glyph-color: var(--ac-color-icon-subtle);
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: var(--ac-dimension-radius-full);
+  corner-shape: round;
+  background: none;
+  padding-block: var(--ac-dimension-space-100); /* only seen when the label wraps or the text is larger */
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+}
+.root[data-full-width] .tab {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: normal;
+}
+
+/* size: min-height, not height, so that larger text or a second line makes it grow. */
+.root[data-size='sm'] .tab {
+  min-height: var(--ac-dimension-size-800);
+  padding-inline: var(--ac-dimension-space-300);
+  gap: var(--ac-dimension-space-100);
+}
+.root[data-size='md'] .tab {
+  min-height: var(--ac-dimension-size-1000);
+  padding-inline: var(--ac-dimension-space-400);
+  gap: var(--ac-dimension-space-150);
+}
+.root[data-size='lg'] .tab {
+  min-height: var(--ac-dimension-size-1200);
+  padding-inline: var(--ac-dimension-space-500);
+  gap: var(--ac-dimension-space-200);
+  font-family: var(--ac-font-label-lg-font-family);
+  font-size: var(--ac-font-label-lg-font-size);
+  font-weight: var(--ac-font-label-lg-font-weight);
+  line-height: var(--ac-font-label-lg-line-height);
+  letter-spacing: var(--ac-font-label-lg-letter-spacing);
+}
+
+/* Every tab has one, and the chosen one shows it. It slides below the labels of the others (styles/useSlide.ts). */
+.surface {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--ac-color-background-neutral-selected);
+  /* transition.move. useSlide reads the time and the easing from here. */
+  transition: inset var(--ac-motion-duration-moderato) var(--ac-motion-easing-in-out-bold);
+}
+.tab[data-active] .surface { visibility: visible; }
+
+.glyph,
+.label,
+.count {
+  position: relative;
+  z-index: 1;
+}
+.glyph { color: var(--tab-glyph-color); }
+.label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tab[data-active] {
+  color: var(--ac-color-text-default);
+  --tab-glyph-color: var(--ac-color-icon-default);
+}
+@media (hover: hover) {
+  .tab:not([data-disabled]):hover {
+    color: var(--ac-color-text-default);
+    --tab-glyph-color: var(--ac-color-icon-default);
+  }
+}
+
+.tab:focus-visible,
+.panel:focus-visible {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}
+
+.tab[data-disabled] {
+  color: var(--ac-color-text-disabled);
+  --tab-glyph-color: var(--ac-color-icon-disabled);
+  cursor: not-allowed;
+}
+.list .tab[data-disabled] .count { color: inherit; }
+
+.panel { margin-top: var(--ac-dimension-space-300); }
+/* Base UI takes the old content out one frame late, and both would be seen. */
+.panel[inert] { display: none; }
+
+/* Forced colors: fills drop out. The chosen tab gets the system's selection colors. The browser does not adjust a color
+   set on an <svg>, so the glyph follows the text. */
+@media (forced-colors: active) {
+  .glyph { color: inherit; }
+  .tab[data-active] {
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+    color: HighlightText;
+  }
+  .tab[data-active] .surface { background: Highlight; }
+  .list .tab[data-active] .count {
+    background: none;
+    color: inherit;
+  }
+  .tab[data-disabled] { color: GrayText; }
+  .tab[data-active][data-disabled] .surface {
+    border: var(--ac-border-width-default) solid GrayText;
+    background: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroller { scroll-behavior: auto; }
+  .tab,
+  .surface { transition-duration: var(--ac-motion-duration-instant); }
+}

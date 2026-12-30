@@ -46,6 +46,8 @@ export { SegmentedControl } from './components/SegmentedControl/SegmentedControl
 export type {
   SegmentedControlOption, SegmentedControlProps, SegmentedControlShape, SegmentedControlSize,
 } from './components/SegmentedControl/SegmentedControl';
+export { Tabs } from './components/Tabs/Tabs';
+export type { TabItem, TabsActivation, TabsProps, TabsSize } from './components/Tabs/Tabs';
 export { Dialog } from './components/Dialog/Dialog';
 export type { DialogProps, DialogSize } from './components/Dialog/Dialog';
 export { DialogClose } from './components/Dialog/DialogClose';
