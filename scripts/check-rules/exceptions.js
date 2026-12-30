@@ -46,6 +46,72 @@ export const rawValues = [
     reason: 'The size while pressed has no token by decision ("pressed" in docs/pf-08-motion-state.md, DEV-1243).',
   },
   {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: '.surface',
+    values: { '--card-press-scale': ['0.98'] },
+    reason: 'The size while pressed has no token by decision (docs/pf-08-motion-state.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: '.scrim, .topScrim',
+    values: {
+      '--card-fade': [
+        'rgb(0 0 0 / 0.028)', 'rgb(0 0 0 / 0.104)', 'rgb(0 0 0 / 0.216)', 'rgb(0 0 0 / 0.352)', 'rgb(0 0 0 / 0.5)',
+        'rgb(0 0 0 / 0.648)', 'rgb(0 0 0 / 0.784)', 'rgb(0 0 0 / 0.896)', 'rgb(0 0 0 / 0.972)', '#000',
+        '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%',
+      ],
+    },
+    reason: 'The curve of the mask, not a color: the color of the veil is a token (docs/components/card.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: '.blur',
+    values: { mask: ['#000'] },
+    reason: 'The opaque end of a mask, not a color.',
+  },
+  {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: ".blur[data-step='1']",
+    values: { '--card-blur': ['1px'] },
+    reason: 'The strength of the blur has no token (docs/components/card.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: ".blur[data-step='2']",
+    values: { '--card-blur': ['2px'] },
+    reason: 'The strength of the blur has no token (docs/components/card.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: ".blur[data-step='3']",
+    values: { '--card-blur': ['4px'] },
+    reason: 'The strength of the blur has no token (docs/components/card.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: ".blur[data-step='4']",
+    values: { '--card-blur': ['6px'] },
+    reason: 'The strength of the blur has no token (docs/components/card.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: '.link:hover',
+    values: { 'text-decoration': ['0.08em'], 'text-underline-offset': ['0.2em'] },
+    reason: 'The underline follows the text size, so it has no token (docs/components/card.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: '.surface:has(.link:hover) .picture',
+    values: { scale: ['1.02'] },
+    reason: 'How far the picture grows has no token by decision (docs/pf-08-motion-state.md).',
+  },
+  {
+    file: 'packages/ui/src/components/Card/Card.module.css',
+    where: '@container',
+    values: { width: ['480px'] },
+    reason: 'breakpoint.sm: no CSS variable works here (docs/components/README.md §2.4).',
+  },
+  {
     file: 'packages/ui/src/components/Dialog/Dialog.module.css',
     where: '.surface',
     values: { width: ['560px'] },

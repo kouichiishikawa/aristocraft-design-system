@@ -125,6 +125,7 @@ export const Cover: Story = {
         await expect(gaps(blur, text)).toEqual([-96, 0, 0, 0]);
       }
       await expect(getComputedStyle(title).color).toBe('rgb(248, 246, 244)'); // text.default of the dark theme
+      await expect(getComputedStyle(title).textShadow).toBe('rgba(0, 0, 0, 0.3) 0px 0px 2px, rgba(0, 0, 0, 0.4) 0px 0px 10px'); // elevation.shadow.text
     }
     await expect(gaps(first!.veils[0]!, first!.text)).toEqual([-88, 0, 0, 0]);
     await expect(gaps(first!.veils[1]!, first!.top!)).toEqual([0, 0, -48, 0]);

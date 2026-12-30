@@ -252,7 +252,13 @@ export const ForcedColors: Story = {
         await expect(borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
       }
       // The text on the picture stands on a plain ground.
-      await expect(getComputedStyle(cover!.text).backgroundColor).toMatch(/^rgb\(/);
+      const ground = cover!.veils[0]!;
+      const [of, behind] = [cover!.text.getBoundingClientRect(), ground.getBoundingClientRect()];
+      await expect([behind.top, behind.bottom, behind.left, behind.right]).toEqual([of.top, of.bottom, of.left, of.right]);
+      await expect(getComputedStyle(ground).backgroundColor).toMatch(/^rgb\(/);
+      await expect(getComputedStyle(ground).maskImage).toBe('none');
+      // It is cut to the corners, or it would cover those of the border.
+      await expect(getComputedStyle(cover!.text).backgroundColor).toMatch(/, 0\)$/);
       await expect(getComputedStyle(cover!.blurs[0]!).display).toBe('none');
       await expect(getComputedStyle(cover!.text).textShadow).toBe('none');
     });

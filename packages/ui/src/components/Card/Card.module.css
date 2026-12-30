@@ -270,20 +270,21 @@
   outline-offset: var(--card-ring-gap);
 }
 
-/* Forced colors: the shadow and the fill are gone, and the user has chosen the colors of the text. On cover the text gets
-   a plain ground instead of the veil. */
+/* Forced colors: the shadow and the fill are gone, and the user has chosen the colors of the text. On cover the veil turns
+   into a plain ground for the text: like the picture it is cut to the shape of the card, so the corners of the border stay. */
 @media (forced-colors: active) {
-  .card[data-variant='cover'] :is(.text, .top) {
-    background: Canvas;
-    text-shadow: none;
-  }
+  .card[data-variant='cover'] :is(.text, .top) { text-shadow: none; }
   .card[data-variant='cover'] > .surface {
     --card-border: var(--ac-border-width-default);
     border: var(--card-border) solid;
   }
-  .blur,
+  .blur { display: none; }
   .scrim,
-  .topScrim { display: none; }
+  .topScrim {
+    margin: 0;
+    background: Canvas;
+    mask: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
