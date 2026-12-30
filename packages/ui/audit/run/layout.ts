@@ -1,6 +1,6 @@
 // Zooms every component to 200% and 400%, and its text alone to 200%, with usual and with long text: layout.json
 import type { BrowserContextOptions, Page } from 'playwright';
-import { OWN } from '../define.ts';
+import { ITEMS, OWN } from '../define.ts';
 import type { Problem } from '../lib/layout.ts';
 import { atOnce, outFile, save, withPage, type Session } from './page.ts';
 
@@ -92,9 +92,9 @@ export async function run({ open, plan: getPlan }: Session) {
         await page.waitForFunction((at) => !document.querySelector(at), OWN.dialog);
         continue;
       }
-      const list = OWN.list;
-      await page.waitForFunction((at) => document.querySelector(at) && document.activeElement?.getAttribute('role') === 'option', list);
-      const options = await page.locator(`${list} [role="option"]`).count();
+      const kind = opens!.what === 'menu' ? 'menu' : 'list', list = OWN[kind];
+      await page.waitForFunction(([at, item]) => document.querySelector(at!) && document.activeElement?.matches(item!), [list, ITEMS[kind]]);
+      const options = await page.locator(`${list} ${ITEMS[kind]}`).count();
       await page.keyboard.press('Home');
       for (let i = 0; i < options; i++) {
         await page.waitForTimeout(50); // it scrolls to the item in the next frame

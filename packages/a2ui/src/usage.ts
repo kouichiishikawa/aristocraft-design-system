@@ -70,6 +70,11 @@ const USAGE = {
     use: 'Things that the icon alone makes clear, such as opening and closing a menu, closing, playing, or a link to social media.',
     avoid: 'Where text fits, use Button. For display only, use Icon or BrandIcon.',
   },
+  Menu: {
+    summary: 'A button that opens a list of actions and links.',
+    use: 'When there are three or more actions on one thing, such as a work in a list, and most of them are used only now and then. The button is part of it, so do not add a Button for it.',
+    avoid: 'For the one or two actions used most, use Button, where they can be seen. To choose a value, use Select. For the main pages of a site, use Link, so that they are always visible. An item cannot be turned on and off; use Switch for a setting.',
+  },
   TextField: {
     summary: 'A field for one line of text, such as a name, an email address or a search.',
     use: 'When the user types a short text. Its label, help and error are part of it, so do not add a Text for them.',
@@ -168,6 +173,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 ## Choosing a component
 
 - For an action, use Button; to go to another place, use Link. For either with only an icon, use IconButton.
+- For three or more actions on one thing that are used only now and then, use Menu. Keep the main action outside it, as a Button.
 - For a classification, use Tag; for a status, Badge; for a count, BadgeCount.
 - For one person, use Avatar; for several at once, AvatarGroup. Next to the same name as text, set skipName of Avatar.
 - Use only one primary Button per screen.

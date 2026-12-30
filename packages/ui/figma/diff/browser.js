@@ -64,7 +64,7 @@ async function measure(page, spec, name, cases, vars) {
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     Object.assign(out, await read([c.key]));
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => ![...document.querySelectorAll('[role="listbox"]')].some((e) => e.getClientRects().length));
+    await page.waitForFunction(() => ![...document.querySelectorAll('[role="listbox"], [role="menu"]')].some((e) => e.getClientRects().length));
   }
   return out;
 }

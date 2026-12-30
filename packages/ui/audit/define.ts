@@ -36,12 +36,16 @@ export interface Sample {
 }
 
 /** What opens at the end of the page, outside of the sample. */
-export type Own = 'list' | 'tooltip' | 'dialog';
+export type Own = 'list' | 'menu' | 'tooltip' | 'dialog';
 export const OWN: Record<Own, string> = {
   list: '[data-open]:has(> [role="listbox"])',
+  menu: '[data-open][role="menu"]:not([data-nested])', // the first level
   tooltip: '[data-open]:has(> [data-open][aria-hidden="true"])',
   dialog: '[data-open]:is([role="dialog"], [role="alertdialog"])',
 };
+
+/** What takes the focus in an open list or menu. */
+export const ITEMS: Record<'list' | 'menu', string> = { list: '[role="option"]', menu: '[role^="menuitem"]' };
 
 export interface Step {
   keys?: string[];

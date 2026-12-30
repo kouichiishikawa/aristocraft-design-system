@@ -3,7 +3,7 @@ import type { Page } from 'playwright';
 import type { Reading } from '../lib/read.ts';
 import { judge } from '../lib/read.ts';
 import { fromHex } from '../lib/color.ts';
-import { OWN, type Target } from '../define.ts';
+import { ITEMS, OWN, type Target } from '../define.ts';
 import { atOnce, save, SURFACES, THEMES, withPage, type Plan, type Session } from './page.ts';
 
 type PlannedSample = Plan['samples'][number];
@@ -42,14 +42,19 @@ export async function act(page: Page, { act, own, index }: PlannedSample) {
     };
   }
   if (act.do === 'keys') {
+    const kind = own === 'menu' ? 'menu' : 'list';
     for (const key of act.keys) {
       await page.keyboard.press(key);
-      if (own) await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'option');
+      if (own) await page.waitForFunction((item) => document.activeElement?.matches(item), ITEMS[kind]);
     }
-    if (own) await page.waitForFunction((popup) => { const list = document.querySelector(popup); return list && getComputedStyle(list).opacity === '1'; }, OWN.list);
+    if (own) await page.waitForFunction((popup) => { const list = document.querySelector(popup); return list && getComputedStyle(list).opacity === '1'; }, OWN[kind]);
     return async () => {
-      await page.keyboard.press('Escape');
-      await page.waitForFunction(() => !document.querySelector('[data-open] > [role="listbox"]')); // closed, it stays in the page, hidden
+      // Closed, a list stays in the page, hidden. A second level closes first.
+      for (let i = 0; i < 2 && (await page.locator(OWN[kind]).count()); i++) {
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(own === 'menu' ? 250 : 0);
+      }
+      await page.waitForFunction((popup) => !document.querySelector(popup), OWN[kind]);
       await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     };
   }

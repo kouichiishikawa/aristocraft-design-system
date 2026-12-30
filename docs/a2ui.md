@@ -109,6 +109,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `AvatarGroup` | Several people as overlapping small images, with the rest as a number. It cannot be pressed. | 複数の人を重ねて見せ、残りを数でまとめる。押せない。 |
 | `Link` | A text link that goes to another page or an external site. | 別のページや外のサイトへ移る、文字のリンク。 |
 | `IconButton` | A button with only an icon. With href it becomes a link. | アイコンだけのボタン。hrefを書くとリンクになる。 |
+| `Menu` | A button that opens a list of actions and links. | 操作やリンクの一覧を開くボタン。 |
 | `TextField` | A field for one line of text, such as a name, an email address or a search. | 名前・メールアドレス・検索など、1行の文字を入れる欄。 |
 | `TextArea` | A field for text of more than one line, such as an inquiry or a message in a chat. | 相談の内容やチャットなど、複数行の文字を入れる欄。 |
 | `Checkbox` | One box that is on or off, such as a consent. | 同意のように、オンとオフを選ぶ1つの四角。 |
@@ -186,7 +187,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 
 ### プロパティと値
 
-太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`、選ぶ項目は `choice-schemas.ts`、一覧から選ぶ欄は `select-schemas.ts`、切り替えボタンは `segmented-schemas.ts`）。
+太字は必須。「データ可」のプロパティは、値の代わりに `{ "@path": "…" }` も書ける。表に無いプロパティや値はエラーになる。定義の正本は `packages/a2ui/src/schemas.ts`（入力欄は `field-schemas.ts`、選ぶ項目は `choice-schemas.ts`、一覧から選ぶ欄は `select-schemas.ts`、切り替えボタンは `segmented-schemas.ts`、操作の一覧は `menu-schemas.ts`）。
 
 | 部品 | プロパティ | 値 | 既定 |
 |---|---|---|---|
@@ -256,6 +257,13 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `pressed` | `true`、`false`（データ可）。オンとオフを切り替えるボタンだけに書く | 無し |
 | | `loading`、`disabled`、`@checks` | `Button` と同じ | `Button` と同じ |
 | | `external`、`externalLabel` | `Link` と同じ。`href` のときだけ | `Link` と同じ |
+| `Menu` | **`label`** | 開くボタンの文字（データ可）。`iconOnly` では、読み上げと、乗せたときに出る名前 | |
+| | **`items`** | 項目の配列。1つに書けるものは、下の「`Menu` の項目」 | |
+| | `iconOnly` | `true`、`false`。`true` では「…」だけのボタンになる | `false` |
+| | `variant` | `default`、`primary`、`secondary`、`tertiary` | `default`。`iconOnly` では `tertiary` |
+| | `size` | `sm`、`md`、`lg`。ボタンと項目の高さ | `md` |
+| | `align` | `start`、`end`。ボタンのどちらの端にそろえるか | `start` |
+| | `disabled` | `true`、`false`（データ可） | `false` |
 | `TextField` と `TextArea` | **`label`** | 欄の名前（データ可） | |
 | | **`value`** | `{ "@path": "…" }`（上の「入力欄の値とエラー」） | |
 | | `hideLabel`、`required`、`showCount` | `true`、`false` | `false` |
@@ -320,6 +328,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **アイコン名**: `packages/ui/icons.json` の `lucide` にある名前
 - **`href` に書けるもの**: `https://`・`http://`・`mailto:` と、サイト内の `/` `#` `?` で始まる場所。ほかの値はエラーにならず、リンクの無いTagや文字、アイコンとして描く
 - **`IconButton` の組み合わせ**: `href` と一緒に `pressed`・`loading`・`disabled`・`@checks` は書けない。`pressed` は押しても自動では変わらない。`action` を受けた側が `updateDataModel` で値を変える
+- **`Menu` の項目**: `label`（データ可）と、`action` か `href` のどちらか1つが要る。ほかに `description`（2行目、データ可）、`icon`（全部に付けるか、どれにも付けない）、`group`（見出し、データ可。同じ見出しが続く項目は1つにまとまる）、`divider`（`true` で上に線。最初の項目には書けない）、`danger`（`true` で赤い文字）、`disabled`（データ可）を書ける。`danger` と `disabled` は `action` のときだけ。`href` に書けない値はエラーにならず、押せない項目になる
 - **`Avatar` の組み合わせ**: `status` と `badgeIcon` は、どちらか1つ。`count` には `countLabel` が要る。`badgeIcon` と `count` は、`xs` と `sm` では出ない。`src` に書けない値はエラーにならず、頭文字を出す
 - **`Card` の画像**: `src` に書けない値はエラーにならず、画像の場所を灰色のまま残す。`cover` には、白に近い画像を使わない（[card.md](components/card.md#背景に使う画像)）
 - **`Card` の中の `Text` の色**: 置いた場所の色になる。`children` は少し薄く、`footer` はもっと薄い。`cover` では白。カードの外の `Text` は、いつも本文の色
@@ -343,6 +352,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない
 - **データの数だけの人**: `AvatarGroup` の `people` は、データの配列から繰り返せない。人数の分だけ書く。1人ずつの名前と画像はデータから出せる
 - **Tooltip**: 登録していない。`IconButton` の名前は自動で出るので、書かなくてよい。Tooltipはタッチでは出ず、読めないと困ることを書かれるおそれもあるため、ほかの補足は `Text` で隣に置く
+- **`Menu` のチェックと2段目**: チェックの付く項目、横に開く2段目、キー操作の表示は書けない。オンとオフは `Switch`、1つ選ぶなら `Select` か `SegmentedControl` を使う。キー操作は、アプリの側でキーを受け取らないと動かないため
 - **DialogとDrawer**: 登録していない。ボタンの `action` はアプリに知らせるだけで、「窓を閉じてから知らせる」を書けない。開いているかをデータで持たせると、アプリが閉じ忘れたときに、後ろのページを使えないまま残る。A2UIのレンダラーは部品を別の要素で包むので、ボタンの並びと `DialogClose` もそのままでは効かない。取り消せない操作の確認は、A2UIで描かずアプリの側で出す。使う画面が決まったら、閉じ方の決まりと一緒に見直す
 - **値を調べる以外の関数**（`formatString` など）: 登録していないのでエラーになる
 - **外から届くメッセージの描画**: zod 3系に脆弱性があるので、エージェントなどにつなぐ前に必ず見直す（[ADR 0005](adr/0005-a2ui-catalog.md) §4）

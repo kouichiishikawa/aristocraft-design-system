@@ -1,6 +1,6 @@
 # WCAG 2.2 AAに届かない組
 
-`packages/ui/audit/run/report.ts` が書いた文書。307件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
+`packages/ui/audit/run/report.ts` が書いた文書。321件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
 
 ## K1 入力欄・Select・Checkbox・Radioの薄い枠
 
@@ -66,12 +66,19 @@
 | TextArea | ふつう | 入力例 | invalid+focused | Light Sunken 4.49 / 60.3 |
 | TextArea | ふつう | 入力例 | readOnly（空） | Light Sunken 4.03 / 54.1 |
 
-## C4 Selectの開いた一覧で、今いる項目の地
+## C4 Selectの開いた一覧とMenuで、今いる項目の地
 
-案: 承知（16件）
+案: 承知（30件）
 
 | 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
 | --- | --- | --- | --- | --- |
+| Menu | 操作 | 今いる項目の地 | highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Menu | 操作 | 今いる項目の地 | disabled+highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Menu | 削除 | 今いる項目の地 | highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Menu | 削除 | 今いる項目の地 | disabled+highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Menu | オン | 今いる項目の地 | highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Menu | オン | 今いる項目の地 | disabled+highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Menu | 2段目を開いた項目 | 今いる項目の地 | open | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
 | Select | 一覧・1つだけ・選んでいない | 今いる項目の地 | highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
 | Select | 一覧・1つだけ・選んでいない | 今いる項目の地 | disabled+highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
 | Select | 一覧・1つだけ・選んだ | 今いる項目の地 | highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
