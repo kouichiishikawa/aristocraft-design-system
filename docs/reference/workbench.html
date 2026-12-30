@@ -389,7 +389,7 @@ th{font-size:12px;color:var(--ink2);letter-spacing:.03em;font-weight:600}
     <div class="tbl-wrap"><table>
       <tr><th>トークン</th><th>参照</th><th>値</th><th>用途</th></tr>
       <tr><td class="mono">border.width.default</td><td class="mono">dimension.border.025</td><td>1</td><td>境界線、区切り線、入力欄の枠</td></tr>
-      <tr><td class="mono">border.width.selected</td><td class="mono">dimension.border.050</td><td>2</td><td>選択タブの下線、選択カードの枠</td></tr>
+      <tr><td class="mono">border.width.selected</td><td class="mono">dimension.border.050</td><td>2</td><td>選択カードの枠</td></tr>
       <tr><td class="mono">border.width.focused</td><td class="mono">dimension.border.050</td><td>2</td><td>フォーカスリング（outline-offset 2）</td></tr>
     </table></div>
   </section>
@@ -411,7 +411,7 @@ th{font-size:12px;color:var(--ink2);letter-spacing:.03em;font-weight:600}
       <tr><td>hover</td><td>*.hovered、カードは −2px + shadow.lifted</td><td>feedback</td><td>hover: hover のみ</td></tr>
       <tr><td>pressed</td><td>*.pressed、ボタンは scale 0.98</td><td>feedback</td><td>沈まないボタンにしない</td></tr>
       <tr><td>focus-visible</td><td>outline 2px border.focused、offset 2</td><td>feedback</td><td>決して消さない。outline を使う</td></tr>
-      <tr><td>selected</td><td>background.selected + border.selected 2px</td><td>state</td><td>ナビ、タブ、選択行</td></tr>
+      <tr><td>selected</td><td>background.selected + border.selected 2px</td><td>state</td><td>ナビ、選択行</td></tr>
       <tr><td>disabled</td><td>*.disabled、画像は opacity.40</td><td>なし</td><td>hover / focus なし、not-allowed</td></tr>
       <tr><td>loading</td><td>opacity.64、skeleton = neutral.subtlest</td><td>なし</td><td>高さを確保</td></tr>
       <tr><td>target</td><td>最小 48 × 48</td><td>—</td><td>文字リンクは padding で確保</td></tr>

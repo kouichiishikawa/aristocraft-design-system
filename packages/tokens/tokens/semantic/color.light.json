@@ -599,7 +599,7 @@
       "selected": {
         "$type": "color",
         "$value": "{color.blue.600}",
-        "$description": "選択タブの下線など"
+        "$description": "選択カードの枠など"
       },
       "static": {
         "white": {
@@ -642,7 +642,7 @@
         "$root": {
           "$type": "color",
           "$value": "{color.blue.50}",
-          "$description": "ナビの現在地、タブ、選択行"
+          "$description": "ナビの現在地、選択行（Tabsは background.neutral.selected）"
         },
         "hovered": {
           "$type": "color",
