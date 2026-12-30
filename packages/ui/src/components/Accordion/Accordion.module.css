@@ -1,0 +1,172 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/accordion.md */
+
+/* The box of the outlined Card. */
+.accordion {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-600);
+  box-sizing: border-box;
+  border: var(--ac-border-width-default) solid var(--ac-color-border-subtle);
+  color: var(--ac-color-text-default);
+}
+/* The items lie over the border, so a closed one is 56 high and 20 from the outer edge, as in Figma. */
+.item {
+  position: relative;
+  margin-inline: calc(-1 * var(--ac-border-width-default));
+}
+.item:first-child { margin-block-start: calc(-1 * var(--ac-border-width-default)); }
+.item:last-child { margin-block-end: calc(-1 * var(--ac-border-width-default)); }
+.line {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--ac-dimension-space-500);
+}
+
+.heading { margin: 0; }
+/* 16 + 24 + 16 = 56. Everything in it lines up with the first line. */
+.trigger {
+  /* The ring stands 4 inside the box, where the corner of the box does not cut it. */
+  --accordion-ring-inset: var(--ac-dimension-space-150);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ac-dimension-space-300);
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: var(--ac-dimension-space-400) var(--ac-dimension-space-500);
+  border: 0;
+  border-radius: calc(var(--ac-dimension-radius-400) + var(--accordion-ring-inset)); /* 16 where the ring is */
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* The radius is only for the ring. Without this it would take the corners away from the target. */
+.trigger::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.trigger:focus-visible {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: calc(-1 * var(--accordion-ring-inset));
+}
+.glyph {
+  flex-shrink: 0;
+  margin-block-start: var(--ac-dimension-space-050);
+  color: var(--ac-color-icon-subtle);
+}
+.main {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ac-dimension-space-300);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.title {
+  font-family: var(--ac-font-label-lg-font-family);
+  font-size: var(--ac-font-label-lg-font-size);
+  font-weight: var(--ac-font-label-lg-font-weight);
+  line-height: var(--ac-font-label-lg-line-height);
+  letter-spacing: var(--ac-font-label-lg-letter-spacing);
+}
+.description,
+.detail {
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  line-height: var(--ac-font-body-sm-line-height);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}
+.detail {
+  flex-shrink: 0;
+  max-width: calc((100% - var(--ac-dimension-space-300)) / 2); /* never more than the title gets */
+  text-align: end;
+}
+/* The face is 32, but it takes only the 20 × 24 of the icon in the first line. */
+.chevron {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-200);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ac-dimension-size-800);
+  height: var(--ac-dimension-size-800);
+  margin: calc(-1 * var(--ac-dimension-space-100)) calc(-1 * var(--ac-dimension-space-150));
+  color: var(--ac-color-icon-default);
+  transition: background-color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+}
+.chevron > svg { transition: rotate var(--ac-motion-duration-moderato) var(--ac-motion-easing-in-out-bold); }
+.trigger[data-panel-open] > .chevron > svg { rotate: 180deg; }
+
+@media (hover: hover) {
+  .trigger:not([data-disabled]):hover > .chevron { background: var(--ac-color-background-neutral-subtle-hovered); }
+}
+.trigger:not([data-disabled]):active > .chevron { background: var(--ac-color-background-neutral-subtle-pressed); }
+
+.trigger[data-disabled] {
+  color: var(--ac-color-text-disabled);
+  cursor: not-allowed;
+  & :is(.description, .detail) { color: inherit; }
+  & :is(.glyph, .chevron) { color: var(--ac-color-icon-disabled); }
+}
+
+/* transition.move. Base UI gives the height in px while it moves, and `auto` after that, so content that grows is not cut.
+   Not `overflow: hidden`: it would cut the focus ring (4) of a field that is first in the content.
+   No `display` here: it would show the closed content. */
+.panel {
+  height: var(--accordion-panel-height);
+  clip-path: inset(calc(-1 * var(--ac-dimension-space-100)) 0 0);
+  transition: height var(--ac-motion-duration-moderato) var(--ac-motion-easing-in-out-bold);
+}
+.panel[data-starting-style],
+.panel[data-ending-style] { height: 0; }
+/* At the right it ends where the text of the header ends: padding, chevron, gap. */
+.content {
+  display: flow-root;
+  padding-block-end: var(--ac-dimension-space-600);
+  padding-inline: var(--ac-dimension-space-500)
+    calc(var(--ac-dimension-space-500) + var(--ac-dimension-size-500) + var(--ac-dimension-space-300));
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-body-md-font-family);
+  font-size: var(--ac-font-body-md-font-size);
+  font-weight: var(--ac-font-body-md-font-weight);
+  line-height: var(--ac-font-body-md-line-height);
+  letter-spacing: var(--ac-font-body-md-letter-spacing);
+  overflow-wrap: anywhere;
+}
+:where(.content > p) { margin: 0; }
+:where(.content > p + p) { margin-block-start: var(--ac-dimension-space-300); }
+
+/* On paper nothing can be opened. */
+@media print {
+  .panel[hidden='until-found'] {
+    height: auto;
+    content-visibility: visible;
+  }
+}
+
+/* The browser does not adjust a color set on an <svg>, so the glyph follows the text. */
+@media (forced-colors: active) {
+  .glyph { color: inherit; }
+  .trigger[data-disabled] {
+    color: GrayText;
+    & :is(.glyph, .chevron) { color: inherit; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .chevron,
+  .chevron > svg { transition-duration: var(--ac-motion-duration-instant); }
+}
