@@ -78,7 +78,7 @@ import { Button, DialogClose, Drawer, IconButton } from '@aristocraft/ui';
 
 - 向きは下と右の2つだけ
 - 途中の高さで止まる形（Base UIの `snapPoints`）は作らない
-- 公開サイトのスマホのメニューを下と右のどちらから出すかは、Headerを作るときに選ぶ
+- 公開サイトのスマホのメニューを下と右のどちらから出すかは、サイトの側で選ぶ（Headerは、この部品集では作らない。2026-12-30）
 
 ## A2UIと、確かめていないこと
 

@@ -8,6 +8,8 @@
 
 根拠は 3 つ。**要件** = pf-01 §2 の公開必須ページ（Home / Works / About / Music / Contact / 補助 AI、日英）と §5 の v1 利用範囲（作品カード・音楽メディア・ナビ・Contact 導線・言語切替）。**画面** = その画面を組むのに要るもの。**Base UI** = 1.8 に土台があるか（無ければ自前）。
 
+**置くもの**（2026-12-30、本人）: どのプロダクトでも共通で使う部品だけを置く。1つのサイトだけで使うもの（公開サイトのHeader、音楽の再生）は、そのサイトの側で、ここの部品を組み合わせて作る。
+
 優先度: **P1** = v1 の公開画面に必須で、v1 完成条件「公開で使う共通部品の 100%」に入る。**P2** = 公開画面で使うが、P1 を組み合わせたもの、または後回しにできるもの。**P3** = 必要になった画面で設計する。
 
 | 優先 | 部品 | 使う画面・根拠 | Base UI | 状況 |
@@ -24,9 +26,9 @@
 | P1 | SegmentedControl | テーマ切替。LanguageSwitcherは作らない（2026-12-28、本人。§5 決定 7） | RadioGroup + Radio | 済（2026-12-28。[segmented-control.md](segmented-control.md)） |
 | P1 | Tag | 作品カードの分野 | — | 済（2026-12-24。[tag.md](tag.md)） |
 | P1 | Card | 作品カード（pf-01 §5）、Music のメディア一覧 | — | 済（2026-12-30。[card.md](card.md)） |
-| P2 | Header / Navigation | 全画面。Link（言語の切り替えを含む）+ SegmentedControl（テーマ）+ IconButton + Drawer のパターン | NavigationMenu は使わない案 | 一覧のみ |
+| — | Header / Navigation | 公開サイトだけ | — | 作らない（2026-12-30、本人）。サイトの側で作る |
 | P2 | Dialog / Drawer | 補助 AI、スマホのメニュー、取り消せない操作の確認 | Dialog、AlertDialog、Drawer | 済（2026-12-29。[dialog.md](dialog.md)、[drawer.md](drawer.md)） |
-| P2 | MediaPlayer | 音楽メディア（pf-01 §5） | Slider を部分的に | 一覧のみ。埋め込みか自前かは別 issue |
+| — | MediaPlayer | 公開サイトのMusicだけ | — | 作らない（2026-12-30、本人）。サイトの側で作る |
 | P2 | Tooltip | IconButton のラベル | Tooltip | 済（2026-12-28。[tooltip.md](tooltip.md)） |
 | P2 | Toast | 送信完了 | Toast | 一覧のみ |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
@@ -156,7 +158,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 |---|---|
 | breakpoint で変えないもの | 部品の size・variant・色・文字の大きさ。**部品は viewport を見ない**。size は置く側が選ぶ |
 | breakpoint で変えるもの（パターン・ページ側） | 列数（grid 4 / 4 / 6 / 12 …）、ヘッダーのメニューを畳むか（md 未満で Drawer）、フォームの段組（xs 1 列 → md 2 列）。DialogとDrawerは幅では切り替えない。別の部品で、Dialogはスマホでも中央に出る（2026-12-29、[dialog.md](dialog.md)） |
-| container query | 部品が **自分の幅で形を変える**ときだけ使う。Card（480px 以上で横並び）、DialogとDrawerのボタンの並び（窓を置く画面の幅が480px以上で右寄せ）、MediaPlayer（狭いと時間表示を隠す）。値は breakpoint と同じ数（480 / 768）を使い、新しい数を作らない |
+| container query | 部品が **自分の幅で形を変える**ときだけ使う。Card（480px 以上で横並び）、DialogとDrawerのボタンの並び（窓を置く画面の幅が480px以上で右寄せ）。値は breakpoint と同じ数（480 / 768）を使い、新しい数を作らない |
 | fullWidth | Button は既定 false（`fullWidth` で親の幅）。TextField・Select は **既定 true**（§5 決定 3）。xs で Button を幅いっぱいにするかはパターン側が `fullWidth` を渡して決める |
 | 文字 | 部品の文字は breakpoint で変えない。見出しの大きさを変えるのはページ側（font.display / heading の段を選び替える） |
 
@@ -244,6 +246,7 @@ DEV-129 で「判断待ち」として出した 9 点は、2026-10-24 にユー�
 
 1. **一覧**: P1 は 12 部品（決定時は済 4 + 案 8）。言語切替の `LanguageSwitcher` は SegmentedControl の行に同居させ、12 部品のまま数えた（2026-12-28に作らないと決まり、行の数は変わらない。7）。Header / Dialog / MediaPlayer は P1 がそろってから P2 で設計する
    - 2026-12-28に、順番だけを変えた。ほかの部品や画面の材料になるものから作る: Divider・Tooltip → SegmentedControl → Dialog / Drawer → Card → Header。優先度（P1〜P3）とv1の完成条件は変えない
+   - 2026-12-30に、HeaderとMediaPlayerを一覧から外した。どのプロダクトでも使う部品だけを置くため（本人。§1）
 2. **sm 32 とターゲット 48**: sm は見た目 32 のまま、当たり判定を疑似要素で 48 に広げる。WCAG 2.2 AA（2.5.8）の最小 24 は sm でも満たしている
 3. **TextField / Select の fullWidth 既定**: true（フォームは親の幅で組む）。Button は false のまま
 4. **IconButton**: 既定 variant は tertiary。Figma の Variant は Default / Primary / Tertiary の 3 種で、secondary / danger はコードだけで持つ（件数は、形とオンの状態を足して138件になった。2026-12-25）

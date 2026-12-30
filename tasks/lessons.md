@@ -267,3 +267,13 @@
 **Check that would have caught it**: none（撮った画像を見て気づいた）
 **Verification**: ChromiumとWebKitで撮った画像で、ぼかしが段々強くなっていること
 **Applies to**: this project
+
+### [2026-12-30] [scope] 部品の仕様を相談する前に、どのプロダクトでも使うものかを確認する
+
+**Mistake**: 公開サイトのHeaderを、一覧にあるからという理由で調べ、比較ページまで作った。本人に「サイトのパーツはサイトで作る感じ。私が作るプロダクトに共通で使えるコンポーネントをデザインシステムで管理する想定だった」と言われた
+**Root cause**: 部品の一覧が公開サイトの画面から選んだものだった。順番を決めたときも、置く範囲を確認しなかった
+**Copied from**: `docs/components/README.md` §1（同じ日に直した）
+**Rule**: 新しい部品の相談は、1つのサイトだけで使うものかどうかを先に見る。そうなら作らず、サイトの側に回す
+**Check that would have caught it**: none
+**Verification**: 仕様のページに、公開サイトのほかで使う場面が書いてあること
+**Applies to**: this project
