@@ -1,0 +1,135 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/banner.md */
+
+/* It looks at its own width, never at the screen. An element cannot query itself, so the look is on .box. */
+.banner {
+  container: banner / inline-size;
+  --banner-ground: var(--ac-color-background-status-info-subtlest);
+  --banner-icon: var(--ac-color-icon-status-info);
+}
+/* A size container has no width of its own: in a flex row it would be 0. */
+:where(.banner) { min-width: 0; width: 100%; }
+.banner[data-status='success'] {
+  --banner-ground: var(--ac-color-background-status-success-subtlest);
+  --banner-icon: var(--ac-color-icon-status-success);
+}
+.banner[data-status='warning'] {
+  --banner-ground: var(--ac-color-background-status-warning-subtlest);
+  --banner-icon: var(--ac-color-icon-status-warning);
+}
+.banner[data-status='error'] {
+  --banner-ground: var(--ac-color-background-status-error-subtlest);
+  --banner-icon: var(--ac-color-icon-status-error);
+}
+.banner[data-status='neutral'] {
+  --banner-ground: var(--ac-color-background-neutral-subtlest);
+  --banner-icon: var(--ac-color-icon-subtle);
+}
+
+/* The first line is 32 high, as high as a button: 12 + 32 + 12 = 56. The text is 24, so it has 4 above and below. */
+.box {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-400);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ac-dimension-space-300);
+  box-sizing: border-box;
+  padding: var(--ac-dimension-space-300);
+  padding-inline-start: var(--ac-dimension-space-400);
+  background: var(--banner-ground);
+  color: var(--ac-color-text-default);
+}
+.icon {
+  flex-shrink: 0;
+  margin-block-start: var(--ac-dimension-space-150);
+  color: var(--banner-icon);
+}
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-200);
+  min-width: 0;
+}
+.words {
+  position: relative; /* keeps the visually hidden text inside */
+  min-width: 0;
+  padding-block: var(--ac-dimension-space-100);
+  padding-inline-end: var(--ac-dimension-space-100);
+  overflow-wrap: anywhere;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* 2 + 20 + 2: as high as a line of the text, so the icon and the buttons keep their place with and without a title. */
+.title {
+  margin: 0;
+  padding-block: var(--ac-dimension-space-050);
+  color: var(--ac-color-text-default);
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+.text {
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  line-height: var(--ac-font-body-sm-line-height);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}
+.text[data-titled] { color: var(--ac-color-text-subtle); }
+:where(.text > p) { margin: 0; }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-dimension-space-200);
+  min-width: 0;
+  margin-block-end: var(--ac-dimension-space-100);
+}
+/* The button is 32 with an icon of 16, so 4 on each side go back: the icon ends 16 from the edge. */
+.close {
+  flex-shrink: 0;
+  margin-inline: calc(-1 * var(--ac-dimension-space-100));
+}
+
+/* The buttons at the right. 480 = breakpoint.sm. A container query cannot read a variable. */
+@container banner (min-width: 480px) {
+  .main {
+    flex-flow: row wrap;
+    align-items: flex-start;
+    column-gap: var(--ac-dimension-space-300);
+  }
+  .words {
+    flex: 1 1 0;
+    min-width: 40%; /* buttons that leave less than this for the text go below it, as in a narrow box */
+  }
+  .actions {
+    max-width: 100%;
+    margin-block-end: 0;
+  }
+}
+
+/* Closing (collapse.ts): it fades (exit) while the content below moves up (move). See docs/pf-08-motion-state.md. */
+.banner[data-closing] {
+  opacity: 0;
+  pointer-events: none;
+  transition-property: opacity, height, margin-block-end;
+  transition-duration: var(--ac-motion-duration-allegro), var(--ac-motion-duration-moderato), var(--ac-motion-duration-moderato);
+  transition-timing-function: var(--ac-motion-easing-in-practical), var(--ac-motion-easing-in-out-bold), var(--ac-motion-easing-in-out-bold);
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner[data-closing] { transition-duration: var(--ac-motion-duration-instant); }
+}
+
+/* The ground is gone. The shape of the icon tells the kind. */
+@media (forced-colors: active) {
+  .box {
+    outline: var(--ac-border-width-default) solid;
+    outline-offset: calc(-1 * var(--ac-border-width-default));
+  }
+}
