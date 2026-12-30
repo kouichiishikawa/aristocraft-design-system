@@ -563,7 +563,12 @@
   "Color/Background/Accent/Sky/Subtle/Hovered": "#c8ecfd|#093c54",
   "Color/Background/Accent/Sky/Subtle/Pressed": "#a4dffb|#125473",
   "Color/Background/Accent/Sky/Default/Hovered": "#a4dffb|#125473",
-  "Color/Background/Accent/Sky/Default/Pressed": "#7dd2fa|#1b77a0"
+  "Color/Background/Accent/Sky/Default/Pressed": "#7dd2fa|#1b77a0",
+  "Color/Background/Scrim/Subtle": "#000000/0.24",
+  "Color/Background/Scrim/Default": "#000000/0.4",
+  "Color/Background/Scrim/Bold": "#000000/0.5",
+  "Elevation/Shadow/Text/Layer 1": "#000000/0.3",
+  "Elevation/Shadow/Text/Layer 2": "#000000/0.4"
  },
  "styles": {
   "Font/Display/SM": "48|60px|-2%|Bold|NONE",
@@ -591,13 +596,15 @@
   "Font/Label/Mono/MD": "14|20px|0%|Regular|NONE",
   "Font/Label/Mono/LG": "16|24px|0%|Regular|NONE",
   "Font/Label/MD Underlined": "14|20px|0%|Medium|UNDERLINE",
-  "Font/Label/LG Underlined": "16|24px|0%|Medium|UNDERLINE"
+  "Font/Label/LG Underlined": "16|24px|0%|Medium|UNDERLINE",
+  "Font/Heading/SM Underlined": "18|24px|0%|Semi Bold|UNDERLINE"
  },
  "effects": {
   "Elevation/Shadow/Rest": "DROP_SHADOW 0 1 2 0 #000000/0.04, DROP_SHADOW 0 1 3 0 #000000/0.06",
   "Elevation/Shadow/Lifted": "DROP_SHADOW 0 2 4 0 #000000/0.06, DROP_SHADOW 0 4 12 -2 #000000/0.12",
   "Elevation/Shadow/Floating": "DROP_SHADOW 0 4 8 0 #000000/0.08, DROP_SHADOW 0 12 24 -4 #000000/0.16",
-  "Elevation/Shadow/Overlay": "DROP_SHADOW 0 8 16 0 #000000/0.08, DROP_SHADOW 0 24 48 -8 #000000/0.24"
+  "Elevation/Shadow/Overlay": "DROP_SHADOW 0 8 16 0 #000000/0.08, DROP_SHADOW 0 24 48 -8 #000000/0.24",
+  "Elevation/Shadow/Text": "DROP_SHADOW 0 0 2 0 #000000/0.3, DROP_SHADOW 0 0 10 0 #000000/0.4"
  },
  "aliases": {
   "Color/Text/Default": "Color/Neutral/950|Color/Neutral/50",
@@ -909,9 +916,11 @@
   "Font/Label/Mono/LG": "Font/Family/Mono|Typography/Size/400|Typography/Weight/Regular",
   "Font/Label/MD Underlined": "Font/Family/Default|Typography/Size/350|Typography/Weight/Medium",
   "Font/Label/LG Underlined": "Font/Family/Default|Typography/Size/400|Typography/Weight/Medium",
+  "Font/Heading/SM Underlined": "Font/Family/Default|Typography/Size/450|Typography/Weight/Semibold",
   "Elevation/Shadow/Rest": "Elevation/Shadow/Rest/Layer 1|Elevation/Shadow/Rest/Layer 2",
   "Elevation/Shadow/Lifted": "Elevation/Shadow/Lifted/Layer 1|Elevation/Shadow/Lifted/Layer 2",
   "Elevation/Shadow/Floating": "Elevation/Shadow/Floating/Layer 1|Elevation/Shadow/Floating/Layer 2",
-  "Elevation/Shadow/Overlay": "Elevation/Shadow/Overlay/Layer 1|Elevation/Shadow/Overlay/Layer 2"
+  "Elevation/Shadow/Overlay": "Elevation/Shadow/Overlay/Layer 1|Elevation/Shadow/Overlay/Layer 2",
+  "Elevation/Shadow/Text": "Elevation/Shadow/Text/Layer 1|Elevation/Shadow/Text/Layer 2"
  }
 }

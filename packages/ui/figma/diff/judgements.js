@@ -25,7 +25,7 @@ export default [
   {
     kind: 'known', title: 'ButtonとTagの長い文字を「…」で省略するのは、コードだけ',
     why: '`docs/components/button.md` と `tag.md`（本人の決定、2026-12-28）。Figmaの部品は文字の長さに合わせて伸びるので、入りきらないことが無い',
-    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer'], layer: ['Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', /^Footer\/Actions\/Button#\d\/Label$/], key: '省略', figma: false, code: true },
+    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card'], layer: ['Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/], key: '省略', figma: false, code: true },
   },
   {
     kind: 'known', title: 'IconButtonのSecondaryとDangerは、コードだけにある',
@@ -78,8 +78,58 @@ export default [
     why: '`docs/components/dialog.md`、`drawer.md`。コードは画面の幅・ボタンの文字の長さ・隠れた中身の有無から自分で決める。`Content` は `children` に当たる',
     where: [{ set: ['Dialog', 'Drawer'], key: ['Layout', 'Show Top Line', 'Show Bottom Line'], code: 'なし' }, name(['Dialog', 'Drawer'], 'Content', 'children')],
   },
+  {
+    kind: 'known', title: 'Cardの向きは、コードではカードの幅から決まる（`auto`）',
+    why: '`docs/components/card.md`。Figmaの部品は自分の幅で形を変えられないので、VerticalとHorizontalを選ぶ。`Content` は `children` に当たる',
+    where: [{ set: 'Card', layer: '', key: ['Orientation: 値', 'Orientation: 既定'] }, name('Card', ['Content', 'Show Content'], 'children')],
+  },
+  {
+    kind: 'known', title: '枠なしのCardの角丸は、コードではフォーカスの輪の形になる',
+    why: '`docs/components/card.md`。面も線も無いので、ふだんは見えない。輪の角丸は「Focus Ring」の層で比べる',
+    where: { set: 'Card', variant: /Variant=Plain/, layer: '', key: ['角丸', '角のなめらかさ', '角丸の変数'], figma: [0, null], code: [16, 0.6, 'Dimension/Radius/400'] },
+  },
+  {
+    kind: 'known', title: 'Coverの絵が読み込まれる前の地は、コードでは暗い灰色',
+    why: '`docs/components/card.md`。絵が届く前も白い文字を読めるようにするため。Figmaはほかの見た目と同じ薄い灰色で、絵に隠れて見えない',
+    where: { set: 'Card', layer: 'Surface/Media Area', key: ['塗り', '塗りの変数'], code: null },
+  },
+  {
+    kind: 'known', title: 'Coverの文字の影を、Figmaは層の影、コードは `text-shadow` で描く',
+    why: '`docs/components/card.md`。値は同じ `elevation.shadow.text`。`text-shadow` は中の文字にも受け継がれるので、中の層にも出る。違う値になると、新しいずれとして出る',
+    where: [
+      { set: 'Card', layer: /^Surface\/(Text\/(Body|Footer)|Top Area)/, key: ['影', '影の値'], figma: ['Elevation/Shadow/Text', '0 0 2 0 #000000/0.3, 0 0 10 0 #000000/0.4 · 0 0 2 0 #000000/0.3, 0 0 10 0 #000000/0.4'], code: null },
+      { set: 'Card', layer: /^Surface\/(Text|Top Area)/, key: 'ほかの見た目', figma: [null, 'variable modes 1'], code: 'textShadow rgba(0, 0, 0, 0.3) 0px 0px 2px, rgba(0, 0, 0, 0.4) 0px 0px 10px' },
+    ],
+  },
 
   // ---- Limit ----
+  {
+    kind: 'limit', title: 'Coverの中では、変数の名前を引けない',
+    why: '絵の上はいつもDarkの色（`data-theme="dark"`）。測る仕組みは変数の値をページ全体で置き換えるので、テーマを替えた中には届かない。色の値は両方の画面で比べている',
+    where: { set: 'Card', layer: /^Surface\//, key: ['文字の色の変数', '塗りの変数'], figma: ['Color/Text/Default', 'Color/Background/Scrim/Bold', 'Color/Background/Scrim/Default', 'Color/Background/Scrim/Subtle'], code: ['Color/Neutral/50', null] },
+  },
+  {
+    kind: 'limit', title: '横に並ぶCardの幅を、比べる側の計算（`layout.js`）が2等分する',
+    why: 'Figmaで測った幅は、枠なしが256と384、枠線と影が250と374で、コードと同じ（2:3）。計算は、並ぶものが同じ幅に広がるとみなす。コードの幅と位置は、ここに書いた値だけを通す',
+    where: [
+      { set: 'Card', variant: /Variant=(Plain|Outlined|Elevated), Orientation=Horizontal/, layer: /^(Media Area|Text)/, key: 'w', code: [256, 384, 364, 249.59, 374.41, 350.41] },
+      { set: 'Card', variant: /Variant=(Plain|Outlined|Elevated), Orientation=Horizontal/, layer: /^Text/, key: 'x', code: [256, 276, 257.59, 273.59] },
+      { set: 'Card', variant: /Variant=(Plain|Outlined|Elevated), Orientation=Horizontal/, layer: /^Text\/Footer\/Tag/, key: 'x', ...px(64.05) },
+    ],
+  },
+  {
+    kind: 'limit', title: 'Cardの絵の高さが、1px未満だけ違う',
+    why: 'Figmaの見本は、幅と比率から出した高さを1px単位に丸めて置く（427と188。コードは426.66と187.19）。下にあるものも、その分だけずれる',
+    where: [
+      { set: 'Card', variant: /Variant=Cover, Orientation=Vertical/, key: ['y', 'h'], ...px(0.4) },
+      { set: 'Card', variant: /Variant=(Outlined|Elevated), Orientation=Horizontal/, key: ['y', 'h'], ...px(0.85) },
+    ],
+  },
+  {
+    kind: 'limit', title: 'Coverの中身を消したときの幕の高さを、比べる側が計算し直さない',
+    why: 'Figmaの幕は、文字のかたまりに合わせて伸び縮みする指定（上下にのばす）。計算はこの指定を読まない。コードは、文字の上端の88px上から下端まで（180と172）',
+    where: { set: 'Card', layer: 'Surface/Text/Scrim/Shade', key: 'h', figma: 208, code: [180, 172] },
+  },
   {
     kind: 'limit', title: 'DialogとDrawerでボタンが無いとき、下の余白の変数を読めない',
     why: 'コードは、中身の下に置いたフォーカスの輪のための4pxを余白から引く（`calc()`）。引いた値からは名前を引けない。余白の値は、窓の高さで比べる',
