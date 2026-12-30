@@ -62,7 +62,8 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'tabs', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'tabs', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
+          { id: 'notice', component: 'Banner', statusLabel: 'お知らせ', text: '年末年始は、お返事が遅くなります。' },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
           { id: 'labels', component: 'Stack', direction: 'row', gap: '200', children: ['kind', 'state', 'unread'] },
@@ -829,6 +830,51 @@ export const TabsInData: Story = {
     await chosen('設定');
     await canvas.findByText('公開の範囲');
     await tab('ファイル, 13件');
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** It is shown while the data has a text, goes away by itself when it is closed, and comes back for another text. */
+export const Banners: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', gap: '600', children: ['news', 'result', 'after'] },
+          {
+            id: 'news', component: 'Banner', statusLabel: 'お知らせ', title: 'PDFで書き出せるようになりました', headingLevel: 'h2', text: '設定の「書き出し」から選べます。',
+            actions: [{ label: 'PDFで書き出す', action: { event: { name: 'export' } } }, { label: '形式を比べる', action: { event: { name: 'compare' } } }],
+            closeLabel: '閉じる', closeAction: { event: { name: 'close_news', context: { id: { '@path': '/news' } } } },
+          },
+          { id: 'result', component: 'Banner', status: 'error', statusLabel: 'エラー', text: { '@path': '/error' }, announce: true, closeLabel: '結果を閉じる', closeAction: { event: { name: 'close_result' } } },
+          { id: 'after', component: 'Text', text: '下の中身' },
+        ],
+        { news: 'pdf' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const heading = await canvas.findByRole('heading', { level: 2, name: 'PDFで書き出せるようになりました' });
+    await expect(heading.closest('[data-status]')!.getBoundingClientRect().width).toBeGreaterThan(300); // as wide as the Stack
+    const [first, second] = ['PDFで書き出す', '形式を比べる'].map((name) => canvas.getByRole('button', { name }));
+    await expect([first!.dataset.variant, second!.dataset.variant, first!.dataset.size]).toEqual(['default', 'tertiary', 'sm']);
+    await userEvent.click(second!);
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'compare' })));
+    // Closing: the box goes, then the app is told. What is below ends where the Stack starts.
+    await userEvent.click(canvas.getByRole('button', { name: '閉じる' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'close_news', context: { id: 'pdf' } })));
+    await expect(canvas.queryByRole('heading')).toBeNull();
+    const after = canvas.getByText('下の中身');
+    await expect(after.getBoundingClientRect().top - after.closest('[data-direction]')!.getBoundingClientRect().top).toBe(0);
+    // Nothing in the data yet, then an error, closed, and another one.
+    await expect(canvas.queryByRole('alert')).toBeNull();
+    for (const text of ['保存できませんでした。', '通信が切れました。']) {
+      processor.processMessages([updateDataModel('/error', text)]);
+      await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent(`エラー: ${text}`));
+      await userEvent.click(canvas.getByRole('button', { name: '結果を閉じる' }));
+      await waitFor(() => expect(canvas.queryByRole('alert')).toBeNull());
+    }
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

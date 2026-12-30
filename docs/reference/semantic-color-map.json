@@ -137,7 +137,7 @@
  "color.background.selected": {
   "light": "blue.50",
   "dark": "blue.950",
-  "desc": "ナビの現在地、タブ、選択行"
+  "desc": "ナビの現在地、選択行（Tabsは background.neutral.selected）"
  },
  "color.background.selected.hovered": {
   "light": "blue.100",
@@ -152,7 +152,7 @@
  "color.border.selected": {
   "light": "blue.600",
   "dark": "blue.400",
-  "desc": "選択タブの下線など"
+  "desc": "選択カードの枠など"
  },
  "color.background.input": {
   "light": "neutral.100",

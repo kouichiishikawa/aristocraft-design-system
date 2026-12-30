@@ -63,5 +63,6 @@
 | Divider | 済。[divider.md](divider.md) |
 | Switch | 済。[switch.md](switch.md) |
 | Tabs | 済。[tabs.md](tabs.md) |
-| Banner / Accordion | P2。2026-12-30に、次に作ると決めた（順番はREADME §5） |
+| Banner | 済。[banner.md](banner.md) |
+| Accordion | P2。2026-12-30に、次に作ると決めた（順番はREADME §5） |
 | Chip | P3。必要になった画面で設計する |

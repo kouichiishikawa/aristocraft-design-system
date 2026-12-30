@@ -24,5 +24,6 @@ export const PAGES = {
   Card: '516:18753',
   Menu: '537:12390',
   Tabs: '545:404',
+  Banner: '553:13591',
   Toast: '561:14167',
 };
