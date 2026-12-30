@@ -23,4 +23,5 @@ export const PAGES = {
   Switch: '524:11620',
   Card: '516:18753',
   Menu: '537:12390',
+  Tabs: '545:404',
 };

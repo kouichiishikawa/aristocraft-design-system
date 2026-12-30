@@ -61,6 +61,7 @@ export default [
       name('Select', 'Show Icon', 'options'), name('Select Item', 'Selected', 'value'),
       name('Segmented Control', ['Show Item 3', 'Show Item 4'], 'options'), name('Segmented Control Item', ['Show Icon', 'Label'], 'options'), name('Segmented Control Item', 'Selected', 'value'),
       name('Menu Group Label', 'Label', 'heading'),
+      name('Tabs', ['Show Tab 3', 'Show Tab 4', 'Show Tab 5', 'Show Tab 6'], 'items'), name('Tab', 'Selected', 'value'),
       name('Text Area', 'Min 3 Rows', 'minRows'), name('Text Field', 'Clear Button', 'clearable'),
     ],
   },
@@ -68,6 +69,11 @@ export default [
     kind: 'known', title: 'SegmentedControlのContentは、コードでは `iconOnly` と、項目に渡すアイコンで決まる',
     why: '`docs/components/segmented-control.md`。Figmaは3つの形を1つの軸に置く。コードは `icon` を渡すとアイコンと文字、`iconOnly` でアイコンだけになる。どちらも初めはアイコンだけではない',
     where: { set: ['Segmented Control', 'Segmented Control Item'], layer: '', key: ['Content: 名前', 'Content: 値', 'Content: 既定'] },
+  },
+  {
+    kind: 'known', title: 'TabsのWidthは、コードでは `fullWidth`',
+    why: '`docs/components/tabs.md`。FigmaはHugとFill、コードはオンとオフ',
+    where: { set: 'Tabs', layer: '', key: ['Width: 名前', 'Width: 値', 'Width: 既定'] },
   },
   {
     kind: 'known', title: 'アイコンだけの項目は、コードではアイコンを消せない',
@@ -127,6 +133,11 @@ export default [
       { set: 'Card', variant: /Variant=(Plain|Outlined|Elevated), Orientation=Horizontal/, layer: /^Text/, key: 'x', code: [256, 276, 257.59, 273.59] },
       { set: 'Card', variant: /Variant=(Plain|Outlined|Elevated), Orientation=Horizontal/, layer: /^Text\/Footer\/Tag/, key: 'x', ...px(64.05) },
     ],
+  },
+  {
+    kind: 'limit', title: '幅いっぱいのTabsでは、見出しの5つ目と6つ目を比べない',
+    why: '見出しの数が変わったときの分け方を、比べる側の計算（`layout.js`）が出せない。見出しの数は、中身に合わせる幅（Hug）で比べている',
+    where: { set: 'Tabs', variant: /Width=Fill/, layer: ['Tab 5', 'Tab 6'], key: '対応' },
   },
   {
     kind: 'limit', title: 'Cardの絵の高さが、1px未満だけ違う',
