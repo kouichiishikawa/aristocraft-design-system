@@ -4,7 +4,7 @@ import { FILLS, FRAME_ONLY, SAMPLE_WIDTH, SIZE, label, lower, nested, support } 
 
 const BOX = { '': { at: '' }, Mark: { at: 'svg' } };
 const ITEM = {
-  '': { at: '', omit: { 幅の変数: SAMPLE_WIDTH } },
+  '': { at: '', line: '::before', omit: { 幅の変数: SAMPLE_WIDTH } }, // the ring
   Row: { at: '.SelectList-row' },
   'Row/Icon Box': { skip: FRAME_ONLY }, 'Row/Icon Box/Icon': { at: '.SelectList-icon svg' },
   'Row/Text': { at: '.SelectList-text' },
@@ -53,10 +53,10 @@ export default {
   },
   'Select Item': {
     scope: 'page', root: '.SelectList-item', width: 248, // the list has 4px on each side
-    steps: { '*': OPEN, Highlighted: [OPEN[0], OPEN[1], ['hover', '.SelectList-popup:visible .SelectList-item']] },
+    steps: { '*': OPEN, Highlighted: [OPEN[0], OPEN[1], ['hover', '.SelectList-popup:visible .SelectList-item']], Focused: [...OPEN, ['press', '.SelectList-popup:visible .SelectList-item:last-child', 'ArrowUp']] },
     configs: [{}, { switches: { 'Show Icon': true, 'Show Description': true } }],
     layers: ITEM, render: itemSelect,
-    code: { component: 'Select', also: 'SelectOption', props: { Size: 'size', Multiple: 'multiple', Selected: 'value', Label: 'label', Description: 'description', 'Show Description': 'description', 'Show Icon': 'icon' }, states: { Highlighted: null, Disabled: 'disabled' } },
+    code: { component: 'Select', also: 'SelectOption', props: { Size: 'size', Multiple: 'multiple', Selected: 'value', Label: 'label', Description: 'description', 'Show Description': 'description', 'Show Icon': 'icon' }, states: { Highlighted: null, Focused: null, Disabled: 'disabled' } },
   },
   'Select Group Label': {
     scope: 'page', root: '.SelectList-heading', width: 248, steps: { '*': OPEN },
@@ -71,7 +71,7 @@ export default {
       '': { at: '', line: '::before', omit: { 幅の変数: SAMPLE_WIDTH, 最大の高さの変数: 'コードは画面の空きとの小さいほうを取る `min()`。名前を引けないので、SelectList.module.cssで見る' }, tokens: Object.fromEntries(['Top', 'Right', 'Bottom', 'Left'].map((s, i) => [`${'上右下左'[i]}の余白の変数`, { at: '.SelectList-list', css: `padding${s}` }])) },
       Items: { at: '.SelectList-list', omit: Object.fromEntries('xywh'.split('').map((k) => [k, FRAME_ONLY])) },
       ...Object.assign({}, ...[1, 2, 3, 4].map((n) => nested(`Items/Select Item#${n}`, `.SelectList-item:nth-child(${n})`, ITEM))),
-      'Items/Select Item#1': { at: '.SelectList-item:first-child', omit: { 幅の変数: SAMPLE_WIDTH, 塗り: POINTED, 塗りの変数: POINTED } },
+      'Items/Select Item#1': { at: '.SelectList-item:first-child', line: '::before', omit: { 幅の変数: SAMPLE_WIDTH, 塗り: POINTED, 塗りの変数: POINTED } },
       'Scroll Up': { skip: '下の矢印と同じCSS。下だけを比べる' },
       'Scroll Down': { ...ARROW, omit: { x: '枠線の内側か外側かの違い。面の色が同じで見えない', y: '一覧の高さで変わる', w: '枠線の内側か外側かの違い。面の色が同じで見えない', 角丸: 'コードは外側の面が角を切り取る', 角のなめらかさ: 'コードは外側の面が角を切り取る', 角丸の変数: 'コードは外側の面が角を切り取る' } },
       'Scroll Down/Chevron': { at: '.SelectList-down svg', omit: { x: FRAME_ONLY, y: '一覧の高さで変わる' } },

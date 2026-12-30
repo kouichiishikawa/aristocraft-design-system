@@ -1,7 +1,7 @@
 // Prints the `use_figma` script that builds one of the Select components on the "Select" page.
 //   node figma/select-stage.js <item|label|popup|select> [--check] → use_figma   (in that order, after field-parts-stage.js and checkbox-stage.js)
 // Design: docs/components/select.md. What exists is updated in place; --check only lists the differences (lib/field.js).
-//   Select Item        — Size 3 × Multiple 2 × Selected 2 × State 3 = 36
+//   Select Item        — Size 3 × Multiple 2 × Selected 2 × State 4 = 48
 //   Select Group Label — Size 3. The heading above a group of items.
 //   Select Popup       — a slot of items. Grows up to 240, then the rest is cut (it scrolls in code).
 //   Select             — Size 3 × Shape 2 × Filled 2 × State 7 = 84. Colours of the box: lib/field.js FIELD_LOOK (Open = Focused).
@@ -22,7 +22,7 @@ const SPEC = {
     placeholder: '選んでください', value: 'デザインシステム', error: 'ご相談の種類を選んでください。', option: 'デザインシステム', detail: '設計から実装まで', group: 'お仕事',
     options: ['Webサイトの制作', 'デザインシステム', '音楽の制作', 'そのほか'],
     select: '選択肢の一覧から選ぶ欄。1つだけ選ぶ形と、いくつも選べる形がある。Size Small 32 · Medium 40 · Large 48。Shape は Rounded（既定。フォーム）と Pill（並べ替えのように単独で置く欄）。枠・エラー・必須・説明はText Fieldと同じ。Openは一覧が開いている間で、枠はFocusedと同じ2px。下にSelect Popupを4空けて、同じ幅で置く。いくつも選べる形では、選んだ名前を「、」でつなぎ、入りきらない分は「…」になる。Show Icon は、1つだけ選ぶ形でアイコンのある項目を選んだとき。実装: <Select label options multiple size shape placeholder description error required disabled readOnly>',
-    item: '一覧の中の項目。Multiple=False は1つだけ選ぶ形で、選んだ項目は右に青いチェックが付く。文字と地の色は変えない。Multiple=True はいくつも選べる形で、左にCheckbox Controlの四角。Highlightedは、キーボードやマウスで今指している項目。大きさは欄とそろえる。Show Icon と Show Description は使いたいときだけ。長い名前は折り返す。',
+    item: '一覧の中の項目。Multiple=False は1つだけ選ぶ形で、選んだ項目は右に青いチェックが付く。文字と地の色は変えない。Multiple=True はいくつも選べる形で、左にCheckbox Controlの四角。Highlightedは、マウスで今指している項目。Focusedは、キーボードで動かしたときの今の項目で、同じ地に2pxの輪が付く。大きさは欄とそろえる。Show Icon と Show Description は使いたいときだけ。長い名前は折り返す。',
     label: '項目を分ける見出し。選べない。大きさは項目とそろえる。項目が7つを超えるころから使う。',
     popup: '開いた一覧。欄の下に4空けて、同じ幅で置く。Items はスロットで、Select ItemとSelect Group Labelを足したり減らしたりできる。高さは240まで。超えた分は切れて、実装では中で動く。続きがあるときは Show Scroll Down（下）と Show Scroll Up（上）で矢印を出す。',
     slot: 'Select ItemとSelect Group Labelを並べる場所。複製して増やし、いらないものは消す。大きさは欄とそろえる。',
@@ -44,10 +44,10 @@ const items = rows.flatMap((row, r) => SPEC.itemStates.map((state, c) => ({
 })));
 const look = ({ state }) => { // the ground only says which item is highlighted; the choice is the blue check, or the box
   if (state === 'Disabled') return { ink: 'Color/Text/Disabled', sub: 'Color/Text/Disabled', icon: 'Color/Icon/Disabled', check: 'Color/Icon/Disabled', box: 'Disabled' };
-  const on = state === 'Highlighted';
-  return { fill: on ? 'Color/Background/Neutral/Subtle/Pressed' : undefined, ink: 'Color/Text/Default', sub: 'Color/Text/Subtle', icon: 'Color/Icon/Subtle', check: 'Color/Text/Selected', box: on ? 'Hovered' : 'Default' };
+  const ring = state === 'Focused', on = ring || state === 'Highlighted'; // the keyboard adds a ring to the ground
+  return { fill: on ? 'Color/Background/Neutral/Subtle/Hovered' : undefined, line: ring ? 'Color/Border/Focused' : undefined, ink: 'Color/Text/Default', sub: 'Color/Text/Subtle', icon: 'Color/Icon/Subtle', check: 'Color/Text/Selected', box: on ? 'Hovered' : 'Default' };
 };
-out.item = await buildField({
+const itemSpec = {
   page: 'Select', name: 'Select Item', x: 0, y: 2400, isSet: true, description: T.item, items, size: [G.item.pad * 2 + SPEC.itemStates.length * G.item.colW, G.item.pad * 2 + rows.length * G.item.rowH],
   create: (i) => {
     const L = look(i), c = component('HORIZONTAL'); c.counterAxisAlignItems = 'CENTER'; // short rows are centred in the minimum height …
@@ -65,7 +65,8 @@ out.item = await buildField({
   },
   update: (c, i) => {
     const L = look(i), [x, y] = i.item;
-    bind(c, { width: 'Dimension/Size/6000', minHeight: i.height, ...all('Dimension/Radius/200') }); padAll(c, x, y); put(c, 'cornerSmoothing', 0.6); color(c, 'fills', L.fill);
+    bind(c, { width: 'Dimension/Size/6000', minHeight: i.height, ...all('Dimension/Radius/300') }); padAll(c, x, y); put(c, 'cornerSmoothing', 0.6); color(c, 'fills', L.fill); color(c, 'strokes', L.line);
+    if (L.line) { const w = 'Border/Width/Focused'; put(c, 'strokeAlign', 'INSIDE'); put(c, 'strokesIncludedInLayout', false); bind(c, { strokeTopWeight: w, strokeRightWeight: w, strokeBottomWeight: w, strokeLeftWeight: w }); }
     bind(layer(c, 'Row'), { itemSpacing: 'Dimension/Space/200' });
     if (i.multiple) { bind(layer(c, 'Row/Control Box'), { paddingTop: i.controlTop }); props(layer(c, 'Row/Control Box/Control'), { Size: i.control }); }
     else { const k = layer(c, 'Row/Check Slot'); bind(k, { paddingTop: 'Dimension/Space/100', width: 'Dimension/Size/400', height: 'Dimension/Size/600' }); if (i.selected) tint(layer(k, 'Check'), L.check); }
@@ -73,7 +74,19 @@ out.item = await buildField({
     for (const [n, style, ink] of [['Label', 'Font/Body/MD', L.ink], ['Description', 'Font/Body/SM', L.sub]]) { const t = layer(c, 'Row/Text/' + n); put(t, 'textStyleId', styles[style].id); color(t, 'fills', ink); }
   },
   links: [['Row/Icon Box', 'Show Icon', 'visible', false], ['Row/Text/Description', 'Show Description', 'visible', false], ['Row/Text/Label', 'Label', 'characters', T.option], ['Row/Text/Description', 'Description', 'characters', T.detail]],
-});`;
+};
+// A set made before Focused was added gets that column. It has no slot, so the API can add it. Only when nothing else is missing.
+const set = await findLabelSet({ name: itemSpec.name, variant: true });
+if (set && !CHECK) {
+  const pairs = (name) => name.split(',').map((x) => x.trim()).sort().join(), names = new Set(set.children.map((c) => pairs(c.name))), missing = items.filter((i) => !names.has(pairs(i.name)));
+  if (missing.length && missing.every((i) => i.state === 'Focused')) {
+    let page = set; while (page.type !== 'PAGE') page = page.parent;
+    await figma.setCurrentPageAsync(page);
+    for (const i of missing) { const c = itemSpec.create(i); c.name = i.name; set.appendChild(c); }
+    out.added = missing.length;
+  }
+}
+out.item = await buildField(itemSpec);`;
 const LABEL = String.raw`
 const items = Object.entries(SPEC.sizes).map(([size, s], c) => ({ ...s, size, name: 'Size=' + size, x: c * G.item.colW, y: 0, layers: ['Label'] }));
 out.label = await buildField({
@@ -103,11 +116,11 @@ out.popup = await buildField({
   },
   update: (c) => {
     const w = 'Border/Width/Default';
-    bind(c, { width: 'Dimension/Size/6000', maxHeight: 'Dimension/Size/6000', ...all('Dimension/Radius/300') }); padAll(c, 'Dimension/Space/100', 'Dimension/Space/100'); put(c, 'cornerSmoothing', 0.6); put(c, 'clipsContent', true);
-    color(c, 'fills', 'Elevation/Surface/Overlay'); color(c, 'strokes', 'Color/Border/Default'); put(c, 'strokeAlign', 'INSIDE'); put(c, 'strokesIncludedInLayout', false); bind(c, { strokeTopWeight: w, strokeRightWeight: w, strokeBottomWeight: w, strokeLeftWeight: w });
+    bind(c, { width: 'Dimension/Size/6000', maxHeight: 'Dimension/Size/6000', ...all('Dimension/Radius/400') }); padAll(c, 'Dimension/Space/100', 'Dimension/Space/100'); put(c, 'cornerSmoothing', 0.6); put(c, 'clipsContent', true);
+    color(c, 'fills', 'Elevation/Surface/Overlay'); color(c, 'strokes', 'Color/Border/Subtle'); put(c, 'strokeAlign', 'INSIDE'); put(c, 'strokesIncludedInLayout', false); bind(c, { strokeTopWeight: w, strokeRightWeight: w, strokeBottomWeight: w, strokeLeftWeight: w });
     if (c.effectStyleId !== shadow.id) write(c, 'effect', () => { c.effectStyleId = shadow.id; });
     const s = layer(c, 'Items'); put(s, 'layoutSizingHorizontal', 'FILL'); put(s, 'layoutSizingVertical', 'HUG'); // turning a slot vertical fixes its height
-    for (const [name, a, b] of [['Scroll Up', 'topLeftRadius', 'topRightRadius'], ['Scroll Down', 'bottomLeftRadius', 'bottomRightRadius']]) { const n = layer(c, name); bind(n, { height: 'Dimension/Size/800', [a]: 'Dimension/Radius/300', [b]: 'Dimension/Radius/300' }); color(n, 'fills', 'Elevation/Surface/Overlay'); tint(layer(n, 'Chevron'), 'Color/Icon/Subtle'); }
+    for (const [name, a, b] of [['Scroll Up', 'topLeftRadius', 'topRightRadius'], ['Scroll Down', 'bottomLeftRadius', 'bottomRightRadius']]) { const n = layer(c, name); bind(n, { height: 'Dimension/Size/800', [a]: 'Dimension/Radius/400', [b]: 'Dimension/Radius/400' }); color(n, 'fills', 'Elevation/Surface/Overlay'); tint(layer(n, 'Chevron'), 'Color/Icon/Subtle'); }
   },
   links: [['Scroll Up', 'Show Scroll Up', 'visible', false], ['Scroll Down', 'Show Scroll Down', 'visible', false]],
   slot: { description: T.slot, preferredValues: [item, label].map((n) => ({ type: 'COMPONENT_SET', key: n.key })) },

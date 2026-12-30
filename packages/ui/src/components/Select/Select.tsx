@@ -10,6 +10,7 @@ import { Icon } from '../Icon/Icon';
 import { Field, type FieldProps } from '../TextField/Field';
 import fieldStyles from '../TextField/Field.module.css';
 import textFieldStyles from '../TextField/TextField.module.css';
+import { useListKeyboard } from '../../styles/useListKeyboard';
 import styles from './Select.module.css';
 
 export type SelectSize = 'sm' | 'md' | 'lg';
@@ -95,6 +96,7 @@ export function Select({
   const open = wantsOpen && !readOnly; // Base UI would open it, to look at the options
   const inList = useRef(false); // the focus went from the field to the list, and has not come back
   const popup = useRef<HTMLDivElement>(null);
+  const keyboard = useListKeyboard();
   /** Tab in the list, or a press while it closes, goes on to another control. Otherwise the focus is on its way back here. */
   const isElsewhere = () => {
     const active = document.activeElement;
@@ -121,7 +123,7 @@ export function Select({
           (onValueChange as ((value: string | string[]) => void) | undefined)?.(next);
         }}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next, { event }) => { if (next) keyboard.onOpen(event); setOpen(next); }}
         onOpenChangeComplete={(next) => { if (!next && inList.current && isElsewhere()) leave(); }}
       >
         <BaseSelect.Trigger
@@ -144,7 +146,7 @@ export function Select({
           </span>
           <span className={styles.chevron}>{!readOnly && <Icon icon={ChevronDown} size="sm" />}</span>
         </BaseSelect.Trigger>
-        <SelectList {...{ label, options, size, multiple, popup }} value={current} />
+        <SelectList {...{ label, options, size, multiple }} value={current} popup={{ ref: popup, ...keyboard.props }} />
       </BaseSelect.Root>
     </Field>
   );

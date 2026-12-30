@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Layers, Mail, Monitor, Music } from 'lucide-react';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
-import { chosen, closed, highlighted, open, option, options, placeOf, StorySelect } from './select.testing';
+import { chosen, closed, highlighted, moveOnto, open, option, options, placeOf, ringOf, StorySelect } from './select.testing';
 import { realMotion } from '../../motion.testing';
 import { canPress, settled, withReducedMotion } from '../Button/press.testing';
 import { TRANSPARENT } from '../Checkbox/choice.testing';
@@ -43,10 +43,10 @@ export const Icons: Story = {
     await waitFor(() => expect(highlighted()).toBe('デザインシステム'));
     await expect(chosen()).toEqual(['デザインシステム']);
     const system = option('デザインシステム'), site = option('Webサイトの制作'), music = option('音楽の制作');
-    await expect(ground(system)).toBe(color('background-neutral-subtle-pressed'));
+    await expect(ground(system)).toBe(color('background-neutral-subtle-hovered'));
     await userEvent.keyboard('{ArrowUp}');
     await waitFor(() => expect(highlighted()).toBe('Webサイトの制作'));
-    await expect([ground(site), ground(system)]).toEqual([color('background-neutral-subtle-pressed'), TRANSPARENT]);
+    await expect([ground(site), ground(system)]).toEqual([color('background-neutral-subtle-hovered'), TRANSPARENT]);
     await expect(getComputedStyle(system).color).toBe(color('text-default'));
     await expect(getComputedStyle(system.querySelector('.lucide-check')!).color).toBe(color('text-selected'));
     await expect(site.querySelector('.lucide-check')).toBeNull();
@@ -65,6 +65,65 @@ export const Icons: Story = {
   },
 };
 export const IconsDark: Story = { ...Icons, globals: { theme: 'dark' } };
+
+/** The ring is for the keyboard only, also when the keyboard and the mouse take turns in one open list. */
+export const Ring: Story = {
+  play: async ({ canvasElement }) => {
+    const color = (name: string) => tokenColor(canvasElement, `--ac-color-${name}`);
+    const ring = ['2px', color('border-focused')], hovered = color('background-neutral-subtle-hovered');
+    const rings = () => options().map(ringOf);
+    const popup = (await open(field(canvasElement))).parentElement!;
+    await expect(getComputedStyle(popup, '::before').borderTopColor).toBe(color('border-subtle'));
+    // Opened with the mouse: only the ground.
+    await waitFor(() => expect(highlighted()).toBe('デザインシステム'));
+    await expect(rings()).toEqual([null, null, null, null]);
+    await userEvent.keyboard('{ArrowUp}');
+    await waitFor(() => expect(rings()).toEqual([ring, null, null, null]));
+    await expect(ground(option('Webサイトの制作'))).toBe(hovered);
+    // The mouse takes over. The browser keeps :focus-visible here.
+    await moveOnto(option('そのほか'));
+    await waitFor(() => expect(highlighted()).toBe('そのほか'));
+    await expect(rings()).toEqual([null, null, null, null]);
+    await expect(ground(option('そのほか'))).toBe(hovered);
+    // A disabled option: nothing for the mouse, the ground and the ring for the keyboard.
+    await moveOnto(option('音楽の制作'));
+    await expect([ground(option('音楽の制作')), ...rings()]).toEqual([TRANSPARENT, null, null, null, null]);
+    await userEvent.keyboard('{Home}{ArrowDown}{ArrowDown}');
+    await waitFor(() => expect(rings()).toEqual([null, null, ring, null]));
+    await expect(ground(option('音楽の制作'))).toBe(hovered);
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    // Opened with the keyboard: the ring from the start. The next opening with the mouse does not keep it.
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(rings()).toEqual([null, ring, null, null]));
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await open(field(canvasElement));
+    await waitFor(() => expect(highlighted()).toBe('デザインシステム'));
+    await expect(rings()).toEqual([null, null, null, null]);
+  },
+};
+export const RingDark: Story = { ...Ring, globals: { theme: 'dark' } };
+
+/** The names line up with the text of the field in every size, and there are 4px around the options. */
+export const Edges: Story = {
+  render: (args) => <>{(['sm', 'md', 'lg'] as const).map((size) => <StorySelect key={size} {...args} label={size} size={size} />)}</>,
+  args: { options: groups[0]!.options },
+  play: async ({ canvasElement }) => {
+    for (const box of within(canvasElement).getAllByRole('combobox')) {
+      const popup = (await open(box)).parentElement!, item = option('デザインシステム');
+      const left = (element: Element) => element.getBoundingClientRect().left;
+      await waitFor(() => expect(getComputedStyle(popup).transform).toBe('none'));
+      await expect(left(within(item).getByText('デザインシステム'))).toBeCloseTo(left(within(box).getByText('デザインシステム')), 1);
+      await expect(left(item) - left(popup)).toBe(4);
+      // 16 and 12 in Figma, times 1.6 where the browser has corner-shape.
+      const ratio = CSS.supports('corner-shape: superellipse(1.8)') ? 1.6 : 1;
+      await expect([popup, item].map((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius) / ratio).map(Math.round)).toEqual([16, 12]);
+      await userEvent.keyboard('{Escape}');
+      await closed();
+    }
+  },
+};
 
 /** The second line is read as the description, not as a part of the name. The marks stay on the first line. */
 export const Descriptions: Story = {
