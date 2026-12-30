@@ -91,8 +91,8 @@
 .shortcut { white-space: nowrap; }
 
 /* Red all the time, and one step stronger on the ground. */
-.item[data-danger] { color: var(--ac-color-text-status-error); }
-.item[data-danger][data-highlighted] { color: var(--ac-color-text-status-error-bold); }
+.item[data-danger]:not([data-disabled]) { color: var(--ac-color-text-status-error); }
+.item[data-danger][data-highlighted]:not([data-disabled]) { color: var(--ac-color-text-status-error-bold); }
 .item[data-danger] .icon { color: inherit; }
 
 /* The item whose second level is open keeps the ground. The ring goes with the focus, into the second level. */

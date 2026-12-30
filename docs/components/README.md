@@ -82,7 +82,7 @@
 | disabled | 操作できない | Base UI の `[data-disabled]`。Button は明示の disabled を `[data-disabled-explicit]` で分けて持つ（loading と区別するため、DEV-111） | text / background / border.disabled、cursor not-allowed。hover / pressed を持たない。フォーカスは、ふつうの無効では受けず、フォーカスできる無効では受けてFocus Ringを出す（下の「無効の使い分け」） |
 | loading | 処理中 | `[data-loading]` + `aria-busy` | 面は変えず Spinner。幅を保つ |
 | selected | 選ばれている（一覧の中の現在地） | Tabs.Tab は **`[data-active]`**、Select.Item は `[data-selected]`、ToggleGroup の Toggle は **`[data-pressed]`**、Button と IconButton は `[aria-pressed='true']`、ナビは `[aria-current]` | background.selected + border.selected + text.selected。Selectの項目だけは、地と文字を変えずに印（右のチェックか左の四角）だけにする（2026-12-27、[select.md](select.md)）。SegmentedControlはRadioなので `[data-checked]` で、白い面を浮かせる（[segmented-control.md](segmented-control.md)） |
-| highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.hovered。キーボードで動かしたときは、内側に2pxのborder.focusedの輪も付ける（2026-12-30、[select.md](select.md)）。Figmaの名前は、マウスがHighlighted、キーボードがFocused |
+| highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.hovered。キーボードで動かしたときは、内側に2pxのborder.focusedの輪も付ける（2026-12-30、[select.md](select.md)、[menu.md](menu.md)）。Figmaの名前は、マウスがHighlighted、キーボードがFocused |
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
 | readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 枠なし、地はbackground.neutral.subtlest（2026-12-25）。選んでいないCheckboxとRadio、オフのSwitchだけは、形が見えるようにborder.defaultの枠を持つ（2026-12-28）。focus は持つ |
@@ -225,6 +225,9 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Drawer | Drawer（489:1320） | セット 489:1516 | 6 | Side: Bottom / Right（各 3）、Layout: Narrow / Wide / Stacked（各 2） | Dialogと同じ | `Drawer` | drawer.md |
 | Switch | Switch（524:11620） | セット 524:19925 | 24 | Size: Medium / Small（各 12）、Checked: Off / On（各 12）、State: Default / Hovered / Pressed / Focused / Read Only / Disabled（各 4） | Label（text）、Show Support Text（boolean） | `Switch` | switch.md |
 | Switch Control | Switch（524:11620）のParts | セット 524:11673 | 24 | Switchと同じ | — | なし（`Switch.tsx` の中） | switch.md |
+| Menu | Menu（537:12390） | セット 537:13378 | 3 | Size: Medium / Small / Large | Items（slot） | `Menu` | menu.md |
+| Menu Item | Menu（537:12390）のParts | セット 537:13231 | 60 | Size: Medium / Small / Large（各 20）、Type: Default / Danger / Check / Submenu（各 15）、State: Default / Highlighted / Focused / Disabled / Disabled Focused（各 12） | Label / Description / Shortcut（text）、Show Icon / Show Description / Show Shortcut / Checked（boolean）、Icon（中の部品の差し替え） | なし（`MenuList.tsx` の中） | menu.md |
+| Menu Group Label、Menu Divider | Menu（537:12390）のParts | セット 537:13238、537:13245 | 各3 | Size: Medium / Small / Large | Label（text、見出しだけ） | なし（`MenuList.tsx` の中） | menu.md |
 | Card | Card（516:18753） | セット 518:11320 | 16 | Variant: Plain / Outlined / Elevated / Cover（各 4）、Orientation: Vertical（12）/ Horizontal（4、Defaultのみ）、State: Default（8）/ Hovered / Focused（各 4） | Title（text）、Media / Content / Footer / Top（slot）、Show Content / Show Footer / Show Top（boolean） | `Card` | card.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 

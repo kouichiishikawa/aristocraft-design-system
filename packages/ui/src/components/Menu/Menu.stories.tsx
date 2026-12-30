@@ -167,7 +167,7 @@ export const LongNames: Story = {
 
 /** The keyboard goes to it and it is read, but nothing presses it. The mouse has nothing to do there. */
 export const Disabled: Story = {
-  args: { items: [{ label: '名前を変える', onSelect }, { label: '書き出す', description: '保存すると使える', disabled: true, onSelect }, 'divider', remove] },
+  args: { items: [{ label: '名前を変える', onSelect }, { label: '書き出す', description: '保存すると使える', disabled: true, onSelect }, 'divider', { ...remove, disabled: true }] },
   beforeEach: () => { onSelect.mockClear(); },
   play: async ({ canvasElement }) => {
     const color = colorsOf(canvasElement), menu = await open(button(canvasElement)), off = item('書き出す');
@@ -177,6 +177,8 @@ export const Disabled: Story = {
     await go('{Home}{ArrowDown}', '書き出す');
     await expect([ground(off), ringOf(off)]).toEqual([color('background-neutral-subtle-hovered'), ['2px', color('border-focused')]]);
     await userEvent.keyboard('{Enter} ');
+    await go('{End}', '削除する'); // not red, also with the highlight on it
+    await expect([off, item('削除する')].map((each) => getComputedStyle(each).color)).toEqual([color('text-disabled'), color('text-disabled')]);
     await userEvent.click(off);
     await expect(menu).toBeVisible();
     await expect(onSelect).not.toHaveBeenCalled();

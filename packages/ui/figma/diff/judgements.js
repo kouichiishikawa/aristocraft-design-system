@@ -60,6 +60,7 @@ export default [
       name('Badge Count', 'Label', 'count'), name('Tooltip', 'Label', 'content'), name('Icon', 'Glyph', 'icon'),
       name('Select', 'Show Icon', 'options'), name('Select Item', 'Selected', 'value'),
       name('Segmented Control', ['Show Item 3', 'Show Item 4'], 'options'), name('Segmented Control Item', ['Show Icon', 'Label'], 'options'), name('Segmented Control Item', 'Selected', 'value'),
+      name('Menu Group Label', 'Label', 'heading'),
       name('Text Area', 'Min 3 Rows', 'minRows'), name('Text Field', 'Clear Button', 'clearable'),
     ],
   },
@@ -72,6 +73,16 @@ export default [
     kind: 'known', title: 'アイコンだけの項目は、コードではアイコンを消せない',
     why: '`docs/components/segmented-control.md`。Figmaの `Show Icon` は文字つきの項目のための切り替え。コードは `iconOnly` に `icon` が無いと型エラーになる',
     where: { set: 'Segmented Control Item', variant: /Content=Icon Only/, layer: 'Icon', key: 'layer', figma: 'ない', code: 'ある' },
+  },
+  {
+    kind: 'known', title: 'Menu ItemのTypeは、コードでは項目に渡すもので決まる',
+    why: '`docs/components/menu.md`。`danger`、`checked`、`items` のどれを渡したかで形が変わる。種類を書くpropは無い',
+    where: { set: 'Menu Item', key: 'Type', code: 'なし' },
+  },
+  {
+    kind: 'known', title: 'Menu ItemのCheckedは、Figmaではオンから始まる',
+    why: 'チェックの形を見せるための見本。コードの `checked` は必ず渡すもので、既定は無い（`docs/components/menu.md`）',
+    where: { set: 'Menu Item', key: 'Checked: 既定', figma: 'true', code: 'checked = false' },
   },
   {
     kind: 'known', title: 'DialogとDrawerのLayoutと上下の線は、Figmaだけの切り替え',

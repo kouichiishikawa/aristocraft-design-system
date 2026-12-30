@@ -257,6 +257,16 @@ export const InDialog: Story = {
   },
 };
 
+/** Read at once: 100ms later the menu can be gone, and a check that waits would find nothing. */
+const asItLeaves = (menu: Element) => new Promise<{ duration: string; transform: string }>((done) => {
+  new MutationObserver((_, observer) => {
+    if (!menu.hasAttribute('data-ending-style')) return;
+    observer.disconnect();
+    const { transitionDuration: duration, transform } = getComputedStyle(menu);
+    done({ duration, transform });
+  }).observe(menu, { attributes: true });
+});
+
 /** 250ms in, 150ms out. The second level comes from the side of its item. With less motion, only a fade of 100ms. */
 export const Motion: Story = {
   play: async ({ canvasElement }) => {
@@ -268,18 +278,17 @@ export const Motion: Story = {
     await go('{ArrowRight}', '仕事');
     const second = menus()[1]!;
     await settled(second);
+    const away = asItLeaves(second);
     await userEvent.keyboard('{ArrowLeft}');
-    await waitFor(() => expect(second).toHaveAttribute('data-ending-style'));
-    await expect(getComputedStyle(second).transitionDuration).toBe('0.15s');
+    await expect((await away).duration).toBe('0.15s');
     await expect(second).toHaveAttribute('data-side', 'inline-end');
     await levels(1);
     if (canPress) await withReducedMotion(async () => {
       await expect(getComputedStyle(menu).transitionDuration).toBe('0.1s');
       await go('{ArrowRight}', '仕事');
-      const again = menus()[1]!;
+      const faded = asItLeaves(menus()[1]!);
       await userEvent.keyboard('{ArrowLeft}');
-      await waitFor(() => expect(again).toHaveAttribute('data-ending-style'));
-      await expect(getComputedStyle(again).transform).toBe('none');
+      await expect((await faded).transform).toBe('none');
     });
   },
 };

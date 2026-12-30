@@ -22,4 +22,5 @@ export const PAGES = {
   Drawer: '489:1320',
   Switch: '524:11620',
   Card: '516:18753',
+  Menu: '537:12390',
 };

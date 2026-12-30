@@ -62,5 +62,5 @@
 | Toast | 送信完了の通知。Base UI `Toast` |
 | Divider | 済。[divider.md](divider.md) |
 | Switch | 済。[switch.md](switch.md) |
-| Menu / Tabs / Banner / Accordion | P2。2026-12-30に、次に作ると決めた（順番はREADME §5） |
+| Tabs / Banner / Accordion | P2。2026-12-30に、次に作ると決めた（順番はREADME §5） |
 | Chip | P3。必要になった画面で設計する |
