@@ -232,6 +232,14 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - `Tabs` の中には `Tab` を6つ置き、3つ目からは `Show Tab 3`〜`Show Tab 6` で出す
 - 幅いっぱい（`Width = Fill`）の見本は448。Largeの4つの見出しが折り返さずに入る幅
 
+## Toastページ（2026-12-30承認）
+
+テンプレートv3のページ（561:14167）。変数もText Styleも足していない。設計は `docs/components/toast.md`。
+
+- 部品は `toast-stage.js`、ページは `toast-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ
+- `Type`（4）× `Described`（2）の8 variant。幅は400で固定
+- `Loading` には、閉じるボタンも `Show Action` のボタンも無い
+
 ## Cardページ（2026-12-30承認）
 
 テンプレートv3のページ（516:18753）。`Card` セット（518:11320、16 variant）を `node packages/ui/figma/card-stage.js` → `card-doc-stage.js` で生成する。設計は `docs/components/card.md`。変数5つ（幕3つ、文字の影の層2つ）、Effect Style 1つ、Text Style 1つを足した。

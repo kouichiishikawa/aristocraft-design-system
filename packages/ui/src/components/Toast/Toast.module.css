@@ -18,7 +18,7 @@
   /* Collapsed: as high as the front one, and each one behind it 5% smaller and 10px further up. */
   --scale: calc(1 - 0.05 * var(--index));
   --front: var(--toast-frontmost-height, var(--toast-height, auto));
-  --lift: calc(-10px * var(--index));
+  --lift: calc(-1 * (var(--ac-dimension-space-200) + var(--ac-dimension-space-050)) * var(--index));
   --x: var(--toast-swipe-movement-x, 0px);
   --y: var(--toast-swipe-movement-y, 0px);
   composes: corner from '../../styles/corner.module.css';
@@ -55,7 +55,7 @@
 }
 .toast:focus-visible {
   outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
-  outline-offset: 2px;
+  outline-offset: var(--ac-dimension-space-050);
 }
 
 /* On the way from one to the next, the mouse stays inside. */
@@ -98,10 +98,10 @@
 .toast[data-type='success'] .glyph { color: var(--ac-color-icon-status-success); }
 .toast[data-type='error'] .glyph { color: var(--ac-color-icon-status-error); }
 
-/* With less room than 8 letters beside the buttons, they go below: at 400% zoom, or with large text. */
+/* With less room than this beside the buttons, they go below: at 400% zoom, or with large text. */
 .words {
   flex: 1;
-  min-width: calc(8 * var(--ac-font-body-sm-font-size));
+  min-width: var(--ac-dimension-space-4000);
   padding-block: var(--ac-dimension-space-100);
   overflow-wrap: anywhere;
 }
@@ -154,7 +154,7 @@
   pointer-events: none;
 }
 
-.announcer {
+.visuallyHidden {
   position: fixed;
   width: 1px;
   height: 1px;
@@ -176,6 +176,5 @@
   .toast,
   .toast[data-ending-style],
   .content { transition: opacity var(--ac-motion-duration-vivace) linear; }
-  .toast[data-starting-style] { transform: none; }
   .toast[data-ending-style][data-ending-style] { --x: var(--toast-swipe-movement-x, 0px); --y: var(--toast-swipe-movement-y, 0px); }
 }

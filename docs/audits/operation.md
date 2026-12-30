@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | Button | ふつう | Tab → Enter → Space | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Button | フォーカスできる無効 | Tab → Enter、Space | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
-| Button | 処理中 | Tab → Enter、Space | 操作できる。輪 534（要る量 390） | 操作できる。輪 527（要る量 390） |
+| Button | 処理中 | Tab → Enter、Space | 操作できる。輪 501（要る量 390） | 操作できる。輪 527（要る量 390） |
 | Card | plain | Tab → Enter → Tab → Enter → Space | 操作できる。輪 2519（要る量 2016） | 操作できる。輪 2549（要る量 2016） |
 | Card | outlined | Tab → Enter → Tab → Enter → Space | 操作できる。輪 2455（要る量 1952） | 操作できる。輪 2497（要る量 1952） |
 | Card | elevated | Tab → Enter → Tab → Enter → Space | 操作できる。輪 2455（要る量 1952） | 操作できる。輪 2497（要る量 1952） |

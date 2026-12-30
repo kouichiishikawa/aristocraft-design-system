@@ -35,6 +35,9 @@ test('created once, and what was created matches the approved page', async () =>
   const layers = (name) => own(owner.children.find((n) => n.name === name)).map((n) => n.name).slice(1);
   assert.deepEqual(layers('Type=Default, Described=False'), ['Words', 'Message', 'End', 'Action', 'Close']);
   assert.deepEqual(layers('Type=Loading, Described=True'), ['Icon Area', 'Icon', 'Words', 'Title Area', 'Title', 'Description']);
+  // --check compares with the same script, so a value the script forgets would pass it. These are from the approved page.
+  const bound = (c, ...keys) => keys.map((k) => names.get(c.boundVariables[k]?.id));
+  for (const c of owner.children) assert.deepEqual(bound(c, 'minHeight', 'topLeftRadius', 'paddingTop', 'paddingLeft', 'paddingRight', 'itemSpacing'), ['Dimension/Size/1200', 'Dimension/Radius/400', 'Dimension/Space/200', 'Dimension/Space/400', c.name.startsWith('Type=Loading') ? 'Dimension/Space/400' : 'Dimension/Space/200', 'Dimension/Space/300'], c.name);
   for (const c of owner.children) assert.deepEqual([c.fills, c.strokes].map(([p]) => names.get(p.boundVariables.color.id)), ['Elevation/Surface/Overlay', 'Color/Border/Subtle'], c.name);
 });
 

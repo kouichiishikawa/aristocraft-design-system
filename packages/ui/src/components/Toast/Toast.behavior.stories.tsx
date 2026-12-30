@@ -144,6 +144,15 @@ export const Keyboard: Story = {
     await keys('{Shift>}{Tab}{/Shift}');
     await waitFor(() => expect(before).toHaveFocus());
     await expect(texts()).toEqual(['エラーです。']);
+
+    // It would take the result away, so a loading one stays.
+    toast.promise(new Promise(() => {}), { loading: '処理中です。', success: '', error: '' });
+    const loading = await shown('処理中です。');
+    await keys('{F6}');
+    await waitFor(() => expect(loading).toHaveFocus());
+    await keys('{Escape}');
+    await drawn();
+    await expect(texts()).toEqual(['処理中です。', 'エラーです。']);
   },
 };
 

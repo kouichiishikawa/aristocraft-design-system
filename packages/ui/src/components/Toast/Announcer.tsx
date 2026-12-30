@@ -12,8 +12,8 @@ export function Announcer({ toasts }: { toasts: ToastState[] }) {
   const lines = (list: ToastState[]) => list.map((toast) => <Line key={`${toast.id} ${toast.updateKey}`} toast={toast} />);
   return (
     <>
-      <div className={styles.announcer} aria-live="polite" aria-relevant="additions">{lines(toasts.filter((toast) => !isError(toast)))}</div>
-      <div className={styles.announcer} aria-live="assertive" aria-relevant="additions">{lines(toasts.filter(isError))}</div>
+      <div className={styles.visuallyHidden} aria-live="polite" aria-relevant="additions">{lines(toasts.filter((toast) => !isError(toast)))}</div>
+      <div className={styles.visuallyHidden} aria-live="assertive" aria-relevant="additions">{lines(toasts.filter(isError))}</div>
     </>
   );
 }
