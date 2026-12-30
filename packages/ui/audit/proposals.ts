@@ -30,6 +30,12 @@ export const colorProposals: Proposal<Row>[] = [
   { id: 'C7', plan: '承知', title: 'SegmentedControlの、選んだ所の白い面と溝の差',
     note: '本人が絵と値を見て選んだ（2026-12-28、`segmented-control.md`）。選んだ所は文字の濃さと影、読み上げでも分かる',
     match: (r) => r.component === 'SegmentedControl' && r.target === '選んだ所の面' },
+  { id: 'C8', plan: '承知', title: 'Switchの、オフの薄い溝と、Lightの白い丸',
+    note: '本人が絵と値を見て選んだ（2026-12-30、`switch.md`、色の規則5の例外）。名前が必ず左にあり、行の全体が押せる。オンとオフは丸の左右でも分かる',
+    match: (r) => r.component === 'Switch' && r.look === 'オフ' && ['溝', '丸'].includes(r.target) },
+  { id: 'C9', plan: '文書に書いた', title: 'DarkのSwitchの、オンに乗せている間と押している間の白い丸',
+    note: 'その間だけのことで、ふだんは3.44。`switch.md` に書いてある',
+    match: (r) => r.component === 'Switch' && r.look === 'オン' && r.target === '丸' && r.theme === 'dark' && ['hovered', 'pressed'].includes(r.state) },
 ];
 
 export interface LayoutItem { component: string; text: string; zoom: string; problem: Problem | null; lost: string | null }
