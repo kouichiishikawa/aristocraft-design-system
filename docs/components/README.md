@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -30,7 +30,7 @@
 | P2 | Dialog / Drawer | 補助 AI、スマホのメニュー、取り消せない操作の確認 | Dialog、AlertDialog、Drawer | 済（2026-12-29。[dialog.md](dialog.md)、[drawer.md](drawer.md)） |
 | — | MediaPlayer | 公開サイトのMusicだけ | — | 作らない（2026-12-30、本人）。サイトの側で作る |
 | P2 | Tooltip | IconButton のラベル | Tooltip | 済（2026-12-28。[tooltip.md](tooltip.md)） |
-| P2 | Menu | ボタンから開く操作の一覧 | Menu | 次に作る（1番目） |
+| P2 | Menu | ボタンから開く操作の一覧 | Menu | 済（2026-12-30。[menu.md](menu.md)） |
 | P2 | Tabs | 同じ場所の中身の切り替え | Tabs | 次に作る（2番目） |
 | P2 | Banner | ページの中に残る警告や案内 | — | 次に作る（3番目） |
 | P2 | Toast | 「送信しました」などの短い通知 | Toast | 次に作る（4番目） |
@@ -99,6 +99,7 @@
 | Link | ○ | ○（hoveredと同じ） | ○ | — | — | ○（visited。defaultだけ） | — | — | — | — |
 | TextField | ○ | — | ○ | ○ | — | — | — | ○ | ○ | — |
 | Select | ○ | — | ○ | ○ | — | ○（Item） | — | ○ | ○ | ○ |
+| Menu | — | — | — | ○（項目） | — | — | ○（項目） | — | — | ○ |
 | Checkbox / Radio | ○ | ○ | ○ | ○ | — | — | ○ | ○ | ○ | — |
 | SegmentedControl | ○ | ○（hoveredと同じ） | ○ | ○ | — | ○ | — | — | — | — |
 | Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |

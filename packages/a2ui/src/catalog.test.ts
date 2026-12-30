@@ -36,7 +36,7 @@ describe('catalog JSON', () => {
 
   it('holds exactly the twenty-four components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'MultiSelect',
+      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
       'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Switch', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
@@ -226,6 +226,7 @@ describe('processor', () => {
     ['a CheckboxGroup', { component: 'CheckboxGroup', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: { '@path': '/a' } }] }],
     ['a RadioGroup', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a', disabled: true }] }],
     ['a Select with an icon and an empty value', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a', icon: 'x', group: 'g' }] }],
+    ['a Menu', { component: 'Menu', label: 'x', iconOnly: true, align: 'end', items: [{ label: 'a', icon: 'copy', action: { event: { name: 'a' } } }, { label: 'b', group: 'g', href: '/b' }, { label: 'c', danger: true, divider: true, disabled: { '@path': '/x' }, action: { event: { name: 'c' } } }] }],
     ['a MultiSelect', { component: 'MultiSelect', label: 'x', value: { '@path': '/x' }, separator: ', ', options: [{ value: 'a', label: 'a' }] }],
     ['a SegmentedControl of icons', { component: 'SegmentedControl', label: 'x', value: { '@path': '/x' }, iconOnly: true, options: [{ value: 'a', label: 'a', icon: 'sun' }, { value: 'b', label: { '@path': '/b' }, icon: 'moon' }] }],
     ['a Switch', { component: 'Switch', label: 'x', description: { '@path': '/note' }, checked: { '@path': '/x' }, size: 'sm', readOnly: true }],
@@ -258,6 +259,11 @@ describe('processor', () => {
     ['a CheckboxGroup whose value has no path', { component: 'CheckboxGroup', label: 'x', value: ['a'], options: [{ value: 'a', label: 'a' }] }],
     ['a RadioGroup without options', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [] }],
     ['an option without a value', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [{ label: 'a' }] }],
+    ['a Menu item that does nothing', { component: 'Menu', label: 'x', items: [{ label: 'a' }] }],
+    ['a Menu item with an action and a link', { component: 'Menu', label: 'x', items: [{ label: 'a', href: '/a', action: { event: { name: 'a' } } }] }],
+    ['a disabled link in a Menu', { component: 'Menu', label: 'x', items: [{ label: 'a', href: '/a', disabled: true }] }],
+    ['a Menu that starts with a line', { component: 'Menu', label: 'x', items: [{ label: 'a', href: '/a', divider: true }] }],
+    ['a Menu without items', { component: 'Menu', label: 'x', items: [] }],
     ['a Select whose value has no path', { component: 'Select', label: 'x', value: 'a', options: [{ value: 'a', label: 'a' }] }],
     ['a Select with the same value twice', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a' }, { value: 'a', label: 'b' }] }],
     ['a Select that takes many', { component: 'Select', label: 'x', value: { '@path': '/x' }, multiple: true, options: [{ value: 'a', label: 'a' }] }],

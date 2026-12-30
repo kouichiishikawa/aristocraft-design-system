@@ -87,7 +87,8 @@ export const AllComponents: Story = {
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
           { id: 'view', component: 'SegmentedControl', label: '見せ方', value: { '@path': '/view' }, options: [{ value: 'grid', label: '格子', icon: 'layout-grid' }, { value: 'list', label: '一覧', icon: 'list' }] },
           { id: 'sound', component: 'Switch', label: '音を出す', checked: { '@path': '/sound' } },
-          { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'split', 'close'] },
+          { id: 'actions', component: 'Stack', direction: 'row', gap: '200', children: ['contact', 'more', 'split', 'menu', 'close'] },
+          { id: 'menu', component: 'Menu', label: '作品の操作', iconOnly: true, items: [{ label: '複製する', action: { event: { name: 'copy' } } }, { label: '作品を見る', href: '/works/a' }] },
           { id: 'line', component: 'Divider' },
           { id: 'split', component: 'Divider', orientation: 'vertical' },
           {
@@ -768,6 +769,60 @@ export const Selects: Story = {
     processor.processMessages([updateDataModel('/kind', 'system'), updateDataModel('/fields', ['app'])]);
     await waitFor(() => expect(kind).toHaveTextContent('デザインシステム'));
     await expect(fields).toHaveTextContent('アプリ');
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** Pressing an item sends its action. An address that is not allowed leaves an item that cannot be pressed. */
+export const Menus: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', direction: 'row', children: ['actions', 'more'] },
+          {
+            id: 'actions', component: 'Menu', label: '操作', size: 'sm',
+            items: [
+              { label: '名前を変える', icon: 'settings', action: { event: { name: 'rename', context: { id: { '@path': '/id' } } } } },
+              { label: '公開する', icon: 'globe', description: { '@path': '/reason' }, disabled: { '@path': '/isPublic' }, action: { event: { name: 'publish' } } },
+              { label: '作品を見る', icon: 'eye', href: '/works/a', group: '移動' },
+              { label: '不明な行き先', icon: 'link', href: 'javascript:alert(1)', group: '移動' },
+              { label: '削除する', icon: 'circle-x', danger: true, divider: true, action: { event: { name: 'delete' } } },
+            ],
+          },
+          { id: 'more', component: 'Menu', label: '作品の操作', iconOnly: true, items: [{ label: '複製する', action: { event: { name: 'copy' } } }] },
+        ],
+        { id: 'a', isPublic: true, reason: 'すでに公開中' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const item = (name: string) => screen.findByRole('menuitem', { name });
+    const closed = () => waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    const trigger = await canvas.findByRole('button', { name: '操作' });
+    await expect(trigger).toHaveAttribute('data-size', 'sm');
+    await userEvent.click(trigger);
+    await expect((await item('公開する')).getAttribute('aria-disabled')).toBe('true');
+    await expect(await item('公開する')).toHaveAccessibleDescription('すでに公開中');
+    await expect(within(screen.getByRole('group', { name: '移動' })).getAllByRole('menuitem')).toHaveLength(2);
+    await expect(await item('作品を見る')).toHaveAttribute('href', '/works/a');
+    await expect([(await item('不明な行き先')).tagName, (await item('不明な行き先')).getAttribute('aria-disabled')]).toEqual(['DIV', 'true']);
+    await expect(screen.getAllByRole('separator')).toHaveLength(1);
+    await expect(await item('削除する')).toHaveAttribute('data-danger');
+    await userEvent.click(await item('名前を変える'));
+    await closed();
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledTimes(1));
+    await expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'rename', context: { id: 'a' } }));
+    processor.processMessages([updateDataModel('/isPublic', false)]);
+    await userEvent.click(trigger);
+    await waitFor(async () => expect(await item('公開する')).not.toHaveAttribute('aria-disabled', 'true'));
+    await userEvent.click(await item('公開する'));
+    await closed();
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'publish' })));
+    await userEvent.click(canvas.getByRole('button', { name: '作品の操作' }));
+    await userEvent.click(await item('複製する'));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'copy' })));
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };
