@@ -63,4 +63,5 @@
 | Tooltip | 済。[tooltip.md](tooltip.md) |
 | Toast | 送信完了の通知。Base UI `Toast` |
 | Divider | 済。[divider.md](divider.md) |
-| Switch / Tabs / Accordion / Chip | P3。必要になった画面で設計する |
+| Switch | 済。[switch.md](switch.md) |
+| Tabs / Accordion / Chip | P3。必要になった画面で設計する |

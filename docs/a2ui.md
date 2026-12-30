@@ -117,6 +117,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Select` | A field that opens a list, where only one can be chosen. | 一覧を開いて、1つだけ選ぶ欄。 |
 | `MultiSelect` | A field that opens a list with boxes, where any number can be chosen. | 一覧を開いて、いくつでも選べる欄。 |
 | `SegmentedControl` | Two to four options side by side in one control, where one is always chosen. | 2〜4個を横に並べた切り替えボタン。いつも1つが選ばれている。 |
+| `Switch` | A setting with its name at the left and an on/off switch at the right, which takes effect at once. | 左に名前、右にオンとオフの切り替えがある、すぐに効く設定。 |
 | `Card` | A picture with a title and a short text, for a work or a piece of music in a list. With href the whole card is a link. | 一覧に並べる作品や音楽を、画像・題名・短い文で見せるカード。hrefを書くと全体がリンクになる。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
 | `Divider` | A thin line that separates things in a Stack. | Stackの中のものを分ける、細い線。 |
@@ -172,6 +173,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **同意の `Checkbox` には、関数の `required` を使わない。**`false` も「値がある」とみなすので、オフのままでもエラーにならない。`"condition": { "@path": "/consent" }` のように、`checked` と同じ場所をそのまま条件にする
 - `RadioGroup` の初めの値は、データに入れない。選び忘れに気づけなくなる
 - **`SegmentedControl` は逆に、初めの値を必ずデータに入れる。**選ぶとすぐ画面が変わるもので、フォームの答えではない。データに値が無いと、どれも選ばれていない見た目になる。いつも選べる項目の中の1つなので、`error` と `@checks` は無い
+- **`Switch` も、今の設定を必ずデータに入れる。**値が無いとオフに見える。押すとデータはすぐに変わるが、アプリに届くのは、`action` の `context` に同じ場所を書いたときだけ。オンでもオフでも正しい値なので、`required`・`error`・`@checks` は無い。送信するフォームの答えや同意には `Checkbox` を使う
 
 ### 画面の見本
 
@@ -298,6 +300,11 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `size`、`shape` | `TextField` と同じ | `md`、`rounded` |
 | | `fullWidth` | `true`、`false` | `false` |
 | | `disabled` | `true`、`false`（データ可） | `false` |
+| `Switch` | **`label`** | 設定の名前（データ可）。オンとオフで変えない | |
+| | **`checked`** | `{ "@path": "…" }`。データは `true` か `false`。初めから入れておく | |
+| | `description` | 文字（データ可） | 無し |
+| | `size` | `sm`、`md` | `md` |
+| | `disabled`、`readOnly` | `true`、`false`（データ可） | `false` |
 | `Card` | **`title`** | 題名（データ可） | |
 | | **`media`** | `{ "src": "…", "alt": "…" }`。どちらもデータ可。`src` に書ける場所は `Avatar` と同じ。飾りの画像は `alt` を `""` にする | |
 | | `href` | リンク先（データ可） | 無し（押しても何も起きない） |
@@ -331,7 +338,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけなので、押せるアイコンは `IconButton` を使う
 - **選ぶ項目**: `CheckboxGroup` の「すべて選ぶ」と、`Checkbox` の文字の中のリンクも書けない。規約へのリンクは、`Link` を隣に置く
 - **送信のときにまとめて調べる**: Buttonを押しても、触っていない欄の `@checks` は出ない。アプリが `error` に書く
-- **文字の入ったボタンのオンとオフ**: `Button` の `pressed` は書けない。切り替えには `IconButton` を使う
+- **文字の入ったボタンのオンとオフ**: `Button` の `pressed` は書けない。設定のオンとオフには `Switch`、道具の並びの切り替えには `IconButton` を使う
 - **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない
 - **データの数だけの人**: `AvatarGroup` の `people` は、データの配列から繰り返せない。人数の分だけ書く。1人ずつの名前と画像はデータから出せる
 - **Tooltip**: 登録していない。`IconButton` の名前は自動で出るので、書かなくてよい。Tooltipはタッチでは出ず、読めないと困ることを書かれるおそれもあるため、ほかの補足は `Text` で隣に置く

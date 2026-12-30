@@ -34,10 +34,10 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the twenty-three components and the functions that check a value', () => {
+  it('holds exactly the twenty-four components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
       'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'MultiSelect',
-      'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Tag', 'Text', 'TextArea', 'TextField',
+      'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Switch', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
   });
@@ -91,6 +91,7 @@ describe('descriptions', () => {
     expect(ref('Select', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('MultiSelect', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('SegmentedControl', 'value')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('Switch', 'checked')).toBe('common_types.json#/$defs/DynamicBoolean');
     expect(ref('Card', 'title')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Card', 'footer')).toBe('common_types.json#/$defs/ChildList');
     expect(ref('Stack', 'children')).toBe('common_types.json#/$defs/ChildList');
@@ -227,6 +228,7 @@ describe('processor', () => {
     ['a Select with an icon and an empty value', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a', icon: 'x', group: 'g' }] }],
     ['a MultiSelect', { component: 'MultiSelect', label: 'x', value: { '@path': '/x' }, separator: ', ', options: [{ value: 'a', label: 'a' }] }],
     ['a SegmentedControl of icons', { component: 'SegmentedControl', label: 'x', value: { '@path': '/x' }, iconOnly: true, options: [{ value: 'a', label: 'a', icon: 'sun' }, { value: 'b', label: { '@path': '/b' }, icon: 'moon' }] }],
+    ['a Switch', { component: 'Switch', label: 'x', description: { '@path': '/note' }, checked: { '@path': '/x' }, size: 'sm', readOnly: true }],
     ['an Avatar with a status and a count', { component: 'Avatar', name: { '@path': '/name' }, src: '/a.png', status: 'busy', count: { '@path': '/n' }, countLabel: '未読{count}件' }],
     ['an AvatarGroup', { component: 'AvatarGroup', label: 'x', max: 3, people: [{ name: { '@path': '/a' }, src: '/a.png' }, { name: 'b', color: 'teal' }] }],
     ['a Card', { component: 'Card', title: { '@path': '/title' }, href: '/works/a', media: { src: { '@path': '/src' }, alt: '' }, headingLevel: 'h2', ratio: '1/1', children: [], footer: [] }],
@@ -266,6 +268,10 @@ describe('processor', () => {
     ['a SegmentedControl with the same value twice', { component: 'SegmentedControl', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a' }, { value: 'a', label: 'b' }] }],
     ['a SegmentedControl of icons with one missing', { component: 'SegmentedControl', label: 'x', value: { '@path': '/x' }, iconOnly: true, options: [{ value: 'a', label: 'a', icon: 'sun' }, { value: 'b', label: 'b' }] }],
     ['a SegmentedControl with an error', { component: 'SegmentedControl', label: 'x', value: { '@path': '/x' }, error: 'x', options: [{ value: 'a', label: 'a' }, { value: 'b', label: 'b' }] }],
+    ['a Switch without a label', { component: 'Switch', checked: { '@path': '/x' } }],
+    ['a Switch whose checked has no path', { component: 'Switch', label: 'x', checked: true }],
+    ['a Switch with an error', { component: 'Switch', label: 'x', checked: { '@path': '/x' }, error: 'x' }],
+    ['a Switch with checks', { component: 'Switch', label: 'x', checked: { '@path': '/x' }, '@checks': [{ condition: { '@path': '/x' }, message: 'x' }] }],
     ['an Avatar without a name', { component: 'Avatar', src: '/a.png' }],
     ['an Avatar with a status and an icon', { component: 'Avatar', name: 'x', status: 'online', badgeIcon: 'check' }],
     ['a count that says nothing', { component: 'Avatar', name: 'x', count: 3 }],

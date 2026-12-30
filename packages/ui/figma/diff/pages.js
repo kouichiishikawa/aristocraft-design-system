@@ -20,5 +20,6 @@ export const PAGES = {
   'Segmented Control': '468:9076',
   Dialog: '489:1072',
   Drawer: '489:1320',
+  Switch: '524:11620',
   Card: '516:18753',
 };

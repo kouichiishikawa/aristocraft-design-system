@@ -17,6 +17,7 @@ import {
 import { TextAreaApi, TextFieldApi } from './field-schemas';
 import { A2uiSegmentedControl } from './segmented';
 import { A2uiMultiSelect, A2uiSelect } from './selects';
+import { A2uiSwitch } from './switches';
 import { INSTRUCTIONS } from './usage';
 import { useChecks } from './use-checks';
 
@@ -218,6 +219,7 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiSelect,
   A2uiMultiSelect,
   A2uiSegmentedControl,
+  A2uiSwitch,
   A2uiCard,
   A2uiText,
   A2uiDivider,

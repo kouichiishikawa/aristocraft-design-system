@@ -248,3 +248,22 @@
 **Check that would have caught it**: none（この間違いを見分ける検査はまだ無い）
 **Verification**: リンクを押すstoryを流しても、Vitestの接続が切れずに最後まで進む
 **Applies to**: all projects
+
+### [2026-12-30] [design] 画像の上の文字は、自然に見える濃さから始めて、足りない分だけ補う
+
+**Mistake**: 背景が画像のカードで、真っ白な画像でも基準（4.5対1）を満たす濃さの幕を先に決めた。1回目は「グラデーションがおかしい」、2回目は「黒が濃すぎる。もう少し添付くらい自然な感じで」と言われた
+**Root cause**: いちばん厳しい画像に合わせた数字だけで濃さを決め、ふつうの画像でどう見えるかを後回しにした。64pxで急に濃くなる形も、数字の確認だけでは気づけなかった
+**Copied from**: none
+**Rule**: 幕は薄いものから描く。傾きが急に変わらない曲線にし、文字のまわりの影で補う。基準に届かない画像があれば、数字を添えて、画像の側で直すかどうかを本人に聞く
+**Verification**: 比較ページに、ふつうの画像と白に近い画像の両方と、それぞれの明るさの比があること
+**Applies to**: this project
+
+### [2026-12-30] [css] 角の曲線（`corner-shape`）で切り抜いた中では、背景ぼかしの `mask` が効かない
+
+**Mistake**: 段々強くなるぼかしを `backdrop-filter` と `mask` で描いた。Chromiumで、上の端から急に強くぼけた
+**Root cause**: 確認した事実: `corner-shape: superellipse` と `overflow: hidden` を持つ親の中だけで起き、普通の丸い角や切り抜きなしでは起きない（2026-12-30、PlaywrightのChromium）。推測: ブラウザの不具合
+**Copied from**: none
+**Rule**: 角の曲線を持つ部品の中で、`backdrop-filter` と `mask` を組み合わせない。画像のコピーに `filter: blur()` と `mask` をかけるか、親で切り抜かない形にする
+**Check that would have caught it**: none（撮った画像を見て気づいた）
+**Verification**: ChromiumとWebKitで撮った画像で、ぼかしが段々強くなっていること
+**Applies to**: this project

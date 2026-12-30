@@ -51,7 +51,7 @@ export default [
     kind: 'known', title: '名前が違うが、部品の一覧に対応が書いてある',
     why: '`docs/components/README.md` の部品の一覧に、Figmaの名前がこのまま載っている。コードのpropは、中身を渡すと出る形なので、`Show …` に当たる名前を持たない',
     where: [
-      name(['Checkbox', 'Checkbox Group', 'Radio', 'Radio Group', 'Select', 'Text Area', 'Text Field'], 'Show Support Text', 'description'),
+      name(['Checkbox', 'Checkbox Group', 'Radio', 'Radio Group', 'Select', 'Switch', 'Text Area', 'Text Field'], 'Show Support Text', 'description'),
       name('Support Text', 'Text', 'description'), name('Support Text', 'Count', 'maxLength'),
       name(['Checkbox Group', 'Radio Group'], 'Options', 'children'),
       name('Avatar Group', 'Avatars', 'people'), name('Avatar Group', 'Show Overflow', 'max'),

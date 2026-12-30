@@ -18,7 +18,7 @@ const USAGE = {
     summary: 'A button with a text label that starts an action, such as submit or save.',
     use: 'An action that makes something happen when pressed, where there is room to show its name as text.',
     avoid:
-      'To only go to another page or site, use Link. With no room for text, use IconButton. Button in this catalog has no on/off state; for a toggle, use pressed of IconButton, or Checkbox in a form.',
+      'To only go to another page or site, use Link. With no room for text, use IconButton. Button in this catalog has no on/off state; for a setting, use Switch; for a toggle in a toolbar, pressed of IconButton; in a form, Checkbox.',
   },
   Icon: {
     summary: 'A display-only icon. It cannot be pressed.',
@@ -73,7 +73,7 @@ const USAGE = {
   TextField: {
     summary: 'A field for one line of text, such as a name, an email address or a search.',
     use: 'When the user types a short text. Its label, help and error are part of it, so do not add a Text for them.',
-    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox. To choose from a list, use RadioGroup, CheckboxGroup, Select or MultiSelect.',
+    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox in a form and Switch for a setting. To choose from a list, use RadioGroup, CheckboxGroup, Select or MultiSelect.',
   },
   TextArea: {
     summary: 'A field for text of more than one line, such as an inquiry or a message in a chat.',
@@ -83,7 +83,7 @@ const USAGE = {
   Checkbox: {
     summary: 'One box that is on or off, such as a consent.',
     use: 'A single yes or no in a form. The user can leave it off.',
-    avoid: 'For two or more boxes about the same question, use CheckboxGroup. For something that happens at once when pressed, use Button or IconButton.',
+    avoid: 'For two or more boxes about the same question, use CheckboxGroup. For a setting that takes effect at once, use Switch. For an action, use Button or IconButton.',
   },
   CheckboxGroup: {
     summary: 'A question with a list of boxes, where any number can be chosen.',
@@ -108,7 +108,12 @@ const USAGE = {
   SegmentedControl: {
     summary: 'Two to four options side by side in one control, where one is always chosen.',
     use: 'When the choice changes at once what is shown, such as the theme, the order of a short list, or a grid or a list.',
-    avoid: 'For an answer in a form, use RadioGroup. With more than four options or long names, use Select. To go to another page, use Link. For on and off, use IconButton with pressed.',
+    avoid: 'For an answer in a form, use RadioGroup. With more than four options or long names, use Select. To go to another page, use Link. For a setting that is on or off, use Switch.',
+  },
+  Switch: {
+    summary: 'A setting with its name at the left and an on/off switch at the right, which takes effect at once.',
+    use: 'A setting that works as soon as it is pressed, without a save button, such as sound or notifications. It is as wide as its container, so several in a Stack line up as a list; put a Divider between them.',
+    avoid: 'For an answer or a consent that is sent with a form, use Checkbox. To choose how something is shown from two or more names, such as a grid or a list, use SegmentedControl. For an action, use Button.',
   },
   Card: {
     summary: 'A picture with a title and a short text, for a work or a piece of music in a list. With href the whole card is a link.',
@@ -171,6 +176,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - For one line of text from the user, use TextField; for more, TextArea.
 - To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
 - To switch at once how something is shown, use SegmentedControl. It is not an answer in a form.
+- For a setting that is on or off and takes effect at once, use Switch; for a yes or no that is sent with a form, Checkbox.
 
 ## Composing a screen
 

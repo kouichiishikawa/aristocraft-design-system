@@ -32,7 +32,8 @@
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
 | P3 | Avatar / Avatar Group | 人や会社を表す画像と、参加者のまとまり | Avatar | 済（2026-12-28。[avatar.md](avatar.md)） |
 | P3 | Divider | 一覧の間、ボタンのまとまりの間 | 使わない（[divider.md](divider.md)） | 済（2026-12-28） |
-| P3 | Switch / Tabs / Accordion / Chip | 現時点の画面で必須ではない | 各部品あり | — |
+| P3 | Switch | すぐに効く設定のオンとオフ | Switch | 済（2026-12-30。[switch.md](switch.md)） |
+| P3 | Tabs / Accordion / Chip | 現時点の画面で必須ではない | 各部品あり | — |
 
 見出し・本文・リード・キャプション（pf-01 §5）は部品にしない。Text Style（`font.*`）を直接使う。
 
@@ -51,7 +52,7 @@
 | size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon・Avatar は xs → Extra Small、xl → Extra Large、xxl → Extra Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
 | shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea / Select / SegmentedControl / Avatar |
 | state（操作の状態） | 擬似クラスと Base UI の data 属性（§2.2）。prop にはしない | `State` | Default / Hovered / Pressed / Focused / Disabled / Loading / Read Only / Invalid / Open | 操作できる部品すべて |
-| 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / SegmentedControl / Button と IconButton（トグル） |
+| 値の状態 | `checked` / `selected` / `pressed` など | 状態ごとの独立プロパティ（`Checked = Off / On / Mixed`、`Selected = False / True`） | — | Checkbox / Radio / Switch / SegmentedControl / Button と IconButton（トグル） |
 | 向き | `orientation` → `data-orientation` | `Orientation` | `vertical` → Vertical、`horizontal` → Horizontal | Card、CheckboxGroup / RadioGroup、Divider |
 | 要素の有無 | `iconBefore` / `iconAfter`、`description`、`error` など | boolean（`Icon Before`、`Show Description`）+ instance swap | — | |
 | 文字 | `label`、`title` など | text（`Label`、`Title`） | — | |
@@ -77,7 +78,7 @@
 | highlighted | キーボードやホバーで候補に乗っている（メニュー・Select の中） | `[data-highlighted]` | background.neutral.subtle.pressed（2026-12-27。hoveredでは、開いた一覧の面との差が小さいため） |
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
-| readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 枠なし、地はbackground.neutral.subtlest（2026-12-25）。選んでいないCheckboxとRadioだけは、形が見えるようにborder.defaultの枠を持つ（2026-12-28）。focus は持つ |
+| readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 枠なし、地はbackground.neutral.subtlest（2026-12-25）。選んでいないCheckboxとRadio、オフのSwitchだけは、形が見えるようにborder.defaultの枠を持つ（2026-12-28）。focus は持つ |
 | open | ポップアップが開いている | Trigger の `[data-popup-open]`、Popup の `[data-open]`、出入りは `[data-starting-style]` / `[data-ending-style]` | transition.enter / exit |
 
 **名前の衝突に注意**: Base UI の Toggle の `data-pressed` は「オン（選択中）」の意味で、本書の pressed（押している最中 = `:active`）とは違う。CSS では `[data-pressed]` を selected として読む。Tabs の選択中も `data-selected` ではなく `data-active`。
@@ -93,6 +94,7 @@
 | Select | ○ | — | ○ | ○ | — | ○（Item） | — | ○ | ○ | ○ |
 | Checkbox / Radio | ○ | ○ | ○ | ○ | — | — | ○ | ○ | ○ | — |
 | SegmentedControl | ○ | ○（hoveredと同じ） | ○ | ○ | — | ○ | — | — | — | — |
+| Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
 | Dialog / Drawer | — | — | — | — | — | — | — | — | — | ○ |
 | Card | href のときだけ | href のときだけ（全体が縮む） | href のときだけ | — | — | — | — | — | — | — |
@@ -144,9 +146,9 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | lg | size.1200 = 48 | space.500 = 20（入力欄は space.400） | radius.300 = 12 | label.lg | 20 |
 
 - 入力欄の **入力値は全 size で body.md（16px）**。16px 未満だと iOS Safari がフォーカス時に画面を拡大する
-- 箱の小さい部品（Checkbox / Radio 16・20、Tag 24・32、Badge 20・24）は別の段を持つ。名前は sm / md を使い、値は部品ごとの表に書く
+- 箱の小さい部品（Checkbox / Radio 16・20、Switch 24・28、Tag 24・32、Badge 20・24）は別の段を持つ。名前は sm / md を使い、値は部品ごとの表に書く
 - 既定は md。lg はスマホで主要な操作に、sm は表やツールバーのような密な場面に使う
-- **ターゲット 48 の規則**（pf-08-motion-state.md）と sm 32 は合わないので、sm は見た目 32 のまま疑似要素で当たり判定を 48 に広げる（§5 決定 2）。CheckboxとRadioは項目の間が12なので、隣と重ならない36・40まで（[checkbox.md](checkbox.md#寸法)）
+- **ターゲット 48 の規則**（pf-08-motion-state.md）と sm 32 は合わないので、sm は見た目 32 のまま疑似要素で当たり判定を 48 に広げる（§5 決定 2）。CheckboxとRadioは項目の間が12なので、隣と重ならない36・40まで。Switchも同じ（[checkbox.md](checkbox.md#寸法)）
 
 ### 2.4 レスポンシブ
 
@@ -213,6 +215,8 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Segmented Control Item | Segmented Control（468:9076）のParts | セット 468:9320 | 84 | Size: 3（各 28）、Shape: Rounded / Pill（各 42）、Content: Label / Icon Only（各 42）、Selected: False（48）/ True（36）、State: Default / Focused / Disabled（各 24）/ Hovered（12、Selected = Falseのみ） | Label（text）、Show Icon（boolean） | なし（`SegmentedControl.tsx` の中） | segmented-control.md |
 | Dialog | Dialog（489:1072） | セット 489:1319 | 8 | Variant: Default（5）/ Confirmation（3）、Size: Medium（1）/ Small（6）/ Large（1）、Layout: Wide（4）/ Narrow / Stacked（各 2） | Title（text）、Content / Actions（slot）、Show Title / Show Actions / Show Top Line / Show Bottom Line（boolean） | `Dialog` | dialog.md |
 | Drawer | Drawer（489:1320） | セット 489:1516 | 6 | Side: Bottom / Right（各 3）、Layout: Narrow / Wide / Stacked（各 2） | Dialogと同じ | `Drawer` | drawer.md |
+| Switch | Switch（524:11620） | セット 524:19925 | 24 | Size: Medium / Small（各 12）、Checked: Off / On（各 12）、State: Default / Hovered / Pressed / Focused / Read Only / Disabled（各 4） | Label（text）、Show Support Text（boolean） | `Switch` | switch.md |
+| Switch Control | Switch（524:11620）のParts | セット 524:11673 | 24 | Switchと同じ | — | なし（`Switch.tsx` の中） | switch.md |
 | Card | Card（516:18753） | セット 518:11320 | 16 | Variant: Plain / Outlined / Elevated / Cover（各 4）、Orientation: Vertical（12）/ Horizontal（4、Defaultのみ）、State: Default（8）/ Hovered / Focused（各 4） | Title（text）、Media / Content / Footer / Top（slot）、Show Content / Show Footer / Show Top（boolean） | `Card` | card.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 
