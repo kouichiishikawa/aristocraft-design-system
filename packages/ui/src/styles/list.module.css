@@ -1,9 +1,9 @@
-/* The look of a list that opens over the page: Select, and Menu. Use it from a component's CSS Module, together with
+/* The look of a list that opens over the page: Select and Menu. Use it from a component's CSS Module, together with
    useListKeyboard.ts, which puts `data-keyboard` on the surface:
      .popup { composes: surface from '../../styles/list.module.css'; }   around everything
      .list  { composes: items from '../../styles/list.module.css'; }     around the items
      .item  { composes: item from '../../styles/list.module.css'; }      `data-highlighted` and `data-disabled` come from Base UI
-   What only one component needs (width, height, insets) stays in that component. Rules: docs/components/select.md */
+   What only one component needs (width, height, insets) stays in that component. Rules: docs/components/select.md and menu.md */
 .surface {
   composes: corner from './corner.module.css';
   --corner-radius: var(--ac-dimension-radius-400); /* = the corner of an item + the inset of the items */
@@ -34,6 +34,9 @@
   transform: translateY(calc(-1 * var(--ac-dimension-space-100)));
 }
 .surface[data-side='top']:is([data-starting-style], [data-ending-style]) { transform: translateY(var(--ac-dimension-space-100)); }
+/* The second level of a Menu opens beside an item. */
+.surface[data-side='inline-end']:is([data-starting-style], [data-ending-style]) { transform: translateX(calc(-1 * var(--ac-dimension-space-100))); }
+.surface[data-side='inline-start']:is([data-starting-style], [data-ending-style]) { transform: translateX(var(--ac-dimension-space-100)); }
 .surface[data-ending-style] {
   transition-duration: var(--ac-motion-duration-allegro);
   transition-timing-function: var(--ac-motion-easing-in-practical);
@@ -79,5 +82,5 @@
 @media (prefers-reduced-motion: reduce) {
   .surface,
   .surface[data-ending-style] { transition-duration: var(--ac-motion-duration-vivace); }
-  .surface:is([data-starting-style], [data-ending-style]) { transform: none; }
+  .surface[data-side]:is([data-starting-style], [data-ending-style]) { transform: none; } /* [data-side]: as strong as the ones above */
 }

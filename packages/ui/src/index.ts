@@ -56,3 +56,8 @@ export { Switch } from './components/Switch/Switch';
 export type { SwitchProps, SwitchSize } from './components/Switch/Switch';
 export { Card } from './components/Card/Card';
 export type { CardOrientation, CardProps, CardRatio, CardVariant } from './components/Card/Card';
+export { Menu } from './components/Menu/Menu';
+export type { MenuAlign, MenuProps, MenuSize } from './components/Menu/Menu';
+export type {
+  MenuAction, MenuCheck, MenuChoice, MenuChoiceGroup, MenuEntry, MenuGroup, MenuItem, MenuItems, MenuLink, MenuSubmenu,
+} from './components/Menu/items';

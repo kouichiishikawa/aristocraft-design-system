@@ -1,0 +1,127 @@
+/* What a Menu shares with the list of a Select is in styles/list.module.css.
+   Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/menu.md */
+
+/* The button stays in its hovered color while the menu is open, also when the mouse is in the menu. A press still shows. */
+.trigger[data-popup-open][data-variant='default'] { background: var(--ac-color-background-neutral-default-hovered); }
+.trigger[data-popup-open][data-variant='primary'] { background: var(--ac-color-background-brand-bold-hovered); }
+.trigger[data-popup-open]:is([data-variant='secondary'], [data-variant='tertiary']) { background: var(--ac-color-background-neutral-subtle-hovered); }
+.trigger[data-popup-open][data-variant='danger'] { background: var(--ac-color-background-status-error-bold-hovered); }
+
+.positioner { outline: none; }
+
+.popup {
+  composes: surface from '../../styles/list.module.css';
+  --item-size: var(--ac-dimension-size-1000);
+  --item-inset: var(--ac-dimension-space-300); /* + 4 of the list = the inset of the Button, so the texts line up */
+  --item-block: var(--ac-dimension-space-150);
+  /* As wide as the longest item, from 160 to 288. */
+  width: max-content;
+  min-width: var(--ac-dimension-space-4000);
+  max-width: min(calc(var(--ac-dimension-size-6000) + var(--ac-dimension-size-1200)), var(--available-width));
+  color: var(--ac-color-text-default);
+  font-family: var(--ac-font-body-md-font-family);
+  font-size: var(--ac-font-body-md-font-size);
+  font-weight: var(--ac-font-body-md-font-weight);
+  line-height: var(--ac-font-body-md-line-height);
+  letter-spacing: var(--ac-font-body-md-letter-spacing);
+}
+.popup[data-size='sm'] {
+  --item-size: var(--ac-dimension-size-800);
+  --item-inset: var(--ac-dimension-space-200);
+  --item-block: var(--ac-dimension-space-050);
+}
+.popup[data-size='lg'] {
+  --item-size: var(--ac-dimension-size-1200);
+  --item-inset: var(--ac-dimension-space-400);
+  --item-block: var(--ac-dimension-space-200);
+}
+
+.list {
+  composes: items from '../../styles/list.module.css';
+  max-height: var(--available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--ac-dimension-space-100);
+}
+
+.item {
+  composes: item from '../../styles/list.module.css';
+  display: flex;
+  align-items: center;
+  min-height: var(--item-size);
+  padding: var(--item-block) var(--item-inset);
+  color: inherit; /* a link too */
+  text-decoration: none;
+  cursor: pointer;
+}
+.row {
+  display: flex;
+  flex: 1;
+  align-items: flex-start; /* the marks stay on the first line */
+  gap: var(--ac-dimension-space-200);
+  min-width: 0;
+}
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: var(--ac-font-body-md-line-height);
+}
+.icon { color: var(--ac-color-icon-subtle); }
+.check {
+  width: var(--ac-dimension-size-400);
+  color: var(--ac-color-text-selected);
+}
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.description,
+.shortcut {
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  line-height: var(--ac-font-body-sm-line-height);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}
+.shortcut { white-space: nowrap; }
+
+/* Red all the time, and one step stronger on the ground. */
+.item[data-danger] { color: var(--ac-color-text-status-error); }
+.item[data-danger][data-highlighted] { color: var(--ac-color-text-status-error-bold); }
+.item[data-danger] .icon { color: inherit; }
+
+/* The item whose second level is open keeps the ground. The ring goes with the focus, into the second level. */
+.item[data-popup-open] { background: var(--ac-color-background-neutral-subtle-hovered); }
+.item[data-popup-open]::before { content: none; }
+
+.item[data-disabled] {
+  color: var(--ac-color-text-disabled);
+  cursor: not-allowed;
+}
+.item[data-disabled] :is(.description, .shortcut) { color: inherit; }
+.item[data-disabled] :is(.icon, .check) { color: var(--ac-color-icon-disabled); }
+
+.heading {
+  padding: var(--ac-dimension-space-200) var(--item-inset) var(--ac-dimension-space-100);
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+.heading + .item { scroll-margin-block-start: var(--ac-dimension-size-1000); } /* the heading comes into view with it */
+
+.divider { margin: var(--ac-dimension-space-100) var(--item-inset); }
+
+@media (forced-colors: active) {
+  .item[data-disabled] { color: GrayText; }
+  .icon, .check,
+  .item[data-disabled] :is(.icon, .check) { color: inherit; }
+  .item[data-popup-open] { outline: var(--ac-border-width-default) solid Highlight; outline-offset: calc(-1 * var(--ac-border-width-default)); }
+}
