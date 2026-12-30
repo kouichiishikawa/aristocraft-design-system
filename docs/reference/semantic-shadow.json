@@ -330,5 +330,88 @@
     }
    }
   ]
+ },
+ "text": {
+  "desc": "画像の上に置く白い文字の影。text-shadow で使う（テーマに依存しない）",
+  "light": [
+   {
+    "color": "#0000004D",
+    "offsetX": {
+     "value": 0,
+     "unit": "px"
+    },
+    "offsetY": {
+     "value": 0,
+     "unit": "px"
+    },
+    "blur": {
+     "value": 2,
+     "unit": "px"
+    },
+    "spread": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   {
+    "color": "#00000066",
+    "offsetX": {
+     "value": 0,
+     "unit": "px"
+    },
+    "offsetY": {
+     "value": 0,
+     "unit": "px"
+    },
+    "blur": {
+     "value": 10,
+     "unit": "px"
+    },
+    "spread": {
+     "value": 0,
+     "unit": "px"
+    }
+   }
+  ],
+  "dark": [
+   {
+    "color": "#0000004D",
+    "offsetX": {
+     "value": 0,
+     "unit": "px"
+    },
+    "offsetY": {
+     "value": 0,
+     "unit": "px"
+    },
+    "blur": {
+     "value": 2,
+     "unit": "px"
+    },
+    "spread": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   {
+    "color": "#00000066",
+    "offsetX": {
+     "value": 0,
+     "unit": "px"
+    },
+    "offsetY": {
+     "value": 0,
+     "unit": "px"
+    },
+    "blur": {
+     "value": 10,
+     "unit": "px"
+    },
+    "spread": {
+     "value": 0,
+     "unit": "px"
+    }
+   }
+  ]
  }
 }

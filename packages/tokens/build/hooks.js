@@ -36,12 +36,16 @@ export const webOnly = (tokens) => tokens.filter((t) => !isFigmaOnly(t));
 export const isUnitValue = (v) =>
   v !== null && typeof v === 'object' && !Array.isArray(v) && 'value' in v && 'unit' in v;
 
+/** `elevation.shadow.text` is the one shadow for text (`text-shadow`); the others are for surfaces (`box-shadow`). */
+export const isTextShadow = (token) => dotName(token.path) === 'elevation.shadow.text';
+
 export const CSS_TRANSFORMS = [
   'name/dtcg-kebab',
   'unit/css',
   'color/css',
   'fontFamily/css',
   'cubicBezier/css',
+  'shadow/text',
   'shadow/css/shorthand',
 ];
 
@@ -77,6 +81,13 @@ export const hooks = {
       transitive: true,
       filter: (token) => isUnitValue(token.$value),
       transform: (token) => `${token.$value.value}${token.$value.unit}`,
+    },
+    // `text-shadow` takes no spread, and one invalid value drops the whole declaration.
+    'shadow/text': {
+      type: transformTypes.value,
+      transitive: true,
+      filter: isTextShadow,
+      transform: (token) => token.$value.map(({ spread, ...layer }) => layer),
     },
   },
   formats: {

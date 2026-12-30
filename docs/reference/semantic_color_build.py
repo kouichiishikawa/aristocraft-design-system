@@ -39,6 +39,9 @@ add('color.border.selected',f'{PRIMARY}.600',f'{PRIMARY}.400','選択タブの�
 add('color.background.input','neutral.100','neutral.1000','入力欄の地（surface.sunken と同値）')
 add('color.background.input.hovered','neutral.200','neutral.900','')
 add('color.background.blanket','neutral.1000@40','neutral.1000@60','モーダル背後の暗幕。neutral.1000 の 40% / 60%')
+add('color.background.scrim.subtle','neutral.1000@24','neutral.1000@24','画像の上に置くTagなどの地。黒の 24%（テーマに依存しない）')
+add('color.background.scrim.default','neutral.1000@40','neutral.1000@40','画像の上の端にかける幕の、いちばん濃い所。黒の 40%（テーマに依存しない）')
+add('color.background.scrim.bold','neutral.1000@50','neutral.1000@50','画像の下の端にかける幕の、いちばん濃い所。黒の 50%（テーマに依存しない）')
 for role,h in STATUS.items(): add(f'color.icon.status.{role}',f'{h}.700',f'{h}.400','状態アイコン')
 add('color.link.default',f'{PRIMARY}.700',f'{PRIMARY}.400','本文中のリンク')
 add('color.link.hovered',f'{PRIMARY}.800',f'{PRIMARY}.300','')
@@ -85,7 +88,8 @@ for h in HUES:
 SH={'rest':{'desc':'静止したカード、区切りの補助','light':[('#0000000A',0,1,2,0),('#0000000F',0,1,3,0)],'dark':[('#0000004D',0,1,2,0),('#00000033',0,1,3,0)]},
     'lifted':{'desc':'浮いたカード、ホバーで持ち上がる面、ドロップダウン','light':[('#0000000F',0,2,4,0),('#0000001F',0,4,12,-2)],'dark':[('#00000066',0,2,4,0),('#0000004D',0,4,12,-2)]},
     'floating':{'desc':'ポップオーバー、固定バー、ドラッグ中の要素','light':[('#00000014',0,4,8,0),('#00000029',0,12,24,-4)],'dark':[('#00000073',0,4,8,0),('#00000073',0,12,24,-4)]},
-    'overlay':{'desc':'モーダル、ダイアログ、最上位のオーバーレイ','light':[('#00000014',0,8,16,0),('#0000003D',0,24,48,-8)],'dark':[('#00000080',0,8,16,0),('#00000099',0,24,48,-8)]}}
+    'overlay':{'desc':'モーダル、ダイアログ、最上位のオーバーレイ','light':[('#00000014',0,8,16,0),('#0000003D',0,24,48,-8)],'dark':[('#00000080',0,8,16,0),('#00000099',0,24,48,-8)]},
+    'text':{'desc':'画像の上に置く白い文字の影。text-shadow で使う（テーマに依存しない）','light':[('#0000004D',0,0,2,0),('#00000066',0,0,10,0)],'dark':[('#0000004D',0,0,2,0),('#00000066',0,0,10,0)]}}
 def px(n): return {"value":n,"unit":"px"}
 def layers(ls): return [dict(color=c,offsetX=px(x),offsetY=px(y),blur=px(b),spread=px(s)) for c,x,y,b,s in ls]
 SURFACE={'light':'neutral.50','dark':'neutral.950'}
@@ -112,7 +116,7 @@ if __name__=='__main__':
             tok={"$type":"color","$value":ref(v[mode]),**({"$description":v['desc']} if v['desc'] else {})}
             if path in parents: node.setdefault(path.split('.')[-1],{})['$root']=tok
             else: node[path.split('.')[-1]]=tok
-        out['elevation']['shadow']={"$description":"4 段。surface の階層とは独立に、部品側で強さを選ぶ",**{k:{"$type":"shadow","$value":layers(v[mode]),"$description":v['desc']} for k,v in SH.items()}}
+        out['elevation']['shadow']={"$description":"面の影は 4 段。surface の階層とは独立に、部品側で強さを選ぶ。text は文字の影",**{k:{"$type":"shadow","$value":layers(v[mode]),"$description":v['desc']} for k,v in SH.items()}}
         json.dump(out,open(f'../../packages/tokens/tokens/semantic/color.{mode}.json','w'),indent=2,ensure_ascii=False)
     # checks (shared with semantic_color_check.py, which reads the committed JSON in CI)
     from semantic_color_checks import run_checks
