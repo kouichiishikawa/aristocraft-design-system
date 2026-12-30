@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md) / [banner.md](banner.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -32,7 +32,7 @@
 | P2 | Tooltip | IconButton のラベル | Tooltip | 済（2026-12-28。[tooltip.md](tooltip.md)） |
 | P2 | Menu | ボタンから開く操作の一覧 | Menu | 済（2026-12-30。[menu.md](menu.md)） |
 | P2 | Tabs | 同じ場所の中身の切り替え | Tabs | 済（2026-12-30。[tabs.md](tabs.md)） |
-| P2 | Banner | ページの中に残る警告や案内 | — | 次に作る（3番目） |
+| P2 | Banner | ページの中に残る警告や案内 | — | 済（2026-12-30。[banner.md](banner.md)） |
 | P2 | Toast | 「送信しました」などの短い通知 | Toast | 次に作る（4番目） |
 | P2 | Accordion | よくある質問、長い設定の画面 | Accordion | 次に作る（5番目） |
 | P2 | Table / DatePicker | 管理画面や予約の画面。作る予定がある（2026-12-30、本人） | 土台なし | 上の5つのあと |
@@ -54,7 +54,7 @@
 |---|---|---|---|---|
 | variant | `variant` → `data-variant` | `Variant` | `default` → Default、`primary` → Primary、`secondary`、`tertiary`、`danger`、`subtle`、`standalone`、`elevated`、`outlined`、`plain` | Button / IconButton / Link / Card |
 | color | `color` → `data-color` | `Color` | `neutral` → Neutral と12色相 | Tag / Avatar |
-| status | `status` → `data-status` | `Status` | `neutral` / `success` / `warning` / `error` / `info`。Avatarは `online` / `away` / `busy` / `offline` | Badge / Avatar |
+| status | `status` → `data-status` | `Status` | `neutral` / `success` / `warning` / `error` / `info`。Avatarは `online` / `away` / `busy` / `offline` | Badge / Avatar / Banner |
 | emphasis | `emphasis` → `data-emphasis` | `Emphasis` | `subtle` / `bold` | Badge |
 | size | `size` → `data-size` | `Size` | `sm` → Small、`md` → Medium、`lg` → Large（Spinner・Icon・Avatar は xs → Extra Small、xl → Extra Large、xxl → Extra Extra Large も） | 寸法を持つ部品すべて。Link は持たない |
 | shape | `shape` → `data-shape` | `Shape` | `rounded` → Rounded、`pill` → Pill、`circle` → Circle | Button / IconButton / TextField / TextArea / Select / SegmentedControl / Avatar |
@@ -231,6 +231,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Menu Group Label、Menu Divider | Menu（537:12390）のParts | セット 537:13238、537:13245 | 各3 | Size: Medium / Small / Large | Label（text、見出しだけ） | なし（`MenuList.tsx` の中） | menu.md |
 | Tabs | Tabs（545:404） | セット 545:976 | 6 | Size: Medium / Small / Large（各 2）、Width: Hug / Fill（各 3） | Show Tab 3〜Show Tab 6（boolean） | `Tabs` | tabs.md |
 | Tab | Tabs（545:404）のParts | セット 545:609 | 18 | Size: Medium / Small / Large（各 6）、Selected: False（12）/ True（6）、State: Default / Focused（各 6）/ Hovered / Disabled（各 3、Selected = Falseのみ） | Label（text）、Show Icon / Show Count（boolean） | なし（`Tabs.tsx` の中） | tabs.md |
+| Banner | Banner（553:13591） | セット 553:14096 | 20 | Status: Info / Success / Warning / Error / Neutral（各 4）、Titled: False / True（各 10）、Layout: Wide / Narrow（各 10） | Title / Message（text）、Actions（slot）、Show Actions / Show Close（boolean） | `Banner` | banner.md |
 | Card | Card（516:18753） | セット 518:11320 | 16 | Variant: Plain / Outlined / Elevated / Cover（各 4）、Orientation: Vertical（12）/ Horizontal（4、Defaultのみ）、State: Default（8）/ Hovered / Focused（各 4） | Title（text）、Media / Content / Footer / Top（slot）、Show Content / Show Footer / Show Top（boolean） | `Card` | card.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 

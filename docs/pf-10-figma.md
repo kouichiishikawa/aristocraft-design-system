@@ -232,6 +232,16 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - `Tabs` の中には `Tab` を6つ置き、3つ目からは `Show Tab 3`〜`Show Tab 6` で出す
 - 幅いっぱい（`Width = Fill`）の見本は448。Largeの4つの見出しが折り返さずに入る幅
 
+## Bannerページ（2026-12-30承認）
+
+テンプレートv3のページ（553:13591）。変数もText Styleも足していない。設計は `docs/components/banner.md`。
+
+- 部品は `banner-stage.js`、ページは `banner-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ
+- ボタンの場所（`Actions`）はスロット。Wideは箱の右、Narrowは文の下にあり、どちらも `Show Actions` で出す
+- ×の枠は幅24で、32のボタンが左右に4ずつはみ出す。絵の右端が、箱の右から16になる
+- Figmaの癖: `Text` という名前の文字の層は、中身を入れると、層の名前が文そのものに変わる（既定の名前と同じため）。文の層は `Message` と名付ける
+- 選択の変数3つ（`Color/Background/Selected`、`Color/Border/Selected`、`Border/Width/Selected`）の説明から「タブ」を外した。値は変えていない
+
 ## Cardページ（2026-12-30承認）
 
 テンプレートv3のページ（516:18753）。`Card` セット（518:11320、16 variant）を `node packages/ui/figma/card-stage.js` → `card-doc-stage.js` で生成する。設計は `docs/components/card.md`。変数5つ（幕3つ、文字の影の層2つ）、Effect Style 1つ、Text Style 1つを足した。
@@ -253,7 +263,7 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - Parts: 内部専用の部品があるときだけ置く。
 - （案、2026-11-09、未承認）Code（code layer の実装）と Spec（`docs/components/<部品>.md` の写し）を足す。中身は下の「Code layers と Specs（2026-11-09 案）」。承認されるまで v3 は上の 4 節のまま。
 
-部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,icon-button,spinner,focus-ring,tag,badge,link,text-field,text-area,checkbox,radio,avatar,tooltip,divider,segmented-control,dialog,drawer,switch,menu,tabs}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
+部品は `node packages/ui/figma/doc-page-stage.js` で、ページは `node packages/ui/figma/{button,icon-button,spinner,focus-ring,tag,badge,link,text-field,text-area,checkbox,radio,avatar,tooltip,divider,segmented-control,dialog,drawer,switch,menu,tabs,banner}-doc-stage.js` で生成する（共通処理は `figma/lib/page.js`）。再生成すると、前のフレームは「(old)」に改名して左へ 9000 ずらす。Example の 1 件ごとに、別の部品（`set`、例: Spinner のページに置く Button）・寸法（`size`）・角丸（`radius`）を指定できる。`header.storybook` を省くと、Storybook の行を隠す（2026-11-12、DEV-24）。
 
 v2（3 列・Banner・Chip）は承認されなかった。2026-11-12（DEV-24）に、使われていない旧部品 12 個を `_Archive` ページ（Internal の末尾）へ名前を変えずに移した。対象は `_Doc/Header (old)`（v1）、`_Doc/Header`（v2）、Section、Axis、Note、Table Row、Banner、Chip、Label、Swatch、Specimen、Bar。インスタンス 72 個は Button ページの「(old)」フレームの中だけにあり、移したあとも参照は切れていない（読み戻しで 0 件）。
 
