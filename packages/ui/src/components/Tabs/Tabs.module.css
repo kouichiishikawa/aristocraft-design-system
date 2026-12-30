@@ -20,7 +20,6 @@
   margin: calc(-1 * var(--tabs-ring));
   overflow: auto hidden;
   overscroll-behavior-x: contain; /* the end of the row is not a swipe back */
-  scroll-behavior: smooth;
   scroll-padding-inline: var(--tabs-fade); /* where the browser stops when the focus moves. useTabsScroll reads it too */
   scrollbar-width: none; /* the fades say that the row goes on */
 }
@@ -172,7 +171,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroller { scroll-behavior: auto; }
   .tab,
   .surface { transition-duration: var(--ac-motion-duration-instant); }
 }

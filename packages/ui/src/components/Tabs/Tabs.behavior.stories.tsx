@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { canPress, withReducedMotion } from '../Button/press.testing';
+import { canPress, press, withReducedMotion } from '../Button/press.testing';
 import { expectAtRest, slideAt, surfaceOf } from '../SegmentedControl/segmented.testing';
 import { withForcedColors } from '../Select/select.testing';
 import { expectClear, expectShown, fades, scrollerOf, tab, tabsOf } from './tabs.testing';
@@ -112,6 +112,53 @@ export const Slide: Story = {
   },
 };
 
+/** The row moves together with the face, also from the keyboard, where the browser jumps by itself. A reader who moves the row is not pulled back. */
+export const RowSlides: Story = {
+  args: { items: many },
+  decorators: inWindow,
+  play: async ({ canvasElement }) => {
+    const scroller = scrollerOf(canvasElement), frame = () => new Promise(requestAnimationFrame);
+    const end = scroller.scrollWidth - scroller.clientWidth;
+    const places = async () => {
+      const list: number[] = [];
+      for (const start = performance.now(); performance.now() - start < 400; ) { await frame(); list.push(scroller.scrollLeft); }
+      return list;
+    };
+    await userEvent.tab();
+    await userEvent.keyboard('{End}');
+    const there = await places();
+    await expect(there[0]).toBeLessThan(end / 2);
+    await expect(there.some((x) => x > 1 && x < end - 1)).toBe(true);
+    await expect(Math.abs(there.at(-1)! - end)).toBeLessThanOrEqual(1);
+    await userEvent.keyboard('{Home}');
+    await frame();
+    await frame();
+    scroller.scrollLeft = 60;
+    await places();
+    await expect(Math.abs(scroller.scrollLeft - 60)).toBeLessThanOrEqual(1);
+  },
+};
+
+/** `manual`, where the click chooses: a tab that is half in sight stays where it is while it is pressed, or the click would miss it. Then the row moves. */
+export const PressHalfInSight: Story = {
+  args: { items: many, activation: 'manual' },
+  decorators: inWindow,
+  play: async ({ canvasElement }) => {
+    if (!canPress) return;
+    const scroller = scrollerOf(canvasElement), fourth = tabsOf(canvasElement)[3]!;
+    scroller.scrollLeft = 10;
+    const { left, top } = fourth.getBoundingClientRect();
+    await expect(fourth.getBoundingClientRect().right).toBeGreaterThan(scroller.getBoundingClientRect().right);
+    const release = await press(left + 10, top + 20);
+    await new Promise((done) => setTimeout(done, 300));
+    await expect(fourth).toHaveFocus();
+    await expect(scroller.scrollLeft).toBe(10);
+    await release();
+    await expectShown(canvasElement, 'Collaborators', 'Collaboratorsの中身');
+    await expectClear(canvasElement, fourth);
+  },
+};
+
 export const ReducedMotion: Story = {
   args: { items: many },
   decorators: inWindow,
@@ -119,8 +166,9 @@ export const ReducedMotion: Story = {
     if (!canPress) return;
     await withReducedMotion(async () => {
       const last = tabsOf(canvasElement)[5]!;
-      await expect(getComputedStyle(scrollerOf(canvasElement)).scrollBehavior).toBe('auto');
       await userEvent.click(last);
+      const { scrollLeft, scrollWidth, clientWidth } = scrollerOf(canvasElement);
+      await expect(scrollLeft).toBeGreaterThanOrEqual(scrollWidth - clientWidth - 1); // at once
       await expect(surfaceOf(last).getAnimations()).toEqual([]);
       await expectShown(canvasElement, '履歴', '履歴の中身');
     });
@@ -160,7 +208,8 @@ export const KeepMounted: Story = {
       await userEvent.type(canvas.getByRole('textbox', { name: `${name}A` }), 'あ');
       await userEvent.click(tab(list, 'B'));
       await expect(canvas.queryByRole('textbox', { name: `${name}A` })).toBeNull();
-      await expect(canvas.queryAllByLabelText(`${name}A`)).toHaveLength(kept ? 1 : 0);
+      // Out of sight at once, and out of the document a frame later.
+      await waitFor(() => expect(canvas.queryAllByLabelText(`${name}A`)).toHaveLength(kept ? 1 : 0));
       await userEvent.click(tab(list, 'A'));
       await expect(canvas.getByRole('textbox', { name: `${name}A` })).toHaveValue(kept);
     }
