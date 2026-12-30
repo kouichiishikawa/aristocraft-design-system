@@ -5451,6 +5451,24 @@
           }
         },
         {
+          "name": "Color/Background/Neutral/Selected",
+          "type": "COLOR",
+          "description": "選んだ見出しの灰色の面（Tabs）。青い background.selected とは別",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ],
+          "codeSyntax": "var(--ac-color-background-neutral-selected)",
+          "values": {
+            "Light": {
+              "alias": "Color/Neutral/100a"
+            },
+            "Dark": {
+              "alias": "Color/Neutral/800a"
+            }
+          }
+        },
+        {
           "name": "Color/Background/Neutral/Bold",
           "type": "COLOR",
           "description": "強い塗り",

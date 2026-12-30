@@ -96,6 +96,7 @@
   --ac-color-background-neutral-default: var(--ac-color-neutral-100a); /** 塗りの二次ボタン（default variant） */
   --ac-color-background-neutral-default-hovered: var(--ac-color-neutral-200a);
   --ac-color-background-neutral-default-pressed: var(--ac-color-neutral-300a);
+  --ac-color-background-neutral-selected: var(--ac-color-neutral-100a); /** 選んだ見出しの灰色の面（Tabs）。青い background.selected とは別 */
   --ac-color-background-neutral-bold: var(--ac-color-neutral-700); /** 強い塗り */
   --ac-color-background-neutral-boldest: var(--ac-color-neutral-950); /** 反転面。inverse の文字を乗せる */
   --ac-color-background-brand-subtlest: var(--ac-color-blue-50); /** ほのかな色の面 */

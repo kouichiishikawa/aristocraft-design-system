@@ -284,6 +284,11 @@
   "dark": "neutral.700a",
   "desc": ""
  },
+ "color.background.neutral.selected": {
+  "light": "neutral.100a",
+  "dark": "neutral.800a",
+  "desc": "選んだ見出しの灰色の面（Tabs）。青い background.selected とは別"
+ },
  "color.background.neutral.bold": {
   "light": "neutral.700",
   "dark": "neutral.300",

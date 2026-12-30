@@ -56,6 +56,7 @@ for ns in ('text','icon','border'):
 add('color.background.neutral.subtlest','neutral.100a','neutral.900a','ホバー面・薄いタグ')
 add('color.background.neutral.subtle','neutral.950@0','neutral.50@0','面なしの二次ボタン・チップ（hover で初めて面が出る）'); add('color.background.neutral.subtle.hovered','neutral.100a','neutral.900a',''); add('color.background.neutral.subtle.pressed','neutral.200a','neutral.800a','')
 add('color.background.neutral.default','neutral.100a','neutral.900a','塗りの二次ボタン（default variant）'); add('color.background.neutral.default.hovered','neutral.200a','neutral.800a',''); add('color.background.neutral.default.pressed','neutral.300a','neutral.700a','')
+add('color.background.neutral.selected','neutral.100a','neutral.800a','選んだ見出しの灰色の面（Tabs）。青い background.selected とは別')
 add('color.background.neutral.bold','neutral.700','neutral.300','強い塗り'); add('color.background.neutral.boldest','neutral.950','neutral.50','反転面。inverse の文字を乗せる')
 def emphasis(base,h,states=True):
     add(f'{base}.subtlest',f'{h}.50',f'{h}.950','ほのかな色の面')
