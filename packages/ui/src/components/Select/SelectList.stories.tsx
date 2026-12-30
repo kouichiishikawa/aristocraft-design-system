@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Layers, Mail, Monitor, Music } from 'lucide-react';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
-import { chosen, closed, highlighted, moveOnto, open, option, options, placeOf, ringOf, StorySelect } from './select.testing';
+import { chosen, closed, highlighted, moveOnto, open, option, options, placeOf, ringOf, StorySelect, withForcedColors } from './select.testing';
 import { realMotion } from '../../motion.testing';
 import { canPress, settled, withReducedMotion } from '../Button/press.testing';
 import { TRANSPARENT } from '../Checkbox/choice.testing';
@@ -104,6 +104,25 @@ export const Ring: Story = {
   },
 };
 export const RingDark: Story = { ...Ring, globals: { theme: 'dark' } };
+
+/** Forced colors: one line in the color of the system, for the keyboard and the mouse. */
+export const ForcedColors: Story = {
+  play: async ({ canvasElement }) => {
+    if (!canPress) return;
+    await withForcedColors(async () => {
+      const probe = Object.assign(document.createElement('i'), { style: 'border: 1px solid Highlight' });
+      canvasElement.append(probe);
+      const line = ['2px', getComputedStyle(probe).borderTopColor];
+      await open(field(canvasElement));
+      await userEvent.keyboard('{Home}');
+      await waitFor(() => expect(options().map(ringOf)).toEqual([line, null, null, null]));
+      await moveOnto(option('そのほか'));
+      await waitFor(() => expect(options().map(ringOf)).toEqual([null, null, null, line]));
+      await moveOnto(option('音楽の制作')); // disabled
+      await waitFor(() => expect(options().map(ringOf)).toEqual([null, null, null, null]));
+    });
+  },
+};
 
 /** The names line up with the text of the field in every size, and there are 4px around the options. */
 export const Edges: Story = {

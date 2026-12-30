@@ -58,7 +58,7 @@
 /* The keyboard also goes to disabled items, so that they are read. The mouse has nothing to do there. */
 .surface:not([data-keyboard]) .item[data-disabled] { background: none; }
 /* The ring, inside the item. Not :focus-visible: it stays on when the mouse takes over from the keyboard. */
-.surface[data-keyboard] .item[data-highlighted]::before {
+.item[data-highlighted]::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -67,19 +67,12 @@
   corner-shape: inherit;
   pointer-events: none;
 }
+.surface:not([data-keyboard]) .item[data-highlighted]::before { content: none; }
 
 /* Forced colors: grounds drop out, so the item under the mouse gets the line too. */
 @media (forced-colors: active) {
-  .surface .item[data-highlighted]::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: var(--ac-border-width-focused) solid Highlight;
-    border-radius: inherit;
-    corner-shape: inherit;
-    pointer-events: none;
-  }
-  .surface:not([data-keyboard]) .item[data-disabled]::before { content: none; }
+  .item[data-highlighted]::before { border-color: Highlight; }
+  .surface:not([data-keyboard]) .item[data-highlighted]:not([data-disabled])::before { content: ''; }
 }
 
 /* Only the fade stays, 100ms. */

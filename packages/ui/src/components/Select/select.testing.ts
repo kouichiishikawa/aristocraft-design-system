@@ -36,6 +36,18 @@ export function ringOf(item: HTMLElement) {
   return content === 'none' ? null : [borderTopWidth, borderTopColor];
 }
 
+/** Windows contrast themes. Works only in the tests, like `withReducedMotion`. */
+export async function withForcedColors(run: () => Promise<void>) {
+  const { cdp } = await import('vitest/browser');
+  const emulate = (features: object[]) => cdp().send('Emulation.setEmulatedMedia' as never, { features } as never);
+  await emulate([{ name: 'forced-colors', value: 'active' }]);
+  try {
+    await run();
+  } finally {
+    await emulate([]);
+  }
+}
+
 export const highlighted = () => options().find((item) => item.hasAttribute('data-highlighted'))?.textContent ?? null;
 export const chosen = () => options().filter((item) => item.getAttribute('aria-selected') === 'true').map((item) => item.textContent);
 

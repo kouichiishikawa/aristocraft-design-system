@@ -22,7 +22,7 @@
 | Select | 欄 | 枠 | filled | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | Select | 欄 | 枠 | hovered | Light Default 1.83 / 33.0、Light Sunken 1.79 / 27.9、Light Raised 1.84 / 34.6、Light Overlay 1.84 / 34.6、Dark Default 1.70 / 0.0、Dark Sunken 1.52 / 0.0、Dark Raised 1.76 / -9.3、Dark Overlay 1.75 / -11.4 |
 | Select | 一覧・いくつも・選んでいない | 四角（枠） | default | Light 自分の面 1.65 / 29.0、Dark 自分の面 1.62 / -9.4 |
-| Select | 一覧・いくつも・選んでいない | 四角（枠） | highlighted | Light 自分の面 1.80 / 29.4、Dark 自分の面 1.66 / -11.6 |
+| Select | 一覧・いくつも・選んでいない | 四角（枠） | highlighted | Light 自分の面 1.82 / 32.2、Dark 自分の面 1.72 / -11.6 |
 | TextField | ふつう | 枠 | default | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | TextField | ふつう | 枠 | filled | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | TextField | ふつう | 枠 | hovered | Light Default 1.83 / 33.0、Light Sunken 1.79 / 27.9、Light Raised 1.84 / 34.6、Light Overlay 1.84 / 34.6、Dark Default 1.70 / 0.0、Dark Sunken 1.52 / 0.0、Dark Raised 1.76 / -9.3、Dark Overlay 1.75 / -11.4 |
@@ -66,20 +66,20 @@
 | TextArea | ふつう | 入力例 | invalid+focused | Light Sunken 4.49 / 60.3 |
 | TextArea | ふつう | 入力例 | readOnly（空） | Light Sunken 4.03 / 54.1 |
 
-## C4 Selectの開いた一覧で、今いる項目の印
+## C4 Selectの開いた一覧で、今いる項目の地
 
 案: 承知（16件）
 
 | 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
 | --- | --- | --- | --- | --- |
-| Select | 一覧・1つだけ・選んでいない | 今いる項目の地（フォーカスの印） | highlighted | Light 自分の面 1.27 / 13.5、Dark 自分の面 1.26 / 0.0 |
-| Select | 一覧・1つだけ・選んでいない | 今いる項目の地（フォーカスの印） | disabled+highlighted | Light 自分の面 1.27 / 13.5、Dark 自分の面 1.26 / 0.0 |
-| Select | 一覧・1つだけ・選んだ | 今いる項目の地（フォーカスの印） | highlighted | Light 自分の面 1.27 / 13.5、Dark 自分の面 1.26 / 0.0 |
-| Select | 一覧・1つだけ・選んだ | 今いる項目の地（フォーカスの印） | disabled+highlighted | Light 自分の面 1.27 / 13.5、Dark 自分の面 1.26 / 0.0 |
-| Select | 一覧・いくつも・選んでいない | 今いる項目の地（フォーカスの印） | highlighted | Light 自分の面 1.27 / 13.5、Dark 自分の面 1.26 / 0.0 |
-| Select | 一覧・いくつも・選んでいない | 今いる項目の地（フォーカスの印） | disabled+highlighted | Light 自分の面 1.27 / 13.5、Dark 自分の面 1.26 / 0.0 |
-| Select | 一覧・いくつも・選んだ | 今いる項目の地（フォーカスの印） | highlighted | Light 自分の面 1.27 / 13.5、Dark 自分の面 1.26 / 0.0 |
-| Select | 一覧・いくつも・選んだ | 今いる項目の地（フォーカスの印） | disabled+highlighted | Light 自分の面 1.27 / 13.5、Dark 自分の面 1.26 / 0.0 |
+| Select | 一覧・1つだけ・選んでいない | 今いる項目の地 | highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Select | 一覧・1つだけ・選んでいない | 今いる項目の地 | disabled+highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Select | 一覧・1つだけ・選んだ | 今いる項目の地 | highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Select | 一覧・1つだけ・選んだ | 今いる項目の地 | disabled+highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Select | 一覧・いくつも・選んでいない | 今いる項目の地 | highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Select | 一覧・いくつも・選んでいない | 今いる項目の地 | disabled+highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Select | 一覧・いくつも・選んだ | 今いる項目の地 | highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
+| Select | 一覧・いくつも・選んだ | 今いる項目の地 | disabled+highlighted | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.09 / 0.0 |
 
 ## C5 ButtonとIconButtonの、オンとオフの違い
 
