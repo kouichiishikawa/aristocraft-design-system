@@ -160,6 +160,7 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - 部品は `select-stage.js` に `all`（か `item`・`label`・`popup`・`select` を順に）を渡して作り、ページは `select-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ
 - 中身の無いAuto Layoutの枠は、高さをHUGにしても100のまま残る。チェックを置く場所は、選んでいないときも空けておくので、幅と高さを変数につないで決めた
 - スロットの項目を増やしたときに高さが240で止まるように、`Select Popup` に `maxHeight` をつないだ。はみ出た分は切れる
+- 2026-12-30に一覧の見た目を変え、`Select Item` に `State=Focused` を足した（36→48）。古いセットには `select-stage.js item` が足りない分だけを足す。文書ページは作り直さず、その場で直した
 
 ## AvatarページとAvatar Groupページ（2026-12-28承認）
 
