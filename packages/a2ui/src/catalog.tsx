@@ -3,6 +3,7 @@ import { Catalog } from '@a2ui/web_core';
 import { V10_VALIDATION_FUNCTION_IMPLEMENTATIONS } from '@a2ui/web_core/v1_0';
 import { Badge, BadgeCount, BrandIcon, Button, Divider, Icon, IconButton, Link, Spinner, Tag, TextArea, TextField } from '@aristocraft/ui';
 import { A2uiAvatar, A2uiAvatarGroup } from './avatars';
+import { A2uiBanner } from './banners';
 import { A2uiCard } from './cards';
 import { renderChildren } from './children';
 import { A2uiCheckbox, A2uiCheckboxGroup, A2uiRadioGroup } from './choices';
@@ -224,6 +225,7 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiSegmentedControl,
   A2uiSwitch,
   A2uiTabs,
+  A2uiBanner,
   A2uiCard,
   A2uiText,
   A2uiDivider,

@@ -36,7 +36,7 @@ describe('catalog JSON', () => {
 
   it('holds exactly the twenty-six components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
+      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'Banner', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
       'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Switch', 'Tabs', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
@@ -92,6 +92,8 @@ describe('descriptions', () => {
     expect(ref('MultiSelect', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('SegmentedControl', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Tabs', 'value')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('Banner', 'text')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('Banner', 'closeAction')).toBe('common_types.json#/$defs/Action');
     expect(ref('Switch', 'checked')).toBe('common_types.json#/$defs/DynamicBoolean');
     expect(ref('Card', 'title')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Card', 'footer')).toBe('common_types.json#/$defs/ChildList');
@@ -232,6 +234,8 @@ describe('processor', () => {
     ['a SegmentedControl of icons', { component: 'SegmentedControl', label: 'x', value: { '@path': '/x' }, iconOnly: true, options: [{ value: 'a', label: 'a', icon: 'sun' }, { value: 'b', label: { '@path': '/b' }, icon: 'moon' }] }],
     ['a Switch', { component: 'Switch', label: 'x', description: { '@path': '/note' }, checked: { '@path': '/x' }, size: 'sm', readOnly: true }],
     ['Tabs with an icon, a count and a value', { component: 'Tabs', label: 'x', value: { '@path': '/x' }, fullWidth: true, items: [{ value: 'a', label: 'a', content: 'one', icon: 'image', count: { '@path': '/n' }, countLabel: '{count}件' }, { value: 'b', label: { '@path': '/b' }, content: 'two', icon: 'users', disabled: { '@path': '/off' } }] }],
+    ['a Banner', { component: 'Banner', statusLabel: 'お知らせ', text: { '@path': '/text' } }],
+    ['a Banner with everything', { component: 'Banner', status: 'error', statusLabel: 'エラー', title: { '@path': '/title' }, headingLevel: 'h2', text: 'x', announce: true, closeLabel: '閉じる', closeAction: { event: { name: 'close' } }, actions: [{ label: { '@path': '/a' }, action: { event: { name: 'a' } } }, { label: 'b', action: { event: { name: 'b' } } }] }],
     ['an Avatar with a status and a count', { component: 'Avatar', name: { '@path': '/name' }, src: '/a.png', status: 'busy', count: { '@path': '/n' }, countLabel: '未読{count}件' }],
     ['an AvatarGroup', { component: 'AvatarGroup', label: 'x', max: 3, people: [{ name: { '@path': '/a' }, src: '/a.png' }, { name: 'b', color: 'teal' }] }],
     ['a Card', { component: 'Card', title: { '@path': '/title' }, href: '/works/a', media: { src: { '@path': '/src' }, alt: '' }, headingLevel: 'h2', ratio: '1/1', children: [], footer: [] }],
@@ -286,6 +290,13 @@ describe('processor', () => {
     ['Tabs whose value has no path', { component: 'Tabs', label: 'x', value: 'a', items: [{ value: 'a', label: 'a', content: 'one' }, { value: 'b', label: 'b', content: 'two' }] }],
     ['Tabs with an icon missing', { component: 'Tabs', label: 'x', items: [{ value: 'a', label: 'a', content: 'one', icon: 'image' }, { value: 'b', label: 'b', content: 'two' }] }],
     ['a count of a tab that says nothing', { component: 'Tabs', label: 'x', items: [{ value: 'a', label: 'a', content: 'one', count: 3 }, { value: 'b', label: 'b', content: 'two' }] }],
+    ['a Banner that does not say its kind', { component: 'Banner', text: 'x' }],
+    ['a Banner without text', { component: 'Banner', statusLabel: 'x', title: 'x' }],
+    ['a Banner with three buttons', { component: 'Banner', statusLabel: 'x', text: 'x', actions: ['a', 'b', 'c'].map((name) => ({ label: name, action: { event: { name } } })) }],
+    ['a Banner with a button that does nothing', { component: 'Banner', statusLabel: 'x', text: 'x', actions: [{ label: 'x' }] }],
+    ['a Banner whose × has no name', { component: 'Banner', statusLabel: 'x', text: 'x', closeAction: { event: { name: 'close' } } }],
+    ['a Banner with the level of no title', { component: 'Banner', statusLabel: 'x', text: 'x', headingLevel: 'h2' }],
+    ['a Banner with an icon of its own', { component: 'Banner', statusLabel: 'x', text: 'x', icon: 'mail' }],
     ['an Avatar without a name', { component: 'Avatar', src: '/a.png' }],
     ['an Avatar with a status and an icon', { component: 'Avatar', name: 'x', status: 'online', badgeIcon: 'check' }],
     ['a count that says nothing', { component: 'Avatar', name: 'x', count: 3 }],
