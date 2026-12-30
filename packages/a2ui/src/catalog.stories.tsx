@@ -62,7 +62,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'tabs', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'tabs', 'questions', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
           { id: 'notice', component: 'Banner', statusLabel: 'お知らせ', text: '年末年始は、お返事が遅くなります。' },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
@@ -88,6 +88,8 @@ export const AllComponents: Story = {
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
           { id: 'view', component: 'SegmentedControl', label: '見せ方', value: { '@path': '/view' }, options: [{ value: 'grid', label: '格子', icon: 'layout-grid' }, { value: 'list', label: '一覧', icon: 'list' }] },
           { id: 'sound', component: 'Switch', label: '音を出す', checked: { '@path': '/sound' } },
+          { id: 'questions', component: 'Accordion', items: [{ value: 'delete', title: '作品はいつでも削除できますか？', content: 'answer' }] },
+          { id: 'answer', component: 'Text', text: '作品の設定から、いつでも削除できます。' },
           { id: 'tabs', component: 'Tabs', label: '見本の事例A', items: [{ value: 'overview', label: '概要', content: 'overview' }, { value: 'files', label: 'ファイル', content: 'files', count: 3, countLabel: '{count}件' }] },
           { id: 'overview', component: 'Text', text: '公開した日と、使った道具をまとめています。' },
           { id: 'files', component: 'Text', text: '書き出した画像が3枚あります。' },
@@ -773,6 +775,62 @@ export const Selects: Story = {
     processor.processMessages([updateDataModel('/kind', 'system'), updateDataModel('/fields', ['app'])]);
     await waitFor(() => expect(kind).toHaveTextContent('デザインシステム'));
     await expect(fields).toHaveTextContent('アプリ');
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** With a path the data says what is open, both ways. Without one the component keeps it. What is typed inside is in the data. */
+export const AccordionInData: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', gap: '600', children: ['own', 'bound', 'open'] },
+          { id: 'own', component: 'Accordion', multiple: false, headingLevel: 'h2', items: [{ value: 'mail', title: '連絡先', content: 'mail' }, { value: 'time', title: '受付の時間', content: 'time' }] },
+          { id: 'mail', component: 'TextField', label: 'メールアドレス', value: { '@path': '/mail' } },
+          { id: 'time', component: 'Text', text: '平日の10時から18時まで' },
+          {
+            id: 'bound', component: 'Accordion', value: { '@path': '/open' },
+            items: [
+              { value: 'scope', title: '公開の範囲', description: '作品を見られる人', detail: { '@path': '/scope' }, icon: 'eye', content: 'scope' },
+              { value: 'language', title: '言語', detail: '日本語', icon: 'globe', content: 'language', disabled: { '@path': '/locked' } },
+            ],
+          },
+          { id: 'scope', component: 'Text', text: '作品を見られる人を選びます。' },
+          { id: 'language', component: 'Text', text: '画面の言葉を変えます。' },
+          { id: 'open', component: 'Button', label: '送る', action: { event: { name: 'send', context: { open: { '@path': '/open' }, mail: { '@path': '/mail' } } } } },
+        ],
+        { open: ['scope'], scope: '全員', locked: true },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const header = (name: string) => canvas.findByRole('button', { name });
+    const expectOpen = (name: string, open: boolean) => waitFor(async () => expect(await header(name)).toHaveAttribute('aria-expanded', String(open)));
+    // Without a path: closed at first, one at a time.
+    await expectOpen('連絡先', false);
+    await expect(canvas.getAllByRole('heading', { level: 2 })).toHaveLength(2);
+    await userEvent.click(await header('連絡先'));
+    await userEvent.type(canvas.getByRole('textbox', { name: 'メールアドレス' }), 'a@example.com');
+    await userEvent.click(await header('受付の時間'));
+    await expectOpen('受付の時間', true);
+    await expectOpen('連絡先', false);
+    const box = (await header('連絡先')).closest('h2')!.parentElement!.parentElement!;
+    await expect(box.offsetWidth).toBe(box.closest('[data-direction]')!.clientWidth);
+    await expect(getComputedStyle(canvas.getByText('作品を見られる人を選びます。')).color).toBe(getComputedStyle(canvas.getByText('作品を見られる人')).color); // subtle, as the content
+    // With a path.
+    await expectOpen('公開の範囲 作品を見られる人 全員', true);
+    await expect(await header('言語 日本語')).toHaveAttribute('aria-disabled', 'true');
+    processor.processMessages([updateDataModel('/locked', false), updateDataModel('/scope', '自分だけ')]);
+    await expectOpen('公開の範囲 作品を見られる人 自分だけ', true);
+    await userEvent.click(await header('言語 日本語'));
+    await expectOpen('言語 日本語', true);
+    await userEvent.click(await header('送る'));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'send', context: { open: ['scope', 'language'], mail: 'a@example.com' } })));
+    processor.processMessages([updateDataModel('/open', undefined)]);
+    await expectOpen('公開の範囲 作品を見られる人 自分だけ', false);
+    await expectOpen('言語 日本語', false);
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

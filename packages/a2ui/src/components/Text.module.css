@@ -3,7 +3,7 @@
   margin: 0;
   color: var(--a2ui-text-color, var(--ac-color-text-default));
 }
-/* On a component whose slots have colors of their own (Card): every Text inside takes the color of its place. */
+/* On a component whose slots have colors of their own (Card, Accordion): every Text inside takes the color of its place. */
 .slotColors { --a2ui-text-color: currentColor; }
 .text[data-variant='display-sm'] {
   font-family: var(--ac-font-display-sm-font-family);

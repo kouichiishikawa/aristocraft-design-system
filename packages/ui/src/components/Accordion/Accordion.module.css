@@ -5,6 +5,7 @@
   composes: corner from '../../styles/corner.module.css';
   --corner-radius: var(--ac-dimension-radius-600);
   box-sizing: border-box;
+  width: 100%; /* also in a flex parent that does not stretch its children */
   border: var(--ac-border-width-default) solid var(--ac-color-border-subtle);
   color: var(--ac-color-text-default);
 }

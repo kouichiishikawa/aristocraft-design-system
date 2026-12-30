@@ -34,9 +34,9 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the twenty-six components and the functions that check a value', () => {
+  it('holds exactly the twenty-eight components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'Banner', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
+      'Accordion', 'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'Banner', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
       'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Switch', 'Tabs', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
@@ -92,6 +92,7 @@ describe('descriptions', () => {
     expect(ref('MultiSelect', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('SegmentedControl', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Tabs', 'value')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('Accordion', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('Banner', 'text')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Banner', 'closeAction')).toBe('common_types.json#/$defs/Action');
     expect(ref('Switch', 'checked')).toBe('common_types.json#/$defs/DynamicBoolean');
@@ -234,6 +235,8 @@ describe('processor', () => {
     ['a SegmentedControl of icons', { component: 'SegmentedControl', label: 'x', value: { '@path': '/x' }, iconOnly: true, options: [{ value: 'a', label: 'a', icon: 'sun' }, { value: 'b', label: { '@path': '/b' }, icon: 'moon' }] }],
     ['a Switch', { component: 'Switch', label: 'x', description: { '@path': '/note' }, checked: { '@path': '/x' }, size: 'sm', readOnly: true }],
     ['Tabs with an icon, a count and a value', { component: 'Tabs', label: 'x', value: { '@path': '/x' }, fullWidth: true, items: [{ value: 'a', label: 'a', content: 'one', icon: 'image', count: { '@path': '/n' }, countLabel: '{count}件' }, { value: 'b', label: { '@path': '/b' }, content: 'two', icon: 'users', disabled: { '@path': '/off' } }] }],
+    ['an Accordion of one', { component: 'Accordion', items: [{ value: 'a', title: { '@path': '/a' }, content: 'one' }] }],
+    ['an Accordion with everything', { component: 'Accordion', value: { '@path': '/open' }, multiple: false, headingLevel: 'h2', items: [{ value: 'a', title: 'a', content: 'one', description: { '@path': '/d' }, detail: { '@path': '/v' }, icon: 'eye', disabled: { '@path': '/off' } }, { value: 'b', title: 'b', content: 'two', icon: 'globe' }] }],
     ['a Banner', { component: 'Banner', statusLabel: 'お知らせ', text: { '@path': '/text' } }],
     ['a Banner with everything', { component: 'Banner', status: 'error', statusLabel: 'エラー', title: { '@path': '/title' }, headingLevel: 'h2', text: 'x', announce: true, closeLabel: '閉じる', closeAction: { event: { name: 'close' } }, actions: [{ label: { '@path': '/a' }, action: { event: { name: 'a' } } }, { label: 'b', action: { event: { name: 'b' } } }] }],
     ['an Avatar with a status and a count', { component: 'Avatar', name: { '@path': '/name' }, src: '/a.png', status: 'busy', count: { '@path': '/n' }, countLabel: '未読{count}件' }],
@@ -290,6 +293,12 @@ describe('processor', () => {
     ['Tabs whose value has no path', { component: 'Tabs', label: 'x', value: 'a', items: [{ value: 'a', label: 'a', content: 'one' }, { value: 'b', label: 'b', content: 'two' }] }],
     ['Tabs with an icon missing', { component: 'Tabs', label: 'x', items: [{ value: 'a', label: 'a', content: 'one', icon: 'image' }, { value: 'b', label: 'b', content: 'two' }] }],
     ['a count of a tab that says nothing', { component: 'Tabs', label: 'x', items: [{ value: 'a', label: 'a', content: 'one', count: 3 }, { value: 'b', label: 'b', content: 'two' }] }],
+    ['an Accordion of nothing', { component: 'Accordion', items: [] }],
+    ['an Accordion item without content', { component: 'Accordion', items: [{ value: 'a', title: 'a' }] }],
+    ['an Accordion with the same value twice', { component: 'Accordion', items: [{ value: 'a', title: 'a', content: 'one' }, { value: 'a', title: 'b', content: 'two' }] }],
+    ['an Accordion whose value has no path', { component: 'Accordion', value: ['a'], items: [{ value: 'a', title: 'a', content: 'one' }] }],
+    ['an Accordion with an icon missing', { component: 'Accordion', items: [{ value: 'a', title: 'a', content: 'one', icon: 'eye' }, { value: 'b', title: 'b', content: 'two' }] }],
+    ['an Accordion as the title of the page', { component: 'Accordion', headingLevel: 'h1', items: [{ value: 'a', title: 'a', content: 'one' }] }],
     ['a Banner that does not say its kind', { component: 'Banner', text: 'x' }],
     ['a Banner without text', { component: 'Banner', statusLabel: 'x', title: 'x' }],
     ['a Banner with three buttons', { component: 'Banner', statusLabel: 'x', text: 'x', actions: ['a', 'b', 'c'].map((name) => ({ label: name, action: { event: { name } } })) }],
