@@ -4,13 +4,10 @@
 .card {
   container: card / inline-size;
   display: grid; /* .surface fills a card that the row of a grid makes taller */
-  --card-ratio: 4 / 3;
   --card-feedback: var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
 }
 /* A size container has no width of its own: in a flex row it would be 0. */
 :where(.card) { min-width: 0; width: 100%; }
-.card[data-ratio='16/9'] { --card-ratio: 16 / 9; }
-.card[data-ratio='1/1'] { --card-ratio: 1; }
 
 .surface {
   composes: corner from '../../styles/corner.module.css';
@@ -56,8 +53,10 @@
 }
 .media::before {
   content: '';
-  aspect-ratio: var(--card-ratio);
+  aspect-ratio: 4 / 3;
 }
+.card[data-ratio='16/9'] .media::before { aspect-ratio: 16 / 9; }
+.card[data-ratio='1/1'] .media::before { aspect-ratio: 1; }
 .picture {
   position: absolute;
   inset: 0;
@@ -199,14 +198,14 @@
 }
 .scrim {
   grid-area: 3 / 1;
-  margin-block-start: -88px;
+  margin-block-start: calc(var(--ac-dimension-space-200) - var(--ac-dimension-space-2400)); /* 88: 8 below the start of the blur */
   background: var(--ac-color-background-scrim-bold);
   mask: linear-gradient(to bottom, var(--card-fade));
 }
 .topScrim {
   grid-area: 1 / 1;
-  margin-block-end: -48px;
-  rotate: 180deg; /* the same shape as below, upside down */
+  margin-block-end: calc(-1 * var(--ac-dimension-space-1200));
+  scale: 1 -1; /* the same shape as below, upside down */
   background: var(--ac-color-background-scrim-default);
   mask: linear-gradient(to bottom, var(--card-fade));
 }
@@ -217,15 +216,15 @@
 .blur {
   grid-area: 3 / 1;
   z-index: -1;
-  margin-block-start: -96px;
-  mask: linear-gradient(to bottom, transparent var(--card-blur-from), #000 calc(var(--card-blur-from) + 48px));
+  margin-block-start: calc(-1 * var(--ac-dimension-space-2400));
+  mask: linear-gradient(to bottom, transparent var(--card-blur-from), #000 calc(var(--card-blur-from) + var(--ac-dimension-space-1200)));
   pointer-events: none;
 }
 .blur .picture { filter: blur(var(--card-blur)); }
 .blur[data-step='1'] { --card-blur: 1px; --card-blur-from: 0px; }
-.blur[data-step='2'] { --card-blur: 2px; --card-blur-from: 32px; }
-.blur[data-step='3'] { --card-blur: 4px; --card-blur-from: 64px; }
-.blur[data-step='4'] { --card-blur: 6px; --card-blur-from: 96px; }
+.blur[data-step='2'] { --card-blur: 2px; --card-blur-from: var(--ac-dimension-space-800); }
+.blur[data-step='3'] { --card-blur: 4px; --card-blur-from: var(--ac-dimension-space-1600); }
+.blur[data-step='4'] { --card-blur: 6px; --card-blur-from: var(--ac-dimension-space-2400); }
 
 /* The link covers the card. What is in the slots stays out of its way, except the controls, which lie above it. */
 .link {
@@ -255,11 +254,11 @@
   }
   .surface:has(.link:hover) .picture { scale: var(--card-picture-scale, 1.02); }
   .card[data-variant='elevated'] > .surface:has(.link:hover) {
-    translate: 0 var(--card-lift, -2px);
+    translate: 0 var(--card-lift, calc(-1 * var(--ac-dimension-space-050)));
     box-shadow: var(--ac-elevation-shadow-lifted);
   }
   /* Down to where the card was, or the pointer at the lower edge would lose the card and catch it again. */
-  .card[data-variant='elevated'] .link:hover::after { inset-block-end: calc(var(--card-lift, -2px) - var(--card-border)); }
+  .card[data-variant='elevated'] .link:hover::after { inset-block-end: calc(var(--card-lift, -1 * var(--ac-dimension-space-050)) - var(--card-border)); }
 }
 .surface:has(.link:active) { scale: var(--card-press-scale); }
 /* The target keeps its size, as on Button. */
