@@ -11,7 +11,7 @@
 | トークン | 参照 | 値 | 用途 |
 |---|---|---|---|
 | border.width.default | dimension.border.025 | 1 | 境界線、区切り線、入力欄の枠 |
-| border.width.selected | dimension.border.050 | 2 | 選択タブの下線、選択カードの枠（color.border.selected と組） |
+| border.width.selected | dimension.border.050 | 2 | 選択カードの枠（color.border.selected と組） |
 | border.width.focused | dimension.border.050 | 2 | フォーカスリング（color.border.focused と組、outline-offset 2px） |
 
 ## radius の規則（トークンなし）

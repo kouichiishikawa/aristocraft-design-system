@@ -48,10 +48,10 @@
 | color.border.brand | blue.600 | blue.500 |  |
 | color.background.disabled | neutral.100a | neutral.900a | 無効なボタン・入力欄の地 |
 | color.border.disabled | neutral.200a | neutral.800a | 無効な入力欄の枠 |
-| color.background.selected | blue.50 | blue.950 | ナビの現在地、タブ、選択行 |
+| color.background.selected | blue.50 | blue.950 | ナビの現在地、選択行（Tabsは `background.neutral.selected`） |
 | color.background.selected.hovered | blue.100 | blue.900 |  |
 | color.background.selected.pressed | blue.200 | blue.800 |  |
-| color.border.selected | blue.600 | blue.400 | 選択タブの下線など |
+| color.border.selected | blue.600 | blue.400 | 選択カードの枠など |
 | color.background.input | neutral.100 | neutral.1000 | 入力欄の地（surface.sunken と同値） |
 | color.background.input.hovered | neutral.200 | neutral.900 |  |
 | color.background.blanket | neutral.1000@40 | neutral.1000@60 | モーダル背後の暗幕。neutral.1000 の 40% / 60% |
