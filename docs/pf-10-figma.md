@@ -250,6 +250,16 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - `Type`（4）× `Described`（2）の8 variant。幅は400で固定
 - `Loading` には、閉じるボタンも `Show Action` のボタンも無い
 
+## Accordionページ（2026-12-31承認）
+
+テンプレートv3のページ（569:14804）。変数もText Styleも足していない。設計は `docs/components/accordion.md`。
+
+- 部品は `accordion-stage.js`（`item`、`accordion` の順。`all` で2つを続けて）、ページは `accordion-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ
+- `Items`（項目を並べる場所）と `Content`（中身）はスロット。項目は複製して増やす
+- 項目の線は行の上に重ねる（Absolute）。線の分だけ高さが56から増えないようにするため。先頭の項目だけ `Show Divider` を消す
+- 矢印の地は32で、20 × 24の枠からはみ出す。絵の右端が、箱の右から20になる
+- Figmaの癖: 文字の `maxWidth` は、置いた側では変えられない。長い `Value` は、幅を `Fill` にすると題名と半分ずつになる
+
 ## Cardページ（2026-12-30承認）
 
 テンプレートv3のページ（516:18753）。`Card` セット（518:11320、16 variant）を `node packages/ui/figma/card-stage.js` → `card-doc-stage.js` で生成する。設計は `docs/components/card.md`。変数5つ（幕3つ、文字の影の層2つ）、Effect Style 1つ、Text Style 1つを足した。

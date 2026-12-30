@@ -120,6 +120,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `SegmentedControl` | Two to four options side by side in one control, where one is always chosen. | 2〜4個を横に並べた切り替えボタン。いつも1つが選ばれている。 |
 | `Switch` | A setting with its name at the left and an on/off switch at the right, which takes effect at once. | 左に名前、右にオンとオフの切り替えがある、すぐに効く設定。 |
 | `Tabs` | A row of names, where the content of the chosen one is shown below. | 名前の並び。選んだ名前の中身が下に出る。 |
+| `Accordion` | A list of titles in a box, where pressing a title opens and closes the content below it. | 題名の並び。押すと、下の中身が開いたり閉じたりする。 |
 | `Banner` | A box with a notice that stays until the user closes it or the matter is settled. | 消すか、直るまで残るお知らせの箱。 |
 | `Card` | A picture with a title and a short text, for a work or a piece of music in a list. With href the whole card is a link. | 一覧に並べる作品や音楽を、画像・題名・短い文で見せるカード。hrefを書くと全体がリンクになる。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
@@ -320,6 +321,10 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `value` | `{ "@path": "…" }`。データは、選んだ項目の `value` | 先頭の、選べる項目 |
 | | `size` | `sm`、`md`、`lg` | `md` |
 | | `fullWidth` | `true`、`false` | `false` |
+| `Accordion` | **`items`** | 項目の配列。1つでもよい。1つに書けるものは、下の「`Accordion` の項目」 | |
+| | `value` | `{ "@path": "…" }`。データは、開いている項目の `value` の配列 | 全部閉じている |
+| | `multiple` | `true`、`false`。`false` は、1つ開くとほかが閉じる | `true` |
+| | `headingLevel` | `h2`〜`h6` | `h3` |
 | `Banner` | `status` | `info`、`success`、`warning`、`error`、`neutral` | `info` |
 | | **`statusLabel`** | 種類の名前（データ可）。「お知らせ」「エラー」など。画面には出ず、文の前に読み上げる | |
 | | `title` | 題名（データ可） | 無し |
@@ -347,11 +352,14 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **`Menu` の項目**: `label`（データ可）と、`action` か `href` のどちらか1つが要る。ほかに `description`（2行目、データ可）、`icon`（全部に付けるか、どれにも付けない）、`group`（見出し、データ可。同じ見出しが続く項目は1つにまとまる）、`divider`（`true` で上に線。最初の項目には書けない）、`danger`（`true` で赤い文字）、`disabled`（データ可）を書ける。`danger` と `disabled` は `action` のときだけ。`href` に書けない値はエラーにならず、押せない項目になる
 - **`Tabs` の項目**: `value`（項目ごとに違う文字）、`label`（データ可）、`content`（下に出す部品のid。2つ以上並べるなら `Stack`）が要る。ほかに `icon`（全部に付けるか、どれにも付けない）、`count` と `countLabel`（数と読み方。必ず両方。`countLabel` の `{count}` は数に置き換わる）、`disabled` を書ける。どれもデータ可（`icon` は除く）
 - **`Tabs` の `value` はたいてい要らない。**書かなければ、先頭が初めに開く。別の見出しを初めに開くときと、どれが開いているかをアプリが知りたいときだけ、データの場所を書く。その場所に値が無い間は、先頭が開く
+- **`Accordion` の項目**: `value`（項目ごとに違う文字）、`title`（データ可）、`content`（下に出す部品のid。2つ以上並べるなら `Stack`）が要る。ほかに `description`（2行目）、`detail`（右側の短い文字）、`icon`（全部に付けるか、どれにも付けない）、`disabled` を書ける。`icon` のほかはデータ可
+- **`Accordion` の `value` はたいてい要らない。**書かなければ、全部閉じた形で始まる。はじめから開いておく項目があるときと、どれが開いているかをアプリが知りたいときだけ、データの場所を書く
 - **`Banner` の閉じ方**: ×を押すと、箱は自分で消え、そのあとに `closeAction` が届く。アプリが何もしなくても、画面に箱は残らない。`text`・`title`・`status` のどれかが変わると、別の知らせとしてもう一度出る。同じ文をもう一度出すときは、部品を一度外す。閉じたことは覚えないので、次に開いたときも出さないなら、アプリが覚えて部品を送らない
 - **`Banner` のボタン**: 押しても箱は消えない。用が済んだら、アプリが部品を外すか、`text` のデータを消す
 - **`Avatar` の組み合わせ**: `status` と `badgeIcon` は、どちらか1つ。`count` には `countLabel` が要る。`badgeIcon` と `count` は、`xs` と `sm` では出ない。`src` に書けない値はエラーにならず、頭文字を出す
 - **`Card` の画像**: `src` に書けない値はエラーにならず、画像の場所を灰色のまま残す。`cover` には、白に近い画像を使わない（[card.md](components/card.md#背景に使う画像)）
 - **`Card` の中の `Text` の色**: 置いた場所の色になる。`children` は少し薄く、`footer` はもっと薄い。`cover` では白。カードの外の `Text` は、いつも本文の色
+- **`Accordion` の中の `Text` の色**: 少し薄い本文の色になる
 - **id**: 文字・数字・`_` だけを使い、数字で始めない（`send_button` は可、`send-button` は不可）
 
 ### データから繰り返す
@@ -374,6 +382,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **Tooltip**: 登録していない。`IconButton` の名前は自動で出るので、書かなくてよい。Tooltipはタッチでは出ず、読めないと困ることを書かれるおそれもあるため、ほかの補足は `Text` で隣に置く
 - **`Menu` のチェックと2段目**: チェックの付く項目、横に開く2段目、キー操作の表示は書けない。オンとオフは `Switch`、1つ選ぶなら `Select` か `SegmentedControl` を使う。キー操作は、アプリの側でキーを受け取らないと動かないため
 - **`Tabs` の残す設定とEnterでの切り替え**: `keepMounted` と `activation` は書けない。入力した値はデータに残り、中身は切り替える前に届いているため
+- **データの数だけの `Accordion` の項目**: `items` は、データの配列から繰り返せない。項目の数だけ書く。題名と右側の文字はデータから出せる
 - **`Banner` の中身とアイコン**: 文の中のリンク、小さいButtonのほかの部品、別のアイコンは入れられない。閉じたあとのフォーカスの行き先も書けない（ページの先頭に戻る）。続きを読む先は、下に `Link` で置く
 - **DialogとDrawer**: 登録していない。ボタンの `action` はアプリに知らせるだけで、「窓を閉じてから知らせる」を書けない。開いているかをデータで持たせると、アプリが閉じ忘れたときに、後ろのページを使えないまま残る。A2UIのレンダラーは部品を別の要素で包むので、ボタンの並びと `DialogClose` もそのままでは効かない。取り消せない操作の確認は、A2UIで描かずアプリの側で出す。使う画面が決まったら、閉じ方の決まりと一緒に見直す
 - **Toast**: 登録していない。画面に置く部品ではなく、操作が終わったことを伝えるものなので、アプリが `action` を受け取って `toast()` を呼ぶ。画面に残す知らせは `Banner` で書く（[toast.md](components/toast.md)）

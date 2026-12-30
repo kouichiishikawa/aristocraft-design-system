@@ -28,6 +28,18 @@ export const uiTestPackages = ['storybook', '@storybook/react-vite', 'vitest'];
  */
 export const rawValues = [
   {
+    file: 'packages/ui/src/components/Accordion/Accordion.module.css',
+    where: '.trigger[data-panel-open] > .chevron > svg',
+    values: { rotate: ['180deg'] },
+    reason: 'Half a turn: the arrow points up while the item is open. An angle has no token.',
+  },
+  {
+    file: 'packages/ui/src/components/Accordion/Accordion.module.css',
+    where: '.detail',
+    values: { 'max-width': ['2'] },
+    reason: 'Halves the row: the text at the right never gets more than the title (docs/components/accordion.md).',
+  },
+  {
     file: '*',
     where: '.visuallyHidden',
     values: { width: ['1px'], height: ['1px'], 'clip-path': ['50%'] },

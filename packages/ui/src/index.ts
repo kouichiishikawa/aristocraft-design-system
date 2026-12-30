@@ -69,3 +69,5 @@ export { toast } from './components/Toast/toast';
 export type { ToastAction, ToastContent, ToastOptions, ToastPromiseMessages } from './components/Toast/toast';
 export { ToastRegion } from './components/Toast/ToastRegion';
 export type { ToastRegionProps } from './components/Toast/ToastRegion';
+export { Accordion } from './components/Accordion/Accordion';
+export type { AccordionItem, AccordionProps } from './components/Accordion/Accordion';

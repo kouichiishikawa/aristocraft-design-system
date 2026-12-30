@@ -128,8 +128,34 @@ export default [
       { set: 'Card', layer: /^Surface\/(Text|Top Area)/, key: 'ほかの見た目', figma: [null, 'variable modes 1'], code: 'textShadow rgba(0, 0, 0, 0.3) 0px 0px 2px, rgba(0, 0, 0, 0.4) 0px 0px 10px' },
     ],
   },
+  {
+    kind: 'known', title: 'Accordion Itemの名前は、コードでは項目に渡すものの名前になる',
+    why: '`docs/components/accordion.md`。`Open` ははじめに開いておく `defaultValue`、`Value` は `value`（項目を見分ける文字）と重なるので `detail`。項目の間の線は、コードでは2つ目から自動で付く',
+    where: [
+      name('Accordion Item', 'Open', 'defaultValue'), name('Accordion Item', ['Value', 'Show Value'], 'detail'),
+      { set: 'Accordion Item', layer: '', key: 'Show Divider', code: 'なし' },
+    ],
+  },
+  {
+    kind: 'known', title: 'Accordionの見出しの行の角丸は、フォーカスの輪の形になる',
+    why: '`docs/components/accordion.md`。行には面も線も無いので見えない。輪は行の6px内側に出るので、輪の16に6を足した値。輪の角丸は「Focus Ring」の層で比べる',
+    where: { set: ['Accordion', 'Accordion Item'], layer: /Header$/, key: '角丸', figma: 0, code: 22 },
+  },
 
   // ---- Limit ----
+  {
+    kind: 'limit', title: '開いたAccordionの矢印を、コードは下向きの絵を回して描く',
+    why: 'Figmaは上向きの矢印の絵。見た目は同じ。閉じた項目で回っていれば、新しいずれとして出る',
+    where: [
+      { set: 'Accordion Item', variant: /Open=True/, layer: 'Header/Chevron Area/Chevron/Icon', key: 'ほかの見た目', figma: null, code: 'rotate 180deg' },
+      { set: 'Accordion', layer: 'Items/Accordion Item#2/Header/Chevron Area/Chevron/Icon', key: 'ほかの見た目', figma: null, code: 'rotate 180deg' },
+    ],
+  },
+  {
+    kind: 'limit', title: 'Accordionの右側の文字の右そろえは、読み取った値では比べない',
+    why: '入力欄でない文字は、そろえ方を位置で比べる決まり。1行の文字は幅が文字と同じで、どちらにそろえても同じ位置になる。折り返したときの右そろえは、`Accordion.stories.tsx` のLongTextを目で見て比べた',
+    where: { set: 'Accordion Item', layer: 'Header/Value', key: 'ほかの見た目', figma: 'textAlignHorizontal RIGHT', code: null },
+  },
   {
     kind: 'limit', title: 'Coverの中では、変数の名前を引けない',
     why: '絵の上はいつもDarkの色（`data-theme="dark"`）。測る仕組みは変数の値をページ全体で置き換えるので、テーマを替えた中には届かない。色の値は両方の画面で比べている',

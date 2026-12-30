@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md) / [banner.md](banner.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md) / [banner.md](banner.md) / [accordion.md](accordion.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -34,7 +34,7 @@
 | P2 | Tabs | 同じ場所の中身の切り替え | Tabs | 済（2026-12-30。[tabs.md](tabs.md)） |
 | P2 | Banner | ページの中に残る警告や案内 | — | 済（2026-12-30。[banner.md](banner.md)） |
 | P2 | Toast | 「送信しました」などの短い通知 | Toast | 済（2026-12-30。[toast.md](toast.md)） |
-| P2 | Accordion | よくある質問、長い設定の画面 | Accordion | 次に作る（5番目） |
+| P2 | Accordion | よくある質問、長い設定の画面 | Accordion | 済（2026-12-31。[accordion.md](accordion.md)） |
 | P2 | Table / DatePicker | 管理画面や予約の画面。作る予定がある（2026-12-30、本人） | 土台なし | 上の5つのあと |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
 | P3 | Avatar / Avatar Group | 人や会社を表す画像と、参加者のまとまり | Avatar | 済（2026-12-28。[avatar.md](avatar.md)） |
@@ -86,7 +86,7 @@
 | checked / mixed | チェックの値 | `[data-checked]` / `[data-unchecked]` / `[data-indeterminate]` | background.brand.bold + icon.inverse |
 | invalid | 検証に失敗した | Field の `[data-invalid]` + `aria-invalid` | border.status.error + text.status.error + アイコン（色だけにしない） |
 | readOnly | 読めるが変えられない | `[data-readonly]` / `:read-only` | 枠なし、地はbackground.neutral.subtlest（2026-12-25）。選んでいないCheckboxとRadio、オフのSwitchだけは、形が見えるようにborder.defaultの枠を持つ（2026-12-28）。focus は持つ |
-| open | ポップアップが開いている | Trigger の `[data-popup-open]`、Popup の `[data-open]`、出入りは `[data-starting-style]` / `[data-ending-style]` | transition.enter / exit |
+| open | ポップアップか、Accordionの項目が開いている | Accordionの見出しは `[data-panel-open]`。ポップアップは、Trigger の `[data-popup-open]`、Popup の `[data-open]`、出入りは `[data-starting-style]` / `[data-ending-style]` | transition.enter / exit |
 
 **名前の衝突に注意**: Base UI の Toggle の `data-pressed` は「オン（選択中）」の意味で、本書の pressed（押している最中 = `:active`）とは違う。CSS では `[data-pressed]` を selected として読む。Tabs の選択中も `data-selected` ではなく `data-active`。
 
@@ -103,6 +103,7 @@
 | Checkbox / Radio | ○ | ○ | ○ | ○ | — | — | ○ | ○ | ○ | — |
 | SegmentedControl | ○ | ○（hoveredと同じ） | ○ | ○ | — | ○ | — | — | — | — |
 | Tabs | ○ | ○（hoveredと同じ） | ○ | ○（項目） | — | ○ | — | — | — | — |
+| Accordion | ○ | ○ | ○ | ○（項目） | — | — | — | — | — | ○（項目） |
 | Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
 | Dialog / Drawer | — | — | — | — | — | — | — | — | — | ○ |
@@ -235,6 +236,8 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Banner | Banner（553:13591） | セット 553:14096 | 20 | Status: Info / Success / Warning / Error / Neutral（各 4）、Titled: False / True（各 10）、Layout: Wide / Narrow（各 10） | Title / Message（text）、Actions（slot）、Show Actions / Show Close（boolean） | `Banner` | banner.md |
 | Toast | Toast（561:14167） | セット 561:14328 | 8 | Type: Default / Success / Error / Loading（各 2）、Described: False / True（各 4） | Message / Title / Description（text）、Show Action（boolean） | `toast()`、`ToastRegion` | toast.md |
 | Card | Card（516:18753） | セット 518:11320 | 16 | Variant: Plain / Outlined / Elevated / Cover（各 4）、Orientation: Vertical（12）/ Horizontal（4、Defaultのみ）、State: Default（8）/ Hovered / Focused（各 4） | Title（text）、Media / Content / Footer / Top（slot）、Show Content / Show Footer / Show Top（boolean） | `Card` | card.md |
+| Accordion | Accordion（569:14804） | 単体 569:15003 | 1 | — | Items（slot） | `Accordion` | accordion.md |
+| Accordion Item | Accordion（569:14804）のParts | セット 569:15002 | 10 | Open: False / True（各 5）、State: Default / Hovered / Pressed / Focused / Disabled（各 2） | Title / Description / Value（text）、Content（slot）、Show Divider / Show Icon / Show Description / Show Value（boolean）、Icon（中の部品の差し替え） | なし（`Accordion.tsx` の中） | accordion.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:

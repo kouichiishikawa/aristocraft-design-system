@@ -126,6 +126,12 @@ const USAGE = {
     avoid:
       'When the same content is shown in another way, such as a grid or a list, or when a value is chosen, use SegmentedControl. To go to another page, use Link. When the user needs to compare the contents or read them in order, put them below each other in a Stack with headings. Do not put Tabs in Tabs, and do not hide an error or a field that must be filled in behind a tab.',
   },
+  Accordion: {
+    summary: 'A list of titles in a box, where pressing a title opens and closes the content below it.',
+    use: 'Content that only some people need, such as answers to common questions or detailed settings, where the titles alone let the user find the right one.',
+    avoid:
+      'For what everybody has to read, an error, or the main action, show it without hiding it. When one of a few contents is always shown, use Tabs. For a list where each item goes to a page, use Card or Link. Do not put it in a Card or in another Accordion.',
+  },
   Banner: {
     summary: 'A box with a notice that stays until the user closes it or the matter is settled.',
     use: 'Something the user should know while using this screen, such as planned maintenance, a payment that failed, or how many fields must be fixed. Put it in the content, near what it is about; for the whole screen, above the content.',
@@ -196,6 +202,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
 - To switch at once how something is shown, use SegmentedControl. It is not an answer in a form.
 - To show one of a few contents in the same place, use Tabs. Do not put Tabs and SegmentedControl right next to each other: they look alike.
+- For content that only some people need, use Accordion. Do not hide what everybody has to read in it.
 - For a setting that is on or off and takes effect at once, use Switch; for a yes or no that is sent with a form, Checkbox.
 
 ## Composing a screen
