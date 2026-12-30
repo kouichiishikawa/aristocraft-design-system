@@ -106,7 +106,7 @@
   }
   .words {
     flex: 1 1 0;
-    min-width: 40%; /* buttons that leave less than this for the text go below it, as in a narrow box */
+    min-width: var(--ac-dimension-space-4000); /* buttons that leave less than this for the text go below it, as in a narrow box */
   }
   .actions {
     max-width: 100%;
