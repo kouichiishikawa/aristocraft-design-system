@@ -63,3 +63,5 @@ export type { MenuAlign, MenuProps, MenuSize } from './components/Menu/Menu';
 export type {
   MenuAction, MenuCheck, MenuChoice, MenuChoiceGroup, MenuEntry, MenuGroup, MenuItem, MenuItems, MenuLink, MenuSubmenu,
 } from './components/Menu/items';
+export { Banner } from './components/Banner/Banner';
+export type { BannerProps, BannerStatus } from './components/Banner/Banner';

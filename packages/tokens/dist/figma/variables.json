@@ -3957,7 +3957,7 @@
         {
           "name": "Border/Width/Selected",
           "type": "FLOAT",
-          "description": "2px。選択タブの下線、選択カードの枠（color.border.selected）",
+          "description": "2px。選択カードの枠（color.border.selected）",
           "scopes": [
             "STROKE_FLOAT"
           ],
@@ -5048,7 +5048,7 @@
         {
           "name": "Color/Border/Selected",
           "type": "COLOR",
-          "description": "選択タブの下線など",
+          "description": "選択カードの枠など",
           "scopes": [
             "STROKE_COLOR"
           ],
@@ -5185,7 +5185,7 @@
         {
           "name": "Color/Background/Selected",
           "type": "COLOR",
-          "description": "ナビの現在地、タブ、選択行",
+          "description": "ナビの現在地、選択行（Tabsは background.neutral.selected）",
           "scopes": [
             "FRAME_FILL",
             "SHAPE_FILL"

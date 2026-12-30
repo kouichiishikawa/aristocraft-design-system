@@ -409,7 +409,7 @@
   --ac-layout-section-lg: var(--ac-dimension-space-2400); /** 96 */
   --ac-layout-section-xl: var(--ac-dimension-space-3200); /** 128 */
   --ac-border-width-default: var(--ac-dimension-border-025); /** 1px。境界線、区切り線、入力欄の枠 */
-  --ac-border-width-selected: var(--ac-dimension-border-050); /** 2px。選択タブの下線、選択カードの枠（color.border.selected） */
+  --ac-border-width-selected: var(--ac-dimension-border-050); /** 2px。選択カードの枠（color.border.selected） */
   --ac-border-width-focused: var(--ac-dimension-border-050); /** 2px。フォーカスリング（color.border.focused）。outline-offset は 2px */
   --ac-font-display-sm-font-weight: var(--ac-typography-weight-bold); /** 48px / 60px（1.25）· bold · letterSpacing.sm */
   --ac-font-display-md-font-weight: var(--ac-typography-weight-bold); /** 64px / 80px（1.25）· bold · letterSpacing.sm */
@@ -511,7 +511,7 @@
   --ac-color-border-inverse: var(--ac-color-neutral-0); /** 反転面の上 */
   --ac-color-border-brand: var(--ac-color-blue-600);
   --ac-color-border-disabled: var(--ac-color-neutral-200a); /** 無効な入力欄の枠 */
-  --ac-color-border-selected: var(--ac-color-blue-600); /** 選択タブの下線など */
+  --ac-color-border-selected: var(--ac-color-blue-600); /** 選択カードの枠など */
   --ac-color-border-static-white: var(--ac-color-neutral-0); /** テーマに依存しない白。bold 塗り・写真・スクリムの上 */
   --ac-color-border-static-black: var(--ac-color-neutral-1000); /** テーマに依存しない黒。amber / lime の bold 塗り・明るい写真の上 */
   --ac-color-border-status-success: var(--ac-color-green-600);
@@ -519,7 +519,7 @@
   --ac-color-border-status-error: var(--ac-color-red-600);
   --ac-color-border-status-info: var(--ac-color-sky-600);
   --ac-color-background-disabled: var(--ac-color-neutral-100a); /** 無効なボタン・入力欄の地 */
-  --ac-color-background-selected: var(--ac-color-blue-50); /** ナビの現在地、タブ、選択行 */
+  --ac-color-background-selected: var(--ac-color-blue-50); /** ナビの現在地、選択行（Tabsは background.neutral.selected） */
   --ac-color-background-selected-hovered: var(--ac-color-blue-100);
   --ac-color-background-selected-pressed: var(--ac-color-blue-200);
   --ac-color-background-input: var(--ac-color-neutral-100); /** 入力欄の地（surface.sunken と同値） */
@@ -779,7 +779,7 @@
   --ac-color-border-inverse: var(--ac-color-neutral-950); /** 反転面の上 */
   --ac-color-border-brand: var(--ac-color-blue-500);
   --ac-color-border-disabled: var(--ac-color-neutral-800a); /** 無効な入力欄の枠 */
-  --ac-color-border-selected: var(--ac-color-blue-400); /** 選択タブの下線など */
+  --ac-color-border-selected: var(--ac-color-blue-400); /** 選択カードの枠など */
   --ac-color-border-static-white: var(--ac-color-neutral-0); /** テーマに依存しない白。bold 塗り・写真・スクリムの上 */
   --ac-color-border-static-black: var(--ac-color-neutral-1000); /** テーマに依存しない黒。amber / lime の bold 塗り・明るい写真の上 */
   --ac-color-border-status-success: var(--ac-color-green-500);
@@ -787,7 +787,7 @@
   --ac-color-border-status-error: var(--ac-color-red-500);
   --ac-color-border-status-info: var(--ac-color-sky-500);
   --ac-color-background-disabled: var(--ac-color-neutral-900a); /** 無効なボタン・入力欄の地 */
-  --ac-color-background-selected: var(--ac-color-blue-950); /** ナビの現在地、タブ、選択行 */
+  --ac-color-background-selected: var(--ac-color-blue-950); /** ナビの現在地、選択行（Tabsは background.neutral.selected） */
   --ac-color-background-selected-hovered: var(--ac-color-blue-900);
   --ac-color-background-selected-pressed: var(--ac-color-blue-800);
   --ac-color-background-input: var(--ac-color-neutral-1000); /** 入力欄の地（surface.sunken と同値） */
@@ -1048,7 +1048,7 @@
     --ac-color-border-inverse: var(--ac-color-neutral-950); /** 反転面の上 */
     --ac-color-border-brand: var(--ac-color-blue-500);
     --ac-color-border-disabled: var(--ac-color-neutral-800a); /** 無効な入力欄の枠 */
-    --ac-color-border-selected: var(--ac-color-blue-400); /** 選択タブの下線など */
+    --ac-color-border-selected: var(--ac-color-blue-400); /** 選択カードの枠など */
     --ac-color-border-static-white: var(--ac-color-neutral-0); /** テーマに依存しない白。bold 塗り・写真・スクリムの上 */
     --ac-color-border-static-black: var(--ac-color-neutral-1000); /** テーマに依存しない黒。amber / lime の bold 塗り・明るい写真の上 */
     --ac-color-border-status-success: var(--ac-color-green-500);
@@ -1056,7 +1056,7 @@
     --ac-color-border-status-error: var(--ac-color-red-500);
     --ac-color-border-status-info: var(--ac-color-sky-500);
     --ac-color-background-disabled: var(--ac-color-neutral-900a); /** 無効なボタン・入力欄の地 */
-    --ac-color-background-selected: var(--ac-color-blue-950); /** ナビの現在地、タブ、選択行 */
+    --ac-color-background-selected: var(--ac-color-blue-950); /** ナビの現在地、選択行（Tabsは background.neutral.selected） */
     --ac-color-background-selected-hovered: var(--ac-color-blue-900);
     --ac-color-background-selected-pressed: var(--ac-color-blue-800);
     --ac-color-background-input: var(--ac-color-neutral-1000); /** 入力欄の地（surface.sunken と同値） */

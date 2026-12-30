@@ -135,7 +135,7 @@
   --ac-layout-section-lg: var(--ac-dimension-space-2400); /** 96 */
   --ac-layout-section-xl: var(--ac-dimension-space-3200); /** 128 */
   --ac-border-width-default: var(--ac-dimension-border-025); /** 1px。境界線、区切り線、入力欄の枠 */
-  --ac-border-width-selected: var(--ac-dimension-border-050); /** 2px。選択タブの下線、選択カードの枠（color.border.selected） */
+  --ac-border-width-selected: var(--ac-dimension-border-050); /** 2px。選択カードの枠（color.border.selected） */
   --ac-border-width-focused: var(--ac-dimension-border-050); /** 2px。フォーカスリング（color.border.focused）。outline-offset は 2px */
   --ac-font-display-sm-font-weight: var(--ac-typography-weight-bold); /** 48px / 60px（1.25）· bold · letterSpacing.sm */
   --ac-font-display-md-font-weight: var(--ac-typography-weight-bold); /** 64px / 80px（1.25）· bold · letterSpacing.sm */

@@ -126,6 +126,12 @@ const USAGE = {
     avoid:
       'When the same content is shown in another way, such as a grid or a list, or when a value is chosen, use SegmentedControl. To go to another page, use Link. When the user needs to compare the contents or read them in order, put them below each other in a Stack with headings. Do not put Tabs in Tabs, and do not hide an error or a field that must be filled in behind a tab.',
   },
+  Banner: {
+    summary: 'A box with a notice that stays until the user closes it or the matter is settled.',
+    use: 'Something the user should know while using this screen, such as planned maintenance, a payment that failed, or how many fields must be fixed. Put it in the content, near what it is about; for the whole screen, above the content.',
+    avoid:
+      'For the error of one field, use the error of that field. For the status of one item in a list, use Badge. For a plain explanation, use Text. Do not use it to ask for a decision before something that cannot be undone. Show one in the same place; when there must be two, put the more serious one first.',
+  },
   Card: {
     summary: 'A picture with a title and a short text, for a work or a piece of music in a list. With href the whole card is a link.',
     use: 'Showing works, articles or pieces of music in a list, each with its picture. Repeat it over the data with a Stack.',
@@ -181,6 +187,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - For an action, use Button; to go to another place, use Link. For either with only an icon, use IconButton.
 - For three or more actions on one thing that are used only now and then, use Menu. Keep the main action outside it, as a Button.
 - For a classification, use Tag; for a status, Badge; for a count, BadgeCount.
+- For a notice about the screen, use Banner; for the error of one field, the error of that field.
 - For one person, use Avatar; for several at once, AvatarGroup. Next to the same name as text, set skipName of Avatar.
 - Use only one primary Button per screen.
 - ${SUBMIT_RULE}

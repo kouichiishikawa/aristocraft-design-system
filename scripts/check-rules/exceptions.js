@@ -40,6 +40,12 @@ export const rawValues = [
     reason: "Figma's outline (Corner Smoothing 60%) starts to bend at 1.6 times the radius (docs/pf-08-primitive-tokens.md §7, DEV-1258).",
   },
   {
+    file: 'packages/ui/src/components/Banner/Banner.module.css',
+    where: '@container',
+    values: { width: ['480px'] },
+    reason: 'breakpoint.sm: no CSS variable works here (docs/components/README.md §2.4).',
+  },
+  {
     file: 'packages/ui/src/components/Button/Button.module.css',
     where: '.button',
     values: { '--button-press-scale': ['0.98'] },

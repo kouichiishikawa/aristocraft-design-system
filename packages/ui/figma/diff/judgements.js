@@ -25,7 +25,7 @@ export default [
   {
     kind: 'known', title: 'ButtonとTagの長い文字を「…」で省略するのは、コードだけ',
     why: '`docs/components/button.md` と `tag.md`（本人の決定、2026-12-28）。Figmaの部品は文字の長さに合わせて伸びるので、入りきらないことが無い',
-    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card'], layer: ['Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/], key: '省略', figma: false, code: true },
+    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card', 'Banner'], layer: ['Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/, /Actions\/Button\/Label$/], key: '省略', figma: false, code: true },
   },
   {
     kind: 'known', title: 'IconButtonのSecondaryとDangerは、コードだけにある',
@@ -94,6 +94,11 @@ export default [
     kind: 'known', title: 'DialogとDrawerのLayoutと上下の線は、Figmaだけの切り替え',
     why: '`docs/components/dialog.md`、`drawer.md`。コードは画面の幅・ボタンの文字の長さ・隠れた中身の有無から自分で決める。`Content` は `children` に当たる',
     where: [{ set: ['Dialog', 'Drawer'], key: ['Layout', 'Show Top Line', 'Show Bottom Line'], code: 'なし' }, name(['Dialog', 'Drawer'], 'Content', 'children')],
+  },
+  {
+    kind: 'known', title: 'BannerのLayoutは、コードでは箱の幅から決まる',
+    why: '`docs/components/banner.md`。Figmaの部品は自分の幅で形を変えられないので、WideとNarrowを選ぶ。`Titled` は `title` の有無、`Message` は `children` に当たる',
+    where: [{ set: 'Banner', key: 'Layout', code: 'なし' }, name('Banner', 'Titled', 'title'), name('Banner', 'Message', 'children')],
   },
   {
     kind: 'known', title: 'Cardの向きは、コードではカードの幅から決まる（`auto`）',
