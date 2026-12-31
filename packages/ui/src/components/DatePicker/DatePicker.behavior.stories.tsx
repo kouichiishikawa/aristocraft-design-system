@@ -188,6 +188,25 @@ export const Limits: Story = {
   },
 };
 
+/** A press on a day or a month that cannot be chosen moves the keyboard there too: the arrows go on from it. */
+export const ArrowsAfterAPress: Story = {
+  args: { defaultValue: '2027-03-15', min: '2027-03-04', isDateUnavailable: (date) => date === '2027-03-20' },
+  play: async ({ canvasElement }) => {
+    await openCalendar(canvasElement);
+    const stop = () => screen.getAllByRole('gridcell').filter((cell) => cell.tabIndex === 0);
+    await userEvent.click(day(/3月20日/));
+    await expect([focused(), ...stop()]).toEqual(['2027年3月20日', day(/3月20日/)]);
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(focused()).toBe('2027年3月21日');
+    await userEvent.click(day(/3月2日/)); // before the first one: to the nearest that can be reached
+    await expect(focused()).toBe('2027年3月4日');
+    await userEvent.click(heading());
+    await userEvent.click(day('2027年1月'));
+    await expect([document.activeElement, ...stop()]).toEqual([day('2027年3月'), day('2027年3月')]);
+    await expect(values()).toEqual([]);
+  },
+};
+
 export const ChoosingAMonth: Story = {
   args: { defaultValue: '2027-01-31' },
   play: async ({ canvasElement }) => {

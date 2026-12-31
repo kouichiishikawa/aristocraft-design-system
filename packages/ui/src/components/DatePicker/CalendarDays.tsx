@@ -52,7 +52,8 @@ export function CalendarDays({ at, onMove, chosen, first, last, locale, current,
         aria-selected={!!chosen && date.compare(chosen) === 0}
         aria-disabled={isOff || undefined}
         aria-current={date.compare(now) === 0 ? 'date' : undefined}
-        onClick={() => { if (!isOff) onChoose(iso); }}
+        onFocus={() => { if (!isAt) onMove(date); }} // the arrows go on from here
+        onClick={() => (isOff ? onMove(date) : onChoose(iso))} // a press gives it no focus in Safari
       >
         <span aria-hidden="true" className={styles.number}>{date.day}</span>
         <span className={styles.visuallyHidden}>{fullText(date, locale)}</span>

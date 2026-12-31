@@ -40,7 +40,8 @@ export function CalendarMonths({ at, onMove, chosen, first, last, locale, curren
         aria-selected={chosen?.year === at.year && chosen.month === month}
         aria-disabled={isOff || undefined}
         aria-label={yearMonthText(date, locale)}
-        onClick={() => { if (!isOff) onChoose(date); }}
+        onFocus={() => { if (month !== at.month) onMove(date); }} // as in CalendarDays
+        onClick={() => (isOff ? onMove(date) : onChoose(date))}
       >
         <span className={styles.number}>{monthText(date, locale, 'short')}</span>
       </button>
