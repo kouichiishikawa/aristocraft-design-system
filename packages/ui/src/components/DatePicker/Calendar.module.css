@@ -1,0 +1,206 @@
+/* The calendar of DatePicker, without a surface. Every value comes from @aristocraft/tokens (--ac-*). Rules: docs/components/date-picker.md */
+.calendar {
+  --cell: var(--ac-dimension-size-1000);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-200);
+  width: calc(var(--ac-dimension-size-6000) + var(--ac-dimension-size-1000)); /* 280 = 7 days, also for the months */
+  color: var(--ac-color-text-default);
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+/* 44, for the finger. As wide as the sheet; below 7 × 44 the days get smaller instead of sticking out. */
+.calendar[data-size='lg'] {
+  --cell: calc(var(--ac-dimension-size-1000) + var(--ac-dimension-space-100));
+  width: 100%;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-dimension-space-100);
+}
+.headingArea {
+  flex: 1;
+  min-width: 0;
+}
+.heading,
+.day,
+.month {
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
+}
+:is(.heading, .day, .month):focus-visible {
+  z-index: 1; /* the ring lies over the next day */
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}
+.heading {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-200);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-dimension-space-100);
+  max-width: 100%;
+  min-height: var(--ac-dimension-size-800);
+  padding: 0 var(--ac-dimension-space-200);
+  font-family: var(--ac-font-label-lg-font-family);
+  font-size: var(--ac-font-label-lg-font-size);
+  font-weight: var(--ac-font-label-lg-font-weight);
+  line-height: var(--ac-font-label-lg-line-height);
+  letter-spacing: var(--ac-font-label-lg-letter-spacing);
+  text-align: start;
+}
+/* The target is 48px high (docs/pf-08-motion-state.md). */
+.heading::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ac-dimension-space-200)) 0;
+}
+.chevron {
+  display: inline-flex;
+  color: var(--ac-color-icon-subtle);
+}
+/* The two buttons are 4px apart, so their targets of 48px would overlap: here they meet in the middle, 36px wide. */
+.step.step[data-size][data-shape]::after { width: calc(var(--ac-dimension-size-800) + var(--ac-dimension-space-100)); }
+
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-300);
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, var(--cell)));
+  align-items: center;
+  justify-content: space-between;
+}
+.weekday {
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-label-sm-font-family);
+  font-size: var(--ac-font-label-sm-font-size);
+  font-weight: var(--ac-font-label-sm-font-weight);
+  line-height: var(--ac-font-label-sm-line-height);
+  letter-spacing: var(--ac-font-label-sm-letter-spacing);
+  text-align: center;
+}
+/* Six weeks, also in a month with four or five: the buttons above stay where they are in a sheet that grows upwards. */
+.weeks {
+  display: grid;
+  grid-template-rows: repeat(6, var(--cell));
+  gap: var(--ac-dimension-space-100);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1; /* round, also where the column is narrower */
+  border-radius: var(--ac-dimension-radius-full);
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--ac-font-label-xs-line-height);
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-label-xs-font-family);
+  font-size: var(--ac-font-label-xs-font-size);
+  font-weight: var(--ac-font-label-xs-font-weight);
+  line-height: var(--ac-font-label-xs-line-height);
+  letter-spacing: var(--ac-font-label-xs-letter-spacing);
+  white-space: nowrap;
+}
+/* Today: a dot of 4px below the number. With marks it goes above, where nothing is in its way. */
+.day[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset-block-end: calc(var(--ac-dimension-space-100) + var(--ac-border-width-default));
+  width: var(--ac-dimension-space-100);
+  height: var(--ac-dimension-space-100);
+  border-radius: inherit;
+  background: currentColor;
+}
+.days[data-marks] .day[aria-current]::after { inset-block: var(--ac-dimension-space-050) auto; }
+
+.months {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-100);
+}
+.quarter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ac-dimension-space-100);
+}
+.month {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-300);
+  min-width: 0;
+  height: calc(var(--ac-dimension-size-1000) + var(--ac-dimension-space-100));
+  padding: 0;
+}
+
+/* States. Order: the later one wins. */
+@media (hover: hover) {
+  .heading:hover,
+  :is(.day, .month):not([aria-disabled]):hover { background: var(--ac-color-background-neutral-subtle-hovered); }
+}
+:is(.day, .month)[aria-selected='true'] {
+  background: var(--ac-color-background-brand-bold);
+  color: var(--ac-color-text-inverse);
+}
+.day[aria-selected='true'] .mark { color: inherit; }
+@media (hover: hover) {
+  :is(.day, .month)[aria-selected='true']:not([aria-disabled]):hover { background: var(--ac-color-background-brand-bold-hovered); }
+}
+:is(.day, .month)[aria-disabled] { cursor: not-allowed; }
+:is(.day, .month)[aria-disabled] .number { text-decoration: line-through; }
+:is(.day, .month)[aria-disabled]:not([aria-selected='true']),
+.day[aria-disabled]:not([aria-selected='true']) .mark { color: var(--ac-color-text-disabled); }
+
+/* Forced colors: grounds drop out, so the chosen day keeps one of the system. */
+@media (forced-colors: active) {
+  .chevron { color: inherit; }
+  :is(.day, .month)[aria-selected='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  :is(.day, .month):focus-visible { outline-color: Highlight; }
+  .day[aria-current]::after { forced-color-adjust: none; }
+  :is(.day, .month)[aria-disabled]:not([aria-selected='true']),
+  .day[aria-disabled]:not([aria-selected='true']) .mark { color: GrayText; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heading,
+  .day,
+  .month { transition-duration: var(--ac-motion-duration-instant); }
+}

@@ -1,0 +1,15 @@
+/* The field is TextField, the calendar is in Calendar.module.css. Rules: docs/components/date-picker.md */
+/* In a field of 32px the button is as high as the field, so it goes to its very end. */
+.button[data-size='sm'].flush { margin-inline-end: var(--ac-dimension-space-negative-100); }
+/* While the calendar is open, the field keeps the line of the focus and the button its hovered ground. */
+.button[aria-expanded='true'][data-size] { background: var(--ac-color-background-neutral-subtle-hovered); }
+
+.positioner { outline: none; }
+.popup { composes: surface from '../../styles/list.module.css'; }
+.scroll {
+  box-sizing: border-box;
+  max-height: var(--available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--ac-dimension-space-400);
+}

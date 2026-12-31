@@ -71,3 +71,5 @@ export { ToastRegion } from './components/Toast/ToastRegion';
 export type { ToastRegionProps } from './components/Toast/ToastRegion';
 export { Accordion } from './components/Accordion/Accordion';
 export type { AccordionItem, AccordionProps } from './components/Accordion/Accordion';
+export { DatePicker } from './components/DatePicker/DatePicker';
+export type { DatePickerProps, DatePickerSize, DatePickerWords, Weekday } from './components/DatePicker/DatePicker';
