@@ -25,10 +25,11 @@ function target({ key }: KeyboardEvent, at: CalendarDate) {
 }
 
 /** The twelve months of a year. A month without a day from `min` to `max` cannot be chosen. */
-export function CalendarMonths({ at, onMove, chosen, first, last, locale, current, label, onChoose }: MonthsProps) {
+export function CalendarMonths({ at, onMove, chosen, range, first, last, locale, current, label, onChoose }: MonthsProps) {
   const cell = (month: number) => {
     const date = at.set({ month }), start = date.set({ day: 1 });
     const isOff = (!!first && start.add({ months: 1 }).compare(first) <= 0) || (!!last && start.compare(last) > 0);
+    const isChosen = (range ? [range.start, range.end] : [chosen]).some((day) => day?.year === at.year && day.month === month);
     return (
       <button
         key={month}
@@ -37,7 +38,8 @@ export function CalendarMonths({ at, onMove, chosen, first, last, locale, curren
         ref={month === at.month ? current : undefined}
         tabIndex={month === at.month ? 0 : -1}
         className={styles.month}
-        aria-selected={chosen?.year === at.year && chosen.month === month}
+        data-chosen={isChosen || undefined}
+        aria-selected={isChosen}
         aria-disabled={isOff || undefined}
         aria-label={yearMonthText(date, locale)}
         onFocus={() => { if (month !== at.month) onMove(date); }} // as in CalendarDays
@@ -51,6 +53,7 @@ export function CalendarMonths({ at, onMove, chosen, first, last, locale, curren
     <div
       role="grid"
       aria-label={label}
+      aria-multiselectable={range ? true : undefined}
       className={styles.months}
       onKeyDown={(event) => {
         const next = event.altKey || event.ctrlKey || event.metaKey ? undefined : target(event, at);

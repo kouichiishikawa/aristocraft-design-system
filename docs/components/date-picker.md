@@ -5,10 +5,11 @@
 次のときは、ほかの部品にする。
 
 - 「今すぐ」「1時間後」「明日」のように、決まった選択肢で足りる: [Select](select.md)
+- 始まりと終わりの2つの日: [DateRangePicker](date-range-picker.md)
 - 年と月だけ: Selectを2つ並べる
 - 誕生日のように、カレンダーで探すと遠い日付: 年・月・日を別々に打つ欄（まだ無い）
 
-期間（始まりと終わり）、時刻、和暦、祝日のデータは持たない。
+時刻、和暦、祝日のデータは持たない。
 
 Figma: `Date Picker` ページ（592:17489）の `Date Picker`（592:19881、42 variant）。中の部品の `Calendar`（592:18371、4）、`Calendar Day`（592:17682、32）、`Calendar Month`（592:17711、8）、`Calendar Heading`（592:17750、6）、`Date Picker Popup`（592:18372）は、同じページのPartsにある。コード: `packages/ui/src/components/DatePicker/`（土台はBase UIのPopover。欄は [TextField](text-field.md)、狭い画面の面は [Drawer](drawer.md)）。
 

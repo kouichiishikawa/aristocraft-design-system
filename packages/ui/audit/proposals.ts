@@ -6,18 +6,18 @@ import type { Row } from './run/colors.ts';
 export type Plan = '直す' | '文書に書く' | '文書に書いた' | '本人に聞く' | '承知' | '仕様';
 export interface Proposal<T> { id: string; plan: Plan; title: string; note: string; match: (item: T) => boolean }
 
-const FIELDS = ['TextField', 'TextArea', 'Select', 'DatePicker', 'Checkbox', 'CheckboxGroup', 'Radio', 'RadioGroup'];
+const FIELDS = ['TextField', 'TextArea', 'Select', 'DatePicker', 'DateRangePicker', 'Checkbox', 'CheckboxGroup', 'Radio', 'RadioGroup'];
 
 export const colorProposals: Proposal<Row>[] = [
-  { id: 'K1', plan: '承知', title: '入力欄・Select・DatePicker・Checkbox・Radioの薄い枠',
+  { id: 'K1', plan: '承知', title: '入力欄・Select・DatePicker・DateRangePicker・Checkbox・Radioの薄い枠',
     note: '本人が承知で選んだ（2026-12-25と27。`text-field.md`、`checkbox.md`、色の規則5の例外）。変えない',
     match: (r) => FIELDS.includes(r.component) && ['枠', '形（枠）', '四角（枠）'].includes(r.target) },
   { id: 'K2', plan: '承知', title: 'リンクの色（LightのSunkenと、DarkのOverlayの訪問済み）',
     note: 'この2つの面ではSubtleを使うと、`link.md` に書いてある（2026-12-25に本人が決定）。色は `DEV-1207` で見直す',
     match: (r) => r.component === 'Link' && ((r.theme === 'light' && r.surface === 'sunken') || (r.theme === 'dark' && r.surface === 'overlay' && r.state === 'visited')) },
   { id: 'C2', plan: '文書に書いた', title: 'LightのSunkenの上の、入力例と選ぶ前の文字',
-    note: 'この面にはできるだけ置かないと、`text-field.md`・`text-area.md`・`select.md` に書いてある',
-    match: (r) => r.theme === 'light' && r.surface === 'sunken' && ['入力例', '選ぶ前の文字'].includes(r.target) },
+    note: 'この面にはできるだけ置かないと、`text-field.md`・`text-area.md`・`select.md`・`date-range-picker.md` に書いてある',
+    match: (r) => r.theme === 'light' && r.surface === 'sunken' && ['入力例', '始まりの入力例', '終わりの入力例', '選ぶ前の文字'].includes(r.target) },
   { id: 'C4', plan: '承知', title: 'Selectの開いた一覧とMenuで、今いる項目の地',
     note: '薄い灰色にすると本人が決めた（2026-12-30、`select.md`、`menu.md`）。キーボードでは、3に届く2pxの輪が現在地を示す。マウスでは、ポインターのある所なので地だけ',
     match: (r) => ['Select', 'Menu'].includes(r.component) && r.target === '今いる項目の地' },
@@ -42,6 +42,9 @@ export const colorProposals: Proposal<Row>[] = [
   { id: 'C11', plan: '承知', title: 'Tabsの、選んだ所の灰色の面と、まわりの面の差',
     note: '薄い灰色にすると本人が絵を見て決めた（2026-12-30、`tabs.md`）。選んだ見出しは、文字の濃さと読み上げでも分かり、中身がすぐ下に出る。強制カラーでは、システムの選択の色になる',
     match: (r) => r.component === 'Tabs' && r.target === '選んだ所の面' },
+  { id: 'C12', plan: '承知', title: 'DateRangePickerの、期間の帯と候補の線',
+    note: '薄い灰色にすると本人が絵を見て決めた（2026-12-31、`date-range-picker.md`）。期間は、3に届く両端の丸、下の文（「1月13日〜21日」）、読み上げでも分かる。強制カラーでは、帯の線がはっきり出る',
+    match: (r) => r.component === 'DateRangePicker' && ['帯', '候補の線'].includes(r.target) },
 ];
 
 export interface LayoutItem { component: string; text: string; zoom: string; problem: Problem | null; lost: string | null }

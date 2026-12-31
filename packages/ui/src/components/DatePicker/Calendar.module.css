@@ -125,6 +125,31 @@
   padding: 0;
   font-variant-numeric: tabular-nums;
 }
+/* The days between the first and the last one of a range, on the columns of the week. It goes to the outer edge of these
+   two, whose circles cover its round ends. Every band has a line, clear unless it is only a preview: in forced colors,
+   where the ground drops out, the browser shows it. */
+.weeks[data-range] > .week {
+  position: relative;
+  align-content: center; /* the row is as high as the days, also where they are smaller than 40 or 44 */
+}
+.band {
+  position: absolute;
+  inset: 0;
+  grid-row: 1 / 2;
+  grid-column: var(--from) / var(--to);
+  border: var(--ac-border-width-default) solid transparent;
+  border-radius: var(--ac-dimension-radius-full);
+  background: var(--ac-color-background-neutral-selected);
+  pointer-events: none;
+}
+.band:not([data-start='round']) { border-inline-start: 0; }
+.band:not([data-end='round']) { border-inline-end: 0; }
+.band[data-start='cut'] { border-start-start-radius: 0; border-end-start-radius: 0; }
+.band[data-end='cut'] { border-start-end-radius: 0; border-end-end-radius: 0; }
+.band[data-preview] {
+  border-color: var(--ac-color-border-default);
+  background: none;
+}
 .mark {
   display: flex;
   align-items: center;
@@ -149,7 +174,7 @@
   background: var(--ac-color-icon-default);
 }
 .day[aria-current][aria-disabled]::after { background: var(--ac-color-icon-disabled); }
-.day[aria-current][aria-selected='true']::after { background: var(--ac-color-icon-inverse); }
+.day[aria-current][data-chosen]::after { background: var(--ac-color-icon-inverse); }
 .days[data-marks] .day[aria-current]::after { inset-block: var(--ac-dimension-space-050) auto; }
 
 .months {
@@ -175,23 +200,23 @@
   .heading:hover,
   :is(.day, .month):not([aria-disabled]):hover { background: var(--ac-color-background-neutral-subtle-hovered); }
 }
-:is(.day, .month)[aria-selected='true'] {
+:is(.day, .month)[data-chosen] {
   background: var(--ac-color-background-brand-bold);
   color: var(--ac-color-text-inverse);
 }
-.day[aria-selected='true'] .mark { color: inherit; }
+.day[data-chosen] .mark { color: inherit; }
 @media (hover: hover) {
-  :is(.day, .month)[aria-selected='true']:not([aria-disabled]):hover { background: var(--ac-color-background-brand-bold-hovered); }
+  :is(.day, .month)[data-chosen]:not([aria-disabled]):hover { background: var(--ac-color-background-brand-bold-hovered); }
 }
 :is(.day, .month)[aria-disabled] { cursor: not-allowed; }
 :is(.day, .month)[aria-disabled] .number { text-decoration: line-through; }
-:is(.day, .month)[aria-disabled]:not([aria-selected='true']),
-.day[aria-disabled]:not([aria-selected='true']) .mark { color: var(--ac-color-text-disabled); }
+:is(.day, .month)[aria-disabled]:not([data-chosen]),
+.day[aria-disabled]:not([data-chosen]) .mark { color: var(--ac-color-text-disabled); }
 
 /* Forced colors: grounds drop out, so the chosen day keeps one of the system. */
 @media (forced-colors: active) {
   .chevron { color: inherit; }
-  :is(.day, .month)[aria-selected='true'] {
+  :is(.day, .month)[data-chosen] {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
@@ -201,8 +226,8 @@
     forced-color-adjust: none;
     background: currentColor;
   }
-  :is(.day, .month)[aria-disabled]:not([aria-selected='true']),
-  .day[aria-disabled]:not([aria-selected='true']) .mark { color: GrayText; }
+  :is(.day, .month)[aria-disabled]:not([data-chosen]),
+  .day[aria-disabled]:not([data-chosen]) .mark { color: GrayText; }
 }
 
 @media (prefers-reduced-motion: reduce) {

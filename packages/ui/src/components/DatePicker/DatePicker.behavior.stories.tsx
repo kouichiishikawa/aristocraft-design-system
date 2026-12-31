@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../Button/Button';
 import { canPress } from '../Button/press.testing';
-import { withMedia } from '../Dialog/overlay.testing';
+import { withMedia, withScreen } from '../Dialog/overlay.testing';
 import { descriptionOf } from '../TextField/field.testing';
 import { closedCalendar, day, field, focused, heading, openCalendar, opener, type } from './date-picker.testing';
 import { DatePicker, type DatePickerProps } from './DatePicker';
@@ -268,6 +268,24 @@ export const LessMotion: Story = {
     await withMedia('prefers-reduced-motion', 'reduce', async () => {
       const dialog = await openCalendar(canvasElement);
       await expect([getComputedStyle(dialog).transitionDuration, getComputedStyle(day(/1月8日/)).transitionDuration]).toEqual(['0.1s', '0s']);
+    });
+  },
+};
+
+/** A slow phone: the timer of the press runs after the sheet has opened. It leaves the focus on the day. */
+export const LatePress: Story = {
+  play: async ({ canvasElement }) => {
+    if (!canPress) return;
+    await withScreen(375, 667, async () => {
+      const button = opener(canvasElement), { setTimeout } = window;
+      let late = () => {};
+      window.setTimeout = ((run: () => void) => { late = run; return 0; }) as typeof window.setTimeout;
+      fireEvent.mouseDown(button);
+      window.setTimeout = setTimeout;
+      fireEvent.click(button);
+      await waitFor(() => expect(document.activeElement).toHaveAttribute('role', 'gridcell'));
+      late();
+      await expect(document.activeElement).toHaveAttribute('role', 'gridcell');
     });
   },
 };

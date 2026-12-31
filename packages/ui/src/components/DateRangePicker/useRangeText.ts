@@ -1,0 +1,85 @@
+import { useEffect, useState, type RefObject } from 'react';
+import { cleanRange, EMPTY, isSameRange, takenBetween, type DateRange, type RangeLimits } from './range';
+import type { DateRangePickerWords } from './words';
+import { fieldText, monthDayText, toDate } from '../DatePicker/date';
+import { readDay } from '../DatePicker/useDateText';
+
+type Side = keyof DateRange;
+
+/** What is typed and not a value yet, or cannot become one. It belongs to the value it was typed over. */
+interface Draft { texts: DateRange; over: DateRange; error?: { message: string; at: Side } }
+
+interface Options extends RangeLimits {
+  inputs: Record<Side, RefObject<HTMLInputElement | null>>;
+  value: DateRange;
+  onChange: (value: DateRange) => void;
+  locale: string;
+  words: DateRangePickerWords;
+}
+
+/**
+ * The texts of the two inputs. As in DatePicker, they become a value when the user leaves the field or presses Enter, and
+ * a text that cannot stays, with an error. Going from one input to the other is not leaving: on the way to a later
+ * range, the new first day is behind the old last one. The value is always a whole range or an empty one.
+ */
+export function useRangeText({ inputs, value, onChange, locale, words, allowUnavailableInside, ...limits }: Options) {
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const present = draft && isSameRange(draft.over, value) ? draft : null; // the caller set another value: that one counts
+  const error = present?.error;
+  const shown = (iso: string) => { const date = toDate(iso); return date ? fieldText(date, locale) : ''; };
+  const texts = present?.texts ?? { start: shown(value.start), end: shown(value.end) };
+  const read = (side: Side) => (texts[side].trim() === '' ? null : readDay(texts[side], { locale, words, ...limits }));
+
+  /** The first thing that is wrong, from the start to the end and then with both. */
+  function problemOf(start: ReturnType<typeof read>, end: typeof start): Draft['error'] {
+    if (start?.problem) return { message: start.problem, at: 'start' };
+    if (end?.problem) return { message: end.problem, at: 'end' };
+    if (!start) return { message: words.missingStart, at: 'start' };
+    if (!end) return { message: words.missingEnd, at: 'end' };
+    if (end.iso < start.iso) return { message: words.wrongOrder, at: 'end' };
+    const taken = allowUnavailableInside ? null : takenBetween({ start: start.iso, end: end.iso }, limits.isDateUnavailable);
+    if (taken) return { message: words.takenInside(monthDayText(taken, locale)), at: 'end' };
+  }
+
+  const change = (next: DateRange) => { if (!isSameRange(next, value)) onChange(next); };
+  /** Makes a value of what was typed. Safe to call again: without a new text it does nothing. */
+  function commit() {
+    if (!present || present.error) return;
+    const start = read('start'), end = read('end');
+    const problem = start || end ? problemOf(start, end) : undefined;
+    setDraft(problem ? { texts: { start: start?.text ?? '', end: end?.text ?? '' }, over: EMPTY, error: problem } : null);
+    change(problem || !start || !end ? EMPTY : { start: start.iso, end: end.iso });
+  }
+
+  /** What of it the calendar can show: both days, or only the first. */
+  function chosen(): DateRange {
+    if (!present) return value;
+    const start = read('start'), end = read('end');
+    if (!start || start.problem) return EMPTY;
+    return problemOf(start, end) ? { start: start.iso, end: '' } : cleanRange({ start: start.iso, end: end!.iso });
+  }
+
+  // Also for a form that lets the browser check, and for `form.checkValidity()` in one that does not.
+  const { start, end } = inputs;
+  useEffect(() => {
+    start.current?.setCustomValidity(error?.at === 'start' ? error.message : '');
+    end.current?.setCustomValidity(error?.at === 'end' ? error.message : '');
+  }, [start, end, error]);
+
+  useEffect(() => {
+    const { ownerDocument } = start.current!;
+    const onReset = (event: Event) => { if (!event.defaultPrevented && event.target === start.current?.form) setDraft(null); };
+    ownerDocument.addEventListener('reset', onReset);
+    return () => ownerDocument.removeEventListener('reset', onReset);
+  }, [start]);
+
+  return {
+    texts,
+    error,
+    type: (side: Side, text: string) => setDraft({ texts: { ...texts, [side]: text }, over: value }),
+    commit,
+    chosen,
+    /** A range was chosen in the calendar: what was typed is gone. */
+    drop: () => setDraft(null),
+  };
+}

@@ -1,0 +1,30 @@
+/* The bar with the two buttons. As high as two lines, so that a choice does not move it. Rules: docs/components/date-range-picker.md */
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ac-dimension-space-200);
+  border-block-start: var(--ac-border-width-default) solid var(--ac-color-border-subtle);
+  /* The line is a part of the 64px. */
+  padding: calc(var(--ac-dimension-space-300) - var(--ac-border-width-default)) var(--ac-dimension-space-400) var(--ac-dimension-space-300);
+}
+.footer > button { flex-shrink: 0; }
+.summary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--ac-dimension-size-1000);
+  margin: 0;
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+/* The browser only greys what is really disabled, and these keep the focus. */
+@media (forced-colors: active) {
+  .action.action[aria-disabled='true'] { border-color: GrayText; color: GrayText; }
+}

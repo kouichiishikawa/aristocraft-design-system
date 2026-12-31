@@ -14,7 +14,7 @@ const DOT = '点は `::after` で描く。場所と色は `DatePicker.stories.ts
 const ROUND = 'コードの高さは `aspect-ratio` で幅に合わせる。高さの値は比べている';
 const NARROW = 'コードの日は、列がマスより狭いとき列に合わせて小さくなる（`max-width: 100%`）。値を置き換えて測るとここが効く。幅の値は比べている';
 const HALO = { at: '', ring: true };
-const day = {
+export const day = {
   '': { at: '', omit: { 高さの変数: ROUND, 幅の変数: NARROW } }, Content: FRAME, 'Content/Number Box': FRAME,
   'Content/Number Box/Number': { at: '.Calendar-number', omit: STRUCK }, 'Content/Number Box/Line': { skip: LINE },
   'Content/Mark': { at: '.Calendar-mark' }, Dot: { skip: DOT }, 'Focus Ring': HALO,
@@ -22,16 +22,20 @@ const day = {
 const month = { '': { at: '', omit: { w: SAMPLE_WIDTH } }, 'Month Box': FRAME, 'Month Box/Month': { at: '.Calendar-number', omit: { ...STRUCK, x: SAMPLE_WIDTH } }, 'Month Box/Line': { skip: LINE }, 'Focus Ring': { ...HALO, omit: { w: SAMPLE_WIDTH } } };
 const heading = { '': { at: '' }, Label: { at: '' }, Chevron: { at: '.Calendar-chevron svg' }, 'Focus Ring': HALO };
 
+const EMPTY_CELL = 'コードの空いたマスは、何も描かない';
+const blank = { h: EMPTY_CELL, y: EMPTY_CELL, 角丸: EMPTY_CELL, 角丸の変数: EMPTY_CELL, 高さの変数: EMPTY_CELL, 幅の変数: EMPTY_CELL };
 /** The days of January 2027: the 1st is in the sixth column. */
 const place = (week, i, date = (week - 1) * 7 + i - 5) => date;
-const week = (n) => Object.assign({ [`Body/Weeks/Week ${n}`]: { at: `.Calendar-weeks > :nth-child(${n})` } }, ...Array.from({ length: 7 }, (_, i) => {
+/** `layers`: of one day. `inner`: the layers in it that are as large as it. */
+const week = (layers, inner = []) => (n) => Object.assign({ [`Body/Weeks/Week ${n}`]: { at: `.Calendar-weeks > :nth-child(${n})` } }, ...Array.from({ length: 7 }, (_, i) => {
   const date = place(n, i + 1), isDay = date >= 1 && date <= 31;
   const before = Array.from({ length: i }, (_, j) => place(n, j + 1)).filter((d) => (d >= 1 && d <= 31) === isDay).length;
   const alone = n > 1 && n < 6; // a layer has a number only next to others of the same name
   const same = alone || Array.from({ length: 7 }, (_, j) => place(n, j + 1)).filter((d) => (d >= 1 && d <= 31) === isDay).length > 1;
   const path = `Body/Weeks/Week ${n}/${isDay ? 'Day' : 'Blank'}${same ? `#${before + 1}` : ''}`;
-  if (!isDay) return { [path]: { at: `.Calendar-weeks > :nth-child(${n}) > :nth-child(${i + 1})`, omit: { h: 'コードの空いたマスは、何も描かない' , y: 'コードの空いたマスは、何も描かない', 角丸: '何も描かない', 角丸の変数: '何も描かない', 高さの変数: '何も描かない', 幅の変数: '何も描かない' } } };
-  return nested(path, `.Calendar-weeks > :nth-child(${n}) > :nth-child(${i + 1})`, day);
+  const at = `.Calendar-weeks > :nth-child(${n}) > :nth-child(${i + 1} of [role="gridcell"])`;
+  if (!isDay) return Object.fromEntries([path, ...inner.map((layer) => `${path}/${layer}`)].map((layer) => [layer, { at, omit: blank }]));
+  return nested(path, at, layers);
 }));
 const names = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [
   [`Body/Weekdays/Weekday#${i + 1}`, { at: `.Calendar-weekday:nth-child(${i + 1})` }],
@@ -41,10 +45,14 @@ const header = {
   Header: { at: '.Calendar-header' }, 'Header/Heading Area': { at: '.Calendar-headingArea' }, ...nested('Header/Heading Area/Heading', '.Calendar-heading', heading),
   ...nested('Header/Previous', '.Calendar-step:nth-last-child(2)', ICON_BUTTON), ...nested('Header/Next', '.Calendar-step:last-child', ICON_BUTTON),
 };
-const calendar = {
+/** `layers`, `inner`: as in `week`. */
+export const calendarOf = (layers, inner) => ({
   '': { at: '' }, ...header,
   Body: { at: '.Calendar-days' }, 'Body/Weekdays': { at: '.Calendar-days > .Calendar-week' }, ...names,
-  'Body/Weeks': { at: '.Calendar-weeks' }, ...Object.assign({}, ...[1, 2, 3, 4, 5, 6].map(week)),
+  'Body/Weeks': { at: '.Calendar-weeks' }, ...Object.assign({}, ...[1, 2, 3, 4, 5, 6].map(week(layers, inner))),
+});
+const calendar = {
+  ...calendarOf(day),
   Months: { at: '.Calendar-months' },
   ...Object.assign({}, ...[1, 2, 3, 4].map((row) => ({
     [`Months/Row ${row}`]: { at: `.Calendar-quarter:nth-child(${row})` },
@@ -53,7 +61,7 @@ const calendar = {
 };
 
 /** Without the field around it. `today` is the 6th, as in Figma. `months`: the list of months is open. */
-function Alone({ size = 'md', value = '', months = false, ...props }) {
+export function Alone({ size = 'md', value = '', months = false, ...props }) {
   const current = useRef(null), root = useRef(null);
   useLayoutEffect(() => { if (months) root.current.querySelector('.Calendar-heading').click(); }, [months]);
   return <div ref={root} style={{ width: '100%' }}><Calendar locale="ja-JP" firstDayOfWeek={0} today="2027-01-06" words={wordsOf('ja-JP')} onChoose={nothing} {...{ size, value, current, ...props }} /></div>;

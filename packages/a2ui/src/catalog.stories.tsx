@@ -80,7 +80,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'day', 'consent', 'view', 'sound', 'tabs', 'questions', 'works', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'day', 'stay', 'consent', 'view', 'sound', 'tabs', 'questions', 'works', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
           { id: 'notice', component: 'Banner', statusLabel: 'お知らせ', text: '年末年始は、お返事が遅くなります。' },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
@@ -104,6 +104,7 @@ export const AllComponents: Story = {
           { id: 'year', component: 'Select', label: '作品の年', value: { '@path': '/year' }, placeholder: '選んでください', options: [{ value: '2026', label: '2026年' }, { value: '2025', label: '2025年' }] },
           { id: 'fields', component: 'MultiSelect', label: '作品の分野', value: { '@path': '/fields' }, options: [{ value: 'web', label: 'Web' }, { value: 'music', label: '音楽' }] },
           { id: 'day', component: 'DateTimeInput', label: '公開日', value: { '@path': '/day' } },
+          { id: 'stay', component: 'DateRangeInput', label: '宿泊する日', start: { '@path': '/from' }, end: { '@path': '/to' }, countLabel: '{nights}泊' },
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
           { id: 'view', component: 'SegmentedControl', label: '見せ方', value: { '@path': '/view' }, options: [{ value: 'grid', label: '格子', icon: 'layout-grid' }, { value: 'list', label: '一覧', icon: 'list' }] },
           { id: 'sound', component: 'Switch', label: '音を出す', checked: { '@path': '/sound' } },
@@ -843,6 +844,61 @@ export const Dates: Story = {
     await expect(await canvas.findByText('この日は満席です。')).toBeVisible();
     processor.processMessages([updateDataModel('/dayError', ''), updateDataModel('/day', '2027-02-01')]);
     await waitFor(() => expect(day).toHaveValue('2027/02/01'));
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** Each day has a path of its own, and the field writes both at once or neither. The presets and the length come from the message. */
+export const DateRanges: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['stay', 'send'] },
+          {
+            id: 'stay', component: 'DateRangeInput', label: '宿泊する日', start: { '@path': '/from' }, end: { '@path': '/to' }, required: true, min: '2027-01-04', max: '2027-03-31',
+            unavailableDates: { '@path': '/closed' }, countLabel: '{nights}泊', presets: [{ label: '最初の週末', start: '2027-01-16', end: { '@path': '/sunday' } }], error: { '@path': '/stayError' },
+            '@checks': [{ condition: { '@call': 'required', args: { value: { '@path': '/from' } } }, message: '宿泊する日を入力してください。' }],
+          },
+          { id: 'send', component: 'Button', label: '予約する', action: { event: { name: 'book', context: { from: { '@path': '/from' }, to: { '@path': '/to' } } } } },
+        ],
+        { from: '', to: '', closed: ['2027-01-20'], sunday: '2027-01-17' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const [start, end] = await canvas.findAllByRole('textbox') as [HTMLElement, HTMLElement];
+    const opener = () => canvas.getByRole('button', { name: /カレンダーを開く|日付を変更/ });
+    const sent = async (from: string, to: string) => {
+      await userEvent.click(canvas.getByRole('button', { name: '予約する' }));
+      await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ context: { from, to } })));
+    };
+    await userEvent.click(start);
+    await userEvent.click(canvas.getByRole('button', { name: '予約する' }));
+    await expect(await canvas.findByText('宿泊する日を入力してください。')).toBeVisible();
+
+    await userEvent.type(start, '2027-1-12');
+    await userEvent.type(end, '2027-1-15');
+    await sent('2027-01-12', '2027-01-15');
+    await expect(canvas.queryByText('宿泊する日を入力してください。')).toBeNull();
+
+    await userEvent.click(opener());
+    await userEvent.click(await screen.findByRole('button', { name: '最初の週末' }));
+    await expect(screen.getByText('（1泊）')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: '決定' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await sent('2027-01-16', '2027-01-17');
+
+    // Over the closed 20th.
+    await userEvent.clear(end);
+    await userEvent.type(end, '2027-1-22');
+    await sent('', '');
+    await expect(end).toHaveAttribute('aria-invalid', 'true');
+    processor.processMessages([updateDataModel('/from', '2027-02-01'), updateDataModel('/to', '2027-02-03')]);
+    await waitFor(() => expect([start, end].map((input) => (input as HTMLInputElement).value)).toEqual(['2027/02/01', '2027/02/03']));
+    processor.processMessages([updateDataModel('/stayError', 'この期間は満室です。')]);
+    await expect(await canvas.findByText('この期間は満室です。')).toBeVisible();
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

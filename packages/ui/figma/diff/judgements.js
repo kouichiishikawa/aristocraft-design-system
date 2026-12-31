@@ -25,7 +25,7 @@ export default [
   {
     kind: 'known', title: 'ButtonとTagの長い文字を「…」で省略するのは、コードだけ',
     why: '`docs/components/button.md` と `tag.md`（本人の決定、2026-12-28）。Figmaの部品は文字の長さに合わせて伸びるので、入りきらないことが無い',
-    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card', 'Banner', 'Toast', 'Table Selection Bar', 'Table Stacked Header', 'Table Empty'], layer: ['Label', 'Sort Button/Label', 'Action/Button/Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', 'End/Action/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/, /Actions\/Button\/Label$/], key: '省略', figma: false, code: true },
+    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card', 'Banner', 'Toast', 'Table Selection Bar', 'Table Stacked Header', 'Table Empty', 'Picker Footer', 'Date Range Popup'], layer: ['Label', /(Clear|Confirm)\/Label$/, /^Body\/Presets\/Button#\d\/Label$/, 'Sort Button/Label', 'Action/Button/Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', 'End/Action/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/, /Actions\/Button\/Label$/], key: '省略', figma: false, code: true },
   },
   {
     kind: 'known', title: 'IconButtonのSecondaryとDangerは、コードだけにある',
@@ -45,13 +45,13 @@ export default [
   {
     kind: 'known', title: 'Filledは、Figmaだけの軸',
     why: '入力された文字と例の文字の見た目を分けて置くため（`text-field.md`、`text-area.md`、`select.md`）。コードでは `value` で決まる',
-    where: { set: ['Text Field', 'Text Area', 'Select', 'Date Picker'], key: 'Filled' },
+    where: { set: ['Text Field', 'Text Area', 'Select', 'Date Picker', 'Date Range Picker'], key: 'Filled' },
   },
   {
     kind: 'known', title: '名前が違うが、部品の一覧に対応が書いてある',
     why: '`docs/components/README.md` の部品の一覧に、Figmaの名前がこのまま載っている。コードのpropは、中身を渡すと出る形なので、`Show …` に当たる名前を持たない',
     where: [
-      name(['Checkbox', 'Checkbox Group', 'Radio', 'Radio Group', 'Select', 'Switch', 'Text Area', 'Text Field'], 'Show Support Text', 'description'),
+      name(['Checkbox', 'Checkbox Group', 'Radio', 'Radio Group', 'Select', 'Switch', 'Text Area', 'Text Field', 'Date Range Picker'], 'Show Support Text', 'description'),
       name('Support Text', 'Text', 'description'), name('Support Text', 'Count', 'maxLength'),
       name(['Checkbox Group', 'Radio Group'], 'Options', 'children'),
       name('Avatar Group', 'Avatars', 'people'), name('Avatar Group', 'Show Overflow', 'max'),
@@ -200,6 +200,24 @@ export default [
       name(['Calendar Day', 'Calendar Month'], 'Selected', 'value'), name('Calendar Day', ['Mark', 'Mark Text'], 'renderDay'),
     ],
   },
+  {
+    kind: 'known', title: 'DateRangePickerの中の部品の名前は、コードでは選んだ期間で決まる',
+    why: '`docs/components/date-range-picker.md`。カレンダーと下の帯は部品として外に出さない。大きさは画面の幅、帯の形は選んだ日、下の文は選んだ日と `countLabel`、「決定」が押せるかは両方の日があるかで決まる',
+    where: [
+      { set: 'Calendar Range', layer: '', key: ['Size', 'Show Week 5', 'Show Week 6'], code: 'なし' },
+      { set: 'Calendar Range Day', layer: '', key: ['Size', 'Range', 'Preview'], code: 'なし' }, { set: 'Picker Footer', layer: '', key: ['Ready', 'Summary'], code: 'なし' },
+    ],
+  },
+  {
+    kind: 'known', title: 'DateRangePickerの「〜」と終わりの日が、文字の幅の分だけ右か左にずれる',
+    why: '`docs/components/date-range-picker.md`。コードは、一番広い日付（空なら入力例）の幅を取っておき、打つ間も「〜」が動かないようにする。Figmaは今の文字の幅',
+    where: { set: 'Date Range Picker', layer: ['Field/Dates/To', 'Field/Dates/End'], key: 'x', ...px(5) },
+  },
+  {
+    kind: 'known', title: 'スマホの期間のカレンダーの日が、最大1.5pxずれる',
+    why: '7日で308pxのマスを311pxの幅に置く。Figmaは帯がつながるように真ん中へ詰める。コードは帯を1本で敷くので、DatePickerと同じく端までそろえても切れない',
+    where: { set: 'Calendar Range', variant: 'Size=Large', key: 'x', ...px(1.55) },
+  },
   { kind: 'known', title: 'Tableの2つの形は、コードでは部品の幅で決まる', why: '`docs/components/table.md`。はみ出したときだけ題名の列が残る。`Layout` と `Pinned` は見本のためのプロパティ', where: { set: 'Table', layer: '', key: ['Layout', 'Pinned'], code: 'なし' } },
 
   // ---- Limit ----
@@ -276,6 +294,16 @@ export default [
     kind: 'limit', title: 'エラーのDatePickerの見本は、無い日付を値として渡せない',
     why: '「2027/02/30」は打ったときにだけ残る文字で、`value` には渡せない。比べる側は28日を渡す。無い日付が残ることは `DatePicker.behavior.stories.tsx` で検査する',
     where: { set: 'Date Picker', variant: /Filled=True, State=Invalid/, layer: 'Text Field/Field/Value', key: '文字', figma: '2027/02/30', code: '2027/02/28' },
+  },
+  {
+    kind: 'limit', title: '期間の候補の終わりの日の灰色は、見本では出ない',
+    why: 'ポインターが乗っている日の色。見本では、乗せたことだけを部品に伝える。色は `Calendar Day` のHoveredで比べる',
+    where: { set: 'Calendar Range Day', variant: /Range=End, Preview=True/, layer: 'Day', key: ['塗り', '塗りの変数'], code: null },
+  },
+  {
+    kind: 'limit', title: 'エラーのDateRangePickerの見本は、逆の順の期間を値として渡せない',
+    why: '終わりが始まりより前の期間は、打ったときにだけ残る文字で、`value` には渡せない。比べる側は正しい順で渡す。逆の順が残ることは `DateRangePicker.behavior.stories.tsx` で検査する',
+    where: [['Start', '2027/02/02', '2027/01/29'], ['End', '2027/01/29', '2027/02/02']].map(([side, figma, code]) => ({ set: 'Date Range Picker', variant: /Filled=True, State=Invalid/, layer: `Field/Dates/${side}`, key: '文字', figma, code })),
   },
   {
     kind: 'limit', title: '書体の変数の参照先は、トークンの書き出しに無い',

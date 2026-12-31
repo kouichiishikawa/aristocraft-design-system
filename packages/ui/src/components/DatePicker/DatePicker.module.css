@@ -33,3 +33,13 @@
   overscroll-behavior: contain;
   padding: var(--ac-dimension-space-400);
 }
+/* With a bar below the calendar, only the part above it scrolls. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--available-height);
+}
+.frame > .scroll {
+  min-height: 0;
+  max-height: none;
+}

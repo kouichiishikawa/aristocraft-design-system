@@ -37,6 +37,7 @@
 | P2 | Accordion | よくある質問、長い設定の画面 | Accordion | 済（2026-12-31。[accordion.md](accordion.md)） |
 | P2 | Table | 作品や予約の一覧、見積もりの内訳 | 土台なし | 済（2026-12-31。[table.md](table.md)） |
 | P2 | DatePicker | 予約の画面。作る予定がある（2026-12-30、本人） | Popover（狭い画面ではDrawer） | 済（2026-12-31。[date-picker.md](date-picker.md)） |
+| P2 | DateRangePicker | 期間を選ぶ欄。宿泊や集計（2026-12-31、本人） | DatePickerと同じ | 済（2026-12-31。[date-range-picker.md](date-range-picker.md)） |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
 | P3 | Avatar / Avatar Group | 人や会社を表す画像と、参加者のまとまり | Avatar | 済（2026-12-28。[avatar.md](avatar.md)） |
 | P3 | Divider | 一覧の間、ボタンのまとまりの間 | 使わない（[divider.md](divider.md)） | 済（2026-12-28） |
@@ -106,6 +107,7 @@
 | Tabs | ○ | ○（hoveredと同じ） | ○ | ○（項目） | — | ○ | — | — | — | — |
 | Accordion | ○ | ○ | ○ | ○（項目） | — | — | — | — | — | ○（項目） |
 | DatePicker | ○ | — | ○ | ○ | — | ○（日、月） | — | ○ | ○ | ○ |
+| DateRangePicker | ○ | — | ○ | ○ | — | ○（日） | — | ○ | ○ | ○ |
 | Table | ○（見出し、題名） | — | ○ | — | ○（最初の読み込み） | ○（行） | — | — | — | — |
 | Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
@@ -168,7 +170,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 
 | 扱い | 規則 |
 |---|---|
-| breakpoint で変えないもの | 部品の size・variant・色・文字の大きさ。**部品は viewport を見ない**。size は置く側が選ぶ。DatePickerだけは、開くときに画面の幅を見て、欄の下に出すか、下から [Drawer](drawer.md) で出すかを選ぶ（2026-12-31、[date-picker.md](date-picker.md#見た目)） |
+| breakpoint で変えないもの | 部品の size・variant・色・文字の大きさ。**部品は viewport を見ない**。size は置く側が選ぶ。DatePickerとDateRangePickerだけは、開くときに画面の幅を見て、欄の下に出すか、下から [Drawer](drawer.md) で出すかを選ぶ（2026-12-31、[date-picker.md](date-picker.md#見た目)） |
 | breakpoint で変えるもの（パターン・ページ側） | 列数（grid 4 / 4 / 6 / 12 …）、ヘッダーのメニューを畳むか（md 未満で Drawer）、フォームの段組（xs 1 列 → md 2 列）。DialogとDrawerは幅では切り替えない。別の部品で、Dialogはスマホでも中央に出る（2026-12-29、[dialog.md](dialog.md)） |
 | container query | 部品が **自分の幅で形を変える**ときだけ使う。Card（480px 以上で横並び）、DialogとDrawerのボタンの並び（窓を置く画面の幅が480px以上で右寄せ）。値は breakpoint と同じ数（480 / 768）を使い、新しい数を作らない |
 | fullWidth | Button は既定 false（`fullWidth` で親の幅）。TextField・Select は **既定 true**（§5 決定 3）。xs で Button を幅いっぱいにするかはパターン側が `fullWidth` を渡して決める |
@@ -256,6 +258,11 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Calendar Month | Date Picker（592:17489）のParts | セット 592:17711 | 8 | Selected: False / True（各 4）、State: Default / Hovered / Focused / Unavailable（各 2） | Month（text） | なし（同上） | date-picker.md |
 | Calendar Heading | Date Picker（592:17489）のParts | セット 592:17750 | 6 | Open: False / True（各 3）、State: Default / Hovered / Focused（各 2） | Label（text） | なし（同上） | date-picker.md |
 | Date Picker Popup | Date Picker（592:17489）のParts | 単体 592:18372 | 1 | — | — | なし（同上） | date-picker.md |
+| Date Range Picker | Date Range Picker（601:4532） | セット 601:8225 | 42 | Size: Small / Medium / Large（各 14）、Filled: False / True（各 21）、State: Default / Hovered / Focused / Open / Invalid / Disabled / Read Only（各 6） | Show Label / Show Support Text（boolean） | `DateRangePicker` | date-range-picker.md |
+| Calendar Range | Date Range Picker（601:4532）のParts | セット 601:5915 | 2 | Size: Medium / Large（各 1） | Show Week 5 / Show Week 6（boolean） | なし（DatePickerの `Calendar.tsx` の `range`。外に出していない） | date-range-picker.md |
+| Calendar Range Day | Date Range Picker（601:4532）のParts | セット 601:4685 | 22 | Size: Medium / Large（各 11）、Range: None（2）/ Start / Middle / Week Start / Week End / End（各 4）、Preview: False（12）/ True（10） | 中の `Calendar Day` のプロパティ | なし（同上） | date-range-picker.md |
+| Picker Footer | Date Range Picker（601:4532）のParts | セット 601:6398 | 2 | Ready: True / False（各 1） | Summary（text） | なし（`PickerFooter.tsx`。外に出していない） | date-range-picker.md |
+| Date Range Popup | Date Range Picker（601:4532）のParts | 単体 601:6399 | 1 | — | Show Presets（boolean） | なし（`DateRangePicker.tsx` の中） | date-range-picker.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:

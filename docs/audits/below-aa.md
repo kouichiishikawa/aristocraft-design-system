@@ -1,10 +1,10 @@
 # WCAG 2.2 AAに届かない組
 
-`packages/ui/audit/run/report.ts` が書いた文書。382件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
+`packages/ui/audit/run/report.ts` が書いた文書。420件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
 
-## K1 入力欄・Select・DatePicker・Checkbox・Radioの薄い枠
+## K1 入力欄・Select・DatePicker・DateRangePicker・Checkbox・Radioの薄い枠
 
-案: 承知（180件）
+案: 承知（204件）
 
 | 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
 | --- | --- | --- | --- | --- |
@@ -21,6 +21,9 @@
 | DatePicker | 欄 | 枠 | default | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | DatePicker | 欄 | 枠 | filled | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | DatePicker | 欄 | 枠 | hovered | Light Default 1.83 / 33.0、Light Sunken 1.79 / 27.9、Light Raised 1.84 / 34.6、Light Overlay 1.84 / 34.6、Dark Default 1.70 / 0.0、Dark Sunken 1.52 / 0.0、Dark Raised 1.76 / -9.3、Dark Overlay 1.75 / -11.4 |
+| DateRangePicker | 欄 | 枠 | default | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
+| DateRangePicker | 欄 | 枠 | filled | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
+| DateRangePicker | 欄 | 枠 | hovered | Light Default 1.83 / 33.0、Light Sunken 1.79 / 27.9、Light Raised 1.84 / 34.6、Light Overlay 1.84 / 34.6、Dark Default 1.70 / 0.0、Dark Sunken 1.52 / 0.0、Dark Raised 1.76 / -9.3、Dark Overlay 1.75 / -11.4 |
 | Select | 欄 | 枠 | default | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | Select | 欄 | 枠 | filled | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | Select | 欄 | 枠 | hovered | Light Default 1.83 / 33.0、Light Sunken 1.79 / 27.9、Light Raised 1.84 / 34.6、Light Overlay 1.84 / 34.6、Dark Default 1.70 / 0.0、Dark Sunken 1.52 / 0.0、Dark Raised 1.76 / -9.3、Dark Overlay 1.75 / -11.4 |
@@ -47,7 +50,7 @@
 
 ## C2 LightのSunkenの上の、入力例と選ぶ前の文字
 
-案: 文書に書いた（22件）
+案: 文書に書いた（32件）
 
 | 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
 | --- | --- | --- | --- | --- |
@@ -56,6 +59,16 @@
 | DatePicker | 欄 | 入力例 | focused | Light Sunken 4.49 / 60.3 |
 | DatePicker | 欄 | 入力例 | open | Light Sunken 4.49 / 60.3 |
 | DatePicker | 欄 | 入力例 | invalid | Light Sunken 4.49 / 60.3 |
+| DateRangePicker | 欄 | 始まりの入力例 | default | Light Sunken 4.49 / 60.3 |
+| DateRangePicker | 欄 | 終わりの入力例 | default | Light Sunken 4.49 / 60.3 |
+| DateRangePicker | 欄 | 始まりの入力例 | hovered | Light Sunken 4.03 / 54.1 |
+| DateRangePicker | 欄 | 終わりの入力例 | hovered | Light Sunken 4.03 / 54.1 |
+| DateRangePicker | 欄 | 始まりの入力例 | focused | Light Sunken 4.49 / 60.3 |
+| DateRangePicker | 欄 | 終わりの入力例 | focused | Light Sunken 4.49 / 60.3 |
+| DateRangePicker | 欄 | 始まりの入力例 | open | Light Sunken 4.49 / 60.3 |
+| DateRangePicker | 欄 | 終わりの入力例 | open | Light Sunken 4.49 / 60.3 |
+| DateRangePicker | 欄 | 始まりの入力例 | invalid | Light Sunken 4.49 / 60.3 |
+| DateRangePicker | 欄 | 終わりの入力例 | invalid | Light Sunken 4.49 / 60.3 |
 | Select | 欄 | 選ぶ前の文字 | default | Light Sunken 4.49 / 60.3 |
 | Select | 欄 | 選ぶ前の文字 | hovered | Light Sunken 4.03 / 54.1 |
 | Select | 欄 | 選ぶ前の文字 | focused | Light Sunken 4.49 / 60.3 |
@@ -173,3 +186,12 @@
 | Tabs | 選んだ見出し | 選んだ所の面 | hovered | Light Default 1.12 / 0.0、Light Sunken 1.11 / 0.0、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.19 / 0.0、Dark Sunken 1.13 / 0.0、Dark Raised 1.26 / 0.0、Dark Overlay 1.26 / 0.0 |
 | Tabs | 選んだ見出し | 選んだ所の面 | pressed | Light Default 1.12 / 0.0、Light Sunken 1.11 / 0.0、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.19 / 0.0、Dark Sunken 1.13 / 0.0、Dark Raised 1.26 / 0.0、Dark Overlay 1.26 / 0.0 |
 | Tabs | 選んだ見出し | 選んだ所の面 | focused | Light Default 1.12 / 0.0、Light Sunken 1.11 / 0.0、Light Raised 1.11 / 0.0、Light Overlay 1.11 / 0.0、Dark Default 1.19 / 0.0、Dark Sunken 1.13 / 0.0、Dark Raised 1.26 / 0.0、Dark Overlay 1.26 / 0.0 |
+
+## C12 DateRangePickerの、期間の帯と候補の線
+
+案: 承知（4件）
+
+| 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
+| --- | --- | --- | --- | --- |
+| DateRangePicker | カレンダー | 帯 | selected | Light 自分の面 1.11 / 0.0、Dark 自分の面 1.26 / 0.0 |
+| DateRangePicker | カレンダー | 候補の線 | selected（候補） | Light 自分の面 1.65 / 29.0、Dark 自分の面 1.62 / -9.4 |

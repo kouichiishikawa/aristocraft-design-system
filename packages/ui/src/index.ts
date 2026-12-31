@@ -76,3 +76,5 @@ export type { TableProps } from './components/Table/Table';
 export type { TableColumn, TableDirection, TableEmpty, TableLabels, TableRow, TableSort } from './components/Table/model';
 export { DatePicker } from './components/DatePicker/DatePicker';
 export type { DatePickerProps, DatePickerSize, DatePickerWords, Weekday } from './components/DatePicker/DatePicker';
+export { DateRangePicker } from './components/DateRangePicker/DateRangePicker';
+export type { DateRange, DateRangeCount, DateRangePickerProps, DateRangePickerSize, DateRangePickerWords, DateRangePreset } from './components/DateRangePicker/DateRangePicker';

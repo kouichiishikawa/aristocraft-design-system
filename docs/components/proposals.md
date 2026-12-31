@@ -67,4 +67,5 @@
 | Accordion | 済。[accordion.md](accordion.md) |
 | Table | 済。[table.md](table.md) |
 | DatePicker | 済。[date-picker.md](date-picker.md) |
+| DateRangePicker | 済。[date-range-picker.md](date-range-picker.md) |
 | Chip | P3。必要になった画面で設計する |
