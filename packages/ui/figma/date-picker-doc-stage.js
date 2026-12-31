@@ -9,7 +9,7 @@ const g = DATE_PICKER_GRID.picker;
 const SPEC = {
   page: 'Date Picker', set: 'Date Picker', width: 208 + g.pad * 2 + PICKER_STATES.length * g.colW,
   header: {
-    status: 'Draft', title: 'Date Picker', updated: '2026-12-31',
+    status: 'Ready', title: 'Date Picker', updated: '2026-12-31', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/components-datepicker--default',
     summary: '日付を1日、打つかカレンダーから選ぶ欄。「今すぐ」「1時間後」はSelect、年と月だけならSelectを2つ使う。',
   },
   example: { description: '上から、開いた形（1日を選ぶ・選べない日・月の一覧）、印を足した形と5週の月と閉じた欄、スマホの下から出す形。日を押すと決まって閉じる。点は今日。LightとDarkは同じ構成。', rows: [] },
