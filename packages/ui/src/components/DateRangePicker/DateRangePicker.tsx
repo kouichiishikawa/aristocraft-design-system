@@ -83,7 +83,8 @@ export function DateRangePicker({
   const actions = {
     words,
     canClear: !!first,
-    canConfirm: first ? !!last : field.texts.start + field.texts.end !== '', // nothing is a choice too, when there was something
+    // The limits can change while it is open. Nothing is a choice too, when there was something.
+    canConfirm: first ? !!last && (isSameRange(pending, current) || canChoose(pending, limits)) : field.texts.start + field.texts.end !== '',
     onClear: () => setPending(EMPTY),
     onConfirm: () => {
       field.drop();
