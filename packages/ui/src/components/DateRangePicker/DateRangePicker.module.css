@@ -1,0 +1,62 @@
+/* Two inputs in the box of TextField. The calendar is in ../DatePicker/Calendar.module.css. Rules: docs/components/date-range-picker.md */
+.label { cursor: default; }
+/* While the calendar has the focus, the field keeps the line of the focus, as in DatePicker. */
+.box.box:has(button[aria-expanded='true']) {
+  --field-line-width: var(--ac-border-width-focused);
+  --field-line-color: var(--ac-color-border-focused);
+}
+/* With larger text the second day goes to a line of its own. */
+.dates {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: stretch;
+  column-gap: var(--ac-dimension-space-100);
+  min-width: 0;
+}
+/* As wide as a date, or as the placeholder: the sign between them stays where it is while the user types. */
+.date {
+  display: grid;
+  align-self: stretch;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.date:last-child { flex: 1; }
+.date::after {
+  content: attr(data-widest);
+  grid-area: 1 / 1;
+  overflow: hidden;
+  padding-inline-end: var(--ac-dimension-space-050); /* room for the caret */
+  white-space: pre;
+  visibility: hidden;
+}
+.date > input {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  /* Not its own 20 characters. */
+  width: 0;
+  min-width: 100%;
+}
+.summary { white-space: nowrap; }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-300);
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-dimension-space-200);
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

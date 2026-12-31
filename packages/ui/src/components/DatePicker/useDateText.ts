@@ -11,12 +11,25 @@ export interface DateLimits {
 /** What is typed and not a value yet, or cannot become one. It belongs to the value it was typed over. */
 interface Draft { text: string; over: string; error?: string }
 
-interface Options extends DateLimits {
+interface Reading extends DateLimits { locale: string; words: DatePickerWords }
+
+/** The day that was typed, or what is wrong with it: the first reason that applies. `text` is what the field then shows. */
+export function readDay(typed: string, { locale, words, min, max, isDateUnavailable }: Reading): { text: string; iso: string; problem?: string } {
+  const read = readTyped(typed, locale);
+  if (read === 'unreadable') return { text: typed, iso: '', problem: words.unreadable(fieldText(toDate('2027-01-15')!, locale)) };
+  if (!('date' in read)) return { text: typed, iso: '', problem: words.noSuchDay(noSuchDayText(read, locale)) };
+  const { date } = read, iso = date.toString(), [first, last] = [toDate(min), toDate(max)];
+  const problem = first && date.compare(first) < 0 ? words.beforeMin(fieldText(first, locale))
+    : last && date.compare(last) > 0 ? words.afterMax(fieldText(last, locale))
+    : isDateUnavailable?.(iso) ? words.unavailable(monthDayText(date, locale))
+    : undefined;
+  return { text: fieldText(date, locale), iso, problem };
+}
+
+interface Options extends Reading {
   input: RefObject<HTMLInputElement | null>;
   value: string;
   onChange: (value: string) => void;
-  locale: string;
-  words: DatePickerWords;
 }
 
 /**
@@ -24,31 +37,19 @@ interface Options extends DateLimits {
  * `2027/1/1` is a date too, on the way to `2027/1/15`. Text that is no possible date stays, with an error, and the value
  * is then empty, so that a form never sends a day that is not on the screen.
  */
-export function useDateText({ input, value, onChange, locale, words, min, max, isDateUnavailable }: Options) {
+export function useDateText({ input, value, onChange, ...reading }: Options) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const date = toDate(value);
   const present = draft?.over === value ? draft : null; // the caller set another value: that one counts
   const error = present?.error;
-
-  /** Why this day cannot be the value. One reason: the first that applies. */
-  function problemOf(iso: string) {
-    const [first, last] = [toDate(min), toDate(max)], day = toDate(iso)!;
-    if (first && day.compare(first) < 0) return words.beforeMin(fieldText(first, locale));
-    if (last && day.compare(last) > 0) return words.afterMax(fieldText(last, locale));
-    if (isDateUnavailable?.(iso)) return words.unavailable(monthDayText(day, locale));
-  }
 
   /** Makes a value of what was typed. Safe to call again: without a new text it does nothing. */
   function commit() {
     if (!present || present.error) return value;
     const change = (next: string) => { if (next !== value) onChange(next); return next; };
     if (present.text.trim() === '') { setDraft(null); return change(''); }
-    const typed = readTyped(present.text, locale);
-    const fail = (text: string, message: string) => { setDraft({ text, over: '', error: message }); return change(''); };
-    if (typed === 'unreadable') return fail(present.text, words.unreadable(fieldText(toDate('2027-01-15')!, locale)));
-    if (!('date' in typed)) return fail(present.text, words.noSuchDay(noSuchDayText(typed, locale)));
-    const iso = typed.date.toString(), problem = problemOf(iso);
-    if (problem) return fail(fieldText(typed.date, locale), problem);
+    const { text, iso, problem } = readDay(present.text, reading);
+    if (problem) { setDraft({ text, over: '', error: problem }); return change(''); }
     setDraft(null);
     return change(iso);
   }
@@ -64,7 +65,7 @@ export function useDateText({ input, value, onChange, locale, words, min, max, i
   }, [input]);
 
   return {
-    text: present ? present.text : date ? fieldText(date, locale) : '',
+    text: present ? present.text : date ? fieldText(date, reading.locale) : '',
     error,
     type: (text: string) => setDraft({ text, over: value }),
     /** A day was chosen in the calendar: what was typed is gone. */

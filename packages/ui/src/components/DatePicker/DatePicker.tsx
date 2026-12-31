@@ -1,18 +1,14 @@
 'use client';
 
-import { Popover } from '@base-ui/react/popover';
-import { Calendar as CalendarIcon } from 'lucide-react';
-import { useRef, useState, type ComponentPropsWithRef, type KeyboardEvent, type Ref } from 'react';
+import { useRef, type ComponentPropsWithRef, type KeyboardEvent } from 'react';
 import { Calendar, type CalendarOptions } from './Calendar';
 import { fieldPattern, fullText, toDate, type Weekday } from './date';
+import { PickerPopover, PickerSheet, usePickerSurface } from './PickerSurface';
 import { useDateText } from './useDateText';
 import { wordsOf, type DatePickerWords } from './words';
 import { useChoiceValue } from '../Checkbox/useChoice';
-import { Drawer } from '../Drawer/Drawer';
-import { IconButton } from '../IconButton/IconButton';
 import type { FieldProps } from '../TextField/Field';
 import { TextField, type TextFieldSize } from '../TextField/TextField';
-import styles from './DatePicker.module.css';
 
 export type DatePickerSize = TextFieldSize;
 export type { DatePickerWords, Weekday };
@@ -38,9 +34,6 @@ export interface DatePickerProps
   /** Own words in place of the Japanese or English ones. */
   words?: Partial<DatePickerWords>;
 }
-
-/** breakpoint.sm. No CSS variable works in a media query. */
-const NARROW = '(width < 480px)';
 
 /**
  * One day, typed or chosen in a calendar. `ref` and every prop that is not listed go to the `<input>`; `className` and
@@ -74,60 +67,24 @@ export function DatePicker({
   const words = wordsOf(locale, ownWords);
   const slot = useRef<HTMLSpanElement>(null); // around the hidden input, which knows the form
   const input = useRef<HTMLInputElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const popup = useRef<HTMLDivElement>(null);
-  const day = useRef<HTMLButtonElement>(null);
-  const isPressing = useRef(false);
   const { current: own, setOwn } = useChoiceValue(slot, value, defaultValue);
   const current = toDate(own) ? own : ''; // never sends what is no date
   const change = (next: string) => { setOwn(next); onValueChange?.(next); };
   const field = useDateText({ input, value: current, onChange: change, locale, words, min, max, isDateUnavailable });
 
-  const [wantsOpen, setWantsOpen] = useState(false);
-  const [isSheet, setSheet] = useState(false);
-  const open = wantsOpen && !disabled && !readOnly;
-  /** The size of the screen counts when it opens. It does not change its form in the user's hand. */
-  const setOpen = (next: boolean) => {
-    if (next) { field.commit(); setSheet(window.matchMedia(NARROW).matches); }
-    setWantsOpen(next);
-  };
-
-  const isInside = (element: Element | null) => !!element && (element === input.current || element === button.current || !!popup.current?.contains(element));
-  const leave = (to: Element | null) => { if (!open && !isPressing.current && !isInside(to)) onBlur?.(); };
-  /** Safari gives a button no focus when it is pressed, so the field would seem to be left. The others do it on their own,
-      and only then is there no ring on the day that gets the focus next. */
-  const pressed = () => {
-    isPressing.current = true;
-    setTimeout(() => {
-      isPressing.current = false;
-      if (!isInside(document.activeElement)) button.current?.focus();
-    });
-  };
+  const surface = usePickerSurface({ isInput: (element) => element === input.current, canOpen: !disabled && !readOnly, onOpen: field.commit, onLeave: () => onBlur?.() });
 
   const title = words.title(label);
   const calendar = (
     <Calendar
       {...{ words, min, max, isDateUnavailable, locale, firstDayOfWeek, today, renderDay }}
-      size={isSheet ? 'lg' : 'md'}
+      size={surface.isSheet ? 'lg' : 'md'}
       value={current}
-      current={day}
-      onChoose={(next) => { field.drop(); if (next !== current) change(next); setOpen(false); }}
+      current={surface.day}
+      onChoose={(next) => { field.drop(); if (next !== current) change(next); surface.setOpen(false); }}
     />
   );
   const chosen = toDate(current);
-  const trigger = (
-    <IconButton
-      ref={button as Ref<HTMLElement> as Ref<HTMLButtonElement>}
-      icon={CalendarIcon}
-      label={chosen ? words.change(fullText(chosen, locale)) : words.open}
-      size={size === 'lg' ? 'md' : 'sm'}
-      tooltip={false} // the focus comes back here after each choice, and the name would cover the label
-      className={styles.button}
-      disabled={disabled}
-      onMouseDown={pressed}
-      onBlur={(event) => leave(event.relatedTarget)}
-    />
-  );
   return (
     <>
       <TextField
@@ -147,29 +104,20 @@ export function DatePicker({
           onKeyDown?.(event);
           if (event.key === 'Enter' && !event.nativeEvent.isComposing) field.commit(); // before the form is sent
         }}
-        onBlur={(event) => { field.commit(); leave(event.relatedTarget); }}
+        onBlur={(event) => { field.commit(); surface.leave(event.relatedTarget); }}
         after={!readOnly && (
-          <Popover.Root
-            open={open && !isSheet}
-            modal="trap-focus" // Tab goes round in it, as in the sheet, and so reaches the heading from the days
-            onOpenChange={setOpen}
-            onOpenChangeComplete={(next) => { if (!next) leave(document.activeElement); }}
+          <PickerPopover
+            {...{ surface, size, disabled, title }}
+            label={chosen ? words.change(fullText(chosen, locale)) : words.open}
+            closeLabel={words.close}
+            anchor={() => input.current?.parentElement ?? null}
           >
-            <Popover.Trigger render={trigger} />
-            <Popover.Portal>
-              <Popover.Positioner className={styles.positioner} anchor={() => input.current?.parentElement ?? null} align="start" sideOffset={4 /* space.100 */}>
-                <Popover.Popup ref={popup} className={styles.popup} aria-label={title} initialFocus={day} finalFocus={button}>
-                  <div className={styles.scroll}>{calendar}</div>
-                  {/* The way out for a screen reader on a touch screen, where there is no Esc. Without it, Tab does not go round either. */}
-                  <Popover.Close className={styles.visuallyHidden} tabIndex={-1}>{words.close}</Popover.Close>
-                </Popover.Popup>
-              </Popover.Positioner>
-            </Popover.Portal>
-          </Popover.Root>
+            {calendar}
+          </PickerPopover>
         )}
       />
       <span ref={slot} hidden><input type="hidden" {...{ name, form, disabled }} value={current} /></span>
-      {!readOnly && <Drawer title={title} closeLabel={words.close} open={open && isSheet} onOpenChange={setOpen} initialFocus={day}>{calendar}</Drawer>}
+      {!readOnly && <PickerSheet {...{ surface, title }} closeLabel={words.close}>{calendar}</PickerSheet>}
     </>
   );
 }

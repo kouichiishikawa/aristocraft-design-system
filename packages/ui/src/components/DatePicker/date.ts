@@ -58,6 +58,20 @@ export const yearMonthText = (date: CalendarDate, locale: string) => text(date, 
 export const yearText = (date: CalendarDate, locale: string) => text(date, locale, { year: 'numeric' });
 export const monthText = (date: CalendarDate, locale: string, month: 'short' | 'long') => text(date, locale, { month });
 
+/**
+ * `1月13日〜21日`, `Jan 13 – 21`; without an end `1月13日〜`. The second month is left out when it is the same and is written
+ * first, the years are there only when the days alone would not tell which is meant.
+ */
+export function rangeText(start: CalendarDate, end: CalendarDate | null, locale: string, to: string) {
+  const short = { month: 'short', day: 'numeric' } as const;
+  if (!end) return text(start, locale, short) + to.trimEnd();
+  if (start.compare(end) === 0) return text(start, locale, short);
+  if (end.compare(start.add({ years: 1 })) >= 0) return [start, end].map((date) => text(date, locale, { year: 'numeric', ...short })).join(to);
+  const isMonthFirst = orderOf(locale).indexOf('month') < orderOf(locale).indexOf('day');
+  const leavesOut = isMonthFirst && start.year === end.year && start.month === end.month;
+  return text(start, locale, short) + to + text(end, locale, leavesOut ? { day: 'numeric' } : short);
+}
+
 /** The seven names, from the first day of the week on. 2023-01-01 is a Sunday. */
 export function weekdayNames(locale: string, firstDayOfWeek: Weekday) {
   return Array.from({ length: 7 }, (_, i) => {
