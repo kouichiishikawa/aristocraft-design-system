@@ -29,4 +29,5 @@ export const PAGES = {
   Accordion: '569:14804',
   Table: '583:15671',
   'Date Picker': '592:17489',
+  'Date Range Picker': '601:4532',
 };

@@ -2,6 +2,7 @@
 //   at     selector inside the root, or several (the first one on the screen counts); '' = the root
 //   text   'control' = an <input>, 'block' = the whole content box (a <textarea>); the text of other elements is found by itself
 //   from   pseudo-element that has the color of the text, e.g. '::placeholder'
+//   empty  the same, only while the <input> is empty: Figma has one layer for the value and the placeholder
 //   line   pseudo-element that draws the line, e.g. '::before'
 //   svg    a shape inside an <svg>: its own fill and stroke
 //   bar    a line on one side that Figma draws as a filled box (Divider): its color is the fill
@@ -18,6 +19,7 @@ const SIDES = ['Top', 'Right', 'Bottom', 'Left'], CORNERS = ['TopLeft', 'TopRigh
 
 /** `hasRing`: a layer compares the outline of this element, this one or another. */
 export function read(el, rule, root, isText, hasRing = rule.ring === true) {
+  if (rule.empty && el.matches(':placeholder-shown')) rule = { ...rule, from: rule.empty };
   const s = getComputedStyle(el), box = el.getBoundingClientRect(), base = root.getBoundingClientRect();
   const out = { x: box.left - base.left, y: box.top - base.top, w: box.width, h: box.height, shown: s.visibility === 'visible' };
   if (root.matches('a') && rule.inline !== false && getComputedStyle(root).display === 'inline') out.y += (parseFloat(getComputedStyle(root).lineHeight) - base.height) / 2;
