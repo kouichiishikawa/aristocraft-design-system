@@ -44,8 +44,9 @@ const text = (date: CalendarDate, locale: string, options: Intl.DateTimeFormatOp
 const FIELD = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
 /** In the field: `2027/01/15`, `01/15/2027`. */
 export const fieldText = (date: CalendarDate, locale: string) => text(date, locale, FIELD);
-/** In a sentence and for screen readers: `2027年1月15日金曜日`. */
-export const fullText = (date: CalendarDate, locale: string) => text(date, locale, { dateStyle: 'full' });
+/** In a sentence and for screen readers: `2027年1月15日金曜日`. Safari puts a space before the day of the week, and React
+    would find another name than the one from the server. */
+export const fullText = (date: CalendarDate, locale: string) => text(date, locale, { dateStyle: 'full' }).replace(/日\s+(?=.曜日)/, '日');
 export const monthDayText = (date: CalendarDate, locale: string) => text(date, locale, { month: 'long', day: 'numeric' });
 /** The same for a day that does not exist, such as `2月30日`: no format takes it, so the number is put in by hand. */
 export const noSuchDayText = ({ month, day }: { month: number; day: number }, locale: string) =>

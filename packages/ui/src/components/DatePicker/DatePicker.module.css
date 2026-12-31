@@ -5,7 +5,7 @@
 /* In a field of 32px the button is as high as the field, so it goes to its very end. */
 [data-shape][data-size='sm']:has(> * > .button.button.button) { padding-inline-end: var(--ac-dimension-space-0); }
 /* While the calendar has the focus, the field keeps the line of the focus and the button its hovered ground. */
-[data-shape]:has(> * > .button.button[aria-expanded='true']) {
+:has(> input):has(> * > .button.button.button[aria-expanded='true']) {
   --field-line-width: var(--ac-border-width-focused);
   --field-line-color: var(--ac-color-border-focused);
 }
