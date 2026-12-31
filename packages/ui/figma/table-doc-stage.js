@@ -8,7 +8,7 @@ import { ROWS } from './table-samples.js';
 const SPEC = {
   page: 'Table', set: 'Table', width: 1720, // two canvases of 848: a table of 720, or a pair of 360
   header: {
-    status: 'Ready', title: 'Table', updated: '2026-12-31', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/components-table--default',
+    status: 'Ready', title: 'Table', updated: '2026-12-31', storybook: 'https://kouichiishikawa.github.io/aristocraft-design-system/?path=/story/components-table--list',
     summary: '行と列で情報を並べる表。管理画面の一覧、金額や数字の表、読むための表に使う。名前と値の組だけのときや、長い文章には使わない。',
   },
   example: { description: '上から、一覧、行を選んだとき、金額の表、読むための表、狭い幅の2つの形、長い題名、1行で切る列と指したとき、1件も無いとき、最初の読み込み中。LightとDarkは同じ構成。', rows: [] },
