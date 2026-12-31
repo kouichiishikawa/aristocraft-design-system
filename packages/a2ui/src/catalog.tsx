@@ -21,6 +21,7 @@ import { A2uiMenu } from './menus';
 import { A2uiSegmentedControl } from './segmented';
 import { A2uiMultiSelect, A2uiSelect } from './selects';
 import { A2uiSwitch } from './switches';
+import { A2uiTable } from './tables';
 import { A2uiTabs } from './tabs';
 import { INSTRUCTIONS } from './usage';
 import { useChecks } from './use-checks';
@@ -229,6 +230,7 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiAccordion,
   A2uiBanner,
   A2uiCard,
+  A2uiTable,
   A2uiText,
   A2uiDivider,
   A2uiStack,

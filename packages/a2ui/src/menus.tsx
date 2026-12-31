@@ -19,7 +19,7 @@ function toItem({ label = '', description, icon, danger, disabled, href, action 
 }
 
 /** The message has one flat list, as in Select. Here the lines go between the items, and neighbors under one heading. */
-function toItems(items: readonly Item[]) {
+export function toItems(items: readonly Item[]) {
   const result: MenuItems = [];
   for (const item of items) {
     if (item.divider) result.push('divider');
