@@ -65,4 +65,5 @@
 | Tabs | 済。[tabs.md](tabs.md) |
 | Banner | 済。[banner.md](banner.md) |
 | Accordion | 済。[accordion.md](accordion.md) |
+| Table | 済。[table.md](table.md) |
 | Chip | P3。必要になった画面で設計する |

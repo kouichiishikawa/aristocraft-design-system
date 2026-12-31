@@ -26,10 +26,10 @@
 | RadioGroup | ふつう | Tab → Space → ArrowDown → ArrowUp | 操作できる。輪 168（要る量 128） | 操作できる。輪 178（要る量 128） |
 | Dialog | ふつう | Tab → Enter → Tab → Tab、Tab、Tab → Shift+Tab → Escape → Enter → Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Dialog | 確認 | Tab、Enter → Enter → Space → Escape | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
-| Dialog | 長い中身を動かす | Tab、Enter、Tab → End → Escape | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
+| Dialog | 長い中身を動かす | Tab、Enter → Tab → End → Escape | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Drawer | 下 | Tab、Enter → Tab → Tab、Tab、Tab → Escape → Enter → Tab、Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Drawer | 右 | Tab、Enter → Tab → Tab、Tab、Tab → Escape → Enter → Tab、Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
-| DialogClose | 囲んだボタンで閉じる | Tab、Enter、Tab → Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
+| DialogClose | 囲んだボタンで閉じる | Tab、Enter → Tab → Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | IconButton | ふつう | Tab → Enter → Space | 操作できる。輪 333（要る量 256） | 操作できる。輪 359（要る量 256） |
 | IconButton | リンク | Tab → Enter | 操作できる。輪 333（要る量 256） | 操作できる。輪 359（要る量 256） |
 | Link | default | Tab → Enter | 操作できる。輪 428（要る量 320） | 操作できる。輪 434（要る量 320） |
@@ -46,6 +46,8 @@
 | Select | 読み取り専用 | Tab → Enter | 操作できる。輪 5026（要る量 4045） | 操作できる。輪 5042（要る量 4045） |
 | Switch | ふつう | Tab → Space → Enter | 操作できる。輪 303（要る量 243） | 操作できる。輪 327（要る量 243） |
 | Switch | 読み取り専用 | Tab → Space | 操作できる。輪 303（要る量 243） | 操作できる。輪 327（要る量 243） |
+| Table | 並べ替えと題名 | Tab → Enter → Tab → Space → Tab → Enter → Tab → Tab → Tab | 操作できる。輪 360（要る量 262） | 操作できる。輪 360（要る量 262） |
+| Table | 行を選ぶ | Tab → Space → Tab、Enter → Tab → Space → Tab、Tab → Tab → Tab、Tab | 操作できる。輪 204（要る量 128） | 操作できる。輪 208（要る量 128） |
 | Tabs | ふつう | Tab → Space、Enter → ArrowRight → ArrowLeft → Home → End | 操作できる。輪 705（要る量 575） | 操作できる。輪 728（要る量 575） |
 | Tabs | Enterで切り替える | Tab → ArrowRight → Enter | 操作できる。輪 581（要る量 472） | 操作できる。輪 604（要る量 472） |
 | Tag | リンクと× | Tab → Tab → Enter → Space | 操作できる。輪 413（要る量 333） | 操作できる。輪 428（要る量 333） |
@@ -101,6 +103,7 @@
 | SegmentedControl | 欠けない | 欠けない | 欠けない | 欠けない |
 | Select | 欠けない | 欠けない | L5、L4 | 欠けない |
 | Switch | 欠けない | 欠けない | 欠けない | 欠けない |
+| Table | 欠けない | 欠けない | L7、L8 | 欠けない |
 | Tabs | 欠けない | 欠けない | L6 | 欠けない |
 | Tag | 欠けない | 欠けない | L2 | 欠けない |
 | TextField | 欠けない | 欠けない | L5 | 欠けない |
@@ -119,6 +122,18 @@
 - Button、長い文、400%: 作品の制作の過程と、…（lg） …で省く 339px
 - Tag、長い文、400%: 映像と音楽を組み合わ…（sm） …で省く 77px
 - Tag、長い文、400%: 映像と音楽を組み合わ…（md） …で省く 139px
+
+**L7 1件ずつの形のTableの、並べ替えのボタンの長い列名は「…」になる（仕様）**
+
+- Table、長い文、400%: お問い合わせの内容に…（sm） …で省く 349px
+
+**L8 400%で、横に動かす形のTableの右の列が、動かすまで見えない（仕様）**
+
+- Table、長い文、400%: お問い合わせの内容に…の横が画面の外
+- Table、長い文、400%: お問い合わせの内容に…の横が画面の外
+- Table、長い文、400%: Actions fo…（sm）の横が画面の外
+- Table、長い文、400%: お問い合わせの内容に…の横が画面の外
+- Table、長い文、400%: Actions fo…（sm）の横が画面の外
 
 **L3 文字だけを200%にしたとき、Avatarの幅の広い頭文字（WW）の端が切れる（文書に書いた）**
 
