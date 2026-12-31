@@ -28,22 +28,26 @@ export function usePickerSurface({ isInput, canOpen, onOpen, onLeave }: Options)
   const [wantsOpen, setWantsOpen] = useState(false);
   const [isSheet, setSheet] = useState(false);
   const open = wantsOpen && canOpen;
-  /** The size of the screen counts when it opens. It does not change its form in the user's hand. */
-  const setOpen = (next: boolean) => {
-    if (next) { onOpen(); setSheet(window.matchMedia(NARROW).matches); }
-    setWantsOpen(next);
-  };
 
   const isInside = (element: Element | null) => !!element && (isInput(element) || element === button.current || !!popup.current?.contains(element));
   const leave = (to: Element | null) => { if (!open && !isPressing.current && !isInside(to)) onLeave(); };
   /** Safari gives a button no focus when it is pressed, so the field would seem to be left. The others do it on their own,
       and only then is there no ring on the day that gets the focus next. */
-  const press = () => {
-    isPressing.current = true;
-    setTimeout(() => {
-      isPressing.current = false;
-      if (!isInside(document.activeElement)) button.current?.focus();
-    });
+  const press = () => { isPressing.current = true; setTimeout(endPress); };
+  const endPress = () => {
+    if (!isPressing.current) return;
+    isPressing.current = false;
+    if (!isInside(document.activeElement)) button.current?.focus();
+  };
+
+  /** The size of the screen counts when it opens. It does not change its form in the user's hand. */
+  const setOpen = (next: boolean) => {
+    if (next) {
+      endPress(); // a quick press opens before the timer, which would then take the focus away from the day
+      onOpen();
+      setSheet(window.matchMedia(NARROW).matches);
+    }
+    setWantsOpen(next);
   };
   return { open, setOpen, isSheet, leave, press, button, popup, day };
 }
