@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../Button/Button';
 import { canPress } from '../Button/press.testing';
@@ -187,5 +189,22 @@ export const ManyRows: Story = {
     await frames();
     observer.disconnect();
     await expect([...changed]).toEqual([rowsOf(canvasElement)[1]]);
+  },
+};
+
+/** Made on the server: the rows are there from the start, and nothing moves when React takes over. */
+export const ServerRendered: Story = {
+  render: () => <div data-testid="server" />,
+  play: async ({ canvasElement }) => {
+    const box = within(canvasElement).getByTestId('server'), app = <Works selectable defaultSelected={['cafe']} narrow="stack" />, errors: unknown[] = [];
+    box.innerHTML = renderToString(app);
+    const before = [boxOf(box), ...rowsOf(box)].map((element) => element.offsetHeight);
+    await expect(before).toEqual([280, 56, 56, 56, 56]);
+    const root = hydrateRoot(box, app, { onRecoverableError: (error) => errors.push(error) });
+    await userEvent.click(within(box).getByRole('checkbox', { name: 'カフェのメニューを選ぶ' }));
+    await waitFor(() => expect(headerOf(box, '作品名')).toBeVisible());
+    await expect([boxOf(box), ...rowsOf(box)].map((element) => element.offsetHeight)).toEqual(before);
+    await expect(errors).toEqual([]);
+    root.unmount();
   },
 };

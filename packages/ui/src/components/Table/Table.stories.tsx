@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../Button/Button';
 import { tokenColor } from '../TextField/field.testing';
 import { Table } from './Table';
@@ -133,6 +133,7 @@ export const NarrowScroll: Story = {
     const { left } = title.getBoundingClientRect();
     scroller.scrollLeft = 1000;
     await expect(title.getBoundingClientRect().left).toBe(left);
+    await expect(getComputedStyle(headerOf(canvasElement, '作品名'), '::before').backgroundColor).toBe(tokenColor(boxOf(canvasElement), '--ac-elevation-surface-default')); // or the lines that pass below it would show through
     await new Promise((done) => setTimeout(done, 100));
     await expect(scroller).not.toHaveAttribute('data-more');
     scroller.scrollLeft = 0;
@@ -155,6 +156,7 @@ export const NarrowStack: Story = {
     await userEvent.click(body.getByRole('menuitemradio', { name: '小さい順' }));
     await expect(titlesOf(canvasElement)[0]).toBe('カフェのメニュー');
     await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body.queryByRole('menu')).toBeNull()); // what guards its focus goes with it
   },
 };
 

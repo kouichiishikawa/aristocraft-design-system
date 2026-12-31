@@ -124,6 +124,7 @@
   inset-block-end: calc(-1 * var(--ac-border-width-default));
   inset-inline: 0;
   border-block-start: var(--table-line);
+  background: var(--ac-elevation-surface-default); /* the lines of the other headers pass below that of the title */
 }
 .head + tbody > .row:first-child { --table-first: var(--ac-border-width-default) solid transparent; }
 .head:has(+ tbody:empty) th::before { content: none; } /* the line belongs to what is below */
@@ -182,17 +183,18 @@
 }
 .name { display: none; }
 
-/* Selected. In two layers, so that nothing shows through a title that stays. */
-.row[data-selected] > * {
-  background: linear-gradient(var(--ac-color-background-neutral-subtlest), var(--ac-color-background-neutral-subtlest)), var(--ac-elevation-surface-default);
-}
 /* The title and the check boxes stay at the left. */
 .table [data-title],
 .row > .check {
   position: sticky;
   z-index: 1;
   inset-inline-start: 0;
-  background-color: var(--ac-elevation-surface-default);
+  background: var(--ac-elevation-surface-default);
+}
+/* Selected. The ones that stay have it in two layers, so that nothing shows through. */
+.row[data-selected] > * { background: var(--ac-color-background-neutral-subtlest); }
+.row[data-selected] > :is(.check, [data-title]) {
+  background: linear-gradient(var(--ac-color-background-neutral-subtlest), var(--ac-color-background-neutral-subtlest)), var(--ac-elevation-surface-default);
 }
 .check + [data-title] { inset-inline-start: var(--table-check); }
 .row > .check { z-index: 2; } /* the focus ring reaches over the title */
@@ -227,7 +229,7 @@
   .root[data-narrow='stack'] {
     & .top { position: relative; flex-shrink: 0; justify-content: space-between; }
     & .onlyStacked { display: block; }
-    & .top > .onlyStacked { margin-inline-start: auto; } /* at the end, also without the check box */
+    & .top > .onlyStacked { min-width: 0; margin-inline-start: auto; } /* at the end, also without the check box; a long name is cut */
     & :is(.table, tbody, tfoot) { display: block; }
     /* Still read, and never in the way. */
     & .head {
