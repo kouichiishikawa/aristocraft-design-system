@@ -270,6 +270,15 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - `Layout=Scroll` は、横に動かしたときの見本。題名の列だけを `Pinned` に置く
 - Figmaの癖: 文字のレイヤーに `Text` という名前を付けると、中の文字が名前になり、流し直しのあとプロパティとのつながりが切れる
 
+## Date Pickerページ（2026-12-31承認）
+
+テンプレートv3のページ（592:17489）。変数もText Styleも足していない。設計は `docs/components/date-picker.md`。
+
+- 部品は `date-picker-stage.js`（`day`、`month`、`heading`、`calendar`、`popup`、`picker` の順。`all` で続けて）、ページは `date-picker-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ
+- 欄は `Text Field` の部品をそのまま使い、右の `After` に `Icon Button` を入れる。枠・エラー・必須を直すと、こちらにも届く
+- 月ごとの並びは、`Calendar Day` を42個置き、`Number`（数字）と `Show Number`（月の外の空いたマス）で変える
+- スマホの見本は、`Drawer` の `Content` に `Calendar` の `Size=Large` を入れたもの
+
 ## Cardページ（2026-12-30承認）
 
 テンプレートv3のページ（516:18753）。`Card` セット（518:11320、16 variant）を `node packages/ui/figma/card-stage.js` → `card-doc-stage.js` で生成する。設計は `docs/components/card.md`。変数5つ（幕3つ、文字の影の層2つ）、Effect Style 1つ、Text Style 1つを足した。
