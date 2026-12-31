@@ -71,3 +71,6 @@ export { ToastRegion } from './components/Toast/ToastRegion';
 export type { ToastRegionProps } from './components/Toast/ToastRegion';
 export { Accordion } from './components/Accordion/Accordion';
 export type { AccordionItem, AccordionProps } from './components/Accordion/Accordion';
+export { Table } from './components/Table/Table';
+export type { TableProps } from './components/Table/Table';
+export type { TableColumn, TableDirection, TableEmpty, TableLabels, TableRow, TableSort } from './components/Table/model';

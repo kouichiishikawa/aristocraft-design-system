@@ -1,0 +1,289 @@
+/* Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/table.md */
+
+/* The box of the outlined Card. The line is drawn over the content, so that the ground of a row does not cover it. */
+.root {
+  composes: corner from '../../styles/corner.module.css';
+  --corner-radius: var(--ac-dimension-radius-600);
+  --table-row: calc(var(--ac-dimension-size-800) + var(--ac-dimension-space-600)); /* 56 */
+  --table-check: var(--ac-dimension-size-1000);
+  --table-line: var(--ac-border-width-default) solid var(--ac-color-border-subtle);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%; /* also in a flex parent that does not stretch its children */
+  min-width: 0;
+  overflow: clip;
+  container: table / inline-size;
+  background: var(--ac-elevation-surface-default); /* the headers and the titles that stay need a ground */
+  color: var(--ac-color-text-default);
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  line-height: var(--ac-font-body-sm-line-height);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}
+.root::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border: var(--table-line);
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+.root:has(> .scroller:focus-visible) {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}
+
+.scroller {
+  isolation: isolate;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior-x: contain; /* the end of the table is not a swipe back */
+  outline: none; /* on the box around it: here the corners would cut it */
+  scroll-padding: var(--table-row) var(--ac-dimension-space-800) 0 var(--table-pinned);
+}
+/* There is more at the side. */
+.scroller[data-more]::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--ac-dimension-size-800);
+  background: linear-gradient(to right, transparent, var(--ac-elevation-surface-default));
+  pointer-events: none;
+}
+
+/* Not `collapse`: its lines do not move with a cell that stays. */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table :is(th, td) {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--table-column);
+  min-width: var(--table-column);
+  height: var(--table-row);
+  padding: var(--ac-dimension-space-200) var(--ac-dimension-space-300);
+  text-align: start;
+  vertical-align: middle;
+}
+.table :is(th, td)[data-align='end'] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.table :is(th, td):first-child { padding-inline-start: var(--ac-dimension-space-500); }
+.table :is(th, td):last-child { padding-inline-end: var(--ac-dimension-space-500); }
+.table .check {
+  width: var(--table-check);
+  min-width: var(--table-check);
+  padding: 0;
+}
+.table .more:last-child {
+  width: var(--ac-dimension-size-1200);
+  min-width: var(--ac-dimension-size-1200);
+  padding: 0 var(--ac-dimension-space-300) var(--ac-border-width-default) var(--ac-dimension-space-100);
+}
+/* The line between two rows. The space above the content is less by its width: the content stays in the middle. */
+.row > .check > * { inset-block-start: calc(-1 * var(--ac-border-width-default)); } /* over that line too */
+.row > :is(th, td) {
+  border-block-start: var(--table-selected, var(--table-first, var(--table-line)));
+  border-block-end: var(--table-selected, 0);
+  padding-block-start: calc(var(--ac-dimension-space-200) - var(--ac-border-width-default));
+}
+
+/* The headers, the titles and the total */
+.head th,
+.table [data-title],
+.total > * {
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+.head th {
+  position: sticky;
+  z-index: 3;
+  inset-block-start: 0;
+  background: var(--ac-elevation-surface-default);
+  color: var(--ac-color-text-subtle);
+  white-space: nowrap;
+}
+/* On top of the line of the first row, and still there when that row has moved away. */
+.head th::before {
+  content: '';
+  position: absolute;
+  inset-block-end: calc(-1 * var(--ac-border-width-default));
+  inset-inline: 0;
+  border-block-start: var(--table-line);
+}
+.head + tbody > .row:first-child { --table-first: var(--ac-border-width-default) solid transparent; }
+.head:has(+ tbody:empty) th::before { content: none; } /* the line belongs to what is below */
+@media (hover: hover) {
+  .open:hover { text-decoration: underline; }
+}
+/* The bar lies over them. They still name the columns for a screen reader, and keep their widths. */
+.root[data-selecting] .header { opacity: 0; }
+
+/* The content of a cell. A column that wraps gets at least 128, or it would shrink to one letter. */
+.content { overflow-wrap: anywhere; }
+[data-text='wrap'] > .content { min-width: var(--ac-dimension-size-3200); }
+[data-text='nowrap'] > .content { white-space: nowrap; }
+[data-text='truncate'] > .content {
+  contain: inline-size; /* as wide as the cell, and the cell does not grow with it */
+  min-width: var(--ac-dimension-size-3200);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-text='truncate'] { width: var(--table-column, 100%); }
+:not([data-text='truncate']) > .content[data-part] {
+  display: flex;
+  align-items: center;
+}
+[data-align='end'] > .content { justify-content: flex-end; }
+.open {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: text; /* a button too: its text can be copied */
+}
+/* The whole cell can be pressed, below the text. */
+.open::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+/* The ring stands inside the cell, where the corner of the box does not cut it. */
+.open:focus-visible { outline: none; }
+.open:focus-visible::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--table-ring, var(--ac-dimension-space-150));
+  border: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  border-radius: var(--ac-dimension-radius-400);
+}
+.name { display: none; }
+
+/* Selected. In two layers, so that nothing shows through a title that stays. */
+.row[data-selected] > * {
+  background: linear-gradient(var(--ac-color-background-neutral-subtlest), var(--ac-color-background-neutral-subtlest)), var(--ac-elevation-surface-default);
+}
+/* The title and the check boxes stay at the left. */
+.table [data-title],
+.row > .check {
+  position: sticky;
+  z-index: 1;
+  inset-inline-start: 0;
+  background-color: var(--ac-elevation-surface-default);
+}
+.check + [data-title] { inset-inline-start: var(--table-check); }
+.row > .check { z-index: 2; } /* the focus ring reaches over the title */
+.head :is(.check, [data-title]) { z-index: 4; }
+.head .check { inset-inline-start: 0; }
+.scroller[data-wide] [data-title]::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  border-inline-end: var(--table-line);
+}
+
+/* The check box for all rows, and the bar */
+.top {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ac-dimension-space-300);
+  box-sizing: border-box;
+  min-height: var(--table-row);
+  padding-inline-end: var(--ac-dimension-space-300);
+  pointer-events: none;
+}
+.top > * { pointer-events: auto; }
+.onlyStacked { display: none; }
+
+/* One by one: 56 for the first row, then each row as a block of names and values. */
+@container table (width < 480px) {
+  .root[data-narrow='stack'] {
+    & .top { position: relative; flex-shrink: 0; justify-content: space-between; }
+    & .onlyStacked { display: block; }
+    & .top > .onlyStacked { margin-inline-start: auto; } /* at the end, also without the check box */
+    & :is(.table, tbody, tfoot) { display: block; }
+    /* Still read, and never in the way. */
+    & .head {
+      position: absolute;
+      inset-block-start: 0;
+      clip-path: inset(100%);
+      pointer-events: none;
+    }
+    & .onlyWide { display: none; }
+    & .row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      padding: calc(var(--ac-dimension-space-300) - var(--ac-border-width-default)) var(--ac-dimension-space-300) var(--ac-dimension-space-300) var(--ac-dimension-space-500);
+      border-block-start: var(--table-line);
+    }
+    & .scroller:first-child tbody > .row:first-child { border-block-start-color: transparent; }
+    & .row[data-selected] { background: var(--ac-color-background-neutral-subtlest); }
+    & .row > :is(th, td) {
+      position: relative;
+      inset: auto;
+      grid-column: 2 / -1;
+      display: flex;
+      justify-content: space-between;
+      gap: var(--ac-dimension-space-400);
+      width: auto;
+      min-width: 0;
+      height: auto;
+      min-height: var(--ac-dimension-size-600);
+      padding: 0 var(--ac-dimension-space-200) 0 0;
+      border: 0;
+      background: none;
+    }
+    & .row > [data-title] {
+      grid-area: 1 / 2;
+      align-items: center;
+      min-height: var(--ac-dimension-size-800);
+      margin-block-end: var(--ac-dimension-space-100);
+      --table-ring: 0 0 0 calc(-1 * var(--ac-dimension-space-200));
+    }
+    & .row > :is(.check, .more) { grid-area: 1 / 3; margin-block-end: var(--ac-dimension-space-100); padding: 0; }
+    & .row > .check > * { inset-block-start: 0; }
+    & .row > .check { grid-area: 1 / 1; width: var(--ac-dimension-size-800); --table-choice-start: 0; }
+    & .row > :is(:empty:not(.check), [data-blank]) { display: none; }
+    & .name { display: block; min-width: 0; color: var(--ac-color-text-subtle); font-weight: var(--ac-font-body-sm-font-weight); }
+    & .row > * > .content { contain: none; min-width: 0; }
+    & .row > td > .content { flex: auto; justify-content: flex-end; text-align: end; }
+    & [data-title]::after { content: none; }
+  }
+}
+
+/* Grounds drop out: lines say what is selected. */
+@media (forced-colors: active) {
+  .row[data-selected] {
+    --table-selected: var(--ac-border-width-focused) solid Highlight; /* the cells: their ground would cover the outline */
+    outline: var(--table-selected);
+    outline-offset: calc(-1 * var(--ac-border-width-focused));
+  }
+  .scroller[data-more]::after { content: none; }
+}

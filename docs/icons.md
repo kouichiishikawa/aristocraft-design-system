@@ -30,7 +30,7 @@ import { BrandIcon, Icon } from '@aristocraft/ui';
 
 | 要素 | 内容 |
 |---|---|
-| `Icon/<Name>` × 71 | Lucide の SVG から生成した 24×24 のコンポーネント。ストロークは**アウトライン化して 1 つの塗りベクター `glyph`** にし（Figma のストロークは縮小しても線幅が変わらないため）、塗りを `color/icon/default` に束縛。制約は Scale なのでどのサイズでも線幅が比例する |
+| `Icon/<Name>` × 73 | Lucide の SVG から生成した 24×24 のコンポーネント。ストロークは**アウトライン化して 1 つの塗りベクター `glyph`** にし（Figma のストロークは縮小しても線幅が変わらないため）、塗りを `color/icon/default` に束縛。制約は Scale なのでどのサイズでも線幅が比例する |
 | `Brand/<Name>` × 10 | Simple Icons（LinkedIn は Font Awesome）。glyph は 20/24 に縮めて中央配置、塗りを `color/icon/default` に束縛。description にブランド色の hex と出典 |
 | `Icon`（コンポーネントセット） | variant `Size` = Extra Small 12 / Small 16 / Medium 20 / Large 24 / Extra Large 32 / Extra Extra Large 48。幅高さは `Dimension/Size/300 / 400 / 500 / 600 / 800 / 1200` に束縛。`Glyph` は instance swap（候補 = Icon/* と Brand/*） |
 
