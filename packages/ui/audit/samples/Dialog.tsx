@@ -17,6 +17,8 @@ const opened = (look: string, node: ReactNode, targets: Target[], keys = ['Enter
 const trigger = <Button>開く</Button>;
 
 const DIALOG = OWN.dialog;
+/** It has opened and holds the focus. A Tab before that is lost, because the dialog takes the focus after it. */
+const INSIDE = `${DIALOG}, ${DIALOG} *`;
 const entries: Entry[] = [
   {
     component: 'Dialog',
@@ -36,7 +38,7 @@ const entries: Entry[] = [
         { keys: ['Enter'], gone: DIALOG, focus: OPEN, log: '開く,閉じる' }, { keys: ['Space'], shown: DIALOG }, { keys: ['Escape'], gone: DIALOG, focus: OPEN },
       ] },
       { id: '長い中身を動かす', node: () => <Dialog title="送信する内容" closeLabel="閉じる" trigger={trigger}>{MANY}</Dialog>, steps: [
-        { keys: ['Tab', 'Enter', 'Tab'], focus: `${DIALOG} [role="group"]` }, { keys: ['End'], shown: '[class*="_header_"] > [data-shown]' }, { keys: ['Escape'], gone: DIALOG },
+        { keys: ['Tab', 'Enter'], focus: INSIDE }, { keys: ['Tab'], focus: `${DIALOG} [role="group"]` }, { keys: ['End'], shown: '[class*="_header_"] > [data-shown]' }, { keys: ['Escape'], gone: DIALOG },
       ] },
     ],
     layout: {
@@ -68,7 +70,7 @@ const entries: Entry[] = [
     component: 'DialogClose',
     samples: [],
     keyboard: [{ id: '囲んだボタンで閉じる', node: (log) => <Dialog title="保存しました" closeLabel="閉じる" trigger={trigger} actions={close(<Button onClick={() => log('click')}>戻る</Button>)}>{SHORT}</Dialog>,
-      steps: [{ keys: ['Tab', 'Enter', 'Tab'], focus: `${DIALOG} [class*="_actions_"] > button` }, { keys: ['Enter'], gone: DIALOG, focus: OPEN, log: 'click' }] }],
+      steps: [{ keys: ['Tab', 'Enter'], focus: INSIDE }, { keys: ['Tab'], focus: `${DIALOG} [class*="_actions_"] > button` }, { keys: ['Enter'], gone: DIALOG, focus: OPEN, log: 'click' }] }],
     layout: {
       opens: { at: OPEN, what: 'dialog' },
       normal: <Dialog title="保存しました" closeLabel="閉じる" trigger={trigger} actions={close(<Button>戻る</Button>)}>{SHORT}</Dialog>,

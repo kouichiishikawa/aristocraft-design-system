@@ -26,6 +26,24 @@ function Surfaces({ processor }: { processor: Processor }) {
   return surfaces.map((surface) => <A2uiSurface key={surface.id} surface={surface} />);
 }
 
+const tableRows: Record<string, Record<string, unknown>> = {
+  summer: { value: 'summer', cells: [{ text: '夏の旅の記録' }, { text: { '@path': '/state' }, status: 'success' }, { text: { '@path': '/views' } }], href: '/works/summer', menu: [{ label: '複製する', action: { event: { name: 'copy' } } }, { label: '削除する', danger: true, divider: true, action: { event: { name: 'remove' } } }] },
+  cafe: { value: 'cafe', cells: [{ text: 'カフェのメニュー' }, { text: '下書き前' }, {}], action: { event: { name: 'open' } } },
+};
+const tableComponents = (order: string[]): Component[] => [
+  {
+    id: 'root', component: 'Table', label: '作品', rows: order.map((name) => tableRows[name]),
+    columns: [{ key: 'title', header: '作品名', sortable: true }, { key: 'state', header: '状態', text: 'nowrap' }, { key: 'views', header: '閲覧数', align: 'end' }],
+    sortKey: { '@path': '/sort/key' }, sortDirection: { '@path': '/sort/direction' },
+    sortAction: { event: { name: 'sort', context: { key: { '@path': '/sort/key' }, direction: { '@path': '/sort/direction' } } } },
+    selected: { '@path': '/selected' }, selectionActions: ['publish'], narrow: 'stack',
+    empty: { title: '作品はまだありません', description: '最初の作品を追加しましょう。' }, emptyAction: 'add',
+    labels: { selectAll: 'すべて選ぶ', select: '{name}を選ぶ', selected: '{count}件を選択中', selection: '選択', actions: '操作', rowActions: '{name}の操作', sort: '並べ替え', order: '順番', ascending: '昇順', descending: '降順', sorted: '{column}の{order}で並べました' },
+  },
+  { id: 'publish', component: 'Button', size: 'sm', label: '公開する', action: { event: { name: 'publish', context: { works: { '@path': '/selected' } } } } },
+  { id: 'add', component: 'Button', size: 'sm', label: '作品を追加', action: { event: { name: 'add' } } },
+];
+
 interface Args {
   /** A2UI messages processed before the first render. */
   messages: ProcessableMessage[];
@@ -62,7 +80,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'tabs', 'questions', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'tabs', 'questions', 'works', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
           { id: 'notice', component: 'Banner', statusLabel: 'お知らせ', text: '年末年始は、お返事が遅くなります。' },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
@@ -90,6 +108,7 @@ export const AllComponents: Story = {
           { id: 'sound', component: 'Switch', label: '音を出す', checked: { '@path': '/sound' } },
           { id: 'questions', component: 'Accordion', items: [{ value: 'delete', title: '作品はいつでも削除できますか？', content: 'answer' }] },
           { id: 'answer', component: 'Text', text: '作品の設定から、いつでも削除できます。' },
+          { id: 'works', component: 'Table', label: '作品', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'summer', cells: [{ text: '夏の旅の記録' }, { text: '12,480' }], href: '#summer' }] },
           { id: 'tabs', component: 'Tabs', label: '見本の事例A', items: [{ value: 'overview', label: '概要', content: 'overview' }, { value: 'files', label: 'ファイル', content: 'files', count: 3, countLabel: '{count}件' }] },
           { id: 'overview', component: 'Text', text: '公開した日と、使った道具をまとめています。' },
           { id: 'files', component: 'Text', text: '書き出した画像が3枚あります。' },
@@ -775,6 +794,49 @@ export const Selects: Story = {
     processor.processMessages([updateDataModel('/kind', 'system'), updateDataModel('/fields', ['app'])]);
     await waitFor(() => expect(kind).toHaveTextContent('デザインシステム'));
     await expect(fields).toHaveTextContent('アプリ');
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** The table writes what is selected and how to sort into the data, then tells the app, which sends the rows again. */
+export const TableInData: Story = {
+  args: { messages: [createSurface(tableComponents(['summer', 'cafe']), { views: '12,480', state: '公開中' })] },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const titles = () => canvas.getAllByRole('rowheader').map((cell) => cell.textContent);
+    await expect(await canvas.findByRole('table', { name: '作品' })).toBeVisible();
+    await expect(titles()).toEqual(['夏の旅の記録', 'カフェのメニュー']);
+    await expect(canvas.getByRole('link', { name: '夏の旅の記録' })).toHaveAttribute('href', '/works/summer');
+    await expect(canvas.getAllByRole('cell', { name: '–' })).toHaveLength(1);
+    processor.processMessages([updateDataModel('/views', '12,500'), updateDataModel('/state', '下書き')]);
+    await expect(await canvas.findByRole('cell', { name: '12,500' })).toBeVisible();
+    await expect(canvas.getByRole('cell', { name: '下書き' })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'カフェのメニュー' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'open' })));
+
+    // The data is written before the action is sent.
+    await userEvent.click(canvas.getByRole('button', { name: '作品名' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'sort', context: { key: 'title', direction: 'ascending' } })));
+    await userEvent.click(canvas.getByRole('button', { name: '作品名' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'sort', context: { key: 'title', direction: 'descending' } })));
+    processor.processMessages([updateComponents(tableComponents(['cafe', 'summer']))]);
+    await waitFor(() => expect(titles()).toEqual(['カフェのメニュー', '夏の旅の記録']));
+    await expect(canvas.getByRole('columnheader', { name: '作品名' })).toHaveAttribute('aria-sort', 'descending');
+
+    // Nothing is in the data at first, and nothing is selected. The app can clear it again.
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'カフェのメニューを選ぶ' }));
+    await userEvent.click(await canvas.findByRole('button', { name: '公開する' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'publish', context: { works: ['cafe'] } })));
+    processor.processMessages([updateDataModel('/selected', [])]);
+    await waitFor(() => expect(canvas.getByRole('checkbox', { name: 'すべて選ぶ' })).toHaveFocus());
+
+    await userEvent.click(canvas.getByRole('button', { name: '夏の旅の記録の操作' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '複製する' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'copy' })));
+    processor.processMessages([updateComponents(tableComponents([]))]);
+    await expect(await canvas.findByText('作品はまだありません')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: '作品を追加' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'add' })));
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

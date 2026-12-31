@@ -1,0 +1,40 @@
+/* The header of a column that can be sorted. Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/table.md */
+
+.sort {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: top; /* its baseline would be that of the icon when the icon comes first */
+  gap: var(--ac-dimension-space-100);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ac-dimension-radius-100);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.sort::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ac-dimension-space-200));
+}
+[data-align='end'] > .sort { flex-direction: row-reverse; }
+.glyph { color: var(--ac-color-icon-subtle); }
+.sort[data-sorted] { color: var(--ac-color-text-default); }
+.sort[data-sorted] > .glyph { color: var(--ac-color-icon-default); }
+@media (hover: hover) {
+  .sort:hover { color: var(--ac-color-text-default); }
+  .sort:hover > .glyph { color: var(--ac-color-icon-default); }
+}
+.sort:focus-visible {
+  outline: var(--ac-border-width-focused) solid var(--ac-color-border-focused);
+  outline-offset: var(--ac-dimension-space-050);
+}
+
+/* The browser does not adjust a color set on an <svg>, so the glyph follows the text. */
+@media (forced-colors: active) {
+  .sort > .glyph { color: inherit; }
+}

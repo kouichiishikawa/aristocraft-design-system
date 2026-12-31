@@ -1,0 +1,85 @@
+/* The parts of a Table that are not its rows. Every value comes from @aristocraft/tokens (--ac-*). Design: docs/components/table.md */
+
+/* A check box without a text: the whole cell can be pressed. */
+.choice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-inline-start: var(--table-choice-start, var(--ac-dimension-space-500));
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .choice:hover > :first-child { background: var(--choice-ground-hovered); }
+}
+.choice:active > :first-child { background: var(--choice-ground-pressed); }
+
+/* For all rows */
+.choice[data-all] {
+  position: relative;
+  inset: auto;
+  flex-shrink: 0;
+  align-self: stretch;
+  gap: var(--ac-dimension-space-300);
+}
+/* The bar of the selected rows */
+.actions {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--ac-dimension-space-200);
+  min-width: 0;
+}
+.count {
+  flex: 1;
+  min-width: 0;
+}
+
+.count,
+.emptyTitle,
+.choice {
+  font-family: var(--ac-font-label-md-font-family);
+  font-size: var(--ac-font-label-md-font-size);
+  font-weight: var(--ac-font-label-md-font-weight);
+  line-height: var(--ac-font-label-md-line-height);
+  letter-spacing: var(--ac-font-label-md-letter-spacing);
+}
+
+/* Without rows */
+.bar {
+  display: block;
+  width: 100%;
+  min-width: var(--ac-dimension-size-1200);
+  max-width: calc(var(--ac-dimension-size-2400) + var(--ac-dimension-space-200)); /* 104 */
+  height: var(--ac-dimension-size-400);
+  border-radius: var(--ac-dimension-radius-100);
+  background: var(--ac-color-background-neutral-subtlest);
+}
+[data-align='end'] .bar { max-width: var(--ac-dimension-size-1200); margin-inline-start: auto; }
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ac-dimension-space-100);
+  padding: calc(var(--ac-dimension-space-800) - var(--ac-border-width-default)) var(--ac-dimension-space-500) var(--ac-dimension-space-800);
+  border-block-start: var(--table-line);
+  color: var(--ac-color-text-subtle);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.empty > p { margin: 0; }
+.emptyTitle { color: var(--ac-color-text-default); }
+.emptyAction { padding-block-start: var(--ac-dimension-space-300); }
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .bar { border: var(--ac-border-width-default) solid GrayText; box-sizing: border-box; }
+}

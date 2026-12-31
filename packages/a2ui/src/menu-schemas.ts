@@ -6,7 +6,8 @@ import { component, describe } from './usage';
 // The rules are the same as in schemas.ts. The button is a part of the Menu: a message cannot connect it to another component.
 const { Action, DynamicBoolean, DynamicString } = CommonSchemas;
 
-const item = z
+/** Also the menus of a Table. */
+export const menuItem = z
   .object({
     label: describe(DynamicString, 'What it does or where it goes, like 「複製する」 (duplicate) in a Japanese UI. A few words.'),
     action: describe(Action, 'The action sent to the app when the item is pressed. The menu closes by itself. Write either action or href.').optional(),
@@ -28,7 +29,7 @@ export const MenuApi = component(
   z
     .object({
       label: describe(DynamicString, 'The text of the button that opens it, like 「操作」 (actions) in a Japanese UI. With iconOnly it is the name for screen readers and the tooltip; then say whose actions they are, like 「作品の操作」 (actions of the work).'),
-      items: z.array(item).min(1).describe('The items, the most used first. With only one or two, use Button instead.'),
+      items: z.array(menuItem).min(1).describe('The items, the most used first. With only one or two, use Button instead.'),
       iconOnly: z.boolean().describe('true for a button with only "…", for example at the end of a row or in the corner of a card. Leave it out where the text fits.').optional(),
       variant: z.enum(['default', 'primary', 'secondary', 'tertiary']).describe('The look of the button, as in Button. Defaults to default, and with iconOnly to tertiary.').optional(),
       size: describe(buttonSize, 'The height of the button and of the items: 32, 40 or 48px. Defaults to md. Use the same size as the buttons next to it.').optional(),

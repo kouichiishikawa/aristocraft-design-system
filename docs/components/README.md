@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md) / [banner.md](banner.md) / [accordion.md](accordion.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md) / [banner.md](banner.md) / [accordion.md](accordion.md) / [table.md](table.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -35,7 +35,8 @@
 | P2 | Banner | ページの中に残る警告や案内 | — | 済（2026-12-30。[banner.md](banner.md)） |
 | P2 | Toast | 「送信しました」などの短い通知 | Toast | 済（2026-12-30。[toast.md](toast.md)） |
 | P2 | Accordion | よくある質問、長い設定の画面 | Accordion | 済（2026-12-31。[accordion.md](accordion.md)） |
-| P2 | Table / DatePicker | 管理画面や予約の画面。作る予定がある（2026-12-30、本人） | 土台なし | 上の5つのあと |
+| P2 | Table | 作品や予約の一覧、見積もりの内訳 | 土台なし | 済（2026-12-31。[table.md](table.md)） |
+| P2 | DatePicker | 予約の画面。作る予定がある（2026-12-30、本人） | 土台なし | 次 |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
 | P3 | Avatar / Avatar Group | 人や会社を表す画像と、参加者のまとまり | Avatar | 済（2026-12-28。[avatar.md](avatar.md)） |
 | P3 | Divider | 一覧の間、ボタンのまとまりの間 | 使わない（[divider.md](divider.md)） | 済（2026-12-28） |
@@ -104,6 +105,7 @@
 | SegmentedControl | ○ | ○（hoveredと同じ） | ○ | ○ | — | ○ | — | — | — | — |
 | Tabs | ○ | ○（hoveredと同じ） | ○ | ○（項目） | — | ○ | — | — | — | — |
 | Accordion | ○ | ○ | ○ | ○（項目） | — | — | — | — | — | ○（項目） |
+| Table | ○（見出し、題名） | — | ○ | — | ○（最初の読み込み） | ○（行） | — | — | — | — |
 | Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
 | Dialog / Drawer | — | — | — | — | — | — | — | — | — | ○ |
@@ -238,6 +240,15 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Card | Card（516:18753） | セット 518:11320 | 16 | Variant: Plain / Outlined / Elevated / Cover（各 4）、Orientation: Vertical（12）/ Horizontal（4、Defaultのみ）、State: Default（8）/ Hovered / Focused（各 4） | Title（text）、Media / Content / Footer / Top（slot）、Show Content / Show Footer / Show Top（boolean） | `Card` | card.md |
 | Accordion | Accordion（569:14804） | 単体 569:15003 | 1 | — | Items（slot） | `Accordion` | accordion.md |
 | Accordion Item | Accordion（569:14804）のParts | セット 569:15002 | 10 | Open: False / True（各 5）、State: Default / Hovered / Pressed / Focused / Disabled（各 2） | Title / Description / Value（text）、Content（slot）、Show Divider / Show Icon / Show Description / Show Value（boolean）、Icon（中の部品の差し替え） | なし（`Accordion.tsx` の中） | accordion.md |
+| Table | Table（583:15671） | セット 584:2686 | 2 | Layout: Rows / Scroll（各 1） | Rows / Pinned（slot） | `Table` | table.md |
+| Table Row | Table（583:15671）のParts | セット 583:15888 | 4 | Type: Header / Body / Total、Selected: False / True（Bodyのみ） | Cells（slot）、Show Divider / Show Checkbox / Show Menu（boolean） | なし（`columns` と `rows`） | table.md |
+| Table Header Cell | Table（583:15671）のParts | セット 583:15782 | 16 | Align: Start / End（各 8）、Sort: Off（2）/ Unsorted（6）/ Ascending（4）/ Descending（4）、State: Default / Hovered / Focused | Label（text） | なし（`columns` の `header`） | table.md |
+| Table Cell | Table（583:15671）のParts | セット 583:15818 | 11 | Type: Text / Title / Total / Loading / Custom、Align: Start / End、State: Default / Hovered / Focused | Value（text）、Content（slot） | なし（`rows` の `cells`） | table.md |
+| Table Selection Bar | Table（583:15671）のParts | 単体 584:2033 | 1 | — | Label（text）、Actions（slot）、Show Menu（boolean） | なし（`selectionActions` と `selectionMenu`） | table.md |
+| Table Stacked Header | Table（583:15671）のParts | 単体 584:2058 | 1 | — | Label（text）、Show Checkbox / Show Sort（boolean） | なし（`narrow="stack"`） | table.md |
+| Table Record | Table（583:15671）のParts | セット 584:2365 | 2 | Selected: False / True（各 1） | Title（text）、Fields（slot）、Show Divider / Show Checkbox / Show Menu（boolean） | なし（`narrow="stack"`） | table.md |
+| Table Field | Table（583:15671）のParts | セット 584:2317 | 2 | Type: Text / Custom（各 1） | Label / Value（text）、Content（slot） | なし（`narrow="stack"`） | table.md |
+| Table Empty | Table（583:15671）のParts | 単体 584:2366 | 1 | — | Title / Description（text）、Show Description / Show Action（boolean） | なし（`empty`） | table.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:
