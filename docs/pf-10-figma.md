@@ -279,6 +279,14 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - 月ごとの並びは、`Calendar Day` を42個置き、`Number`（数字）と `Show Number`（月の外の空いたマス）で変える
 - スマホの見本は、`Drawer` の `Content` に `Calendar` の `Size=Large` を入れたもの
 
+## Date Range Pickerページ（2026-12-31承認）
+
+テンプレートv3のページ（601:4532）。変数もText Styleも足していない。設計は `docs/components/date-range-picker.md`。
+
+- 部品は `date-range-stage.js`（`rangeDay`、`calendarRange`、`footer`、`rangePopup`、`rangePicker` の順）、ページは `date-range-doc-stage.js range` で作る。流し直しと `--check` は、上のText Fieldと同じ
+- 帯は、`Calendar Day` を入れた `Calendar Range Day` の後ろに、1日分ずつ置く。日と日の間を空けないので、つながって見える
+- 同じスクリプトで、`Appointment Picker`（602:44）と `Date Time Picker`（602:9783）のページも作った。形は承認済みで、コードはまだ無い
+
 ## Cardページ（2026-12-30承認）
 
 テンプレートv3のページ（516:18753）。`Card` セット（518:11320、16 variant）を `node packages/ui/figma/card-stage.js` → `card-doc-stage.js` で生成する。設計は `docs/components/card.md`。変数5つ（幕3つ、文字の影の層2つ）、Effect Style 1つ、Text Style 1つを足した。

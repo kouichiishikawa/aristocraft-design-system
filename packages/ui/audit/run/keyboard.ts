@@ -39,7 +39,7 @@ export const wrong = (page: Page, step: Step) => page.evaluate(async (s) => {
 export async function seeRing(page: Page) {
   const box = await page.evaluate(() => {
     const el = document.activeElement!;
-    const target = el.closest('[data-color]') && el.tagName === 'A' ? el.closest('[data-color]')! : el.matches('[data-color] button, button[aria-label="消す"]') ? el.firstElementChild! : el.matches('input, textarea') ? el.parentElement! : el;
+    const target = el.closest('[data-color]') && el.tagName === 'A' ? el.closest('[data-color]')! : el.matches('[data-color] button, button[aria-label="消す"]') ? el.firstElementChild! : el.matches('input, textarea') ? el.closest('[data-shape]') ?? el.parentElement! : el; // the box of the field, also around two inputs
     const { x, y, width, height } = target.getBoundingClientRect();
     return { x, y, width, height };
   });
