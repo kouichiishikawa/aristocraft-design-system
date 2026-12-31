@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md) / [banner.md](banner.md) / [accordion.md](accordion.md) / [table.md](table.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md) / [banner.md](banner.md) / [accordion.md](accordion.md) / [table.md](table.md) / [date-picker.md](date-picker.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -36,7 +36,7 @@
 | P2 | Toast | 「送信しました」などの短い通知 | Toast | 済（2026-12-30。[toast.md](toast.md)） |
 | P2 | Accordion | よくある質問、長い設定の画面 | Accordion | 済（2026-12-31。[accordion.md](accordion.md)） |
 | P2 | Table | 作品や予約の一覧、見積もりの内訳 | 土台なし | 済（2026-12-31。[table.md](table.md)） |
-| P2 | DatePicker | 予約の画面。作る予定がある（2026-12-30、本人） | 土台なし | 次 |
+| P2 | DatePicker | 予約の画面。作る予定がある（2026-12-30、本人） | Popover（狭い画面ではDrawer） | 済（2026-12-31。[date-picker.md](date-picker.md)） |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
 | P3 | Avatar / Avatar Group | 人や会社を表す画像と、参加者のまとまり | Avatar | 済（2026-12-28。[avatar.md](avatar.md)） |
 | P3 | Divider | 一覧の間、ボタンのまとまりの間 | 使わない（[divider.md](divider.md)） | 済（2026-12-28） |
@@ -105,6 +105,7 @@
 | SegmentedControl | ○ | ○（hoveredと同じ） | ○ | ○ | — | ○ | — | — | — | — |
 | Tabs | ○ | ○（hoveredと同じ） | ○ | ○（項目） | — | ○ | — | — | — | — |
 | Accordion | ○ | ○ | ○ | ○（項目） | — | — | — | — | — | ○（項目） |
+| DatePicker | ○ | — | ○ | ○ | — | ○（日、月） | — | ○ | ○ | ○ |
 | Table | ○（見出し、題名） | — | ○ | — | ○（最初の読み込み） | ○（行） | — | — | — | — |
 | Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
@@ -167,7 +168,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 
 | 扱い | 規則 |
 |---|---|
-| breakpoint で変えないもの | 部品の size・variant・色・文字の大きさ。**部品は viewport を見ない**。size は置く側が選ぶ |
+| breakpoint で変えないもの | 部品の size・variant・色・文字の大きさ。**部品は viewport を見ない**。size は置く側が選ぶ。DatePickerだけは、開くときに画面の幅を見て、欄の下に出すか、下から [Drawer](drawer.md) で出すかを選ぶ（2026-12-31、[date-picker.md](date-picker.md#見た目)） |
 | breakpoint で変えるもの（パターン・ページ側） | 列数（grid 4 / 4 / 6 / 12 …）、ヘッダーのメニューを畳むか（md 未満で Drawer）、フォームの段組（xs 1 列 → md 2 列）。DialogとDrawerは幅では切り替えない。別の部品で、Dialogはスマホでも中央に出る（2026-12-29、[dialog.md](dialog.md)） |
 | container query | 部品が **自分の幅で形を変える**ときだけ使う。Card（480px 以上で横並び）、DialogとDrawerのボタンの並び（窓を置く画面の幅が480px以上で右寄せ）。値は breakpoint と同じ数（480 / 768）を使い、新しい数を作らない |
 | fullWidth | Button は既定 false（`fullWidth` で親の幅）。TextField・Select は **既定 true**（§5 決定 3）。xs で Button を幅いっぱいにするかはパターン側が `fullWidth` を渡して決める |
@@ -249,6 +250,12 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Table Record | Table（583:15671）のParts | セット 584:2365 | 2 | Selected: False / True（各 1） | Title（text）、Fields（slot）、Show Divider / Show Checkbox / Show Menu（boolean） | なし（`narrow="stack"`） | table.md |
 | Table Field | Table（583:15671）のParts | セット 584:2317 | 2 | Type: Text / Custom（各 1） | Label / Value（text）、Content（slot） | なし（`narrow="stack"`） | table.md |
 | Table Empty | Table（583:15671）のParts | 単体 584:2366 | 1 | — | Title / Description（text）、Show Description / Show Action（boolean） | なし（`empty`） | table.md |
+| Date Picker | Date Picker（592:17489） | セット 592:19881 | 42 | Size: Small / Medium / Large（各 14）、Filled: False / True（各 21）、State: Default / Hovered / Focused / Open / Invalid / Disabled / Read Only（各 6） | 中の `Text Field` のプロパティ | `DatePicker` | date-picker.md |
+| Calendar | Date Picker（592:17489）のParts | セット 592:18371 | 4 | Size: Medium / Large（各 2）、View: Days / Months（各 2） | Show Week 5 / Show Week 6（boolean） | なし（`Calendar.tsx`。外に出していない） | date-picker.md |
+| Calendar Day | Date Picker（592:17489）のParts | セット 592:17682 | 32 | Size: Medium / Large、Mark: None / Text、Selected: False / True（各 16）、State: Default / Hovered / Focused / Unavailable（各 8） | Number / Mark Text（text）、Show Number / Today（boolean） | なし（同上） | date-picker.md |
+| Calendar Month | Date Picker（592:17489）のParts | セット 592:17711 | 8 | Selected: False / True（各 4）、State: Default / Hovered / Focused / Unavailable（各 2） | Month（text） | なし（同上） | date-picker.md |
+| Calendar Heading | Date Picker（592:17489）のParts | セット 592:17750 | 6 | Open: False / True（各 3）、State: Default / Hovered / Focused（各 2） | Label（text） | なし（同上） | date-picker.md |
+| Date Picker Popup | Date Picker（592:17489）のParts | 単体 592:18372 | 1 | — | — | なし（同上） | date-picker.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:

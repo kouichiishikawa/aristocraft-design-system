@@ -78,7 +78,7 @@ const USAGE = {
   TextField: {
     summary: 'A field for one line of text, such as a name, an email address or a search.',
     use: 'When the user types a short text. Its label, help and error are part of it, so do not add a Text for them.',
-    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox in a form and Switch for a setting. To choose from a list, use RadioGroup, CheckboxGroup, Select or MultiSelect.',
+    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox in a form and Switch for a setting. To choose from a list, use RadioGroup, CheckboxGroup, Select or MultiSelect. For a day, use DateTimeInput.',
   },
   TextArea: {
     summary: 'A field for text of more than one line, such as an inquiry or a message in a chat.',
@@ -109,6 +109,12 @@ const USAGE = {
     summary: 'A field that opens a list with boxes, where any number can be chosen.',
     use: 'When there are about seven options or more, or little room, such as the fields to filter works by. The field shows the names of the chosen ones, cut with … when they do not fit.',
     avoid: 'When a few options fit on the screen, use CheckboxGroup, which shows all of them at once. When only one can be chosen, use Select.',
+  },
+  DateTimeInput: {
+    summary: 'A field for one day, typed or chosen in a calendar.',
+    use: 'When the user enters a day that is near, or needs to see the weekdays or which days are open, such as a booking or the day to publish. Its name, help and error are part of it, so do not add a Text for them.',
+    avoid:
+      'For a time such as now or in an hour, use Select. For only a year and a month, use two Selects. For a day far back that the user knows by heart, such as a birthday, use a TextField. For a day that is only shown, use Text. It takes one day, not a period, and no time.',
   },
   SegmentedControl: {
     summary: 'Two to four options side by side in one control, where one is always chosen.',
@@ -207,6 +213,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - For many things of the same kind that are read by the same items, use Table. Put the main action for all of them above it, as a Button.
 - For one line of text from the user, use TextField; for more, TextArea.
 - To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
+- For one day, use DateTimeInput.
 - To switch at once how something is shown, use SegmentedControl. It is not an answer in a form.
 - To show one of a few contents in the same place, use Tabs. Do not put Tabs and SegmentedControl right next to each other: they look alike.
 - For content that only some people need, use Accordion. Do not hide what everybody has to read in it.

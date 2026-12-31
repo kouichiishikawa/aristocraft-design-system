@@ -74,3 +74,5 @@ export type { AccordionItem, AccordionProps } from './components/Accordion/Accor
 export { Table } from './components/Table/Table';
 export type { TableProps } from './components/Table/Table';
 export type { TableColumn, TableDirection, TableEmpty, TableLabels, TableRow, TableSort } from './components/Table/model';
+export { DatePicker } from './components/DatePicker/DatePicker';
+export type { DatePickerProps, DatePickerSize, DatePickerWords, Weekday } from './components/DatePicker/DatePicker';

@@ -15,6 +15,7 @@ export const uiPackages = [
   'react',
   'react-dom',
   '@base-ui/react', // the only headless library (ADR 0002)
+  '@internationalized/date', // only the arithmetic of dates: no component and no style (docs/components/date-picker.md)
   'lucide-react', // docs/icons.md
   'simple-icons', // docs/icons.md
 ];

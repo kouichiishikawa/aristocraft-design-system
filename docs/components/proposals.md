@@ -66,4 +66,5 @@
 | Banner | 済。[banner.md](banner.md) |
 | Accordion | 済。[accordion.md](accordion.md) |
 | Table | 済。[table.md](table.md) |
+| DatePicker | 済。[date-picker.md](date-picker.md) |
 | Chip | P3。必要になった画面で設計する |

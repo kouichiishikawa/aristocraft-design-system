@@ -45,7 +45,7 @@ export default [
   {
     kind: 'known', title: 'Filledは、Figmaだけの軸',
     why: '入力された文字と例の文字の見た目を分けて置くため（`text-field.md`、`text-area.md`、`select.md`）。コードでは `value` で決まる',
-    where: { set: ['Text Field', 'Text Area', 'Select'], key: 'Filled' },
+    where: { set: ['Text Field', 'Text Area', 'Select', 'Date Picker'], key: 'Filled' },
   },
   {
     kind: 'known', title: '名前が違うが、部品の一覧に対応が書いてある',
@@ -190,6 +190,16 @@ export default [
     why: 'Figmaは、残る列と動く列を別々の行で描くので、行の左の余白が2回付く。コードは1つの表で、動かしても列の余白は変わらない。線の位置の0.5は、縦のDividerを境目の中央に置いているため',
     where: { set: 'Table', variant: 'Layout=Scroll', layer: /^Viewport\/Rows\/Table Row#\d\/Cells\/Table (Header )?Cell#\d\/(Button.*|Value)$/, key: 'x', ...px(8.55) },
   },
+  {
+    kind: 'known', title: 'DatePickerの中の部品の名前は、コードでは渡す日付で決まる',
+    why: '`docs/components/date-picker.md`。カレンダーは部品として外に出さない。大きさ（`Size`）は画面の幅、日と月の表示（`View`・`Open`）は押したかどうか、数字と文字は月と言葉、週の数はその月で決まる。選んだ日は `value`、印は `renderDay`',
+    where: [
+      { set: 'Calendar', layer: '', key: ['Size', 'View', 'Show Week 5', 'Show Week 6'], code: 'なし' },
+      { set: 'Calendar Day', layer: '', key: ['Size', 'Show Number', 'Number'], code: 'なし' },
+      { set: 'Calendar Month', layer: '', key: 'Month', code: 'なし' }, { set: 'Calendar Heading', layer: '', key: ['Open', 'Label'], code: 'なし' },
+      name(['Calendar Day', 'Calendar Month'], 'Selected', 'value'), name('Calendar Day', ['Mark', 'Mark Text'], 'renderDay'),
+    ],
+  },
   { kind: 'known', title: 'Tableの2つの形は、コードでは部品の幅で決まる', why: '`docs/components/table.md`。はみ出したときだけ題名の列が残る。`Layout` と `Pinned` は見本のためのプロパティ', where: { set: 'Table', layer: '', key: ['Layout', 'Pinned'], code: 'なし' } },
 
   // ---- Limit ----
@@ -257,6 +267,15 @@ export default [
     kind: 'limit', title: '開いたSelectの矢印を、コードは下向きの絵の上下を返して描く',
     why: 'Figmaは上向きの矢印の絵。見た目は同じ',
     where: { set: 'Select', layer: 'Field/Chevron Slot', key: 'ほかの見た目', variant: /State=Open/, figma: null, code: 'transform matrix(1, 0, 0, -1, 0, 0)' },
+  },
+  {
+    kind: 'limit', title: '開いた見出しの文字が、Figmaの部品では「2027年1月」のまま',
+    why: '文字のプロパティは、部品の全部の形で1つの既定を使う。カレンダー（`Calendar`、View=Months）の中では「2027年」に変えてあり、そちらで比べる',
+    where: { set: 'Calendar Heading', variant: /Open=True/, layer: 'Label', key: '文字', figma: '2027年1月', code: '2027年' },
+  }, {
+    kind: 'limit', title: 'エラーのDatePickerの見本は、無い日付を値として渡せない',
+    why: '「2027/02/30」は打ったときにだけ残る文字で、`value` には渡せない。比べる側は28日を渡す。無い日付が残ることは `DatePicker.behavior.stories.tsx` で検査する',
+    where: { set: 'Date Picker', variant: /Filled=True, State=Invalid/, layer: 'Text Field/Field/Value', key: '文字', figma: '2027/02/30', code: '2027/02/28' },
   },
   {
     kind: 'limit', title: '書体の変数の参照先は、トークンの書き出しに無い',

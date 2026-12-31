@@ -28,4 +28,5 @@ export const PAGES = {
   Toast: '561:14167',
   Accordion: '569:14804',
   Table: '583:15671',
+  'Date Picker': '592:17489',
 };

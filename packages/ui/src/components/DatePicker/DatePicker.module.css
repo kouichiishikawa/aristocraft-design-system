@@ -1,0 +1,35 @@
+/* The field is TextField, the calendar is in Calendar.module.css. Rules: docs/components/date-picker.md */
+/* The box of TextField is reached through its button. `.button.button`: the rules of TextField have more classes. Not
+   `:last-child` as there: while the calendar is open, the Popover puts hidden elements after the button. */
+[data-shape]:has(> * > .button.button.button) { padding-inline-end: var(--ac-dimension-space-100); }
+/* In a field of 32px the button is as high as the field, so it goes to its very end. */
+[data-shape][data-size='sm']:has(> * > .button.button.button) { padding-inline-end: var(--ac-dimension-space-0); }
+/* While the calendar has the focus, the field keeps the line of the focus and the button its hovered ground. */
+:has(> input):has(> * > .button.button.button[aria-expanded='true']) {
+  --field-line-width: var(--ac-border-width-focused);
+  --field-line-color: var(--ac-color-border-focused);
+}
+.button.button[aria-expanded='true'] { background: var(--ac-color-background-neutral-subtle-hovered); }
+/* The field is grey already. */
+.button.button:is(:disabled, [data-disabled]) { background: none; }
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.positioner { outline: none; }
+.popup { composes: surface from '../../styles/list.module.css'; }
+.scroll {
+  box-sizing: border-box;
+  max-height: var(--available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--ac-dimension-space-400);
+}

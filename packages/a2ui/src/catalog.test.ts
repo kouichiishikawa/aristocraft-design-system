@@ -36,7 +36,7 @@ describe('catalog JSON', () => {
 
   it('holds exactly the twenty-nine components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Accordion', 'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'Banner', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
+      'Accordion', 'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'Banner', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'DateTimeInput', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
       'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Switch', 'Table', 'Tabs', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
@@ -90,6 +90,8 @@ describe('descriptions', () => {
     expect(ref('RadioGroup', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Select', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('MultiSelect', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
+    expect(ref('DateTimeInput', 'value')).toBe('common_types.json#/$defs/DynamicString');
+    expect(ref('DateTimeInput', 'unavailableDates')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('SegmentedControl', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Tabs', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Accordion', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
@@ -233,6 +235,8 @@ describe('processor', () => {
     ['a RadioGroup', { component: 'RadioGroup', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a', disabled: true }] }],
     ['a Select with an icon and an empty value', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a', icon: 'x', group: 'g' }] }],
     ['a Menu', { component: 'Menu', label: 'x', iconOnly: true, align: 'end', items: [{ label: 'a', icon: 'copy', action: { event: { name: 'a' } } }, { label: 'b', group: 'g', href: '/b' }, { label: 'c', danger: true, divider: true, disabled: { '@path': '/x' }, action: { event: { name: 'c' } } }] }],
+    ['a DateTimeInput as in the Basic Catalog', { component: 'DateTimeInput', label: 'x', value: { '@path': '/x' }, enableDate: true, enableTime: false, min: '2027-01-04', max: { '@path': '/max' } }],
+    ['a DateTimeInput with closed days', { component: 'DateTimeInput', label: 'x', value: { '@path': '/x' }, unavailableDates: ['2027-01-10'], locale: 'en-GB', firstDayOfWeek: 1 }],
     ['a MultiSelect', { component: 'MultiSelect', label: 'x', value: { '@path': '/x' }, separator: ', ', options: [{ value: 'a', label: 'a' }] }],
     ['a SegmentedControl of icons', { component: 'SegmentedControl', label: 'x', value: { '@path': '/x' }, iconOnly: true, options: [{ value: 'a', label: 'a', icon: 'sun' }, { value: 'b', label: { '@path': '/b' }, icon: 'moon' }] }],
     ['a Switch', { component: 'Switch', label: 'x', description: { '@path': '/note' }, checked: { '@path': '/x' }, size: 'sm', readOnly: true }],
@@ -281,6 +285,9 @@ describe('processor', () => {
     ['a Select whose value has no path', { component: 'Select', label: 'x', value: 'a', options: [{ value: 'a', label: 'a' }] }],
     ['a Select with the same value twice', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a' }, { value: 'a', label: 'b' }] }],
     ['a Select that takes many', { component: 'Select', label: 'x', value: { '@path': '/x' }, multiple: true, options: [{ value: 'a', label: 'a' }] }],
+    ['a DateTimeInput with a time', { component: 'DateTimeInput', label: 'x', value: { '@path': '/x' }, enableTime: true }],
+    ['a DateTimeInput whose value has no path', { component: 'DateTimeInput', label: 'x', value: '2027-01-15' }],
+    ['a DateTimeInput without a label', { component: 'DateTimeInput', value: { '@path': '/x' } }],
     ['a MultiSelect with an empty value', { component: 'MultiSelect', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a' }] }],
     ['a SegmentedControl whose value has no path', { component: 'SegmentedControl', label: 'x', value: 'a', options: [{ value: 'a', label: 'a' }, { value: 'b', label: 'b' }] }],
     ['a SegmentedControl of one', { component: 'SegmentedControl', label: 'x', value: { '@path': '/x' }, options: [{ value: 'a', label: 'a' }] }],
