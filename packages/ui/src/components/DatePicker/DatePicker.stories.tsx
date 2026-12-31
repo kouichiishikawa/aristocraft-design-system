@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
 import { canPress } from '../Button/press.testing';
 import { keys, withMedia, withScreen } from '../Dialog/overlay.testing';
-import { boxOf, expectStates, tokenColor } from '../TextField/field.testing';
-import { day, field, heading, openCalendar, opener } from './date-picker.testing';
+import { boxOf, expectStates, lineOf, tokenColor } from '../TextField/field.testing';
+import { closedCalendar, day, field, heading, openCalendar, opener } from './date-picker.testing';
 import { DatePicker } from './DatePicker';
 
 const onValueChange = fn();
@@ -34,10 +34,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: { defaultValue: '2027-01-15' },
   play: async ({ canvasElement }) => {
+    const input = field(canvasElement);
     const look = async () => {
       const dialog = await openCalendar(canvasElement);
       await expect(dialog).toHaveAccessibleName('公開日を選ぶ');
-      const box = boxOf(field(canvasElement)).getBoundingClientRect(), popup = dialog.getBoundingClientRect(), cell = day(/1月15日/).getBoundingClientRect();
+      const box = boxOf(input).getBoundingClientRect(), popup = dialog.getBoundingClientRect(), cell = day(/1月15日/).getBoundingClientRect();
       await expect([popup.width, popup.height, popup.left - box.left, popup.top - box.bottom]).toEqual([312, 360, 0, 4]);
       await expect([cell.width, cell.height, day(/1月22日/).getBoundingClientRect().top - cell.bottom]).toEqual([40, 40, 4]);
       await expect(day(/1月15日/)).toHaveAttribute('aria-selected', 'true');
@@ -67,6 +68,14 @@ export const Sizes: Story = {
       return [height, button.height, right - button.right];
     });
     await expect(seen).toEqual([[32, 32, 0], [40, 32, 4], [48, 40, 4]]);
+    for (const name of ['sm', 'md', 'lg']) {
+      const box = boxOf(field(canvasElement, name)), button = within(box).getByRole('button'), left = button.getBoundingClientRect().left;
+      await userEvent.click(button);
+      await screen.findByRole('dialog');
+      await expect([button.getBoundingClientRect().left, ...lineOf(box)]).toEqual([left, '2px', tokenColor(canvasElement, '--ac-color-border-focused')]);
+      await userEvent.keyboard('{Escape}');
+      await closedCalendar();
+    }
   },
 };
 
@@ -84,6 +93,30 @@ export const States: Story = {
     await expectStates(canvasElement, Object.fromEntries(names.map((name) => [name, field(canvasElement, name)])));
     await expect(within(canvasElement).getAllByRole('button')).toHaveLength(3); // none in the read-only one
     await expect(within(boxOf(field(canvasElement, 'Disabled'))).getByRole('button')).toBeDisabled();
+  },
+};
+
+/** The dot of today: below the number, and above it when there is a mark. */
+export const Dots: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      <DatePicker {...args} label="Plain" />
+      <DatePicker {...args} label="Chosen" defaultValue="2027-01-06" />
+      <DatePicker {...args} label="Closed" isDateUnavailable={() => true} />
+      <DatePicker {...args} label="Marked" renderDay={() => '○'} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const seen: unknown[] = [];
+    for (const name of ['Plain', 'Chosen', 'Closed', 'Marked']) {
+      await userEvent.click(within(boxOf(field(canvasElement, name))).getByRole('button'));
+      const dot = getComputedStyle(await screen.findByRole('gridcell', { name: /1月6日/ }), '::after');
+      seen.push([name, dot.width, dot.height, dot.top, dot.backgroundColor]);
+      await userEvent.keyboard('{Escape}');
+      await closedCalendar();
+    }
+    const color = (token: string) => tokenColor(canvasElement, `--ac-color-icon-${token}`);
+    await expect(seen).toEqual([['Plain', '4px', '4px', '31px', color('default')], ['Chosen', '4px', '4px', '31px', color('inverse')], ['Closed', '4px', '4px', '31px', color('disabled')], ['Marked', '4px', '4px', '2px', color('default')]]);
   },
 };
 

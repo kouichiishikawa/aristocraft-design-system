@@ -77,6 +77,7 @@ export function DatePicker({
   const button = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const day = useRef<HTMLButtonElement>(null);
+  const isPressing = useRef(false);
   const { current: own, setOwn } = useChoiceValue(slot, value, defaultValue);
   const current = toDate(own) ? own : ''; // never sends what is no date
   const change = (next: string) => { setOwn(next); onValueChange?.(next); };
@@ -92,7 +93,16 @@ export function DatePicker({
   };
 
   const isInside = (element: Element | null) => !!element && (element === input.current || element === button.current || !!popup.current?.contains(element));
-  const leave = (to: Element | null) => { if (!open && !isInside(to)) onBlur?.(); };
+  const leave = (to: Element | null) => { if (!open && !isPressing.current && !isInside(to)) onBlur?.(); };
+  /** Safari gives a button no focus when it is pressed, so the field would seem to be left. The others do it on their own,
+      and only then is there no ring on the day that gets the focus next. */
+  const pressed = () => {
+    isPressing.current = true;
+    setTimeout(() => {
+      isPressing.current = false;
+      if (!isInside(document.activeElement)) button.current?.focus();
+    });
+  };
 
   const title = words.title(label);
   const calendar = (
@@ -112,10 +122,9 @@ export function DatePicker({
       label={chosen ? words.change(fullText(chosen, locale)) : words.open}
       size={size === 'lg' ? 'md' : 'sm'}
       tooltip={false} // the focus comes back here after each choice, and the name would cover the label
-      className={size === 'sm' ? `${styles.button} ${styles.flush}` : styles.button}
+      className={styles.button}
       disabled={disabled}
-      // Safari gives a button no focus when it is pressed, so there would be nothing to come back to.
-      onMouseDown={(event) => { event.preventDefault(); button.current?.focus(); }}
+      onMouseDown={pressed}
       onBlur={(event) => leave(event.relatedTarget)}
     />
   );
@@ -139,28 +148,27 @@ export function DatePicker({
           if (event.key === 'Enter' && !event.nativeEvent.isComposing) field.commit(); // before the form is sent
         }}
         onBlur={(event) => { field.commit(); leave(event.relatedTarget); }}
-        after={
-          <>
-            <span ref={slot} hidden><input type="hidden" {...{ name, form, disabled }} value={current} /></span>
-            {!readOnly && (
-              <Popover.Root
-                open={open && !isSheet}
-                onOpenChange={setOpen}
-                onOpenChangeComplete={(next) => { if (!next) leave(document.activeElement); }}
-              >
-                <Popover.Trigger render={trigger} />
-                <Popover.Portal>
-                  <Popover.Positioner className={styles.positioner} anchor={() => input.current?.parentElement ?? null} align="start" sideOffset={4 /* space.100 */}>
-                    <Popover.Popup ref={popup} className={styles.popup} aria-label={title} initialFocus={day} finalFocus={button}>
-                      <div className={styles.scroll}>{calendar}</div>
-                    </Popover.Popup>
-                  </Popover.Positioner>
-                </Popover.Portal>
-              </Popover.Root>
-            )}
-          </>
-        }
+        after={!readOnly && (
+          <Popover.Root
+            open={open && !isSheet}
+            modal="trap-focus" // Tab goes round in it, as in the sheet, and so reaches the heading from the days
+            onOpenChange={setOpen}
+            onOpenChangeComplete={(next) => { if (!next) leave(document.activeElement); }}
+          >
+            <Popover.Trigger render={trigger} />
+            <Popover.Portal>
+              <Popover.Positioner className={styles.positioner} anchor={() => input.current?.parentElement ?? null} align="start" sideOffset={4 /* space.100 */}>
+                <Popover.Popup ref={popup} className={styles.popup} aria-label={title} initialFocus={day} finalFocus={button}>
+                  <div className={styles.scroll}>{calendar}</div>
+                  {/* The way out for a screen reader on a touch screen, where there is no Esc. Without it, Tab does not go round either. */}
+                  <Popover.Close className={styles.visuallyHidden} tabIndex={-1}>{words.close}</Popover.Close>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        )}
       />
+      <span ref={slot} hidden><input type="hidden" {...{ name, form, disabled }} value={current} /></span>
       {!readOnly && <Drawer title={title} closeLabel={words.close} open={open && isSheet} onOpenChange={setOpen} initialFocus={day}>{calendar}</Drawer>}
     </>
   );

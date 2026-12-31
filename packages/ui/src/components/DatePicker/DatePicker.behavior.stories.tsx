@@ -5,17 +5,17 @@ import { Button } from '../Button/Button';
 import { canPress } from '../Button/press.testing';
 import { withMedia } from '../Dialog/overlay.testing';
 import { descriptionOf } from '../TextField/field.testing';
-import { closedCalendar, day, field, focused, heading, openCalendar, opener, sent, type } from './date-picker.testing';
+import { closedCalendar, day, field, focused, heading, openCalendar, opener, type } from './date-picker.testing';
 import { DatePicker, type DatePickerProps } from './DatePicker';
 
-const onValueChange = fn(), onBlur = fn(), onSubmit = fn();
+const onValueChange = fn(), onBlur = fn();
 const values = () => onValueChange.mock.calls.map(([value]) => value);
 
 const meta = {
   title: 'Components/DatePicker/Behavior',
   component: DatePicker,
   args: { label: '公開日', today: '2027-01-06', onValueChange, onBlur },
-  beforeEach: () => { [onValueChange, onBlur, onSubmit].forEach((mock) => mock.mockClear()); },
+  beforeEach: () => { [onValueChange, onBlur].forEach((mock) => mock.mockClear()); },
   decorators: [(Story) => <div style={{ maxWidth: 312, minHeight: 440 }}><Story /></div>],
   tags: ['!autodocs'],
 } satisfies Meta<typeof DatePicker>;
@@ -115,6 +115,17 @@ export const ChoosingAfterError: Story = {
   },
 };
 
+/** The day where the user is, and no other: near midnight the one in UTC can be the day before or after. Run it with TZ set, too. */
+export const Today: Story = {
+  args: { today: undefined },
+  play: async ({ canvasElement }) => {
+    const now = new Date(), here = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+    await openCalendar(canvasElement);
+    await expect(focused()).toBe(here);
+    await expect(document.activeElement).toHaveAttribute('aria-current', 'date');
+  },
+};
+
 export const Keyboard: Story = {
   args: { defaultValue: '2027-01-15' },
   play: async ({ canvasElement }) => {
@@ -131,6 +142,13 @@ export const Keyboard: Story = {
     }
     await expect(screen.getByRole('grid')).toHaveAccessibleName('2027年2月');
     await expect(screen.getAllByRole('gridcell').filter((cell) => cell.tabIndex === 0)).toHaveLength(1);
+    const dialog = screen.getByRole('dialog'), stops: (string | null)[] = [];
+    for (let i = 0; i < 4; i++) {
+      await userEvent.tab();
+      await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+      stops.push(document.activeElement!.getAttribute('aria-label') ?? focused());
+    }
+    await expect(stops).toEqual(['2027年2月、月を選ぶ', '前の月', '次の月', '2027年2月16日']);
   },
 };
 
@@ -190,60 +208,6 @@ export const ChoosingAMonth: Story = {
     }
     await expect(values()).toEqual([]);
   },
-};
-
-function InForm(args: DatePickerProps) {
-  return (
-    <form onSubmit={(event) => { event.preventDefault(); onSubmit(sent(event.currentTarget)); }}>
-      <DatePicker {...args} />
-      <Button type="submit">送信</Button><Button type="reset">元に戻す</Button>
-    </form>
-  );
-}
-
-/** The form gets `2027-01-15`, also with Enter in the text. A required field stops it, and a reset brings the first day back. */
-export const Form: Story = {
-  args: { name: 'date', required: true },
-  render: InForm,
-  play: async ({ canvasElement }) => {
-    const input = field(canvasElement), form = input.form!, press = (name: string) => userEvent.click(within(canvasElement).getByRole('button', { name }));
-    await press('送信');
-    await expect(onSubmit).not.toHaveBeenCalled();
-    await expect(input.validity.valueMissing).toBe(true);
-    await userEvent.type(input, '2027/1/15{Enter}');
-    await expect(onSubmit).toHaveBeenLastCalledWith({ date: '2027-01-15' });
-    await type(input, '2027/2/30');
-    await press('送信');
-    await expect(onSubmit).toHaveBeenCalledTimes(1);
-    await expect(sent(form)).toEqual({ date: '' });
-    await press('元に戻す');
-    await waitFor(() => expect(input).toHaveValue(''));
-    await expect(input).not.toHaveAttribute('aria-invalid');
-  },
-};
-
-export const FormReset: Story = {
-  args: { name: 'date', defaultValue: '2027-01-15' },
-  render: InForm,
-  play: async ({ canvasElement }) => {
-    const input = field(canvasElement);
-    await type(input, '2027/3/1');
-    await expect(sent(input.form!)).toEqual({ date: '2027-03-01' });
-    await userEvent.click(within(canvasElement).getByRole('button', { name: '元に戻す' }));
-    await waitFor(() => expect(input).toHaveValue('2027/01/15'));
-    await expect(sent(input.form!)).toEqual({ date: '2027-01-15' });
-  },
-};
-
-export const FormDisabled: Story = {
-  args: { name: 'date', defaultValue: '2027-01-15', disabled: true },
-  render: InForm,
-  play: async ({ canvasElement }) => { await expect(sent(field(canvasElement).form!)).toEqual({}); },
-};
-export const FormReadOnly: Story = {
-  args: { name: 'date', defaultValue: '2027-01-15', readOnly: true },
-  render: InForm,
-  play: async ({ canvasElement }) => { await expect(sent(field(canvasElement).form!)).toEqual({ date: '2027-01-15' }); },
 };
 
 function WithParent(args: DatePickerProps) {

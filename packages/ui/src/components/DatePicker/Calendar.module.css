@@ -118,8 +118,9 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  width: 100%;
-  aspect-ratio: 1; /* round, also where the column is narrower */
+  width: var(--cell);
+  max-width: 100%; /* and still round where the column is narrower */
+  aspect-ratio: 1;
   border-radius: var(--ac-dimension-radius-full);
   padding: 0;
   font-variant-numeric: tabular-nums;
@@ -145,8 +146,10 @@
   width: var(--ac-dimension-space-100);
   height: var(--ac-dimension-space-100);
   border-radius: inherit;
-  background: currentColor;
+  background: var(--ac-color-icon-default);
 }
+.day[aria-current][aria-disabled]::after { background: var(--ac-color-icon-disabled); }
+.day[aria-current][aria-selected='true']::after { background: var(--ac-color-icon-inverse); }
 .days[data-marks] .day[aria-current]::after { inset-block: var(--ac-dimension-space-050) auto; }
 
 .months {
@@ -194,7 +197,10 @@
     color: HighlightText;
   }
   :is(.day, .month):focus-visible { outline-color: Highlight; }
-  .day[aria-current]::after { forced-color-adjust: none; }
+  .day[aria-current][aria-current]::after {
+    forced-color-adjust: none;
+    background: currentColor;
+  }
   :is(.day, .month)[aria-disabled]:not([aria-selected='true']),
   .day[aria-disabled]:not([aria-selected='true']) .mark { color: GrayText; }
 }

@@ -1,4 +1,5 @@
-/* For the stories of DatePicker. The calendar is in a portal, outside the canvas. */
+/* For the stories of DatePicker. The calendar is in a portal, outside the canvas. While it is open, the page behind it is
+   hidden from screen readers: look up the field before. */
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 export const field = (canvas: HTMLElement, name: string | RegExp = /./) => within(canvas).getByRole<HTMLInputElement>('textbox', { name });
