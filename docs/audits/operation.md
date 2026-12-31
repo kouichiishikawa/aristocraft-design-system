@@ -24,6 +24,9 @@
 | Checkbox | 読み取り専用 | Tab → Space | 操作できる。輪 204（要る量 128） | 操作できる。輪 208（要る量 128） |
 | CheckboxGroup | ふつう | Tab → Space → Tab、Space | 操作できる。輪 204（要る量 128） | 操作できる。輪 208（要る量 128） |
 | RadioGroup | ふつう | Tab → Space → ArrowDown → ArrowUp | 操作できる。輪 168（要る量 128） | 操作できる。輪 178（要る量 128） |
+| DatePicker | 打つ | Tab → 「2027-1-5」を打つ → Tab | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
+| DatePicker | カレンダーで選ぶ | Tab、Tab → Enter → ArrowRight、Enter → ArrowRight、Enter → Space → Escape | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
+| DatePicker | 読み取り専用 | Tab | 操作できる。輪 5026（要る量 4045） | 操作できる。輪 5042（要る量 4045） |
 | Dialog | ふつう | Tab → Enter → Tab → Tab、Tab、Tab → Shift+Tab → Escape → Enter → Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Dialog | 確認 | Tab、Enter → Enter → Space → Escape | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Dialog | 長い中身を動かす | Tab、Enter → Tab → End → Escape | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
@@ -90,6 +93,7 @@
 | CheckboxGroup | 欠けない | 欠けない | 欠けない | 欠けない |
 | Radio | 欠けない | 欠けない | 欠けない | 欠けない |
 | RadioGroup | 欠けない | 欠けない | 欠けない | 欠けない |
+| DatePicker | 欠けない | 欠けない | 欠けない | 欠けない |
 | Dialog | 欠けない | 欠けない | 欠けない | 欠けない |
 | Drawer | 欠けない | 欠けない | 欠けない | 欠けない |
 | DialogClose | 欠けない | 欠けない | 欠けない | 欠けない |

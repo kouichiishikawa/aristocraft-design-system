@@ -54,7 +54,7 @@ export function layoutProblems(at = '[data-sample]'): Problem[] {
     }
     if (!clipped && ![...ancestors(el, root)].some(scrollsSideways)) add('はみ出し（画面）', el, rect.right - width);
   }
-  for (const el of root.querySelectorAll<HTMLInputElement>('input:not([type="checkbox"], [type="radio"], [aria-hidden="true"])')) {
+  for (const el of root.querySelectorAll<HTMLInputElement>('input:not([type="checkbox"], [type="radio"], [type="hidden"], [aria-hidden="true"])')) {
     add('切れる', el, inkHeight(el) - el.clientHeight);
     add('…で省く', el, el.scrollWidth - el.clientWidth);
   }

@@ -60,13 +60,15 @@ export async function act(page: Page, { act, own, index }: PlannedSample) {
       if (own) await page.waitForFunction((item) => document.activeElement?.matches(item), ITEMS[kind]);
     }
     if (own) await page.waitForFunction((popup) => { const list = document.querySelector(popup); return list && getComputedStyle(list).opacity === '1'; }, OWN[kind]);
+    // A field can open a calendar too.
+    const opened = !own && (await page.locator(OWN.dialog).count()) ? 'dialog' : kind;
     return async () => {
       // Closed, a list stays in the page, hidden. A second level closes first.
-      for (let i = 0; i < 2 && (await page.locator(OWN[kind]).count()); i++) {
+      for (let i = 0; i < 2 && (await page.locator(OWN[opened]).count()); i++) {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(own === 'menu' ? 250 : 0);
       }
-      await page.waitForFunction((popup) => !document.querySelector(popup), OWN[kind]);
+      await page.waitForFunction((popup) => !document.querySelector(popup), OWN[opened]);
       await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     };
   }
