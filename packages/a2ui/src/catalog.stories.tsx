@@ -80,7 +80,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'consent', 'view', 'sound', 'tabs', 'questions', 'works', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'day', 'consent', 'view', 'sound', 'tabs', 'questions', 'works', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
           { id: 'notice', component: 'Banner', statusLabel: 'お知らせ', text: '年末年始は、お返事が遅くなります。' },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
@@ -103,6 +103,7 @@ export const AllComponents: Story = {
           },
           { id: 'year', component: 'Select', label: '作品の年', value: { '@path': '/year' }, placeholder: '選んでください', options: [{ value: '2026', label: '2026年' }, { value: '2025', label: '2025年' }] },
           { id: 'fields', component: 'MultiSelect', label: '作品の分野', value: { '@path': '/fields' }, options: [{ value: 'web', label: 'Web' }, { value: 'music', label: '音楽' }] },
+          { id: 'day', component: 'DateTimeInput', label: '公開日', value: { '@path': '/day' } },
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
           { id: 'view', component: 'SegmentedControl', label: '見せ方', value: { '@path': '/view' }, options: [{ value: 'grid', label: '格子', icon: 'layout-grid' }, { value: 'list', label: '一覧', icon: 'list' }] },
           { id: 'sound', component: 'Switch', label: '音を出す', checked: { '@path': '/sound' } },
@@ -794,6 +795,54 @@ export const Selects: Story = {
     processor.processMessages([updateDataModel('/kind', 'system'), updateDataModel('/fields', ['app'])]);
     await waitFor(() => expect(kind).toHaveTextContent('デザインシステム'));
     await expect(fields).toHaveTextContent('アプリ');
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** The data holds `2027-01-15`, also when it is typed another way. Opening the calendar is not leaving the field. */
+export const Dates: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['day', 'send'] },
+          {
+            id: 'day', component: 'DateTimeInput', label: '予約日', value: { '@path': '/day' }, required: true, min: '2027-01-04', max: { '@path': '/last' },
+            unavailableDates: { '@path': '/closed' }, description: '日曜日は休みです。', error: { '@path': '/dayError' },
+            '@checks': [{ condition: { '@call': 'required', args: { value: { '@path': '/day' } } }, message: '予約日を入力してください。' }],
+          },
+          { id: 'send', component: 'Button', label: '予約する', action: { event: { name: 'book', context: { day: { '@path': '/day' } } } } },
+        ],
+        { day: '', last: '2027-03-31', closed: ['2027-01-10'] },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const day = await canvas.findByRole('textbox', { name: '予約日' }), opener = () => canvas.getByRole('button', { name: /カレンダーを開く|日付を変更/ });
+    await userEvent.click(opener());
+    await screen.findByRole('dialog', { name: '予約日を選ぶ' });
+    await expect(canvas.queryByText('予約日を入力してください。')).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(opener()).toHaveFocus());
+    await userEvent.tab();
+    await expect(await canvas.findByText('予約日を入力してください。')).toBeVisible();
+
+    await userEvent.type(day, '2027-1-10');
+    await userEvent.tab();
+    await expect(await canvas.findByText('1月10日は選べません。ほかの日付を入力してください。')).toBeVisible();
+    await expect(day).toHaveValue('2027/01/10');
+    await userEvent.clear(day);
+    await userEvent.type(day, '2027-1-15');
+    await userEvent.tab();
+    await waitFor(() => expect(day).toHaveValue('2027/01/15'));
+    await expect(day).not.toHaveAttribute('aria-invalid');
+    await userEvent.click(canvas.getByRole('button', { name: '予約する' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledWith(expect.objectContaining({ context: { day: '2027-01-15' } })));
+    processor.processMessages([updateDataModel('/dayError', 'この日は満席です。')]);
+    await expect(await canvas.findByText('この日は満席です。')).toBeVisible();
+    processor.processMessages([updateDataModel('/dayError', ''), updateDataModel('/day', '2027-02-01')]);
+    await waitFor(() => expect(day).toHaveValue('2027/02/01'));
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

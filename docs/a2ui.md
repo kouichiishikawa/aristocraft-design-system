@@ -117,6 +117,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `RadioGroup` | A question with a list of circles, where only one can be chosen. | 1つだけ選ぶ項目のまとまり。 |
 | `Select` | A field that opens a list, where only one can be chosen. | 一覧を開いて、1つだけ選ぶ欄。 |
 | `MultiSelect` | A field that opens a list with boxes, where any number can be chosen. | 一覧を開いて、いくつでも選べる欄。 |
+| `DateTimeInput` | A field for one day, typed or chosen in a calendar. | 日付を1日、打つかカレンダーから選ぶ欄。 |
 | `SegmentedControl` | Two to four options side by side in one control, where one is always chosen. | 2〜4個を横に並べた切り替えボタン。いつも1つが選ばれている。 |
 | `Switch` | A setting with its name at the left and an on/off switch at the right, which takes effect at once. | 左に名前、右にオンとオフの切り替えがある、すぐに効く設定。 |
 | `Tabs` | A row of names, where the content of the chosen one is shown below. | 名前の並び。選んだ名前の中身が下に出る。 |
@@ -305,6 +306,19 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Select` だけ | `options` の `icon` | アイコン名。全部の項目に付けるか、どれにも付けない | 無し |
 | | `options` の `value` を `""` | 「指定なし」の項目だけに使う | |
 | `MultiSelect` だけ | `separator` | 欄に並べる名前の間の文字。英語の画面では `, ` | `、` |
+| `DateTimeInput` | **`label`** | 欄の名前（データ可） | |
+| | **`value`** | `{ "@path": "…" }`。データは `YYYY-MM-DD` の文字。選ぶ前は `""` | |
+| | `min`、`max` | `YYYY-MM-DD`（データ可）。この日も選べる | 無し |
+| | `unavailableDates` | `YYYY-MM-DD` の配列（データ可）。範囲の中で選べない日 | 無し |
+| | `enableDate` | `true` だけ。書かなくてよい | `true` |
+| | `enableTime` | `false` だけ。`true` はエラー | `false` |
+| | `locale` | `ja-JP`、`en-US`、`en-GB` | `ja-JP` |
+| | `firstDayOfWeek` | `0`（日曜）〜`6` | `0` |
+| | `description`、`error` | 文字（データ可） | 無し |
+| | `disabled`、`readOnly` | `true`、`false`（データ可） | `false` |
+| | `hideLabel`、`required` | `true`、`false` | `false` |
+| | `size` | `TextField` と同じ | `md` |
+| | `@checks` | 条件の配列。使うのは `required` だけ | 無し |
 | `SegmentedControl` | **`label`** | 何を選ぶか（データ可）。画面には出ず、読み上げで伝わる | |
 | | **`value`** | `{ "@path": "…" }`。データは文字。初めから入れておく | |
 | | **`options`** | `{ "value": "…", "label": "…" }` を2〜4個。`icon`（全部に付けるか、どれにも付けない）と `disabled`（データ可）も書ける。`label` もデータ可。同じ `value` は2つ書けない | |
@@ -366,6 +380,9 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **`href` に書けるもの**: `https://`・`http://`・`mailto:` と、サイト内の `/` `#` `?` で始まる場所。ほかの値はエラーにならず、リンクの無いTagや文字、アイコンとして描く
 - **`IconButton` の組み合わせ**: `href` と一緒に `pressed`・`loading`・`disabled`・`@checks` は書けない。`pressed` は押しても自動では変わらない。`action` を受けた側が `updateDataModel` で値を変える
 - **`Menu` の項目**: `label`（データ可）と、`action` か `href` のどちらか1つが要る。ほかに `description`（2行目、データ可）、`icon`（全部に付けるか、どれにも付けない）、`group`（見出し、データ可。同じ見出しが続く項目は1つにまとまる）、`divider`（`true` で上に線。最初の項目には書けない）、`danger`（`true` で赤い文字）、`disabled`（データ可）を書ける。`danger` と `disabled` は `action` のときだけ。`href` に書けない値はエラーにならず、押せない項目になる
+- **`DateTimeInput` の名前**: コードの部品は `DatePicker`。A2UIでは、基本のカタログにある名前と、同じ意味のプロパティの名前（`value`・`enableDate`・`enableTime`・`min`・`max`・`label`）に合わせた。AIがはじめから知っている書き方で動くようにするため
+- **`DateTimeInput` の選べない日**: 基本のカタログには無いので、`unavailableDates` を足した。日付を1つずつ並べる。「毎週月曜」のような決まりは書けないので、アプリが `min` から `max` までの日付に直して渡す。なぜ選べないかは `description` に書く
+- **`DateTimeInput` のエラー**: 無い日付、範囲の外、選べない日は、部品が自分で伝える。`error` と `@checks` より先に出る
 - **`Tabs` の項目**: `value`（項目ごとに違う文字）、`label`（データ可）、`content`（下に出す部品のid。2つ以上並べるなら `Stack`）が要る。ほかに `icon`（全部に付けるか、どれにも付けない）、`count` と `countLabel`（数と読み方。必ず両方。`countLabel` の `{count}` は数に置き換わる）、`disabled` を書ける。どれもデータ可（`icon` は除く）
 - **`Tabs` の `value` はたいてい要らない。**書かなければ、先頭が初めに開く。別の見出しを初めに開くときと、どれが開いているかをアプリが知りたいときだけ、データの場所を書く。その場所に値が無い間は、先頭が開く
 - **`Accordion` の項目**: `value`（項目ごとに違う文字）、`title`（データ可）、`content`（下に出す部品のid。2つ以上並べるなら `Stack`）が要る。ほかに `description`（2行目）、`detail`（右側の短い文字）、`icon`（全部に付けるか、どれにも付けない）、`disabled` を書ける。`icon` のほかはデータ可
@@ -398,6 +415,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **文の途中のリンク**: `Text` の中に `Link` は入れられない。`Link` は、`Stack` に並べる1つの部品として使う。`Icon` と `BrandIcon` は表示だけなので、押せるアイコンは `IconButton` を使う
 - **選ぶ項目**: `CheckboxGroup` の「すべて選ぶ」と、`Checkbox` の文字の中のリンクも書けない。規約へのリンクは、`Link` を隣に置く
 - **送信のときにまとめて調べる**: Buttonを押しても、触っていない欄の `@checks` は出ない。アプリが `error` に書く
+- **時刻と期間**: `DateTimeInput` は日付を1日だけ。`enableTime` に `true` を書くと、黙って日付だけにせず、エラーにする。時刻は、選べる時刻を並べた `Select` を隣に置く。始まりと終わりは、2つ並べる
 - **文字の入ったボタンのオンとオフ**: `Button` の `pressed` は書けない。設定のオンとオフには `Switch`、道具の並びの切り替えには `IconButton` を使う
 - **フォーカスできる無効**: `Button` の `focusableWhenDisabled` は書けない。押せない理由は、`Text` でボタンの隣に置く。読み上げでは、ボタンと理由の文はつながらない
 - **データの数だけの人**: `AvatarGroup` の `people` は、データの配列から繰り返せない。人数の分だけ書く。1人ずつの名前と画像はデータから出せる
