@@ -34,10 +34,10 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the twenty-eight components and the functions that check a value', () => {
+  it('holds exactly the twenty-nine components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
       'Accordion', 'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'Banner', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
-      'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Switch', 'Tabs', 'Tag', 'Text', 'TextArea', 'TextField',
+      'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Switch', 'Table', 'Tabs', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
   });
@@ -93,6 +93,8 @@ describe('descriptions', () => {
     expect(ref('SegmentedControl', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Tabs', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Accordion', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
+    expect(ref('Table', 'selected')).toBe('common_types.json#/$defs/DynamicStringList');
+    expect(ref('Table', 'selectionActions')).toBe('common_types.json#/$defs/ChildList');
     expect(ref('Banner', 'text')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('Banner', 'closeAction')).toBe('common_types.json#/$defs/Action');
     expect(ref('Switch', 'checked')).toBe('common_types.json#/$defs/DynamicBoolean');
@@ -237,6 +239,9 @@ describe('processor', () => {
     ['Tabs with an icon, a count and a value', { component: 'Tabs', label: 'x', value: { '@path': '/x' }, fullWidth: true, items: [{ value: 'a', label: 'a', content: 'one', icon: 'image', count: { '@path': '/n' }, countLabel: '{count}件' }, { value: 'b', label: { '@path': '/b' }, content: 'two', icon: 'users', disabled: { '@path': '/off' } }] }],
     ['an Accordion of one', { component: 'Accordion', items: [{ value: 'a', title: { '@path': '/a' }, content: 'one' }] }],
     ['an Accordion with everything', { component: 'Accordion', value: { '@path': '/open' }, multiple: false, headingLevel: 'h2', items: [{ value: 'a', title: 'a', content: 'one', description: { '@path': '/d' }, detail: { '@path': '/v' }, icon: 'eye', disabled: { '@path': '/off' } }, { value: 'b', title: 'b', content: 'two', icon: 'globe' }] }],
+    ['a Table', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }, { text: '1' }] }] }],
+    ['a Table without rows yet', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [], loading: { '@path': '/loading' }, empty: { title: 'x', description: { '@path': '/d' } }, emptyAction: 'add' }],
+    ['a Table with everything', { component: 'Table', label: { '@path': '/l' }, columns: [{ key: 'title', header: { '@path': '/h' }, text: 'truncate', width: 200, sortable: true }, { key: 'state', header: 'b', align: 'end' }], rows: [{ value: 'a', cells: [{ text: { '@path': '/t' } }, { text: { '@path': '/state' }, status: 'success' }], href: '/a', menu: [{ label: 'a', href: '/a' }] }, { value: 'b', cells: [{ text: 'b' }, {}], action: { event: { name: 'open' } } }], total: [{ text: 'x' }, { text: '1' }], sortKey: { '@path': '/k' }, sortDirection: { '@path': '/o' }, sortAction: { event: { name: 'sort' } }, selected: { '@path': '/s' }, selectionActions: ['go'], selectionMenu: [{ label: 'a', href: '/a' }], narrow: 'stack', maxHeight: 400, labels: { select: '{name}を選ぶ' } }],
     ['a Banner', { component: 'Banner', statusLabel: 'お知らせ', text: { '@path': '/text' } }],
     ['a Banner with everything', { component: 'Banner', status: 'error', statusLabel: 'エラー', title: { '@path': '/title' }, headingLevel: 'h2', text: 'x', announce: true, closeLabel: '閉じる', closeAction: { event: { name: 'close' } }, actions: [{ label: { '@path': '/a' }, action: { event: { name: 'a' } } }, { label: 'b', action: { event: { name: 'b' } } }] }],
     ['an Avatar with a status and a count', { component: 'Avatar', name: { '@path': '/name' }, src: '/a.png', status: 'busy', count: { '@path': '/n' }, countLabel: '未読{count}件' }],
@@ -299,6 +304,20 @@ describe('processor', () => {
     ['an Accordion whose value has no path', { component: 'Accordion', value: ['a'], items: [{ value: 'a', title: 'a', content: 'one' }] }],
     ['an Accordion with an icon missing', { component: 'Accordion', items: [{ value: 'a', title: 'a', content: 'one', icon: 'eye' }, { value: 'b', title: 'b', content: 'two' }] }],
     ['an Accordion as the title of the page', { component: 'Accordion', headingLevel: 'h1', items: [{ value: 'a', title: 'a', content: 'one' }] }],
+    ['a Table of one column', { component: 'Table', label: 'x', columns: [{ key: 'a', header: 'a' }], rows: [] }],
+    ['a Table with the same column twice', { component: 'Table', label: 'x', columns: [{ key: 'a', header: 'a' }, { key: 'a', header: 'b' }], rows: [] }],
+    ['a Table with the same row twice', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }, {}] }, { value: 'a', cells: [{ text: 'b' }, {}] }] }],
+    ['a Table row with a cell missing', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }] }] }],
+    ['a Table total with a cell too many', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }, { text: '1' }] }], total: [{ text: 'a' }, {}, {}] }],
+    ['a Table row without a title', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{}, { text: 'a' }] }] }],
+    ['a Table cell with a status and no text', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }, { status: 'success' }] }] }],
+    ['a Table row with a link and an action', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }, {}], href: '/a', action: { event: { name: 'a' } } }] }],
+    ['a Table whose selected has no path', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }, { text: '1' }] }], selected: ['a'] }],
+    ['a Table with actions for rows that cannot be selected', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }, { text: '1' }] }], selectionActions: ['go'] }],
+    ['a sortable Table column without an action', { component: 'Table', label: 'x', columns: [{ key: 'a', header: 'a', sortable: true }, { key: 'b', header: 'b' }], rows: [], sortKey: { '@path': '/k' }, sortDirection: { '@path': '/o' } }],
+    ['a Table that sorts by no column', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }, { text: '1' }] }], sortKey: { '@path': '/k' }, sortDirection: { '@path': '/o' }, sortAction: { event: { name: 'sort' } } }],
+    ['a Table whose sortKey has no path', { component: 'Table', label: 'x', columns: [{ key: 'a', header: 'a', sortable: true }, { key: 'b', header: 'b' }], rows: [], sortKey: 'a', sortDirection: { '@path': '/o' }, sortAction: { event: { name: 'sort' } } }],
+    ['a Table with a word it does not know', { component: 'Table', label: 'x', columns: [{ key: 'title', header: '作品名' }, { key: 'views', header: '閲覧数', align: 'end' }], rows: [{ value: 'a', cells: [{ text: 'a' }, { text: '1' }] }], labels: { close: 'x' } }],
     ['a Banner that does not say its kind', { component: 'Banner', text: 'x' }],
     ['a Banner without text', { component: 'Banner', statusLabel: 'x', title: 'x' }],
     ['a Banner with three buttons', { component: 'Banner', statusLabel: 'x', text: 'x', actions: ['a', 'b', 'c'].map((name) => ({ label: name, action: { event: { name } } })) }],

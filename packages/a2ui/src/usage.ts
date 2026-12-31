@@ -143,6 +143,12 @@ const USAGE = {
     use: 'Showing works, articles or pieces of music in a list, each with its picture. Repeat it over the data with a Stack.',
     avoid: 'Without a picture, use a Stack of Text and Link. For a person, use Avatar. Do not put a Link or a second title in it; its title is the link.',
   },
+  Table: {
+    summary: 'Rows and columns, for reading many things of the same kind by the same items.',
+    use: 'A list where the user looks at the same items of each thing, such as status, date and number, compares numbers, sorts, or selects several rows to do something with them.',
+    avoid:
+      'To show works by their pictures, use Card. For content that opens and closes, use Accordion. For names and values of one thing, or fewer than three rows with one or two items, use a Stack of Text. Do not put it in a Card, and do not use it to lay out a screen.',
+  },
   Text: {
     summary: 'Text, such as headings and body text.',
     use: 'Headings, body text, and short text such as dates and notes.',
@@ -198,6 +204,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - Use only one primary Button per screen.
 - ${SUBMIT_RULE}
 - For a work, an article or a piece of music with a picture, use Card.
+- For many things of the same kind that are read by the same items, use Table. Put the main action for all of them above it, as a Button.
 - For one line of text from the user, use TextField; for more, TextArea.
 - To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
 - To switch at once how something is shown, use SegmentedControl. It is not an answer in a form.

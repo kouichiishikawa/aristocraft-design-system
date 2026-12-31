@@ -1,5 +1,5 @@
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, Bot, Briefcase, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight,
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Bot, Briefcase, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight,
   ChevronUp, ChevronsUpDown, CircleAlert, CircleCheck, CircleX, Clock, Code, Copy, Download, Ellipsis,
   ExternalLink, Eye, EyeOff, FileText, Funnel, Globe, Headphones, Heart, House, Image, Info, Languages, Layers,
   LayoutGrid, Link, List, LoaderCircle, Mail, MapPin, Maximize2, Menu, MessageCircle, Mic, Minimize2, Minus,
@@ -23,6 +23,8 @@ export const icons = {
   'chevrons-up-down': ChevronsUpDown,
   'arrow-left': ArrowLeft,
   'arrow-right': ArrowRight,
+  'arrow-up': ArrowUp,
+  'arrow-down': ArrowDown,
   'arrow-up-right': ArrowUpRight,
   'external-link': ExternalLink,
   house: House,

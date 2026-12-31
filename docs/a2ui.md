@@ -123,6 +123,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Accordion` | A list of titles in a box, where pressing a title opens and closes the content below it. | 題名の並び。押すと、下の中身が開いたり閉じたりする。 |
 | `Banner` | A box with a notice that stays until the user closes it or the matter is settled. | 消すか、直るまで残るお知らせの箱。 |
 | `Card` | A picture with a title and a short text, for a work or a piece of music in a list. With href the whole card is a link. | 一覧に並べる作品や音楽を、画像・題名・短い文で見せるカード。hrefを書くと全体がリンクになる。 |
+| `Table` | Rows and columns, for reading many things of the same kind by the same items. | 行と列の一覧。同じ種類の多くのものを、同じ項目で見比べる。 |
 | `Text` | Text, such as headings and body text. | 見出しや本文などの文字。 |
 | `Divider` | A thin line that separates things in a Stack. | Stackの中のものを分ける、細い線。 |
 | `Stack` | A container that lays out components in a column or a row with an even gap. | 部品を縦か横に、決まった間隔で並べる入れ物。 |
@@ -325,6 +326,21 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `value` | `{ "@path": "…" }`。データは、開いている項目の `value` の配列 | 全部閉じている |
 | | `multiple` | `true`、`false`。`false` は、1つ開くとほかが閉じる | `true` |
 | | `headingLevel` | `h2`〜`h6` | `h3` |
+| `Table` | **`label`** | 何の一覧か（データ可）。画面には出ない | |
+| | **`columns`** | 列の配列。2つ以上。先頭が行の題名。下の「`Table` の列」 | |
+| | **`rows`** | 行の配列。空でもよい。下の「`Table` の行」 | |
+| | `total` | 合計の行。`cells` と同じ書き方 | 無し |
+| | `sortKey`・`sortDirection` | `{ "@path": "…" }`。並べている列の `key` と、`ascending` か `descending` | 無し |
+| | `sortAction` | 並べ方が変わったときの動作。`sortable` の列があるときは、この3つが全部要る | 無し |
+| | `selected` | `{ "@path": "…" }`。データは、選んだ行の `value` の配列。書くと行を選べる | 無し |
+| | `selectionActions` | 選んだときに見出しの場所に出す部品のidの配列。`sm` の `Button` を1〜2個 | 無し |
+| | `selectionMenu` | 選んだ行への、ほかの操作。`Menu` の項目と同じ | 無し |
+| | `narrow` | `scroll`（横に動かす）、`stack`（1件ずつ並べる）。部品の幅が480pxより狭いとき | `scroll` |
+| | `maxHeight` | 高さの上限（px）。見出しは上に残る | 無し |
+| | `empty` | 行が無いときの `title` と `description`（データ可） | 無し |
+| | `emptyAction` | `empty` の下に出す部品のid。`sm` の `Button` を1つ | 無し |
+| | `loading` | `true`、`false`（データ可） | `false` |
+| | `labels` | 表が出す言葉。下の「`Table` の言葉」 | 英語 |
 | `Banner` | `status` | `info`、`success`、`warning`、`error`、`neutral` | `info` |
 | | **`statusLabel`** | 種類の名前（データ可）。「お知らせ」「エラー」など。画面には出ず、文の前に読み上げる | |
 | | `title` | 題名（データ可） | 無し |
@@ -360,6 +376,12 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **`Card` の画像**: `src` に書けない値はエラーにならず、画像の場所を灰色のまま残す。`cover` には、白に近い画像を使わない（[card.md](components/card.md#背景に使う画像)）
 - **`Card` の中の `Text` の色**: 置いた場所の色になる。`children` は少し薄く、`footer` はもっと薄い。`cover` では白。カードの外の `Text` は、いつも本文の色
 - **`Accordion` の中の `Text` の色**: 少し薄い本文の色になる
+- **`Table` の中の `Text` の色**: マスの色になる
+- **`Table` の列**: `key`（列ごとに違う文字）と `header`（データ可）が要る。ほかに `align`（`start`、`end`。数は `end`）、`text`（`wrap`、`nowrap`、`truncate`）、`width`（px）、`sortable` を書ける
+- **`Table` の行**: `value`（行ごとに違う文字）と `cells` が要る。`cells` は、列と同じ順・同じ数で並べる。1つに書けるのは `text`（データ可）と `status`（`Badge` と同じ5つ。書くと、文字が `Badge` になる）で、値が無ければ `{}` と書くと「–」が出る。先頭は行の題名なので `text` が要り、`status` は書けない。ほかに `href`（データ可）か `action` のどちらかと、`menu`（`Menu` の項目と同じ）を書ける
+- **`Table` の並べ替え**: 部品は行を並べ替えない。見出しを押すと、列の `key` と向きをデータに書いてから `sortAction` を届ける。アプリは、並べ替えた行で部品を送り直す
+- **`Table` の選択**: `selected` を書くと、行に四角が出る。操作が終わったら、アプリがそのデータを `[]` にすると選択が消える
+- **`Table` の言葉**: `labels` の既定は英語。日本語の画面では、使うものを全部書く。`selectAll`、`select`、`selected`、`selection`、`actions`、`rowActions`、`selectedActions`、`sort`、`order`、`ascending`、`descending`、`sorted`、`loading` がある。`{name}` などの印は、部品が埋める
 - **id**: 文字・数字・`_` だけを使い、数字で始めない（`send_button` は可、`send-button` は不可）
 
 ### データから繰り返す
@@ -383,6 +405,8 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **`Menu` のチェックと2段目**: チェックの付く項目、横に開く2段目、キー操作の表示は書けない。オンとオフは `Switch`、1つ選ぶなら `Select` か `SegmentedControl` を使う。キー操作は、アプリの側でキーを受け取らないと動かないため
 - **`Tabs` の残す設定とEnterでの切り替え**: `keepMounted` と `activation` は書けない。入力した値はデータに残り、中身は切り替える前に届いているため
 - **データの数だけの `Accordion` の項目**: `items` は、データの配列から繰り返せない。項目の数だけ書く。題名と右側の文字はデータから出せる
+- **`Table` のマスの中の部品**: 文字と `Badge` のほかは入れられない。A2UIのレンダラーは、`rows` の中の `cells` まで部品のidを探さないため
+- **データの数だけの `Table` の行**: `rows` は、データの配列から繰り返せない。行の数だけ書く。マスの文字はデータから出せる
 - **`Banner` の中身とアイコン**: 文の中のリンク、小さいButtonのほかの部品、別のアイコンは入れられない。閉じたあとのフォーカスの行き先も書けない（ページの先頭に戻る）。続きを読む先は、下に `Link` で置く
 - **DialogとDrawer**: 登録していない。ボタンの `action` はアプリに知らせるだけで、「窓を閉じてから知らせる」を書けない。開いているかをデータで持たせると、アプリが閉じ忘れたときに、後ろのページを使えないまま残る。A2UIのレンダラーは部品を別の要素で包むので、ボタンの並びと `DialogClose` もそのままでは効かない。取り消せない操作の確認は、A2UIで描かずアプリの側で出す。使う画面が決まったら、閉じ方の決まりと一緒に見直す
 - **Toast**: 登録していない。画面に置く部品ではなく、操作が終わったことを伝えるものなので、アプリが `action` を受け取って `toast()` を呼ぶ。画面に残す知らせは `Banner` で書く（[toast.md](components/toast.md)）

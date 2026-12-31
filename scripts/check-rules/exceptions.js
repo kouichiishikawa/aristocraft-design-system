@@ -215,6 +215,12 @@ export const rawValues = [
     reason: 'The pulse of the original drawing (docs/components/spinner.md).',
   },
   {
+    file: 'packages/ui/src/components/Table/Table.module.css',
+    where: '@container',
+    values: { width: ['480px'] },
+    reason: 'breakpoint.sm: no CSS variable works here (docs/components/README.md §2.4).',
+  },
+  {
     file: 'packages/ui/src/components/Toast/Toast.module.css',
     where: '.toast',
     values: { '--scale': ['0.05'], 'max-width': ['400px'] },

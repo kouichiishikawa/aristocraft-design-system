@@ -67,7 +67,7 @@
 
 ## Icons ページ（2026-09-29 追加）
 
-`packages/ui/icons.json` から `packages/ui/figma/icons-stage.js` で生成。`Icon/*` 71（Lucide）、`Brand/*` 10（Simple Icons + LinkedIn）、`Icon` コンポーネントセット（Size Extra Small / Small / Medium / Large / Extra Large の 5 段 = 12 / 16 / 24 / 32 / 48 を `Dimension/Size/300 / 400 / 600 / 800 / 1200` に束縛、`Glyph` は instance swap）。当初は Small〜Extra Large の 4 段で、2026-09-30 に Extra Small を足して 5 段にした（同じ ID のまま更新）。2026-12-25に20（`Dimension/Size/500`）をMediumとして足し、24・32・48の名前をLarge・Extra Large・Extra Extra Largeに替えて6段にした（ID は変えず、名前だけを替えた）。方針は `docs/icons.md`。
+`packages/ui/icons.json` から `packages/ui/figma/icons-stage.js` で生成。`Icon/*` 73（Lucide）、`Brand/*` 10（Simple Icons + LinkedIn）、`Icon` コンポーネントセット（Size Extra Small / Small / Medium / Large / Extra Large の 5 段 = 12 / 16 / 24 / 32 / 48 を `Dimension/Size/300 / 400 / 600 / 800 / 1200` に束縛、`Glyph` は instance swap）。当初は Small〜Extra Large の 4 段で、2026-09-30 に Extra Small を足して 5 段にした（同じ ID のまま更新）。2026-12-25に20（`Dimension/Size/500`）をMediumとして足し、24・32・48の名前をLarge・Extra Large・Extra Extra Largeに替えて6段にした（ID は変えず、名前だけを替えた）。方針は `docs/icons.md`。
 
 2026-11-12（DEV-24）に Foundations ページのテンプレート（下）へ移した。今の文書フレームは `Icons`（225:7）で、節は Icon（`Icon` セット）と Glyphs（用途別 8 グループ）。見本は描き直さずに移したので、部品 87 個（`Icon` セット・`Icon/*`・`Brand/*`）の ID は変わらない。元の枠は `Library (old)`（24:197、ラベルだけが残る）として x −9000 に退避し、2026-11-12 に本人の指示で削除した（DEV-397）。今の Icons ページにある文書フレームは `Icons` だけ。`Library` の並びを作る生成器は無い（docs/icons.md）ので、アイコンを足したら `Icons` の該当グループの Grid に手で入れる。テンプレートを変えて包み直すときは、`foundation-doc-stage.js icons` が今の v3 の枠を元にする（グループは各節の `Groups` の下から名前で探す。Palette も、`palette-stage.js` で作り直していなければ同じ）。
 
@@ -259,6 +259,16 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - 項目の線は行の上に重ねる（Absolute）。線の分だけ高さが56から増えないようにするため。先頭の項目だけ `Show Divider` を消す
 - 矢印の地は32で、20 × 24の枠からはみ出す。絵の右端が、箱の右から20になる
 - Figmaの癖: 文字の `maxWidth` は、置いた側では変えられない。長い `Value` は、幅を `Fill` にすると題名と半分ずつになる
+
+## Tableページ（2026-12-31承認）
+
+テンプレートv3のページ（583:15671）。変数もText Styleも足していない。Iconsページに `Arrow Up`（581:43）と `Arrow Down`（581:54）を足した。設計は `docs/components/table.md`。
+
+- 部品は `table-stage.js`（`head`、`cell`、`row`、`bar`、`record`、`empty`、`table` の順）、ページは `table-doc-stage.js` で作る。流し直しと `--check` は、上のText Fieldと同じ
+- `Cells`（マスを並べる場所）・`Rows`・`Fields`・`Actions`・`Content` はスロット。行もマスも複製して増やす
+- 列の幅は、行ごとにマスの幅を変えてそろえる。Figmaには、行をまたいで列の幅を決める仕組みが無いため
+- `Layout=Scroll` は、横に動かしたときの見本。題名の列だけを `Pinned` に置く
+- Figmaの癖: 文字のレイヤーに `Text` という名前を付けると、中の文字が名前になり、流し直しのあとプロパティとのつながりが切れる
 
 ## Cardページ（2026-12-30承認）
 
