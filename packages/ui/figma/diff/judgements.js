@@ -25,7 +25,7 @@ export default [
   {
     kind: 'known', title: 'ButtonとTagの長い文字を「…」で省略するのは、コードだけ',
     why: '`docs/components/button.md` と `tag.md`（本人の決定、2026-12-28）。Figmaの部品は文字の長さに合わせて伸びるので、入りきらないことが無い',
-    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card', 'Banner', 'Toast'], layer: ['Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', 'End/Action/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/, /Actions\/Button\/Label$/], key: '省略', figma: false, code: true },
+    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card', 'Banner', 'Toast', 'Table Selection Bar', 'Table Stacked Header', 'Table Empty'], layer: ['Label', 'Sort Button/Label', 'Action/Button/Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', 'End/Action/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/, /Actions\/Button\/Label$/], key: '省略', figma: false, code: true },
   },
   {
     kind: 'known', title: 'IconButtonのSecondaryとDangerは、コードだけにある',
@@ -141,8 +141,68 @@ export default [
     why: '`docs/components/accordion.md`。行には面も線も無いので見えない。輪は行の6px内側に出るので、輪の16に6を足した値。輪の角丸は「Focus Ring」の層で比べる',
     where: { set: ['Accordion', 'Accordion Item'], layer: /Header$/, key: '角丸', figma: 0, code: 22 },
   },
+  {
+    kind: 'known', title: 'Tableの部品の名前は、コードでは列と行に渡すものの名前になる',
+    why: '`docs/components/table.md`。コードは部品を並べず、`columns` と `rows` のデータを受け取る。行と行の間の線、見出しとふつうの行の区別は自動。見出しの `Sort` は、並べ替えられる列かどうか（`sortable`）と、今の並び（`sort`）に分かれる',
+    where: [
+      ...['Table Row', 'Table Record'].flatMap((set) => [{ set, layer: '', key: 'Show Divider', code: 'なし' }, name(set, 'Show Checkbox', 'selectable')]),
+      { set: ['Table Row', 'Table Cell', 'Table Field'], layer: '', key: 'Type', code: 'なし' }, { set: 'Table Cell', layer: '', key: 'Align', code: 'なし' },
+      name('Table Header Cell', 'Label', 'header'), { set: 'Table Header Cell', layer: '', key: ['Sort: 名前', 'Sort: 値', 'Sort: 既定'] },
+      name('Table Cell', ['Content', 'Value'], 'cells'), name('Table Record', ['Fields', 'Title'], 'cells'), name('Table Field', ['Content', 'Value'], 'rows'), name('Table Field', 'Label', 'header'),
+      name('Table Selection Bar', 'Actions', 'selectionActions'), name('Table Selection Bar', 'Show Menu', 'selectionMenu'), name('Table Selection Bar', 'Label', 'selected'),
+      name('Table Stacked Header', 'Show Checkbox', 'selectable'), { set: 'Table Stacked Header', layer: '', key: 'Show Checkbox: 既定' }, name('Table Stacked Header', 'Show Sort', 'onSortChange'), { set: 'Table Stacked Header', layer: '', key: 'Label', code: 'selectAll（コードに無い）' },
+    ],
+  },
+  {
+    kind: 'known', title: 'Tableの見出しと題名のマスは、コードでは地の色を持つ',
+    why: '`docs/components/table.md`。横に動かしたときの題名と、縦に動かしたときの見出しの下を、ほかのマスが通る。地が無いと文字が重なる。色はページの地と同じなので、動かすまでは見えない',
+    where: { set: ['Table', 'Table Row', 'Table Header Cell', 'Table Cell'], layer: /^$|Table (Header )?Cell(#\d)?$/, key: ['塗り', '塗りの変数'], figma: null, code: ['#f8f6f4 · #12100d', 'Elevation/Surface/Default'] },
+  },
+  {
+    kind: 'known', title: 'Tableの行の左右の余白は、コードでは端のマスが持つ',
+    why: 'Figmaは行に8とマスに12、コードは端のマスに20。文字の位置は同じ（中の文字の層で比べている）。地と押せる範囲が、箱の端まで届く',
+    where: [
+      { set: ['Table', 'Table Row'], layer: /^$|Table Row#\d$/, key: ['左の余白の変数', '右の余白の変数'], figma: 'Dimension/Space/200', code: null },
+      { set: ['Table', 'Table Row'], layer: /Table (Header )?Cell(#\d)?$/, key: ['左の余白の変数', '右の余白の変数'], figma: 'Dimension/Space/300', code: 'Dimension/Space/500' },
+      { set: ['Table', 'Table Row'], layer: /Table (Header )?Cell#\d$/, key: ['x', 'w'], ...px(8.55) },
+      { set: 'Table', layer: /^Pinned\/.*Cell$/, key: ['x', 'w'], ...px(16.05) },
+    ],
+  },
+  {
+    kind: 'known', title: 'Tableの並べ替えのボタンの角丸は、フォーカスの輪の形になる',
+    why: 'ボタンには面も線も無いので見えない。輪の角丸は「Focus Ring」の層で比べる',
+    where: { set: ['Table', 'Table Row', 'Table Header Cell'], layer: /Button$/, key: '角丸', figma: 0, code: 4 },
+  },
+  {
+    kind: 'known', title: '1件ずつの形で行を選べないとき、コードは「すべて選ぶ」の文字を出さない',
+    why: '文字は四角の名前なので、四角と一緒に消える。Figmaでは、四角だけを消すと文字が残る。並べ替えのボタンの位置は同じ',
+    where: { set: 'Table Stacked Header', layer: ['', 'Label'], key: ['左の余白の変数', 'layer'] },
+  },
+
+  {
+    kind: 'known', title: 'Tableの見出しの行の四角は、コードでは表の外にある',
+    why: '`docs/components/table.md`。選んで操作の帯に入れ替わっても同じ四角が残り、フォーカスが消えないように、見出しの上に重ねる。四角は「Table Selection Bar」で比べる',
+    where: { set: 'Table Row', variant: /Type=Header/, layer: 'Checkbox Area/Checkbox', key: 'layer' },
+  },
+
+  {
+    kind: 'known', title: '横に動かすTableの動く側は、Figmaでは行の余白8の分だけ右から始まる',
+    why: 'Figmaは、残る列と動く列を別々の行で描くので、行の左の余白が2回付く。コードは1つの表で、動かしても列の余白は変わらない。線の位置の0.5は、縦のDividerを境目の中央に置いているため',
+    where: { set: 'Table', variant: 'Layout=Scroll', layer: /^Viewport\/Rows\/Table Row#\d\/Cells\/Table (Header )?Cell#\d\/(Button.*|Value)$/, key: 'x', ...px(8.55) },
+  },
+  { kind: 'known', title: 'Tableの2つの形は、コードでは部品の幅で決まる', why: '`docs/components/table.md`。はみ出したときだけ題名の列が残る。`Layout` と `Pinned` は見本のためのプロパティ', where: { set: 'Table', layer: '', key: ['Layout', 'Pinned'], code: 'なし' } },
 
   // ---- Limit ----
+  {
+    kind: 'limit', title: 'Tableの選んだ行の線は、地と同じ要素なので、塗りの箱と比べられない',
+    why: '1辺の線は、地の無い要素でだけ塗りとして読める。選んでいない行の「Divider」で、色と太さを比べている',
+    where: { set: ['Table Row', 'Table Record'], variant: /Selected=True/, layer: 'Divider', key: ['塗り', '塗りの変数', '線', '線の変数', '線の太さ', 'ほかの見た目'] },
+  },
+  {
+    kind: 'limit', title: 'Tableの、並べ替えない見出しの文字は、行の箱の高さで測れない',
+    why: 'コードでは `<span>` の文字で、箱は文字の高さ17になる。文字の行の高さ20は「Button/Label」の層で比べている',
+    where: { set: 'Table Header Cell', variant: /Sort=Off/, layer: 'Button', key: ['y', 'h'], ...px(3.05) },
+  },
   {
     kind: 'limit', title: '開いたAccordionの矢印を、コードは下向きの絵を回して描く',
     why: 'Figmaは上向きの矢印の絵。見た目は同じ。閉じた項目で回っていれば、新しいずれとして出る',

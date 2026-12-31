@@ -27,4 +27,5 @@ export const PAGES = {
   Banner: '553:13591',
   Toast: '561:14167',
   Accordion: '569:14804',
+  Table: '583:15671',
 };
