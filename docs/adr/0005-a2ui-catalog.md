@@ -110,6 +110,7 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 | DateRangePicker | 登録した（2026-12-31） | カタログでの名前は `DateRangeInput`。基本のカタログに期間の部品が無いので、独自の部品。`start` と `end` を別々のデータの場所に書く |
 | AppointmentPicker | 登録した（2027-01-01） | カタログでの名前は `AppointmentInput`。基本のカタログに予約の部品が無いので、独自の部品。空いている時間を `freeTimes`、埋まった時間を `takenTimes` に並べて渡す |
 | DateTimePicker | 単独では登録しない（2027-01-01） | `DateTimeInput` に含める（上のDatePickerの行） |
+| DateField | 登録した（2027-01-01） | カタログでの名前は `KnownDateInput`。基本のカタログに当たる部品が無いので、独自の部品。`DateTimeInput` に含めないのは、選べない日・時刻・週の始まりが無く、本人の誕生日の自動入力（`ownBirthday`）があるため |
 | DialogとDrawer | 入れない（2026-12-29） | 開いた状態をだれが持つかを決められず、閉じ忘れると後ろのページを使えなくなる。確認はアプリの側で出す。使う画面が決まったら見直す（[a2ui.md](../a2ui.md)） |
 | Toast | 入れない（2026-12-31） | 画面に置く部品ではなく、操作が終わったことを伝えるもの。アプリが `action` を受け取って `toast()` を呼ぶ（[a2ui.md](../a2ui.md)） |
 | Focus Ring | 入れない | 部品ではなくCSSの規則 |
