@@ -1,6 +1,6 @@
 # 部品の色と操作の点検
 
-`packages/ui/audit/run/report.ts` が書いた文書。手で直さず、測り直して書き直す（方法は [packages/ui/audit/README.md](../../packages/ui/audit/README.md)）。測った日: 2027-01-01。元の課題: DEV-1223。
+`packages/ui/audit/run/report.ts` が書いた文書。手で直さず、測り直して書き直す（方法は [packages/ui/audit/README.md](../../packages/ui/audit/README.md)）。測った日: 2027-01-02。元の課題: DEV-1223。
 
 案の意味: **承知**は、本人が知ったうえで選んだもの。**仕様**は、決めたとおりの動き。**文書に書いた**は、避け方を使い方の文書に書いたもの。**直す・文書に書く・本人に聞く**は、まだ終わっていないもの。
 
