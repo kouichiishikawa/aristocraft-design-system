@@ -7,7 +7,7 @@ import { dateTimeWordsOf, type DateTimePickerWords } from './words';
 import { useChoiceValue } from '../Checkbox/useChoice';
 import { Calendar, type CalendarOptions } from '../DatePicker/Calendar';
 import { fieldPattern, fieldText, fullText, toDate } from '../DatePicker/date';
-import { joinDateTime, splitDateTime, timesOfDay, timeText } from '../DatePicker/date-time';
+import { joinDateTime, NOTHING, splitDateTime, timesOfDay, timeText } from '../DatePicker/date-time';
 import { PickerPopover, PickerSheet, usePickerSurface } from '../DatePicker/PickerSurface';
 import { useDateText } from '../DatePicker/useDateText';
 import { Select } from '../Select/Select';
@@ -65,7 +65,8 @@ export function DateTimePicker({
   const field = useDateText({
     input, value: date, locale, words, ...days,
     // An emptied date takes the time with it. One that cannot be read keeps it, for the next try.
-    onChange: (next) => both.change(next || input.current!.value.trim() ? { date: next } : { date: '', time: '' }),
+    onChange: (next) => both.change({ date: next }),
+    onEmpty: () => both.change(NOTHING),
   });
 
   /** The two and what they open are one field. The focus only arrives elsewhere after the event. */

@@ -30,6 +30,8 @@ interface Options extends Reading {
   input: RefObject<HTMLInputElement | null>;
   value: string;
   onChange: (value: string) => void;
+  /** In place of `onChange` when the text was emptied, also when the value already was: after a wrong date it is. */
+  onEmpty?: () => void;
 }
 
 /**
@@ -37,7 +39,7 @@ interface Options extends Reading {
  * `2027/1/1` is a date too, on the way to `2027/1/15`. Text that is no possible date stays, with an error, and the value
  * is then empty, so that a form never sends a day that is not on the screen.
  */
-export function useDateText({ input, value, onChange, ...reading }: Options) {
+export function useDateText({ input, value, onChange, onEmpty, ...reading }: Options) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const date = toDate(value);
   const present = draft?.over === value ? draft : null; // the caller set another value: that one counts
@@ -47,7 +49,12 @@ export function useDateText({ input, value, onChange, ...reading }: Options) {
   function commit() {
     if (!present || present.error) return value;
     const change = (next: string) => { if (next !== value) onChange(next); return next; };
-    if (present.text.trim() === '') { setDraft(null); return change(''); }
+    if (present.text.trim() === '') {
+      setDraft(null);
+      if (!onEmpty) return change('');
+      onEmpty();
+      return '';
+    }
     const { text, iso, problem } = readDay(present.text, reading);
     if (problem) { setDraft({ text, over: '', error: problem }); return change(''); }
     setDraft(null);

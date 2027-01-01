@@ -108,6 +108,24 @@ export const Emptying: Story = {
   },
 };
 
+/** The value is already empty after a wrong date. Emptying the text then still takes the time with it. */
+export const EmptyingWrong: Story = {
+  args: { defaultValue: OPENING },
+  play: async ({ canvasElement }) => {
+    await write(canvasElement, '2027/2/30');
+    await write(canvasElement, '');
+    await expect(time(canvasElement)).toHaveTextContent('時刻');
+    await press(canvasElement, '送信');
+    await expect(onSubmit.mock.calls).toEqual([[{ at: '' }]]);
+    // A time chosen first stays while the date is only passed through.
+    await choose(canvasElement, '9:00');
+    date(canvasElement).focus();
+    await userEvent.tab();
+    await expect(time(canvasElement)).toHaveTextContent('9:00');
+    await expect(values()).toEqual(['']);
+  },
+};
+
 /** The limits have a time too: it counts on their own day. */
 export const Limits: Story = {
   args: { min: '2027-01-15T09:30', max: '2027-01-20T18:00' },
