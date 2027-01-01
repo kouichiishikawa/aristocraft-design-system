@@ -134,6 +134,10 @@ export const FullWidth: Story = {
     await expect(texts(canvasElement)).toEqual(['1990', '4', '１２']);
     await leave();
     await expect(texts(canvasElement)).toEqual(['1990', '4', '12']);
+    const [year] = boxes(canvasElement);
+    await userEvent.clear(year!);
+    await userEvent.type(year!, '２０００'); // the last of the three, and still in the box
+    await expect(values().at(-1)).toBe('2000-04-12');
     await write(canvasElement, '１９９０', '四', '12');
     await leave();
     await expect(texts(canvasElement)).toEqual(['1990', '四', '12']);
@@ -242,6 +246,25 @@ export const FormReadOnlyEmpty: Story = {
 export const Autofill: Story = {
   args: { autoComplete: 'bday', locale: 'en-US' },
   play: async ({ canvasElement }) => { await expect(boxes(canvasElement).map((input) => input.autocomplete)).toEqual(['bday-month', 'bday-day', 'bday-year']); },
+};
+
+function WithFilling(args: DateFieldProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const fill = () => root.current!.querySelectorAll<HTMLInputElement>('input:not([type=hidden])').forEach((input, i) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, ['1990', '4', '12'][i]);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  return <div ref={root}><DateField {...args} /><Button onClick={fill}>まとめて入れる</Button></div>;
+}
+/** A script may fill in the three before anything is drawn again. */
+export const FilledAtOnce: Story = {
+  args: { defaultValue: '2000-02-29' },
+  render: WithFilling,
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, 'まとめて入れる');
+    await waitFor(() => expect(texts(canvasElement)).toEqual(['1990', '4', '12']));
+    await expect(values().at(-1)).toBe(BIRTHDAY);
+  },
 };
 
 /** The names and the errors can be replaced. The names go above as soon as one of them is a word. */

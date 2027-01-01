@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { DateFieldWords } from './words';
 import { dayText, joinParts, narrow, noSuchDayText, orderOf, splitTyped, toDate, type Part } from '../DatePicker/date';
 
@@ -61,16 +61,23 @@ interface Options extends Reading {
 export function useDateParts({ input, value, onChange, ...reading }: Options) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const present = draft?.over === value ? draft : null; // the caller set another value: that one counts
-  const parts = present?.parts ?? partsOf(value);
+  // The browser may fill in all three before anything is drawn again, so each event goes on from the one before it.
+  const latest = useRef(present);
+  useLayoutEffect(() => { latest.current = present; });
+  function set(next: Draft) {
+    latest.current = next;
+    setDraft(next);
+  }
 
   function change(next: Partial<Parts>) {
-    const all = { ...parts, ...next };
+    const last = latest.current;
+    const all = { ...(last?.parts ?? partsOf(value)), ...next };
     const { iso, problem } = readParts(all, reading);
     // An error that is shown stays until its boxes are right. What is wrong with another box waits until the user leaves.
-    const shown = present?.left && readParts(present.left, reading).problem;
+    const shown = last?.left && readParts(last.left, reading).problem;
     const isSame = shown && problem && shown.at.join() === problem.at.join();
-    setDraft({ parts: all, over: iso, left: isSame ? present?.left : undefined });
-    if (iso !== value) onChange(iso);
+    set({ parts: all, over: iso, left: isSame ? last?.left : undefined });
+    if (iso !== (last?.over ?? value)) onChange(iso);
   }
 
   useEffect(() => {
@@ -81,7 +88,7 @@ export function useDateParts({ input, value, onChange, ...reading }: Options) {
   }, [input]);
 
   return {
-    parts,
+    parts: present?.parts ?? partsOf(value),
     /** It stops the form, also before it is shown. */
     problem: present ? readParts(present.parts, reading).problem : undefined,
     shown: present?.left && readParts(present.left, reading).problem,
@@ -93,11 +100,13 @@ export function useDateParts({ input, value, onChange, ...reading }: Options) {
       return Boolean(whole);
     },
     /** Full-width digits become narrow once the user has left the box. Anything else stays as it was typed. */
-    tidy: (part: Part) => setDraft((last) => {
-      const plain = last && narrow(last.parts[part]);
-      return last && plain !== last.parts[part] && /^\d*$/.test(plain!) ? { ...last, parts: { ...last.parts, [part]: plain! } } : last;
-    }),
+    tidy(part: Part) {
+      const last = latest.current, plain = last && narrow(last.parts[part]);
+      if (last && plain !== last.parts[part] && /^\d*$/.test(plain!)) set({ ...last, parts: { ...last.parts, [part]: plain! } });
+    },
     /** Only now is an error shown. */
-    leave: () => setDraft((last) => last && { ...last, left: last.parts }),
+    leave() {
+      if (latest.current) set({ ...latest.current, left: latest.current.parts });
+    },
   };
 }
