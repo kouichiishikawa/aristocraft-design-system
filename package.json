@@ -19,6 +19,7 @@
     "check:rules": "node --test scripts/check-rules/*.test.js && node scripts/check-rules/index.js",
     "check:figma": "node packages/ui/figma/diff/index.js",
     "audit": "node packages/ui/audit/run/all.ts && node packages/ui/audit/run/report.ts",
+    "visual": "node packages/ui/visual/run.ts",
     "check:color": "cd docs/reference && python3 semantic_color_check.py",
     "tokens": "npm run build -w @aristocraft/tokens",
     "gen:color": "cd docs/reference && python3 semantic_color_build.py"

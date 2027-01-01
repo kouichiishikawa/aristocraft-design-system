@@ -191,12 +191,13 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 
 ### 2.6 部品を足すとき・変えるとき
 
-2つの検査に部品を登録し、リポの直下で流す。どちらも画面を開いて調べるので、CIでは流さない（CIで流すのは、検査の仕組みの試験だけ）。
+上の2つの検査に部品を登録し、3つともリポの直下で流す。どれも画面を開いて調べるので、CIでは流さない（CIで流すのは、検査の仕組みの試験だけ）。
 
 | 検査 | 見るもの | 足す所 | 流し方 |
 |---|---|---|---|
 | 色と操作の点検 | 文字と枠の色、キーボードの操作、拡大 | `packages/ui/audit/samples/`（[書き方](../../packages/ui/audit/README.md#部品を足す)） | `npm run audit`。[docs/audits/](../audits/README.md) を書き直す |
 | Figmaとコードの比べ | 寸法・色・変数・名前と既定の値 | `packages/ui/figma/diff/` の `pages.js`・`values/`・`specs/`（[書き方](../../packages/ui/figma/diff/README.md#部品を足すとき)） | `npm run check:figma` |
+| storyの画像の比べ | 全storyの見た目が、変える前と違うか | 登録は要らない（storyを自動で見つける） | 変える前と後に `npm run visual`（[使い方](../../packages/ui/visual/README.md)、[前回の結果](../audits/visual.md)） |
 
 先に `npm ci` と `npm run build`、Playwrightのchromium（`npx playwright install chromium`）が要る。
 
