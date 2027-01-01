@@ -67,7 +67,7 @@ export function DateRangePicker({
   const current = cleanRange(own); // never sends what is no range
   const change = (next: DateRange) => { setOwn(next); onValueChange?.(next); };
   const limits = { min, max, isDateUnavailable, allowUnavailableInside };
-  const field = useRangeText({ inputs: { start, end }, value: current, onChange: change, locale, words, ...limits });
+  const field = useRangeText({ inputs: { start, end }, value: current, onChange: change, locale, words, canCorrect: !disabled && !readOnly, ...limits });
 
   /** What is chosen in the open calendar, and not yet the value. */
   const [pending, setPending] = useState(EMPTY);
@@ -76,7 +76,7 @@ export function DateRangePicker({
     isInput: (element) => element === start.current || element === end.current,
     canOpen: !disabled && !readOnly,
     onOpen: () => { setPending(field.chosen()); setPresses(0); },
-    onLeave: () => { field.commit(); onBlur?.(); },
+    onLeave: () => { field.commit(); field.leave(); onBlur?.(); },
   });
 
   const [first, last] = [toDate(pending.start), toDate(pending.end)];
@@ -146,7 +146,7 @@ export function DateRangePicker({
         placeholder={pattern}
         value={field.texts[side]}
         onChange={(event) => field.type(side, event.target.value)}
-        onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) field.commit(); }} // before the form is sent
+        onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { field.commit(); field.leave(); } }} // before the form is sent
         onBlur={(event) => surface.leave(event.relatedTarget)}
       />
     </span>

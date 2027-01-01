@@ -1,5 +1,7 @@
+import type { CalendarDate } from '@internationalized/date';
 import { useEffect, useState, type RefObject } from 'react';
 import { fieldText, monthDayText, noSuchDayText, readTyped, toDate } from './date';
+import { useLeft } from './useLeft';
 import type { DatePickerWords } from './words';
 
 export interface DateLimits {
@@ -13,16 +15,26 @@ interface Draft { text: string; over: string; error?: string }
 
 interface Reading extends DateLimits { locale: string; words: DatePickerWords }
 
+/** Why a day is not within the limits. Both limits are within them. */
+function limitProblem(date: CalendarDate, { locale, words, min, max }: Reading) {
+  const [first, last] = [toDate(min), toDate(max)];
+  if (first && date.compare(first) < 0) return words.beforeMin(fieldText(first, locale));
+  if (last && date.compare(last) > 0) return words.afterMax(fieldText(last, locale));
+}
+
+/** What is wrong with a day that the app gave: only the limits count. It may be one that was taken since. */
+export function givenProblem(value: string, reading: Reading) {
+  const date = toDate(value);
+  return date ? limitProblem(date, reading) : undefined;
+}
+
 /** The day that was typed, or what is wrong with it: the first reason that applies. `text` is what the field then shows. */
-export function readDay(typed: string, { locale, words, min, max, isDateUnavailable }: Reading): { text: string; iso: string; problem?: string } {
-  const read = readTyped(typed, locale);
+export function readDay(typed: string, reading: Reading): { text: string; iso: string; problem?: string } {
+  const { locale, words, isDateUnavailable } = reading, read = readTyped(typed, locale);
   if (read === 'unreadable') return { text: typed, iso: '', problem: words.unreadable(fieldText(toDate('2027-01-15')!, locale)) };
   if (!('date' in read)) return { text: typed, iso: '', problem: words.noSuchDay(noSuchDayText(read, locale)) };
-  const { date } = read, iso = date.toString(), [first, last] = [toDate(min), toDate(max)];
-  const problem = first && date.compare(first) < 0 ? words.beforeMin(fieldText(first, locale))
-    : last && date.compare(last) > 0 ? words.afterMax(fieldText(last, locale))
-    : isDateUnavailable?.(iso) ? words.unavailable(monthDayText(date, locale))
-    : undefined;
+  const { date } = read, iso = date.toString();
+  const problem = limitProblem(date, reading) ?? (isDateUnavailable?.(iso) ? words.unavailable(monthDayText(date, locale)) : undefined);
   return { text: fieldText(date, locale), iso, problem };
 }
 
@@ -32,22 +44,28 @@ interface Options extends Reading {
   onChange: (value: string) => void;
   /** In place of `onChange` when the text was emptied, also when the value already was: after a wrong date it is. */
   onEmpty?: () => void;
+  /** False for a field that is disabled or read-only: a day that the app gave is then not checked. */
+  canCorrect: boolean;
 }
 
 /**
  * The text of the field. The value only changes when the user leaves the field or presses Enter, not on each key:
  * `2027/1/1` is a date too, on the way to `2027/1/15`. Text that is no possible date stays, with an error, and the value
- * is then empty, so that a form never sends a day that is not on the screen.
+ * is then empty, so that a form never sends a day that is not on the screen. A day that the app gave is never taken away:
+ * outside the limits it stops the form.
  */
-export function useDateText({ input, value, onChange, onEmpty, ...reading }: Options) {
+export function useDateText({ input, value, onChange, onEmpty, canCorrect, ...reading }: Options) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const date = toDate(value);
   const present = draft?.over === value ? draft : null; // the caller set another value: that one counts
-  const error = present?.error;
+  const given = canCorrect ? givenProblem(value, reading) : undefined;
+  const { hasLeft, leave, forget } = useLeft(value);
+  const problem = present?.error ?? given; // also while another text is being typed: until then this is what is sent
 
   /** Makes a value of what was typed. Safe to call again: without a new text it does nothing. */
-  function commit() {
-    if (!present || present.error) return value;
+  const commit = () => (!present || present.error ? value : settle(present));
+
+  function settle(present: Draft) {
     const change = (next: string) => { if (next !== value) onChange(next); return next; };
     if (present.text.trim() === '') {
       setDraft(null);
@@ -62,21 +80,28 @@ export function useDateText({ input, value, onChange, onEmpty, ...reading }: Opt
   }
 
   // Also for a form that lets the browser check, and for `form.checkValidity()` in one that does not.
-  useEffect(() => input.current?.setCustomValidity(error ?? ''), [input, error]);
+  useEffect(() => input.current?.setCustomValidity(problem ?? ''), [input, problem]);
+
+  // Other limits can make a day of a text that was wrong: otherwise the form would send nothing for a day on the screen.
+  useEffect(() => { if (present?.error) settle(present); }, [reading.min, reading.max]);
 
   useEffect(() => {
     const { ownerDocument } = input.current!;
-    const onReset = (event: Event) => { if (!event.defaultPrevented && event.target === input.current?.form) setDraft(null); };
+    const onReset = (event: Event) => { if (!event.defaultPrevented && event.target === input.current?.form) { setDraft(null); forget(); } };
     ownerDocument.addEventListener('reset', onReset);
     return () => ownerDocument.removeEventListener('reset', onReset);
-  }, [input]);
+  }, [input, forget]);
 
   return {
     text: present ? present.text : date ? fieldText(date, reading.locale) : '',
-    error,
+    /** It stops the form, also before it is shown. */
+    problem,
+    error: present ? present.error : hasLeft ? given : undefined,
     type: (text: string) => setDraft({ text, over: value }),
     /** A day was chosen in the calendar: what was typed is gone. */
     drop: () => setDraft(null),
     commit,
+    /** Only now is an error shown that nobody typed. */
+    leave,
   };
 }

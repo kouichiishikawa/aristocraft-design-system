@@ -983,6 +983,41 @@ export const Appointments: Story = {
   },
 };
 
+/** What the data holds from the start is checked against the limits too. The error waits until the user leaves, and the data stays. */
+export const DatesOutOfLimits: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['day', 'at', 'stay', 'send'] },
+          { id: 'day', component: 'DateTimeInput', label: '公開日', value: { '@path': '/day' }, max: { '@path': '/last' } },
+          { id: 'at', component: 'DateTimeInput', label: '公開する日時', value: { '@path': '/at' }, enableTime: true, max: '2027-01-20T18:00' },
+          { id: 'stay', component: 'DateRangeInput', label: '宿泊する日', start: { '@path': '/from' }, end: { '@path': '/to' }, max: { '@path': '/last' } },
+          { id: 'send', component: 'Button', label: '送る', action: { event: { name: 'send', context: { day: { '@path': '/day' }, at: { '@path': '/at' }, to: { '@path': '/to' } } } } },
+        ],
+        { day: '2027-01-21', at: '2027-01-20T18:30', from: '2027-01-13', to: '2027-01-21', last: '2027-01-20' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    await canvas.findByRole('textbox', { name: '公開日' });
+    const [day, at, , end] = canvas.getAllByRole<HTMLInputElement>('textbox') as [HTMLInputElement, HTMLInputElement, HTMLInputElement, HTMLInputElement];
+    const late = '2027/01/20以前の日付を入力してください。';
+    await expect([day, at, end].map((input) => input.validationMessage)).toEqual([late, 'この日は、18:00以前の時刻を選んでください。', late]);
+    await expect(canvasElement.querySelector('[aria-invalid]')).toBeNull();
+    for (const input of [day, at, end]) await userEvent.click(input);
+    await userEvent.click(canvas.getByRole('button', { name: '送る' }));
+    await waitFor(() => expect(canvas.getAllByText(late)).toHaveLength(2));
+    await expect(await canvas.findByText('この日は、18:00以前の時刻を選んでください。')).toBeVisible();
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ context: { day: '2027-01-21', at: '2027-01-20T18:30', to: '2027-01-21' } })));
+    processor.processMessages([updateDataModel('/last', '2027-01-31'), updateDataModel('/at', '2027-01-20T18:00')]);
+    await waitFor(() => expect(canvasElement.querySelector('[aria-invalid]')).toBeNull());
+    await expect([day, at, end].map((input) => input.checkValidity())).toEqual([true, true, true]);
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
 /** Each day has a path of its own, and the field writes both at once or neither. The presets and the length come from the message. */
 export const DateRanges: Story = {
   args: {

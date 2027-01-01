@@ -70,9 +70,9 @@ export function DatePicker({
   const { current: own, setOwn } = useChoiceValue(slot, value, defaultValue);
   const current = toDate(own) ? own : ''; // never sends what is no date
   const change = (next: string) => { setOwn(next); onValueChange?.(next); };
-  const field = useDateText({ input, value: current, onChange: change, locale, words, min, max, isDateUnavailable });
+  const field = useDateText({ input, value: current, onChange: change, locale, words, min, max, isDateUnavailable, canCorrect: !disabled && !readOnly });
 
-  const surface = usePickerSurface({ isInput: (element) => element === input.current, canOpen: !disabled && !readOnly, onOpen: field.commit, onLeave: () => onBlur?.() });
+  const surface = usePickerSurface({ isInput: (element) => element === input.current, canOpen: !disabled && !readOnly, onOpen: field.commit, onLeave: () => { field.leave(); onBlur?.(); } });
 
   const title = words.title(label);
   const calendar = (
@@ -102,9 +102,9 @@ export function DatePicker({
         onValueChange={field.type}
         onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
           onKeyDown?.(event);
-          if (event.key === 'Enter' && !event.nativeEvent.isComposing) field.commit(); // before the form is sent
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) { field.commit(); field.leave(); } // before the form is sent
         }}
-        onBlur={(event) => { field.commit(); surface.leave(event.relatedTarget); }}
+        onBlur={(event) => { field.commit(); field.leave(); surface.leave(event.relatedTarget); }}
         after={!readOnly && (
           <PickerPopover
             {...{ surface, size, disabled, title }}
