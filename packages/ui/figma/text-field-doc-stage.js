@@ -44,9 +44,8 @@ const ROWS = [
   [0, 1, 2].map((c) => [STATES[c], STATES[c + 3]].map((state) => f(state, {}, { state }))),
 ];
 const PARTS = String.raw`
-async function fieldParts(docId) {
+async function fieldParts(docId, { 'Field Label': label, 'Support Text': support }) {
   const page = figma.root.children.find((p) => p.name === 'Text Field'), doc = await __docIndex(); await figma.setCurrentPageAsync(page);
-  const label = page.findOne((n) => n.type === 'COMPONENT' && n.name === 'Field Label'), support = page.findOne((n) => n.type === 'COMPONENT_SET' && n.name === 'Support Text');
   const ps = __al('Parts', 'VERTICAL', 'Dimension/Space/800'); (await figma.getNodeByIdAsync(docId)).appendChild(ps);
   ps.appendChild(__instance(doc, '_Doc/Section Head', null, { Heading: 'Parts', Description: '入力欄を組み立てるための部品。単体では使わない。Text Areaと、このあと作るSelect・Checkbox・Radioでも同じものを使う。' }));
   const cap = (t) => __instance(doc, '_Doc/Caption', null, { Text: t });
@@ -57,4 +56,5 @@ async function fieldParts(docId) {
   col('Support Text · Default / Invalid', support); col('Support Text · Count', __variantInstance(support, 'State=Default', { 'Show Count': true }));
   return ps.id;
 }`;
-process.stdout.write(`${PAGE_LIB}\n${FIELD_EXAMPLE_LIB}\n${PARTS}\nconst out = await buildComponentPage(${JSON.stringify(SPEC)});\nout.made = await fieldExample(out.example, ${JSON.stringify(ROWS)}, 'Text Field');\nout.partsId = await fieldParts(out.doc);\nreturn out;`);
+// The parts are looked up first, also by their "(old)" names, so that two candidates stop the script before the page is made.
+process.stdout.write(`${PAGE_LIB}\n${FIELD_EXAMPLE_LIB}\n${PARTS}\nconst parts = await __resolveSets(new Set(['Field Label', 'Support Text']));\nconst out =await buildComponentPage(${JSON.stringify(SPEC)});\nout.made = await fieldExample(out.example, ${JSON.stringify(ROWS)}, 'Text Field');\nout.partsId = await fieldParts(out.doc, parts);\nreturn out;`);

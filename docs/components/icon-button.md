@@ -85,3 +85,5 @@ Figmaの `Variant` はDefault・Primary・Tertiaryだけで、`Secondary` と `D
 
 1. `node packages/ui/figma/icon-button-stage.js` の出力を `use_figma` に渡す（セット）
 2. `node packages/ui/figma/icon-button-doc-stage.js` の出力を `use_figma` に渡す（ページ）
+
+流し直しと `--check` は [TextFieldと同じ](text-field.md#figmaの生成)。使っている側で変えたアイコンと角丸も残る。

@@ -4,13 +4,13 @@ import { PAGE_LIB } from './page.js';
 import { CHOICE_GRID, CHOICE_STATES } from './choice.js';
 
 const DOC = String.raw`
-async function choiceSections(KIND, out, EX, T) {
+async function choiceSections(KIND, sets, out, EX, T) {
   const P = figma.root.children.find((p) => p.name === KIND);
   const styles = Object.fromEntries((await figma.getLocalTextStylesAsync()).map((s) => [s.name, s])), TEXT = { Medium: 'Font/Body/MD', Small: 'Font/Body/SM' };
   for (const n of ['Font/Label/MD', ...Object.values(TEXT)]) await figma.loadFontAsync(styles[n].fontName);
   for (const style of ['Regular', 'Medium']) await figma.loadFontAsync({ family: 'Noto Sans JP', style }); // see lib/field.js
   const doc = await __docIndex(); await figma.setCurrentPageAsync(P);
-  const set = (name) => P.findOne((n) => n.type === 'COMPONENT_SET' && n.name === name), option = set(KIND), group = set(KIND + ' Group'), control = set(KIND + ' Control');
+  const option = sets[KIND], group = sets[KIND + ' Group'], control = sets[KIND + ' Control'];
   const child = (n, name) => n.children.find((x) => x.name === name), at = (n, path) => path.split('/').reduce(child, n);
   const measure = (style, chars) => { const t = figma.createText(); t.textStyleId = styles[style].id; t.characters = chars; const w = t.width; t.remove(); return w; };
   // o = { label, checked, state, size, required, support, link: the part of the label that is a link, fill }
@@ -75,5 +75,6 @@ function choiceCall(kind, { header, example, components, group, parts }, rows) {
     page: kind, set: kind, width: 208 + g.pad * 2 + CHOICE_STATES.length * g.colW, header, example: { description: example, rows: [] },
     components: { description: components, grid: { cols: CHOICE_STATES, groups: ['Medium', 'Small'], sub: sub.map((s) => [s, 28]), colW: g.colW, rowH: g.rowH, pad: g.pad, groupStride: sub.length * g.rowH } },
   };
-  return `return choiceSections('${kind}', await buildComponentPage(${JSON.stringify(spec)}), ${JSON.stringify(rows)}, ${JSON.stringify({ group, parts })});`;
+  // The sets are looked up first, also by their "(old)" names, so that two candidates stop the script before the page is made.
+  return `const sets = await __resolveSets(new Set(${JSON.stringify([kind, `${kind} Group`, `${kind} Control`])}));\nreturn choiceSections('${kind}', sets, await buildComponentPage(${JSON.stringify(spec)}), ${JSON.stringify(rows)}, ${JSON.stringify({ group, parts })});`;
 }

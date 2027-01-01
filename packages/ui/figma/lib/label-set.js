@@ -89,14 +89,21 @@ async function buildLabelSet({ spec, G, sizeNames, colNames, items, owner, varia
   const painted = (n, name) => { const f = n.fills; return Array.isArray(f) && f.length === 1 && f[0].type === 'SOLID' && f[0].visible !== false && (f[0].opacity ?? 1) === 1 && f[0].boundVariables?.color?.id === v(name).id; };
   const fill = (n, name) => { if (!painted(n, name)) n.fills = [paint(name)]; };
   const open = async (name) => { const p = figma.root.children.find((x) => x.name === name); if (!p) throw new Error('page missing: ' + name); await figma.setCurrentPageAsync(p); return p; };
+  // The components it uses: the exact name wins. Without one, a component renamed "(old)" is the original; two of those need a decision.
+  const part = (p, type, name) => {
+    const all = p.findAll((n) => n.type === type && n.parent.type !== 'COMPONENT_SET' && n.name.replace(/( \(old\))+$/, '') === name), exact = all.find((n) => n.name === name);
+    if (!exact && all.length > 1) throw new Error(name + ': more than one candidate, rename or delete the ones not to use: ' + all.map((n) => n.id).join(' / '));
+    if (!all.length) throw new Error('component missing: ' + name);
+    return exact ?? all[0];
+  };
   let iconSet, glyphProp, glyphs, ringComp;
   if (spec.icons) {
     const p = await open('Icons');
-    iconSet = p.findOne((n) => n.type === 'COMPONENT_SET' && n.name === 'Icon');
+    iconSet = part(p, 'COMPONENT_SET', 'Icon');
     glyphProp = Object.keys(iconSet.componentPropertyDefinitions).find((k) => k.startsWith('Glyph'));
-    glyphs = Object.fromEntries(p.findAll((n) => n.type === 'COMPONENT' && n.name.startsWith('Icon/')).map((n) => [n.name, n.id]));
+    glyphs = Object.fromEntries([...new Set([...items.map((i) => i.glyph), ...(spec.remove ? ['Icon/X'] : [])])].map((name) => [name, part(p, 'COMPONENT', name).id]));
   }
-  if (items.some((i) => i.ring)) ringComp = (await open('Focus Ring')).findOne((n) => n.type === 'COMPONENT' && n.name === 'Focus Ring');
+  if (items.some((i) => i.ring)) ringComp = part(await open('Focus Ring'), 'COMPONENT', 'Focus Ring');
   let page = owner;
   while (page && page.type !== 'PAGE') page = page.parent;
   page ??= figma.root.children.find((p) => p.name === spec.page);
@@ -125,7 +132,6 @@ async function buildLabelSet({ spec, G, sizeNames, colNames, items, owner, varia
     if (hidden) inst.visible = false;
   };
   const icon = async (c, inst, size, glyph, layer, color) => {
-    if (!glyphs[glyph]) throw new Error('glyph missing: ' + glyph);
     const main = iconSet.children.find((n) => n.name === 'Size=' + size), added = !inst;
     if (added) inst = main.createInstance();
     else if ((await inst.getMainComponentAsync())?.id !== main.id) inst.swapComponent(main);

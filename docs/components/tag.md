@@ -75,4 +75,8 @@ hoverとfocusは、`href` があるときだけ付く。
 1. `node packages/ui/figma/tag-stage.js` の出力を `use_figma` に渡す（セット）
 2. `node packages/ui/figma/tag-doc-stage.js` の出力を `use_figma` に渡す（ページ）
 
+- セットがすでにあれば、作り直さずにその場で直す。idと、使っている側で変えた文字・アイコン・表示の切り替えは残る。`(old)` の付いた名前の探し方、止まる条件、`Label` プロパティを作り直す条件は [Badgeと同じ](badge.md#figmaの生成)
+- 中で使うIcon・アイコン・Focus Ringも、名前に `(old)` が付いていても見つける
+- 2は、ページがまだ無いときと、variantの数や並びが変わったときに流す。前のフレームは「(old)」に名前を変えて残る
+
 ×にフォーカスした見本は、variantではなく、作例の最後の行に置いた。今あるページにこの行だけを足すときは `--remove-focus` を付ける。

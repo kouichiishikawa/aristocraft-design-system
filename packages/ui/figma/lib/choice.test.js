@@ -94,3 +94,58 @@ test('two candidates stop the script before anything is written', async () => {
   await assert.rejects(f.run(k.script), /more than one candidate/);
   assert.deepEqual([look(owner), owner.description], [before, 'Older']);
 });
+
+// Each script on its own: the ones that make the parts did not run first, so the parts still have their "(old)" names.
+const components = (f) => f.figma.root.findAll((n) => /^COMPONENT/.test(n.type) && n.parent.type !== 'COMPONENT_SET');
+for (const k of CASES) test(`${k.name} is updated on its own when every component it uses is renamed "(old)"`, async () => {
+  const f = await built(), [owner] = owners(f, k.name), before = look(owner), count = nodes(f);
+  for (const n of components(f)) n.name += ' (old)';
+  owner.children[0].setBoundVariable('width', null); owner.description = 'Older';
+  await f.run(k.script);
+  assert.deepEqual([owners(f, k.name).map((n) => n.id), look(owner), nodes(f)], [[owner.id], before, count]);
+});
+
+// The labels of both sizes share one property, and a Text Style write on a linked text is copied to all of them (lib/label-set.js).
+for (const k of CASES.filter((c) => c.props.includes('Label'))) for (const [what, edit] of Object.entries({
+  'the style of a label': (t) => { t.style = 'S:Font/Body/LG'; },
+  'the color of a label': (t) => { t.fills = []; },
+  'the link of a label': (t) => { t.componentPropertyReferences = {}; },
+})) test(`${k.name}: each size keeps its Text Style, and the texts stay, when ${what} was edited`, async () => {
+  const f = await built(), [owner] = owners(f, k.name), [group] = owners(f, `${k.name} Group`), page = await f.page('Usage');
+  // The real one also returns the instances inside instances (see segmented-control.test.js).
+  Object.getPrototypeOf(owner).getInstancesAsync = async function () { return f.figma.all.filter((n) => n.type === 'INSTANCE' && n.main === this && !n.removed); };
+  const label = (c) => c.findOne((n) => n.name === 'Label'), valueOf = (i) => i.componentProperties[f.propKey(owner, 'Label')].value, options = (g) => g.children.find((n) => n.name === 'Options').children.map(valueOf);
+  const [alone, plain, placed] = [owner.children[0], owner.children.at(-1), group.children[0]].map((c) => { const i = c.createInstance(); page.appendChild(i); return i; });
+  alone.setProperties({ [f.propKey(owner, 'Label')]: '変えた文字' });
+  placed.children.find((n) => n.name === 'Options').children[1].setProperties({ [f.propKey(owner, 'Label')]: '使う側で変えた文字' });
+  // The key of the Label property changes, so links are compared by name.
+  const shape = () => look(owner).map((row) => row.map((x) => (x?.characters ? { ...x, characters: x.characters.split('#')[0] } : x))), texts = () => [valueOf(alone), valueOf(plain), options(placed), options(group.children[0])];
+  const before = [shape(), texts()];
+  assert.equal(before[1][2][1], '使う側で変えた文字');
+  edit(label(owner.children[0]));
+  await f.run(k.script);
+  assert.deepEqual([shape(), texts()], before);
+  const styles = (size) => [...new Set(owner.children.filter((c) => c.name.startsWith(`Size=${size}`)).map((c) => label(c).style))];
+  assert.deepEqual([styles('Medium'), styles('Small')], [['S:Font/Body/MD'], ['S:Font/Body/SM']]);
+  assert.deepEqual((await f.run(k.check)).changes, []);
+});
+
+// The pages: the "(old)" parts are found, and a guess stops the script before the page is made.
+for (const kind of ['Checkbox', 'Radio']) {
+  const DOC = stage(`${kind.toLowerCase()}-doc-stage.js`), names = [kind, `${kind} Group`, `${kind} Control`];
+  const ready = async () => { const f = await built(); await f.seedDoc(); return f; };
+  for (const suffix of ['', ' (old)']) test(`the page of ${kind} is laid out with the same components when their names end in "${suffix}"`, async () => {
+    const f = await ready(), sets = names.map((n) => owners(f, n)[0]);
+    for (const n of components(f).filter((x) => !x.name.startsWith('_Doc/'))) n.name += suffix;
+    const { doc } = await f.run(DOC), frame = await f.figma.getNodeByIdAsync(doc);
+    assert.deepEqual(own(frame).filter((n) => n.type === 'COMPONENT_SET').map((n) => n.id).sort(), sets.map((n) => n.id).sort());
+    for (const [i, n] of names.entries()) assert.deepEqual(owners(f, n).map((x) => x.id), [sets[i].id]);
+  });
+  test(`the page of ${kind}: two retired groups stop the script before anything is written`, async () => {
+    const f = await ready(), [group] = owners(f, `${kind} Group`), twin = f.figma.createComponent();
+    group.name += ' (old)'; twin.name = `${kind} Group (old) (old)`; group.parent.appendChild(twin);
+    const count = nodes(f);
+    await assert.rejects(f.run(DOC), /more than one candidate/);
+    assert.equal(nodes(f), count);
+  });
+}

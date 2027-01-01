@@ -39,6 +39,8 @@ export function createFakeFigma() {
       if (variable) this.boundVariables[field] = { type: 'VARIABLE_ALIAS', id: variable.id }; else delete this.boundVariables[field];
     }
     setExplicitVariableModeForCollection() {}
+    setRangeFills() {} // ranges of a text are not modelled
+    setRangeTextDecoration() {}
     resize(w, h) { this.width = w; this.height = h; }
     resizeWithoutConstraints(w, h) { this.resize(w, h); }
     // component properties: `owner` is the set, or the component that is not in a set
