@@ -80,7 +80,7 @@ export const AllComponents: Story = {
     messages: [
       createSurface(
         [
-          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'day', 'opening', 'stay', 'visit', 'consent', 'view', 'sound', 'tabs', 'questions', 'works', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
+          { id: 'root', component: 'Stack', gap: '600', children: ['notice', 'title', 'body', 'labels', 'people', 'email', 'message', 'help', 'reply', 'year', 'fields', 'day', 'opening', 'birthday', 'stay', 'visit', 'consent', 'view', 'sound', 'tabs', 'questions', 'works', 'line', 'actions', 'links', 'detail', 'work', 'status'] },
           { id: 'notice', component: 'Banner', statusLabel: 'お知らせ', text: '年末年始は、お返事が遅くなります。' },
           { id: 'title', component: 'Text', text: { '@path': '/title' }, variant: 'heading-xl', headingLevel: 'h2' },
           { id: 'body', component: 'Text', text: { '@path': '/body' } },
@@ -105,6 +105,7 @@ export const AllComponents: Story = {
           { id: 'fields', component: 'MultiSelect', label: '作品の分野', value: { '@path': '/fields' }, options: [{ value: 'web', label: 'Web' }, { value: 'music', label: '音楽' }] },
           { id: 'day', component: 'DateTimeInput', label: '公開日', value: { '@path': '/day' } },
           { id: 'opening', component: 'DateTimeInput', label: '公開する日時', value: { '@path': '/opening' }, enableTime: true },
+          { id: 'birthday', component: 'KnownDateInput', label: '生年月日', value: { '@path': '/birthday' } },
           { id: 'stay', component: 'DateRangeInput', label: '宿泊する日', start: { '@path': '/from' }, end: { '@path': '/to' }, countLabel: '{nights}泊' },
           { id: 'visit', component: 'AppointmentInput', label: '来店の日時', value: { '@path': '/visit' }, freeTimes: ['2027-01-15T13:00'] },
           { id: 'consent', component: 'Checkbox', label: 'お知らせを受け取る', checked: { '@path': '/consent' } },
@@ -846,6 +847,50 @@ export const Dates: Story = {
     await expect(await canvas.findByText('この日は満席です。')).toBeVisible();
     processor.processMessages([updateDataModel('/dayError', ''), updateDataModel('/day', '2027-02-01')]);
     await waitFor(() => expect(day).toHaveValue('2027/02/01'));
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
+/** The data holds `1990-04-12`, and nothing while a part is missing. The field tells what is wrong before the app does. */
+export const KnownDates: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['birthday', 'send'] },
+          {
+            id: 'birthday', component: 'KnownDateInput', label: '生年月日', value: { '@path': '/birthday' }, required: true, max: { '@path': '/today' }, ownBirthday: true, error: { '@path': '/birthdayError' },
+            '@checks': [{ condition: { '@call': 'required', args: { value: { '@path': '/birthday' } } }, message: '生年月日を入力してください。' }],
+          },
+          { id: 'send', component: 'Button', label: '登録する', action: { event: { name: 'join', context: { birthday: { '@path': '/birthday' } } } } },
+        ],
+        { birthday: '', today: '2027-01-01' },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const [year, month, day] = await canvas.findAllByRole<HTMLInputElement>('textbox');
+    await expect(year).toHaveAttribute('autocomplete', 'bday-year');
+    await userEvent.click(year!);
+    await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+    await expect(await canvas.findByText('生年月日を入力してください。')).toBeVisible();
+    await userEvent.type(year!, '1990');
+    await userEvent.type(month!, '2');
+    await userEvent.type(day!, '30');
+    await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+    await expect(await canvas.findByText('2月30日はありません。日付を確認してください。')).toBeVisible();
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ context: { birthday: '' } })));
+    await userEvent.clear(month!);
+    await userEvent.type(month!, '4');
+    await userEvent.clear(day!);
+    await userEvent.type(day!, '12');
+    await expect(day).not.toHaveAttribute('aria-invalid');
+    await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+    await waitFor(() => expect(args.onAction).toHaveBeenLastCalledWith(expect.objectContaining({ context: { birthday: '1990-04-12' } })));
+    processor.processMessages([updateDataModel('/birthdayError', '18歳以上の方だけが登録できます。'), updateDataModel('/birthday', '2020-05-01')]);
+    await expect(await canvas.findByText('18歳以上の方だけが登録できます。')).toBeVisible();
+    await expect([year!.value, month!.value, day!.value]).toEqual(['2020', '5', '1']);
     await expect(args.onError).not.toHaveBeenCalled();
   },
 };

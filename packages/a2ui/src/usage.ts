@@ -78,7 +78,7 @@ const USAGE = {
   TextField: {
     summary: 'A field for one line of text, such as a name, an email address or a search.',
     use: 'When the user types a short text. Its label, help and error are part of it, so do not add a Text for them.',
-    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox in a form and Switch for a setting. To choose from a list, use RadioGroup, CheckboxGroup, Select or MultiSelect. For a day or a day and a time, use DateTimeInput, and for a period DateRangeInput.',
+    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox in a form and Switch for a setting. To choose from a list, use RadioGroup, CheckboxGroup, Select or MultiSelect. For a day or a day and a time, use DateTimeInput, for a birthday KnownDateInput, and for a period DateRangeInput.',
   },
   TextArea: {
     summary: 'A field for text of more than one line, such as an inquiry or a message in a chat.',
@@ -114,7 +114,12 @@ const USAGE = {
     summary: 'A field for one day, typed or chosen in a calendar, and with enableTime for a time too.',
     use: 'When the user enters a day that is near, or needs to see the weekdays or which days are open, such as a deadline or the day to publish. With enableTime, when any time of the day will do. Its name, help and error are part of it, so do not add a Text for them.',
     avoid:
-      'To book one of the free times of a shop or a person, use AppointmentInput. For a time such as now or in an hour, use Select. For only a year and a month, use two Selects. For a day far back that the user knows by heart, such as a birthday, use a TextField. For a day that is only shown, use Text. For a period, use DateRangeInput.',
+      'To book one of the free times of a shop or a person, use AppointmentInput. For a time such as now or in an hour, use Select. For only a year and a month, use two Selects. For a day that the user knows by heart, such as a birthday, use KnownDateInput. For a day that is only shown, use Text. For a period, use DateRangeInput.',
+  },
+  KnownDateInput: {
+    summary: 'A field for a day that the user knows by heart, such as a birthday, typed as year, month and day in three boxes.',
+    use: 'When the user does not have to look for the day, and it is often far back: a birthday, or the day on a card or a contract. Its name, help and error are part of it, so do not add a Text for them.',
+    avoid: 'For a day that is near, or where the weekday or the open days matter, use DateTimeInput, which has a calendar. For only a year and a month, use two Selects. For a day that is only shown, use Text.',
   },
   DateRangeInput: {
     summary: 'A field for a period: its first and last day, typed or chosen in one calendar.',
@@ -223,7 +228,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - For many things of the same kind that are read by the same items, use Table. Put the main action for all of them above it, as a Button.
 - For one line of text from the user, use TextField; for more, TextArea.
 - To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
-- For one day, use DateTimeInput, with enableTime for a time too; for one of the free times of a shop or a person, AppointmentInput; for a first and a last day that belong together, DateRangeInput.
+- For one day, use DateTimeInput, with enableTime for a time too; for a birthday or another day that the user knows by heart, KnownDateInput; for one of the free times of a shop or a person, AppointmentInput; for a first and a last day that belong together, DateRangeInput.
 - To switch at once how something is shown, use SegmentedControl. It is not an answer in a form.
 - To show one of a few contents in the same place, use Tabs. Do not put Tabs and SegmentedControl right next to each other: they look alike.
 - For content that only some people need, use Accordion. Do not hide what everybody has to read in it.
