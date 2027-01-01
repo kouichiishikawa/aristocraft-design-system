@@ -59,6 +59,24 @@ export const Halves: Story = {
   },
 };
 
+/** Enter in the date sends the form without leaving the field. Half a value stops it, and is told. So does a script that sends it. */
+export const HalfThenEnter: Story = {
+  play: async ({ canvasElement }) => {
+    const form = canvasElement.querySelector('form')!;
+    await userEvent.type(date(canvasElement), '2027/1/15{Enter}');
+    await expect(onSubmit).not.toHaveBeenCalled();
+    await expect(descriptionOf(time(canvasElement))).toBe('時刻も選んでください。');
+    await choose(canvasElement, '13:00');
+    await userEvent.type(date(canvasElement), '{Enter}');
+    await expect(onSubmit.mock.calls).toEqual([[{ at: OPENING }]]);
+    await press(canvasElement, '元に戻す');
+    await waitFor(() => expect(date(canvasElement)).toHaveValue(''));
+    await choose(canvasElement, '9:00');
+    await expect(date(canvasElement)).not.toHaveAttribute('aria-invalid'); // not told yet
+    await expect(form.checkValidity()).toBe(false);
+  },
+};
+
 export const TimeFirst: Story = {
   play: async ({ canvasElement }) => {
     await choose(canvasElement, '9:00');
@@ -139,6 +157,14 @@ export const FormReset: Story = {
 export const FormDisabled: Story = {
   args: { defaultValue: OPENING, disabled: true },
   play: async ({ canvasElement }) => { await expect(sent(canvasElement.querySelector('form')!)).toEqual({}); },
+};
+/** Nobody can fill it in, so it does not stop the form. */
+export const FormReadOnlyEmpty: Story = {
+  args: { required: true, readOnly: true },
+  play: async ({ canvasElement }) => {
+    await press(canvasElement, '送信');
+    await expect(onSubmit.mock.calls).toEqual([[{ at: '' }]]);
+  },
 };
 export const FormReadOnly: Story = {
   args: { defaultValue: OPENING, readOnly: true },

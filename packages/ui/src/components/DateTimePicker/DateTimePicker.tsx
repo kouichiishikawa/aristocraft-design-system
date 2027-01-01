@@ -76,10 +76,11 @@ export function DateTimePicker({
   });
   const surface = usePickerSurface({ isInput: (element) => element === input.current, canOpen: !disabled && !readOnly, onOpen: field.commit, onLeave: settle });
 
-  const problem = field.error ? { message: field.error, at: 'date' } : both.error;
+  const found = field.error ? { message: field.error, at: 'date' } : both.problem;
+  const problem = both.problem?.isEarly && !field.error ? undefined : found;
   const message = problem?.message ?? error;
   // Also for a form that lets the browser check. After the effect of useDateText, which only knows the date.
-  useEffect(() => input.current?.setCustomValidity(problem?.message ?? ''));
+  useEffect(() => input.current?.setCustomValidity(found?.message ?? ''));
 
   const title = words.title(label);
   const calendar = (
@@ -131,7 +132,7 @@ export function DateTimePicker({
                 placeholder={fieldPattern(locale, words)}
                 value={field.text}
                 onChange={(event) => field.type(event.target.value)}
-                onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) field.commit(); }} // before the form is sent
+                onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { field.commit(); both.leave(); } }} // before the form is sent
                 onBlur={(event) => { field.commit(); surface.leave(event.relatedTarget); }}
               />
               {!readOnly && (

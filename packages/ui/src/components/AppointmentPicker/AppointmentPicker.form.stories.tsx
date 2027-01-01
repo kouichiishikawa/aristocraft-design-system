@@ -64,6 +64,15 @@ export const FormInline: Story = {
   },
 };
 
+/** Nobody can fill it in, so it does not stop the form. */
+export const FormReadOnlyEmpty: Story = {
+  args: { required: true, readOnly: true },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: '送信' }));
+    await expect(onSubmit.mock.calls).toEqual([[{ visit: '' }]]);
+  },
+};
+
 export const FormDisabled: Story = {
   args: { defaultValue: VISIT, disabled: true },
   play: async ({ canvasElement }) => { await expect(sent(form(canvasElement))).toEqual({}); },

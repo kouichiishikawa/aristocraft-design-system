@@ -146,7 +146,7 @@ function InField({ readOnly = false, size = 'md', onBlur, ref, ...props }: Commo
   );
   return (
     <>
-      <AppointmentFrame {...frame} valueRef={slot} value={joinDateTime(current)} onFocusControl={() => surface.button.current?.focus()}>
+      <AppointmentFrame {...frame} {...{ readOnly }} valueRef={slot} value={joinDateTime(current)} onFocusControl={() => surface.button.current?.focus()}>
         {(ids) => {
           // A combobox, like Select: only then can it be required, wrong or fixed for a screen reader.
           const field = (

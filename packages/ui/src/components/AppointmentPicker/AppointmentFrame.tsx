@@ -18,13 +18,15 @@ interface AppointmentFrameProps extends FrameProps {
   /** To the control: after a press on the label, and when the browser finds that nothing is chosen. */
   onFocusControl: () => void;
   isGroup?: boolean;
+  /** Nobody can choose: then nothing is missing either. */
+  readOnly?: boolean;
   children: (ids: { label: string; help: string | undefined }) => ReactNode;
 }
 
 /** The label above, the text below and the value for the form, around the field or the calendar on the page. */
 export function AppointmentFrame({
   label, hideLabel = false, description, error, required = false, disabled = false, fullWidth = true, className,
-  name, form, value, valueRef, onFocusControl, isGroup = false, children, ...rest
+  name, form, value, valueRef, onFocusControl, isGroup = false, readOnly = false, children, ...rest
 }: AppointmentFrameProps) {
   const labelId = useId(), helpId = useId();
   const help = error || description ? helpId : undefined;
@@ -47,7 +49,7 @@ export function AppointmentFrame({
         <span ref={valueRef}>
           <input
             className={styles.visuallyHidden} aria-hidden="true" tabIndex={-1} autoComplete="off"
-            {...{ name, form, required, disabled, value }}
+            {...{ name, form, required, disabled, readOnly, value }}
             onChange={() => {}}
             onFocus={onFocusControl}
           />

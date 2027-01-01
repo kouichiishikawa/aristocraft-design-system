@@ -46,11 +46,11 @@ export function useDateTime({ input, value, onChange, locale, words, min, max }:
     if (whole !== value) onChange(whole);
   }
 
-  const problem = (): { message: string; at: keyof DateTime } | undefined => {
+  const problem = (): { message: string; at: keyof DateTime; isEarly?: boolean } | undefined => {
     if (!present) return;
     if (!present.date || !present.time) {
-      if (!present.hasLeft) return;
-      return present.date ? { message: words.missingTime, at: 'time' } : { message: words.missingDate, at: 'date' };
+      const isEarly = !present.hasLeft;
+      return present.date ? { message: words.missingTime, at: 'time', isEarly } : { message: words.missingDate, at: 'date', isEarly };
     }
     const side = outside(present, { min, max });
     if (side === 'before') return { message: words.timeBeforeMin(timeText(limitOf(min).time!, locale)), at: 'time' };
@@ -66,9 +66,10 @@ export function useDateTime({ input, value, onChange, locale, words, min, max }:
 
   return {
     parts,
-    error: problem(),
+    /** `isEarly`: it already stops the form, but the user may still be on the way to the other half. */
+    problem: problem(),
     change,
-    /** Only now is a missing half an error. */
+    /** Only now is a missing half shown as an error. */
     leave: () => setDraft((last) => last && { ...last, hasLeft: true }),
   };
 }
