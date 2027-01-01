@@ -408,6 +408,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **`DateTimeInput` の名前**: コードの部品は、日付だけなら `DatePicker`、`enableTime: true` なら `DateTimePicker`。A2UIでは、基本のカタログにある名前と、同じ意味のプロパティの名前（`value`・`enableDate`・`enableTime`・`min`・`max`・`label`）に合わせた。AIがはじめから知っている書き方で動くようにするため
 - **`DateTimeInput` の選べない日**: 基本のカタログには無いので、`unavailableDates` を足した。日付を1つずつ並べる。「毎週月曜」のような決まりは書けないので、アプリが `min` から `max` までの日付に直して渡す。なぜ選べないかは `description` に書く
 - **`DateTimeInput` のエラー**: 無い日付、範囲の外、選べない日、時刻の入れ忘れは、部品が自分で伝える。`error` と `@checks` より先に出る
+- **`DateTimeInput`・`DateRangeInput` の、はじめから範囲の外のデータ**: 欄を離れたあとに、部品がエラーを出す。データは消さない。`Button` の `action` は止まらず、そのまま送られるので、アプリも受け取った日付を確認する
 - **`DateTimeInput` の時刻**: 日付と時刻がそろうまで、データは `""` のまま。片方だけが入ることは無い。値は時差を持たないので、どこの時刻かを `description` に書く（「日本時間で公開します。」）
 - **`KnownDateInput` の名前と使い分け**: 基本のカタログに当たる部品は無いので、独自の部品。コードの部品は `DateField`。`DateTimeInput` の書き方の1つにしなかったのは、選べない日・時刻・週の始まりが無く、自動入力があって、渡せるものが違うため。探さなくてよい日付（誕生日など）は `KnownDateInput`、曜日や空きを見て選ぶ日付は `DateTimeInput`
 - **`KnownDateInput` のエラー**: 空の欄、無い日付、範囲の外は、部品が自分で伝える。`error` と `@checks` より先に出る。そのときデータは `""` になる
