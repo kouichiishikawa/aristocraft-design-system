@@ -1,6 +1,6 @@
 # storyの画像の比べ
 
-全部のstoryを、LightとDark、幅390・768・1440で撮り、前に撮った画像と比べて、違うものを一覧にする。画像は手元のMacの中だけに置き、リポには入れない。CIでは流さない。崩れを調べた結果は [docs/audits/](../../../docs/audits/README.md) にある。
+全部のstoryを、LightとDark、幅390・768・1440で撮り、前に撮った画像と比べて、違うものを一覧にする。画像は手元のMacの中だけに置き、リポには入れない。CIでは流さない。崩れを調べた結果は [docs/audits/visual.md](../../../docs/audits/visual.md) にある。
 
 ## 使い方
 
