@@ -1,0 +1,47 @@
+/* The field is the box of TextField with the button of Select, the calendar is that of DatePicker. Rules: docs/components/appointment-picker.md */
+.label { cursor: default; }
+/* 16px, also for a large field, like the arrow of Select */
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--ac-dimension-size-400);
+  height: var(--ac-dimension-size-400);
+  color: var(--field-icon-color);
+}
+@media (forced-colors: active) {
+  .icon { color: inherit; }
+}
+
+/* Around the field or the calendar, so that the message of the browser points there. */
+.body {
+  position: relative;
+  min-width: 0;
+}
+.visuallyHidden {
+  position: absolute;
+  inset-block-end: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.panel {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-dimension-space-400);
+}
+/* As wide as the 7 days, so that no text makes it wider. On the page it stands in less room too. */
+.panel[data-size='md'] {
+  width: calc(var(--ac-dimension-size-6000) + var(--ac-dimension-size-1000));
+  max-width: 100%;
+}
+.panel[data-size='md'] > :first-child { max-width: 100%; }
+.summary { white-space: nowrap; }

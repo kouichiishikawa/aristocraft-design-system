@@ -285,7 +285,13 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 
 - 部品は `date-range-stage.js`（`rangeDay`、`calendarRange`、`footer`、`rangePopup`、`rangePicker` の順）、ページは `date-range-doc-stage.js range` で作る。流し直しと `--check` は、上のText Fieldと同じ
 - 帯は、`Calendar Day` を入れた `Calendar Range Day` の後ろに、1日分ずつ置く。日と日の間を空けないので、つながって見える
-- 同じスクリプトで、`Appointment Picker`（602:44）と `Date Time Picker`（602:9783）のページも作った。形は承認済みで、コードはまだ無い
+
+## Appointment PickerページとDate Time Pickerページ（2026-12-31承認）
+
+テンプレートv3のページ（602:44と602:9783）。変数もText Styleも足していない。設計は `docs/components/appointment-picker.md` と `date-time-picker.md`。
+
+- 上のDate Range Pickerと同じ2つのスクリプトで作る。部品は `date-range-stage.js`（`slot`、`slots`、`apCalendar`、`apPopup`、`apPicker`、`dtPicker` の順）、ページは `date-range-doc-stage.js appointment,datetime`
+- 予約のカレンダーは `Calendar`、下の帯は `Picker Footer` のインスタンス。日時の欄は `Date Picker` と `Select` のインスタンスを並べたもの。元を直すと、こちらにも届く
 
 ## Cardページ（2026-12-30承認）
 

@@ -78,7 +78,7 @@ const USAGE = {
   TextField: {
     summary: 'A field for one line of text, such as a name, an email address or a search.',
     use: 'When the user types a short text. Its label, help and error are part of it, so do not add a Text for them.',
-    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox in a form and Switch for a setting. To choose from a list, use RadioGroup, CheckboxGroup, Select or MultiSelect. For a day, use DateTimeInput, and for a period DateRangeInput.',
+    avoid: 'For text of more than one line, use TextArea. To only show a value, use Text. For an on/off choice, use Checkbox in a form and Switch for a setting. To choose from a list, use RadioGroup, CheckboxGroup, Select or MultiSelect. For a day or a day and a time, use DateTimeInput, and for a period DateRangeInput.',
   },
   TextArea: {
     summary: 'A field for text of more than one line, such as an inquiry or a message in a chat.',
@@ -111,15 +111,20 @@ const USAGE = {
     avoid: 'When a few options fit on the screen, use CheckboxGroup, which shows all of them at once. When only one can be chosen, use Select.',
   },
   DateTimeInput: {
-    summary: 'A field for one day, typed or chosen in a calendar.',
-    use: 'When the user enters a day that is near, or needs to see the weekdays or which days are open, such as a booking or the day to publish. Its name, help and error are part of it, so do not add a Text for them.',
+    summary: 'A field for one day, typed or chosen in a calendar, and with enableTime for a time too.',
+    use: 'When the user enters a day that is near, or needs to see the weekdays or which days are open, such as a deadline or the day to publish. With enableTime, when any time of the day will do. Its name, help and error are part of it, so do not add a Text for them.',
     avoid:
-      'For a time such as now or in an hour, use Select. For only a year and a month, use two Selects. For a day far back that the user knows by heart, such as a birthday, use a TextField. For a day that is only shown, use Text. For a period, use DateRangeInput. It takes one day and no time.',
+      'To book one of the free times of a shop or a person, use AppointmentInput. For a time such as now or in an hour, use Select. For only a year and a month, use two Selects. For a day far back that the user knows by heart, such as a birthday, use a TextField. For a day that is only shown, use Text. For a period, use DateRangeInput.',
   },
   DateRangeInput: {
     summary: 'A field for a period: its first and last day, typed or chosen in one calendar.',
     use: 'When the user enters two days that belong together, such as a stay, an event of several days, or the period of a report. Its name, help and error are part of it, so do not add a Text for them.',
     avoid: 'For one day, use DateTimeInput. For two days that are chosen apart and may be far from each other, such as when a contract began and when it was cancelled, use two DateTimeInputs. For a period that is only shown, use Text. It takes no times.',
+  },
+  AppointmentInput: {
+    summary: 'A field for an appointment: a day in a calendar, then one of its free times.',
+    use: 'When the user books one of the times that are still free, such as a visit to a shop or a call. Write the free times in freeTimes. Its name, help and error are part of it, so do not add a Text for them.',
+    avoid: 'When the user may name any time, such as when to publish, use DateTimeInput with enableTime. For a day without a time, use DateTimeInput. For two or three times in all, use RadioGroup. For an appointment that is only shown, use Text.',
   },
   SegmentedControl: {
     summary: 'Two to four options side by side in one control, where one is always chosen.',
@@ -218,7 +223,7 @@ ${Object.entries(USAGE).map(([name, { summary }]) => `- ${name}: ${summary}`).jo
 - For many things of the same kind that are read by the same items, use Table. Put the main action for all of them above it, as a Button.
 - For one line of text from the user, use TextField; for more, TextArea.
 - To let the user choose, use RadioGroup for one of several, CheckboxGroup for any number, and Checkbox for one yes or no. With about seven options or more, or little room, use Select for one and MultiSelect for any number.
-- For one day, use DateTimeInput; for a first and a last day that belong together, DateRangeInput.
+- For one day, use DateTimeInput, with enableTime for a time too; for one of the free times of a shop or a person, AppointmentInput; for a first and a last day that belong together, DateRangeInput.
 - To switch at once how something is shown, use SegmentedControl. It is not an answer in a form.
 - To show one of a few contents in the same place, use Tabs. Do not put Tabs and SegmentedControl right next to each other: they look alike.
 - For content that only some people need, use Accordion. Do not hide what everybody has to read in it.

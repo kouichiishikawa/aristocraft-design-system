@@ -10,6 +10,9 @@
 | --- | --- | --- | --- | --- |
 | Accordion | いくつでも開く | Tab → Enter → Tab → Enter → Tab → Enter、Space → Tab → Space → Space | 操作できる。輪 4991（要る量 4096） | 操作できる。輪 5015（要る量 4096） |
 | Accordion | 1つだけ開く | Tab、Tab、Tab、Tab → Enter → Enter | 操作できる。輪 4991（要る量 4096） | 操作できる。輪 5015（要る量 4096） |
+| AppointmentPicker | 日と時間を選ぶ | Tab → Enter → ArrowRight、Enter → Tab → ArrowRight → Tab → Tab → Enter → Space → ArrowRight、Enter、Escape | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
+| AppointmentPicker | ページに置く形 | Tab、Tab、Tab、Tab → Enter → Tab → Space | 操作できる。輪 604（要る量 457） | 操作できる。輪 624（要る量 457） |
+| AppointmentPicker | 読み取り専用 | Tab → Enter | 操作できる。輪 5026（要る量 4045） | 操作できる。輪 5042（要る量 4045） |
 | Banner | ボタンと× | Tab → Enter → Tab → Space → Tab | 操作できる。輪 365（要る量 269） | 操作できる。輪 385（要る量 269） |
 | Banner | Enterで閉じる | Tab → Enter | 操作できる。輪 285（要る量 205） | 操作できる。輪 305（要る量 205） |
 | Banner | Spaceで閉じる | Tab → Space | 操作できる。輪 285（要る量 205） | 操作できる。輪 305（要る量 205） |
@@ -30,6 +33,9 @@
 | DateRangePicker | 打つ | Tab → 「2027-1-12」を打つ → Tab → 「2027-1-15」を打つ → Enter → Tab | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
 | DateRangePicker | カレンダーで選ぶ | Tab、Tab、Tab → Enter → Enter、ArrowDown、Enter → Tab → Tab → Enter → Space → Enter、Escape | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
 | DateRangePicker | 読み取り専用 | Tab → Tab | 操作できる。輪 5026（要る量 4045） | 操作できる。輪 5042（要る量 4045） |
+| DateTimePicker | 打って選ぶ | Tab → 「2027-1-5」を打つ → Tab → Tab → Enter → ArrowDown、Enter | 操作できる。輪 2957（要る量 2398） | 操作できる。輪 2983（要る量 2398） |
+| DateTimePicker | カレンダーで選ぶ | Tab、Tab → Enter → ArrowRight、Enter → Space → Escape → Tab | 操作できる。輪 2957（要る量 2398） | 操作できる。輪 2983（要る量 2398） |
+| DateTimePicker | 読み取り専用 | Tab → Tab → Enter | 操作できる。輪 2967（要る量 2398） | 操作できる。輪 2984（要る量 2398） |
 | Dialog | ふつう | Tab → Enter → Tab → Tab、Tab、Tab → Shift+Tab → Escape → Enter → Enter | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Dialog | 確認 | Tab、Enter → Enter → Space → Escape | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
 | Dialog | 長い中身を動かす | Tab、Enter → Tab → End → Escape | 操作できる。輪 413（要る量 320） | 操作できる。輪 439（要る量 320） |
@@ -85,6 +91,7 @@
 | 部品 | 100% | 200% | 400% | 文字だけ200% |
 | --- | --- | --- | --- | --- |
 | Accordion | 欠けない | 欠けない | 欠けない | 欠けない |
+| AppointmentPicker | 欠けない | 欠けない | 欠けない | 欠けない |
 | Avatar | 欠けない | 欠けない | 欠けない | L3 |
 | AvatarGroup | 欠けない | 欠けない | 欠けない | L3 |
 | Badge | 欠けない | 欠けない | 欠けない | 欠けない |
@@ -98,6 +105,7 @@
 | RadioGroup | 欠けない | 欠けない | 欠けない | 欠けない |
 | DatePicker | 欠けない | 欠けない | 欠けない | 欠けない |
 | DateRangePicker | 欠けない | 欠けない | 欠けない | 欠けない |
+| DateTimePicker | 欠けない | 欠けない | 欠けない | 欠けない |
 | Dialog | 欠けない | 欠けない | 欠けない | 欠けない |
 | Drawer | 欠けない | 欠けない | 欠けない | 欠けない |
 | DialogClose | 欠けない | 欠けない | 欠けない | 欠けない |

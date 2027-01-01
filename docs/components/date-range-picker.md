@@ -7,6 +7,7 @@
 - 日付が1日だけ: [DatePicker](date-picker.md)
 - 契約日と解約日のように、別々に決まり、遠く離れることもある2つの日: DatePickerを2つ並べる
 - 決まった期間から選ぶだけ（「今月」「先月」「今年」）: [Select](select.md)
+- 時刻も要る: [DateTimePicker](date-time-picker.md)（自由に決める）か [AppointmentPicker](appointment-picker.md)（空きから選ぶ）
 
 時刻、2か月を並べる形、くり返し、祝日のデータは持たない。
 
@@ -155,4 +156,4 @@ import { DateRangePicker } from '@aristocraft/ui';
 2. `date-range-stage.js rangeDay,calendarRange,footer,rangePopup,rangePicker`
 3. `date-range-doc-stage.js range`（ページ）
 
-同じスクリプトは、予約と日時の部品のページも作る（`all`）。先に `select-stage.js` が要る。コードはまだ無い（`DEV-1389`）。
+同じスクリプトは、[AppointmentPicker](appointment-picker.md#figmaの生成) と [DateTimePicker](date-time-picker.md#figmaの生成) の部品とページも作る。

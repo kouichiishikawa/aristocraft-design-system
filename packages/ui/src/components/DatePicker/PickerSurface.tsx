@@ -1,6 +1,6 @@
 import { Popover } from '@base-ui/react/popover';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import { useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
+import { useRef, useState, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react';
 import { Drawer } from '../Drawer/Drawer';
 import { IconButton } from '../IconButton/IconButton';
 import type { TextFieldSize } from '../TextField/TextField';
@@ -53,12 +53,12 @@ export function usePickerSurface({ isInput, canOpen, onOpen, onLeave }: Options)
 }
 export type PickerSurface = ReturnType<typeof usePickerSurface>;
 
-interface PopoverProps {
+interface OwnButtonProps { /** The name of the button. */ label: string; size: TextFieldSize; disabled?: boolean; trigger?: never }
+/** In place of the button: a field that cannot be typed in opens the calendar itself. It takes `button`, `press` and `leave` from the surface. */
+interface OwnTriggerProps { trigger: ReactElement; label?: never; size?: never; disabled?: never }
+
+type PopoverProps = (OwnButtonProps | OwnTriggerProps) & {
   surface: PickerSurface;
-  /** The name of the button. */
-  label: string;
-  size: TextFieldSize;
-  disabled?: boolean;
   /** The name of the calendar. */
   title: string;
   closeLabel: string;
@@ -70,13 +70,13 @@ interface PopoverProps {
 }
 
 /** The button at the end of the field, and the calendar below it. */
-export function PickerPopover({ surface, label, size, disabled, title, closeLabel, anchor, footer, children }: PopoverProps) {
+export function PickerPopover({ surface, trigger: ownTrigger, label, size, disabled, title, closeLabel, anchor, footer, children }: PopoverProps) {
   const { open, setOpen, isSheet, leave, press, button, popup, day } = surface;
-  const trigger = (
+  const trigger = ownTrigger ?? (
     <IconButton
       ref={button as Ref<HTMLElement> as Ref<HTMLButtonElement>}
       icon={CalendarIcon}
-      label={label}
+      label={label!}
       size={size === 'lg' ? 'md' : 'sm'}
       tooltip={false} // the focus comes back here after each choice, and the name would cover the label
       className={styles.button}

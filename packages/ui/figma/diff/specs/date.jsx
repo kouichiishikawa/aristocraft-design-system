@@ -7,13 +7,13 @@ import { FILLS, FRAME_ONLY, SAMPLE_WIDTH, SIZE, label, nested, support } from '.
 
 const nothing = () => {};
 const FRAME = { skip: FRAME_ONLY };
-const CENTER = '文字は真ん中にそろう。コードは枠の幅いっぱいで測る。真ん中は `docs/components/date-picker.md` の画像を目で見て比べた';
+export const CENTER = '文字は真ん中にそろう。コードは枠の幅いっぱいで測る。真ん中は `docs/components/date-picker.md` の画像を目で見て比べた';
 const LINE = 'コードは、数字に取り消し線（`text-decoration`）を引く。有無と色は `DatePicker.stories.tsx` のUnavailableで検査する';
 const STRUCK = { 'ほかの見た目': LINE };
 const DOT = '点は `::after` で描く。場所と色は `DatePicker.stories.tsx` のDotsで検査する';
 const ROUND = 'コードの高さは `aspect-ratio` で幅に合わせる。高さの値は比べている';
 const NARROW = 'コードの日は、列がマスより狭いとき列に合わせて小さくなる（`max-width: 100%`）。値を置き換えて測るとここが効く。幅の値は比べている';
-const HALO = { at: '', ring: true };
+export const HALO = { at: '', ring: true };
 export const day = {
   '': { at: '', omit: { 高さの変数: ROUND, 幅の変数: NARROW } }, Content: FRAME, 'Content/Number Box': FRAME,
   'Content/Number Box/Number': { at: '.Calendar-number', omit: STRUCK }, 'Content/Number Box/Line': { skip: LINE },
@@ -51,7 +51,7 @@ export const calendarOf = (layers, inner) => ({
   Body: { at: '.Calendar-days' }, 'Body/Weekdays': { at: '.Calendar-days > .Calendar-week' }, ...names,
   'Body/Weeks': { at: '.Calendar-weeks' }, ...Object.assign({}, ...[1, 2, 3, 4, 5, 6].map(week(layers, inner))),
 });
-const calendar = {
+export const calendar = {
   ...calendarOf(day),
   Months: { at: '.Calendar-months' },
   ...Object.assign({}, ...[1, 2, 3, 4].map((row) => ({
