@@ -106,8 +106,10 @@ READMEの例は `checks` と書いているが、1.0の型は `@checks`（実測
 | Banner | 登録した（2026-12-30） | 閉じると部品が自分で消え、そのあと `closeAction` がアプリに届く。後ろのページをふさがないので、Dialogを入れなかった理由は当たらない。ボタンは部品ではなく、文字と `action` の配列で2つまで受ける |
 | Accordion | 登録した（2026-12-31） | 題名と中身を `items` の1つの配列で受け、`content` は子の部品のid。`value` は開いている項目の配列で、双方向。書かなくてよい |
 | Table | 登録した（2026-12-31） | 列と行を配列で受ける。マスは文字だけで、`status` を書くとBadgeになる。並びと選んだ行は双方向。並べ替えの計算はアプリが行い、行を送り直す |
-| DatePicker | 登録した（2026-12-31） | カタログでの名前は、基本のカタログと同じ `DateTimeInput`。日付だけで、`enableTime: true` はエラーにする。選べない日は、独自の `unavailableDates` に日付を並べて渡す |
+| DatePicker | 登録した（2026-12-31） | カタログでの名前は、基本のカタログと同じ `DateTimeInput`。`enableTime: true` なら `DateTimePicker` で描く。時刻の間隔は独自の `timeStep`。選べない日は、独自の `unavailableDates` に日付を並べて渡す |
 | DateRangePicker | 登録した（2026-12-31） | カタログでの名前は `DateRangeInput`。基本のカタログに期間の部品が無いので、独自の部品。`start` と `end` を別々のデータの場所に書く |
+| AppointmentPicker | 登録した（2027-01-01） | カタログでの名前は `AppointmentInput`。基本のカタログに予約の部品が無いので、独自の部品。空いている時間を `freeTimes`、埋まった時間を `takenTimes` に並べて渡す |
+| DateTimePicker | 単独では登録しない（2027-01-01） | `DateTimeInput` に含める（上のDatePickerの行） |
 | DialogとDrawer | 入れない（2026-12-29） | 開いた状態をだれが持つかを決められず、閉じ忘れると後ろのページを使えなくなる。確認はアプリの側で出す。使う画面が決まったら見直す（[a2ui.md](../a2ui.md)） |
 | Toast | 入れない（2026-12-31） | 画面に置く部品ではなく、操作が終わったことを伝えるもの。アプリが `action` を受け取って `toast()` を呼ぶ（[a2ui.md](../a2ui.md)） |
 | Focus Ring | 入れない | 部品ではなくCSSの規則 |
