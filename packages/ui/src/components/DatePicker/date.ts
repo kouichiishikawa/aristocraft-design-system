@@ -5,7 +5,7 @@ import { CalendarDate, getLocalTimeZone, parseDate, today } from '@international
 
 /** Sunday is 0, as in `Date.prototype.getDay`. */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-type Part = 'year' | 'month' | 'day';
+export type Part = 'year' | 'month' | 'day';
 
 /** The day, or null when it is not written as `YYYY-MM-DD` or does not exist. */
 export function toDate(value: string | undefined): CalendarDate | null {
@@ -47,6 +47,8 @@ export const fieldText = (date: CalendarDate, locale: string) => text(date, loca
 /** In a sentence and for screen readers: `2027年1月15日金曜日`. Safari puts a space before the day of the week, and React
     would find another name than the one from the server. */
 export const fullText = (date: CalendarDate, locale: string) => text(date, locale, { dateStyle: 'full' }).replace(/日\s+(?=.曜日)/, '日');
+/** In a sentence, without the day of the week: `2027年1月15日`, `January 15, 2027`. */
+export const dayText = (date: CalendarDate, locale: string) => text(date, locale, { dateStyle: 'long' });
 export const monthDayText = (date: CalendarDate, locale: string) => text(date, locale, { month: 'long', day: 'numeric' });
 /** The same for a day that does not exist, such as `2月30日`: no format takes it, so the number is put in by hand. */
 export const noSuchDayText = ({ month, day }: { month: number; day: number }, locale: string) =>
@@ -81,7 +83,7 @@ export function weekdayNames(locale: string, firstDayOfWeek: Weekday) {
 }
 
 /** What the parts of the field are, in the order of the locale: year first in Japanese, month first in American English. */
-const orderOf = (locale: string) =>
+export const orderOf = (locale: string) =>
   formatter(locale, FIELD).formatToParts(0).map(({ type }) => type).filter((type): type is Part => type === 'year' || type === 'month' || type === 'day');
 
 /** `年/月/日`, `MM/DD/YYYY`: the form of the field, with a word for each part. */
@@ -95,22 +97,35 @@ export type Typed =
   /** Not a date at all, or not a whole one. */
   | 'unreadable';
 
+// NFKC makes full-width digits and signs narrow. The long vowel mark and the minus are what a Japanese keyboard gives for "-".
+export const narrow = (typed: string) => typed.normalize('NFKC').replace(/[ー−‐–—]/g, '-').trim();
+
+/** The digits of each part of a whole date, as they were typed, or null. Whether there is such a day is not looked at. */
+export function splitTyped(typed: string, locale: string): Record<Part, string> | null {
+  const plain = narrow(typed);
+  const digits = /^(\d{4})(\d{2})(\d{2})$/.exec(plain)?.slice(1)
+    ?? /^(\d{1,4})\s*[-/.年\s]\s*(\d{1,2})\s*[-/.月\s]\s*(\d{1,4})\s*[日.]?$/.exec(plain)?.slice(1);
+  if (!digits) return null;
+  const order: Part[] = digits[0]!.length === 4 ? ['year', 'month', 'day'] : orderOf(locale);
+  const at = (part: Part) => digits[order.indexOf(part)]!;
+  const [year, month, day] = [at('year'), at('month'), at('day')];
+  return year.length === 4 && month.length <= 2 && day.length <= 2 ? { year, month, day } : null;
+}
+
+/** The day of the three parts, or null when there is none. */
+export const joinParts = ({ year, month, day }: Record<Part, string>) =>
+  (Number(year) > 0 ? toDate(`${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`) : null);
+
 /**
  * Reads what was typed: `2027/1/5`, `2027-1-5`, `2027年1月5日`, `20270105`, also in full-width characters. Year first is
  * always understood; otherwise the order is the one of the locale. The year needs four digits. A day that does not exist
  * is never moved to a near one.
  */
 export function readTyped(typed: string, locale: string): Typed {
-  // NFKC makes full-width digits and signs narrow. The long vowel mark and the minus are what a Japanese keyboard gives for "-".
-  const plain = typed.normalize('NFKC').replace(/[ー−‐–—]/g, '-').trim();
-  const digits = /^(\d{4})(\d{2})(\d{2})$/.exec(plain)?.slice(1)
-    ?? /^(\d{1,4})\s*[-/.年\s]\s*(\d{1,2})\s*[-/.月\s]\s*(\d{1,4})\s*[日.]?$/.exec(plain)?.slice(1);
-  if (!digits) return 'unreadable';
-  const order: Part[] = digits[0]!.length === 4 ? ['year', 'month', 'day'] : orderOf(locale);
-  const at = (part: Part) => digits[order.indexOf(part)]!;
-  if (at('year').length !== 4 || at('month').length > 2 || at('day').length > 2) return 'unreadable';
-  const [year, month, day] = [Number(at('year')), Number(at('month')), Number(at('day'))];
-  const date = toDate(`${at('year')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
-  if (date && year > 0) return { date };
+  const parts = splitTyped(typed, locale);
+  if (!parts) return 'unreadable';
+  const date = joinParts(parts);
+  if (date) return { date };
+  const [month, day] = [Number(parts.month), Number(parts.day)];
   return month >= 1 && month <= 12 && day >= 1 && day <= 31 ? { month, day } : 'unreadable';
 }
