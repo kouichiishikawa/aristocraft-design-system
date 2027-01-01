@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
-import { captureSteady, openCamera } from './lib/capture.ts';
+import { capture, openCamera } from './lib/capture.ts';
 import { compareRuns } from './lib/compare.ts';
 import { share } from './lib/pool.ts';
 import { latest, newRun, pictureFile, readRun, readShots, runDir, saveRun, saveShot } from './lib/store.ts';
@@ -42,7 +42,7 @@ async function takeAll(run: Run) {
   try {
     await share(cameras, left, async (camera, plan) => {
       try {
-        saveShot(run.name, await captureSteady(camera, plan, pictureFile(run.name, keyOf(plan))));
+        saveShot(run.name, await capture(camera, plan, pictureFile(run.name, keyOf(plan))));
       } catch (error) {
         missed[keyOf(plan)] = String(error).split('\n')[0]!;
       }
@@ -58,9 +58,6 @@ async function takeAll(run: Run) {
   for (const [key, why] of Object.entries(missed)) console.log(`  撮れない ${key}: ${why}`);
   const all = [...shots.values()];
   for (const { key, error } of all.filter((shot) => shot.error)) console.log(`  playが失敗 ${key}: ${error!.split('\n')[0]}`);
-  const retried = all.filter((shot) => shot.retried && !shot.error);
-  if (retried.length) console.log(`  playが失敗し、やり直して撮れた ${retried.length}枚`);
-  for (const { key, retried: why } of retried) console.log(`    ${key}（${why!.length}回）: ${why![0]}`);
   for (const { key } of all.filter((shot) => shot.restless)) console.log(`  止まらない ${key}`);
   if (shots.size !== run.planned) process.exitCode = 1;
 }

@@ -18,8 +18,6 @@ export interface Shot {
   hash: string;
   /** Why `play` stopped or the story threw. The picture shows the state it stopped in. */
   error?: string;
-  /** What went wrong in `play` before it went well, one line for each try. */
-  retried?: string[];
   /** Two pictures in a row were never the same within the time limit. */
   restless?: true;
   findings: Finding[];

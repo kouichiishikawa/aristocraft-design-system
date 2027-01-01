@@ -102,16 +102,3 @@ export async function capture(camera: Camera, plan: Plan, file: string, limit = 
   Object.assign(camera, await openCamera());
   throw new Error(`${limit / 1000}秒たっても終わらない`);
 }
-
-/**
- * Some stories check a place or a date while it still moves, and fail now and then. What they show is then half of the way.
- * They are tried again, and the picture says so.
- */
-export async function captureSteady(camera: Camera, plan: Plan, file: string, tries = 5): Promise<Shot> {
-  const retried: string[] = [];
-  for (;;) {
-    const shot = await capture(camera, plan, file);
-    if (!shot.error || retried.length + 1 >= tries) return { ...shot, ...(retried.length && { retried }) };
-    retried.push(shot.error.split('\n')[0]!);
-  }
-}

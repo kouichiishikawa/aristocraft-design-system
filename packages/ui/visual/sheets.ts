@@ -8,7 +8,8 @@ import { share } from './lib/pool.ts';
 import { pictureFile, readRun, readShots, runDir } from './lib/store.ts';
 import { THEMES, WIDTHS, type Story, type Theme } from './lib/types.ts';
 
-const SHEET = 1600;
+const SHEET = 1760;
+const TALL = 2000;
 const PAGES = 4;
 const { positionals: [name], values: options } = parseArgs({ allowPositionals: true, options: { only: { type: 'string' } } });
 if (!name) throw new Error('回の名前が要ります: node packages/ui/visual/sheets.ts <回の名前> [--only <idの一部>]');
@@ -88,15 +89,16 @@ div{display:flex;gap:8px;align-items:start;margin-top:4px}figure{margin:0;flex:n
 
   const page = await browser.newPage({ viewport: { width: SHEET, height: 1000 } });
   await page.goto(`file://${folder}/index.html`);
-  // A row that is too wide is made smaller as a whole.
-  const ends = await page.evaluate((width) => {
+  // A row that is too wide, and a block that is too tall, are made smaller as a whole.
+  const ends = await page.evaluate(([width, tall]) => {
     for (const row of document.querySelectorAll('div')) { const wide = row.scrollWidth; if (wide > width - 16) row.style.zoom = String((width - 16) / wide); }
+    for (const block of document.querySelectorAll('section')) { const high = block.getBoundingClientRect().height; if (high > tall) block.style.zoom = String(tall / high); }
     return [...document.querySelectorAll('section')].map((el) => { const box = el.getBoundingClientRect(); return [box.top, box.bottom] as const; });
-  }, SHEET);
+  }, [SHEET, TALL] as const);
   const sheets: [number, number][] = [];
   for (const [top, bottom] of ends) {
     const last = sheets.at(-1);
-    if (last && (bottom - last[0] <= SHEET || top < last[1])) last[1] = Math.max(last[1], bottom);
+    if (last && (bottom - last[0] <= TALL || top < last[1])) last[1] = Math.max(last[1], bottom);
     else sheets.push([top, bottom]);
   }
   for (const [i, [top, bottom]] of sheets.entries()) await page.screenshot({ fullPage: true, clip: { x: 0, y: top, width: SHEET, height: bottom - top }, path: join(folder, `${String(i + 1).padStart(3, '0')}.png`) });

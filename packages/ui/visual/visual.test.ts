@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
-import { capture, captureSteady, openCamera } from './lib/capture.ts';
+import { capture, openCamera } from './lib/capture.ts';
 import { compareRuns } from './lib/compare.ts';
 import { findings } from './lib/findings.ts';
 import { latest, newRun, pictureFile, readShots, root, runDir, saveRun, saveShot } from './lib/store.ts';
@@ -136,22 +136,17 @@ test('a story that loops for ever is given up, and the next one is taken', { tim
   }
 });
 
-test('a play that throws is a failure although the story ends well, and it is tried again', { timeout: 20_000 }, async () => {
+test('a play that throws is a failure, although the story says it ended well', { timeout: 20_000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'visual-'));
-  // Story "a" always fails, story "b" only the first time.
   writeFileSync(join(dir, 'iframe.html'), `<body>text<script>
-    const count = Number(localStorage.n ?? 0); localStorage.n = count + 1;
-    const fails = location.search.includes('id=a&') || count === 0;
+    const fails = location.search.includes('id=a&');
     window.__STORYBOOK_ADDONS_CHANNEL__ = { last: (event) => event === 'storyFinished' ? [{ status: 'success' }] : event === 'playFunctionThrewException' && fails ? [{ message: 'no' }] : undefined };
   </script>`);
   const stop = await serve(dir);
   const camera = await openCamera();
   try {
-    const of = (id: string) => planOf(stories).find(({ story }) => story.id === id)!;
-    const b = await captureSteady(camera, of('b'), join(dir, 'b.png'));
-    assert.deepEqual([b.error, b.retried], [undefined, ['no']]);
-    const a = await captureSteady(camera, of('a'), join(dir, 'a.png'), 3);
-    assert.deepEqual([a.error, a.retried], ['no', ['no', 'no']]);
+    const errorOf = async (id: string) => (await capture(camera, planOf(stories).find(({ story }) => story.id === id)!, join(dir, `${id}.png`))).error;
+    assert.deepEqual([await errorOf('a'), await errorOf('b')], ['no', undefined]);
   } finally {
     await camera.browser.close();
     await stop();
