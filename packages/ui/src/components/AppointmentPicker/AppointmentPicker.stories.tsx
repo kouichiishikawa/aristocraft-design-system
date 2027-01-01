@@ -180,6 +180,24 @@ export const SmallPhone: Story = {
   },
 };
 
+/** A screen where the times do not quite fit: the ring of a time is not cut by the buttons below it. */
+export const RingInView: Story = {
+  args: { defaultValue: VISIT },
+  play: async ({ canvasElement }) => {
+    if (!canPress) return;
+    await withScreen(390, 680, async () => {
+      await openCalendar(canvasElement);
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await keys('{Tab}');
+      await expect(time('13:00')).toHaveFocus();
+      let scroller = time('13:00').parentElement!;
+      while (!/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement!;
+      await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+      await expect(box(scroller).bottom - box(time('13:00')).bottom).toBeGreaterThanOrEqual(4);
+    });
+  },
+};
+
 /** 400%: a window of 1280 × 1024 is then 320 × 256. Everything can be reached with the keys, and nothing sticks out. */
 export const Zoomed: Story = {
   args: { defaultValue: VISIT },
