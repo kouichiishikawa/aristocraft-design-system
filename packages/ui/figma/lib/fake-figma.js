@@ -1,6 +1,6 @@
 // A small stand-in for the `figma` global, so *-stage.js output can run in a test without touching the real file. It models
 // only what label-set.js relies on, and is strict where the real API has bitten us:
-//   - hidden instances expose no children
+//   - hidden instances expose no children, unless the script sets skipInvisibleInstanceChildren to false
 //   - deleting a component property drops the value every instance set for it
 //   - Text Style bug: a write on a linked text is copied to all texts of the property; a text linked in a later run (after
 //     `commit()`) takes the property's style
@@ -144,13 +144,13 @@ export function createFakeFigma() {
       const from = this.ownMain ? this.ownMain.kids : this.base.layers();
       return from.map((n) => { if (!this.mirrors.has(n.id)) this.mirrors.set(n.id, mirror(n, this)); return this.mirrors.get(n.id); });
     }
-    get children() { return this.visible ? this.layers() : []; }
+    get children() { return this.visible || !figma.skipInvisibleInstanceChildren ? this.layers() : []; }
   }
 
   const root = new Node('DOCUMENT', 'Document');
   const variables = variablesJson.collections.flatMap((c) => c.variables.map((x) => ({ id: `VariableID:${x.name}`, name: x.name })));
   const figma = {
-    root, currentPage: null, all,
+    root, currentPage: null, all, skipInvisibleInstanceChildren: true,
     variables: {
       getLocalVariablesAsync: async () => variables,
       getLocalVariableCollectionsAsync: async () => [{ id: 'C:Color', name: 'Semantic - Color', modes: ['Light', 'Dark'].map((name) => ({ name, modeId: name })) }],
@@ -187,7 +187,8 @@ export function createFakeFigma() {
     /** Runs a stage script the way `use_figma` does (the body of an async function), then commits. */
     async run(script) {
       const AsyncFunction = (async () => {}).constructor;
-      const result = await new AsyncFunction('figma', script)(figma);
+      let result;
+      try { result = await new AsyncFunction('figma', script)(figma); } finally { figma.skipInvisibleInstanceChildren = true; } // a setting of one run
       for (const owner of all.filter((n) => n instanceof Component)) for (const [key, def] of Object.entries(owner.defs)) {
         def.committedStyle = owner.findOne((n) => n.refs?.characters === key)?.style;
       }

@@ -1,7 +1,11 @@
-// Prints the `use_figma` script that builds the "Link" set on the "Link" page: Variant 3 × State 4 + Default's Visited = 13.
-//   node figma/link-stage.js → use_figma, then node figma/link-doc-stage.js → use_figma
-// Design: docs/components/link.md. Every value is bound to a variable or Text Style. An existing set is renamed "(old)".
+// Prints the `use_figma` script that builds or updates the "Link" set on the "Link" page: Variant 3 × State 4 + Default's Visited = 13.
+//   node figma/link-stage.js [--check] → use_figma, then node figma/link-doc-stage.js → use_figma
+// Design: docs/components/link.md. Every value is bound to a variable or Text Style.
+// An existing set is updated in place, also inside the document frame or renamed "(old)"; --check only lists the differences (lib/field.js).
 import { SIZE_WORDS, figmaName } from '@aristocraft/tokens/figma-name';
+import { CONTROL_PARTS_LIB } from './lib/control-parts.js';
+import { fieldLib } from './lib/field.js';
+import { RELINK_LIB } from './lib/relink.js';
 
 const T = figmaName;
 const [plain, underlined] = [T('font.label.lg'), `${T('font.label.lg')} Underlined`]; // Underlined: Figma-only Text Style
@@ -23,63 +27,44 @@ const SPEC = {
 };
 
 const script = String.raw`
-const S = __SPEC__, out = { renamed: [] };
-const vars = await figma.variables.getLocalVariablesAsync();
-const v = (name) => { const x = vars.find((y) => y.name === name); if (!x) throw new Error('variable missing: ' + name); return x; };
-const paint = (name) => figma.variables.setBoundVariableForPaint({ type: 'SOLID', color: { r: 0, g: 0, b: 0 } }, 'color', v(name));
-const styles = Object.fromEntries((await figma.getLocalTextStylesAsync()).map((s) => [s.name, s]));
-for (const n of [S.plain, S.underlined]) await figma.loadFontAsync(styles[n].fontName);
-const open = async (name) => { const p = figma.root.children.find((x) => x.name === name); if (!p) throw new Error('page missing: ' + name); await figma.setCurrentPageAsync(p); return p; };
-const icons = await open('Icons');
-const iconMain = icons.findOne((n) => n.type === 'COMPONENT_SET' && n.name === 'Icon');
-const glyphProp = Object.keys(iconMain.componentPropertyDefinitions).find((k) => k.startsWith('Glyph'));
-const glyph = (name) => { const g = icons.findOne((n) => n.type === 'COMPONENT' && n.name === name); if (!g) throw new Error('glyph missing: ' + name); return g.id; };
-const glyphs = Object.fromEntries([S.external, ...Object.values(S.arrow)].map((n) => [n, glyph(n)]));
-const ringMain = (await open('Focus Ring')).findOne((n) => n.type === 'COMPONENT' && n.name === 'Focus Ring');
-let page = figma.root.children.find((p) => p.name === S.page);
-if (!page) { page = figma.createPage(); page.name = S.page; figma.root.insertChild(figma.root.children.findIndex((p) => p.name === '——— Internal ———'), page); }
-await figma.setCurrentPageAsync(page);
-for (const old of page.findAll((n) => n.type === 'COMPONENT_SET' && n.name === S.name)) { old.name += ' (old)'; out.renamed.push(old.id); }
-const corners = (n, tok) => { for (const k of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']) n.setBoundVariable(k, v(tok)); };
-const icon = (name, layer, color) => {
-  const i = iconMain.children.find((c) => c.name === 'Size=' + S.icon).createInstance();
-  i.name = layer; i.setProperties({ [glyphProp]: glyphs[name] });
-  // recolour while visible: hidden instances expose no children to the API
-  for (const s of i.findAll((n) => n.type === 'VECTOR' || n.type === 'BOOLEAN_OPERATION')) s.fills = [paint(color)];
-  return i;
-};
-const made = [];
-Object.entries(S.variants).forEach(([variant, cols], row) => Object.entries(cols).forEach(([state, [style, color]], col) => {
-  const c = figma.createComponent(); c.name = 'Variant=' + variant + ', State=' + state;
-  c.layoutMode = 'HORIZONTAL'; c.primaryAxisSizingMode = 'AUTO'; c.counterAxisSizingMode = 'AUTO'; c.counterAxisAlignItems = 'CENTER';
-  c.setBoundVariable('itemSpacing', v(S.gap)); corners(c, S.radius); c.fills = []; c.strokes = []; c.clipsContent = false;
-  const t = figma.createText(); t.name = 'Label'; t.textStyleId = styles[style].id; t.characters = S.label; t.fills = [paint(color)]; c.appendChild(t);
-  const ext = icon(S.external, 'External', color);
-  if (S.arrow[variant]) {
-    // External replaces the arrow, but a boolean can only show a layer: the slot is one icon wide, clips, and is aligned to
-    // its end, so showing External pushes Arrow out of the slot to the left.
-    const slot = figma.createAutoLayout('HORIZONTAL', { name: 'Arrow Slot' }); slot.fills = []; c.appendChild(slot);
-    slot.appendChild(icon(S.arrow[variant], 'Arrow', color)); slot.appendChild(ext);
-    slot.primaryAxisAlignItems = 'MAX'; slot.primaryAxisSizingMode = 'FIXED'; slot.clipsContent = true;
-    slot.setBoundVariable('width', v(S.iconSize));
-  } else c.appendChild(ext);
-  ext.visible = false;
-  if (state === 'Focused') { // Focus Ring over the whole link, 2px larger on every side
-    const r = ringMain.createInstance(); r.name = 'Focus Ring'; c.appendChild(r); corners(r, S.ringRadius);
-    r.layoutPositioning = 'ABSOLUTE'; r.x = -2; r.y = -2; r.resize(c.width + 4, c.height + 4); r.constraints = { horizontal: 'STRETCH', vertical: 'STRETCH' };
-  }
-  made.push([c, S.grid.pad + col * S.grid.colW, S.grid.pad + row * S.grid.rowH]);
+const S = __SPEC__;
+for (const n of [S.plain, S.underlined]) { if (!styles[n]) throw new Error('text style missing: ' + n); await figma.loadFontAsync(styles[n].fontName); }
+const icon = await loadIcons([S.external, ...Object.values(S.arrow)]), ringMain = await main('Focus Ring', 'Focus Ring'), glyphs = {};
+for (const n of [S.external, ...Object.values(S.arrow)]) glyphs[n] = (await main('Icons', n)).id;
+const items = Object.entries(S.variants).flatMap(([variant, cols], row) => Object.entries(cols).map(([state, [style, ink]], col) => {
+  const arrow = S.arrow[variant], ext = arrow ? 'Arrow Slot/External' : 'External';
+  return { name: 'Variant=' + variant + ', State=' + state, x: S.grid.pad + col * S.grid.colW, y: S.grid.pad + row * S.grid.rowH, state, style, ink, arrow, ext,
+    layers: ['Label', ext, ...(arrow ? ['Arrow Slot/Arrow'] : []), ...(state === 'Focused' ? ['Focus Ring'] : [])] };
 }));
-const set = figma.combineAsVariants(made.map(([c]) => c), page); set.name = S.name; set.fills = []; set.strokes = []; set.cornerRadius = 0;
-for (const [c, x, y] of made) { c.x = x; c.y = y; }
-set.resizeWithoutConstraints(S.grid.pad * 2 + 5 * S.grid.colW, S.grid.pad * 2 + 3 * S.grid.rowH); set.x = 0; set.y = 0;
-set.description = S.description;
-// Link the texts last and all at once: a later Text Style write on one linked text is copied to all of them (Figma bug)
-const label = set.addComponentProperty('Label', 'TEXT', S.label), external = set.addComponentProperty('External', 'BOOLEAN', false);
-for (const [c] of made) {
-  c.findOne((n) => n.name === 'Label').componentPropertyReferences = { characters: label };
-  c.findOne((n) => n.name === 'External').componentPropertyReferences = { visible: external };
-}
-out.page = page.id; out.set = set.id; out.count = made.length;
-return out;`;
-process.stdout.write(script.replace('__SPEC__', () => JSON.stringify(SPEC)));
+const r = await relinker({ name: S.name, items, texts: [{ prop: 'Label', def: S.label, path: 'Label', style: (i) => i.style, ink: (i) => i.ink }] });
+out.set = await buildField({
+  page: S.page, name: S.name, description: S.description, x: 0, y: 0, isSet: true, items, size: [S.grid.pad * 2 + 5 * S.grid.colW, S.grid.pad * 2 + 3 * S.grid.rowH],
+  create: (i) => {
+    const c = figma.createComponent(); c.layoutMode = 'HORIZONTAL'; c.primaryAxisSizingMode = 'AUTO'; c.counterAxisSizingMode = 'AUTO'; c.counterAxisAlignItems = 'CENTER'; c.fills = []; c.strokes = []; c.clipsContent = false;
+    c.appendChild(text('Label', i.style, S.label, i.ink));
+    const ext = icon(S.icon, S.external, 'External', i.ink);
+    if (i.arrow) {
+      // External replaces the arrow, but a boolean can only show a layer: the slot is one icon wide, clips, and is aligned to
+      // its end, so showing External pushes Arrow out of the slot to the left.
+      const slot = auto('Arrow Slot', 'HORIZONTAL'); c.appendChild(slot); slot.appendChild(icon(S.icon, i.arrow, 'Arrow', i.ink)); slot.appendChild(ext);
+      slot.primaryAxisAlignItems = 'MAX'; slot.primaryAxisSizingMode = 'FIXED'; slot.clipsContent = true;
+    } else c.appendChild(ext);
+    ext.visible = false;
+    if (i.state === 'Focused') addRing(c, ringMain);
+    return c;
+  },
+  update: (c, i) => {
+    r.unlink(); r.dress(c, i); // the Text Styles differ inside one property: see lib/relink.js
+    bind(c, { itemSpacing: S.gap }); corners(c, S.radius); color(c, 'fills');
+    const mark = (path, glyph) => inkMark(props(layer(c, path), { Size: S.icon, Glyph: glyphs[glyph] }), i.ink);
+    mark(i.ext, S.external);
+    if (i.arrow) { mark('Arrow Slot/Arrow', i.arrow); bind(layer(c, 'Arrow Slot'), { width: S.iconSize }); }
+    if (i.state === 'Focused') corners(fitRing(c), S.ringRadius);
+  },
+  links: [['Label', 'Label', 'characters', S.label], ['External', 'External', 'visible', false], ['Arrow Slot/External', 'External', 'visible', false]],
+});
+await r.restore();
+round(await figma.getNodeByIdAsync(out.set.id), 0);
+return report();`;
+
+process.stdout.write(`${fieldLib()}${RELINK_LIB}${CONTROL_PARTS_LIB}${script.replace('__SPEC__', () => JSON.stringify(SPEC))}`);
