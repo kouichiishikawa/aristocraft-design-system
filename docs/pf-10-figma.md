@@ -293,6 +293,13 @@ Figmaの癖（2026-12-25と26に実物で確認した）:
 - 上のDate Range Pickerと同じ2つのスクリプトで作る。部品は `date-range-stage.js`（`slot`、`slots`、`apCalendar`、`apPopup`、`apPicker`、`dtPicker` の順）、ページは `date-range-doc-stage.js appointment,datetime`
 - 予約のカレンダーは `Calendar`、下の帯は `Picker Footer` のインスタンス。日時の欄は `Date Picker` と `Select` のインスタンスを並べたもの。元を直すと、こちらにも届く
 
+## Date Fieldページ（2027-01-01承認）
+
+テンプレートv3のページ（616:970）。`Date Field` セット（616:4781、48 variant）を `node packages/ui/figma/date-field-stage.js` → `date-field-doc-stage.js` で生成する。変数もText Styleも足していない。設計は `docs/components/date-field.md`。
+
+- 3つの欄は `Text Field` のインスタンス。元を直すと、こちらにも届く。流し直しと `--check` は、上のText Fieldと同じ
+- variantの並びは `date-field-grid.js`。部品とページの両方が読む
+
 ## Cardページ（2026-12-30承認）
 
 テンプレートv3のページ（516:18753）。`Card` セット（518:11320、16 variant）を `node packages/ui/figma/card-stage.js` → `card-doc-stage.js` で生成する。設計は `docs/components/card.md`。変数5つ（幕3つ、文字の影の層2つ）、Effect Style 1つ、Text Style 1つを足した。

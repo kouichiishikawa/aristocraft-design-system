@@ -45,13 +45,13 @@ export default [
   {
     kind: 'known', title: 'Filledは、Figmaだけの軸',
     why: '入力された文字と例の文字の見た目を分けて置くため（`text-field.md`、`text-area.md`、`select.md`）。コードでは `value` で決まる',
-    where: { set: ['Text Field', 'Text Area', 'Select', 'Date Picker', 'Date Range Picker', 'Appointment Picker', 'Date Time Picker'], key: 'Filled' },
+    where: { set: ['Text Field', 'Text Area', 'Select', 'Date Picker', 'Date Range Picker', 'Appointment Picker', 'Date Time Picker', 'Date Field'], key: 'Filled' },
   },
   {
     kind: 'known', title: '名前が違うが、部品の一覧に対応が書いてある',
     why: '`docs/components/README.md` の部品の一覧に、Figmaの名前がこのまま載っている。コードのpropは、中身を渡すと出る形なので、`Show …` に当たる名前を持たない',
     where: [
-      name(['Checkbox', 'Checkbox Group', 'Radio', 'Radio Group', 'Select', 'Switch', 'Text Area', 'Text Field', 'Date Range Picker', 'Appointment Picker', 'Date Time Picker'], 'Show Support Text', 'description'),
+      name(['Checkbox', 'Checkbox Group', 'Radio', 'Radio Group', 'Select', 'Switch', 'Text Area', 'Text Field', 'Date Range Picker', 'Appointment Picker', 'Date Time Picker', 'Date Field'], 'Show Support Text', 'description'),
       name('Support Text', 'Text', 'description'), name('Support Text', 'Count', 'maxLength'),
       name(['Checkbox Group', 'Radio Group'], 'Options', 'children'),
       name('Avatar Group', 'Avatars', 'people'), name('Avatar Group', 'Show Overflow', 'max'),
@@ -238,6 +238,11 @@ export default [
     kind: 'known', title: 'DateTimePickerの日付と時刻の幅の、1px未満の違い',
     why: '`docs/components/date-time-picker.md`。コードは残りの幅を7:5で分ける（312pxでは177.33と126.67）。Figmaは整数に丸めた177と127',
     where: { set: 'Date Time Picker', layer: /^Fields\/(Date|Time)/, key: ['x', 'w'], ...px(0.35) },
+  },
+  {
+    kind: 'known', title: 'DateFieldの欄の名前と場所は、コードでは言葉で決まる',
+    why: '`docs/components/date-field.md`。3つの名前がどれも1文字なら欄の中、そうでなければ上に出す。名前は `words`、言語は `locale` で変わる',
+    where: [name('Date Field', ['Names', 'Name 1', 'Name 2', 'Name 3'], 'words')],
   },
   { kind: 'known', title: 'Tableの2つの形は、コードでは部品の幅で決まる', why: '`docs/components/table.md`。はみ出したときだけ題名の列が残る。`Layout` と `Pinned` は見本のためのプロパティ', where: { set: 'Table', layer: '', key: ['Layout', 'Pinned'], code: 'なし' } },
 
