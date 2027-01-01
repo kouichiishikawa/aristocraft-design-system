@@ -40,6 +40,7 @@
   letter-spacing: var(--ac-font-label-md-letter-spacing);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  scroll-margin-block: var(--ac-dimension-space-100); /* room for the ring above the buttons of the sheet */
   transition: background-color var(--ac-motion-duration-vivace) var(--ac-motion-easing-out-practical);
 }
 .slot:focus-visible {
@@ -61,10 +62,8 @@
     background: var(--ac-color-background-brand-bold-hovered);
   }
 }
-.slot[data-disabled] {
-  text-decoration: line-through;
-  cursor: not-allowed;
-}
+.slot[data-disabled] { cursor: not-allowed; }
+.slot[data-taken] { text-decoration: line-through; }
 /* A chosen time that is taken by now still shows as the chosen one, like a day in the calendar. */
 .slot[data-disabled]:not([data-checked]) {
   border-color: var(--ac-color-border-disabled);
@@ -84,6 +83,7 @@
 .message[data-alone] {
   min-height: calc(var(--ac-dimension-size-2000) + var(--ac-dimension-space-400) + var(--ac-font-label-md-line-height));
 }
+.spinner { color: var(--ac-color-icon-default); }
 .note {
   margin: 0;
   font-family: var(--ac-font-body-sm-font-family);

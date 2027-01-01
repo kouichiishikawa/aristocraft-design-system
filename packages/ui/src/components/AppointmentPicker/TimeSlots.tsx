@@ -41,7 +41,7 @@ export function TimeSlots({ date, time, times, onChoose, locale, words, disabled
       {title && <p id={titleId} className={styles.title}>{title}</p>}
       {note ? (
         <div className={styles.message} data-alone={day ? undefined : ''}>
-          {day && !times && <Spinner size="sm" role="presentation" aria-label={undefined} />}
+          {day && !times && <Spinner size="sm" className={styles.spinner} role="presentation" aria-label={undefined} />}
           <p className={styles.note}>{note}</p>
         </div>
       ) : (
@@ -55,7 +55,7 @@ export function TimeSlots({ date, time, times, onChoose, locale, words, disabled
           form="" // the picker sends the day and the time together
         >
           {times!.map((slot) => (
-            <Radio.Root key={slot.time} value={slot.time} disabled={slot.disabled} nativeButton render={<button type="button" />} className={styles.slot}>
+            <Radio.Root key={slot.time} value={slot.time} disabled={slot.disabled} nativeButton render={<button type="button" />} className={styles.slot} data-taken={slot.disabled || undefined}>
               {timeText(slot.time, locale)}
             </Radio.Root>
           ))}

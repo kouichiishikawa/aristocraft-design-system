@@ -53,11 +53,11 @@ export function usePickerSurface({ isInput, canOpen, onOpen, onLeave }: Options)
 }
 export type PickerSurface = ReturnType<typeof usePickerSurface>;
 
-interface ButtonProps { /** The name of the button. */ label: string; size: TextFieldSize; disabled?: boolean; trigger?: never }
+interface OwnButtonProps { /** The name of the button. */ label: string; size: TextFieldSize; disabled?: boolean; trigger?: never }
 /** In place of the button: a field that cannot be typed in opens the calendar itself. It takes `button`, `press` and `leave` from the surface. */
 interface OwnTriggerProps { trigger: ReactElement; label?: never; size?: never; disabled?: never }
 
-type PopoverProps = (ButtonProps | OwnTriggerProps) & {
+type PopoverProps = (OwnButtonProps | OwnTriggerProps) & {
   surface: PickerSurface;
   /** The name of the calendar. */
   title: string;

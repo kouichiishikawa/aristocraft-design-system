@@ -30,4 +30,6 @@ export const PAGES = {
   Table: '583:15671',
   'Date Picker': '592:17489',
   'Date Range Picker': '601:4532',
+  'Appointment Picker': '602:44',
+  'Date Time Picker': '602:9783',
 };

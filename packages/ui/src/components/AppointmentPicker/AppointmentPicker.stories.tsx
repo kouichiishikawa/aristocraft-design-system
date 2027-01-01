@@ -125,11 +125,12 @@ export const States: Story = {
   },
 };
 
-/** The whole calendar is grey and takes no press. */
+/** The whole calendar is grey and takes no press. Only what is taken has a line through it. */
 export const InlineDisabled: Story = {
   args: { inline: true, defaultValue: VISIT, disabled: true },
   play: async () => {
     for (const element of [day(/1月14日/), time('13:30'), button('次の月')]) await expect(element).toBeDisabled();
+    await expect(['10:00', '13:30'].map((name) => getComputedStyle(time(name)).textDecorationLine)).toEqual(['line-through', 'none']);
     await expect(getComputedStyle(day(/1月14日/)).color).toBe(tokenColor(document.body, '--ac-color-text-disabled'));
   },
 };
@@ -190,7 +191,7 @@ export const Zoomed: Story = {
       await keys('{Tab}');
       await expect(time('13:00')).toHaveFocus();
       const { top, bottom } = box(time('13:00'));
-      await expect(top >= 0 && bottom <= 256).toBe(true);
+      await expect(top >= 4 && bottom <= 252).toBe(true); // with its ring
     });
   },
 };

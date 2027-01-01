@@ -1,5 +1,5 @@
 import type { CalendarDate } from '@internationalized/date';
-import { fullText, toDate } from './date';
+import { toDate } from './date';
 
 /* A day and a time on the clock of the place it is about, such as `2027-01-15T13:00`. It has no time zone, and is never
    turned into a moment: where the clocks change, 02:30 may not exist or come twice, and here it stays 02:30. */
@@ -41,5 +41,3 @@ export function weekdayText(date: CalendarDate, locale: string) {
   const options = { calendar: 'gregory', numberingSystem: 'latn', timeZone: 'UTC', month: 'short', day: 'numeric', weekday: 'short' } as const;
   return new Intl.DateTimeFormat(locale, options).format(date.toDate('UTC')).replace(/\s*\((.)\)/, '（$1）');
 }
-/** For screen readers: the whole day, then the time. */
-export const fullTimeText = ({ date, time }: DateTime, locale: string) => `${fullText(toDate(date)!, locale)} ${timeText(time, locale)}`;

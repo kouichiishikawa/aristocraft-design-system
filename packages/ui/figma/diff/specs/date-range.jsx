@@ -16,7 +16,7 @@ const OUTER = '日と帯をまとめる枠。見た目は中のDayで比べる';
 const PRESS = 'コードは、欄の高さいっぱいを押せるようにする。文字の位置で比べる';
 const rangeDay = { '': { at: '', omit: { ...day[''].omit, 塗り: OUTER, 塗りの変数: OUTER, 角丸: OUTER, 角丸の変数: OUTER } }, ...nested('Day', '', day), Band: { skip: BAND } };
 const calendarRange = calendarOf(rangeDay, ['Day']);
-const footer = {
+export const footer = {
   '': { at: '' },
   Summary: { at: '.PickerFooter-summary' }, 'Summary/Value': { at: '.PickerFooter-summary > span', omit: { w: FILLS } },
   ...nested('Clear', '.Button-button:nth-last-child(2)', BUTTON), ...nested('Confirm', '.Button-button:last-child', BUTTON),

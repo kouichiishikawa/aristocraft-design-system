@@ -25,7 +25,7 @@ export default [
   {
     kind: 'known', title: 'ButtonとTagの長い文字を「…」で省略するのは、コードだけ',
     why: '`docs/components/button.md` と `tag.md`（本人の決定、2026-12-28）。Figmaの部品は文字の長さに合わせて伸びるので、入りきらないことが無い',
-    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card', 'Banner', 'Toast', 'Table Selection Bar', 'Table Stacked Header', 'Table Empty', 'Picker Footer', 'Date Range Popup'], layer: ['Label', /(Clear|Confirm)\/Label$/, /^Body\/Presets\/Button#\d\/Label$/, 'Sort Button/Label', 'Action/Button/Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', 'End/Action/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/, /Actions\/Button\/Label$/], key: '省略', figma: false, code: true },
+    where: { set: ['Button', 'Tag', 'Text Area', 'Dialog', 'Drawer', 'Card', 'Banner', 'Toast', 'Table Selection Bar', 'Table Stacked Header', 'Table Empty', 'Picker Footer', 'Date Range Popup', 'Appointment Popup'], layer: ['Label', /(Clear|Confirm)\/Label$/, /^Body\/Presets\/Button#\d\/Label$/, 'Sort Button/Label', 'Action/Button/Label', 'Field/Top/Tag/Label', 'Field/Bottom/Button/Label', 'End/Action/Label', /^Footer\/Actions\/Button#\d\/Label$/, /Footer\/Tag\/Label$/, /Actions\/Button\/Label$/], key: '省略', figma: false, code: true },
   },
   {
     kind: 'known', title: 'IconButtonのSecondaryとDangerは、コードだけにある',
@@ -45,13 +45,13 @@ export default [
   {
     kind: 'known', title: 'Filledは、Figmaだけの軸',
     why: '入力された文字と例の文字の見た目を分けて置くため（`text-field.md`、`text-area.md`、`select.md`）。コードでは `value` で決まる',
-    where: { set: ['Text Field', 'Text Area', 'Select', 'Date Picker', 'Date Range Picker'], key: 'Filled' },
+    where: { set: ['Text Field', 'Text Area', 'Select', 'Date Picker', 'Date Range Picker', 'Appointment Picker', 'Date Time Picker'], key: 'Filled' },
   },
   {
     kind: 'known', title: '名前が違うが、部品の一覧に対応が書いてある',
     why: '`docs/components/README.md` の部品の一覧に、Figmaの名前がこのまま載っている。コードのpropは、中身を渡すと出る形なので、`Show …` に当たる名前を持たない',
     where: [
-      name(['Checkbox', 'Checkbox Group', 'Radio', 'Radio Group', 'Select', 'Switch', 'Text Area', 'Text Field', 'Date Range Picker'], 'Show Support Text', 'description'),
+      name(['Checkbox', 'Checkbox Group', 'Radio', 'Radio Group', 'Select', 'Switch', 'Text Area', 'Text Field', 'Date Range Picker', 'Appointment Picker', 'Date Time Picker'], 'Show Support Text', 'description'),
       name('Support Text', 'Text', 'description'), name('Support Text', 'Count', 'maxLength'),
       name(['Checkbox Group', 'Radio Group'], 'Options', 'children'),
       name('Avatar Group', 'Avatars', 'people'), name('Avatar Group', 'Show Overflow', 'max'),
@@ -218,6 +218,27 @@ export default [
     why: '7日で308pxのマスを311pxの幅に置く。Figmaは帯がつながるように真ん中へ詰める。コードは帯を1本で敷くので、DatePickerと同じく端までそろえても切れない',
     where: { set: 'Calendar Range', variant: 'Size=Large', key: 'x', ...px(1.55) },
   },
+  {
+    kind: 'known', title: 'AppointmentPickerの中の部品の名前は、コードでは渡す時間と選んだ日で決まる',
+    why: '`docs/components/appointment-picker.md`。カレンダーと時間の並びは部品として外に出さない。大きさは画面の幅、時間の並びと空きは `times`、題名は選んだ日、入力例の文は `words` で決まる',
+    where: [
+      { set: 'Appointment Calendar', layer: '', key: 'Size', code: 'なし' }, { set: 'Time Slots', layer: '', key: ['Title', 'Status'], code: 'なし' },
+      name('Time Slot', 'Time', 'times'), name('Time Slot', 'Selected', 'value'), name('Appointment Picker', 'Placeholder', 'words'),
+    ],
+  },
+  {
+    kind: 'known', title: '読み取り専用のAppointmentPickerで、Figmaにはアイコンの空の置き場所が残る',
+    why: '`docs/components/appointment-picker.md`。どちらもアイコンを出さない。コードは置き場所も無くし、文字の入る幅が24px広い',
+    where: [
+      { set: 'Appointment Picker', variant: /State=Read Only/, layer: 'Field/Icon Slot', key: 'layer' },
+      { set: 'Appointment Picker', variant: /State=Read Only/, layer: ['Field/Placeholder', 'Field/Value'], key: 'w', ...px(24.05) },
+    ],
+  },
+  {
+    kind: 'known', title: 'DateTimePickerの日付と時刻の幅の、1px未満の違い',
+    why: '`docs/components/date-time-picker.md`。コードは残りの幅を7:5で分ける（312pxでは177.33と126.67）。Figmaは整数に丸めた177と127',
+    where: { set: 'Date Time Picker', layer: /^Fields\/(Date|Time)/, key: ['x', 'w'], ...px(0.35) },
+  },
   { kind: 'known', title: 'Tableの2つの形は、コードでは部品の幅で決まる', why: '`docs/components/table.md`。はみ出したときだけ題名の列が残る。`Layout` と `Pinned` は見本のためのプロパティ', where: { set: 'Table', layer: '', key: ['Layout', 'Pinned'], code: 'なし' } },
 
   // ---- Limit ----
@@ -299,6 +320,16 @@ export default [
     kind: 'limit', title: '期間の候補の終わりの日の灰色は、見本では出ない',
     why: 'ポインターが乗っている日の色。見本では、乗せたことだけを部品に伝える。色は `Calendar Day` のHoveredで比べる',
     where: { set: 'Calendar Range Day', variant: /Range=End, Preview=True/, layer: 'Day', key: ['塗り', '塗りの変数'], code: null },
+  },
+  {
+    kind: 'limit', title: '選べない時間の取り消し線を、Figmaは線の図形、コードは文字の飾りで描く',
+    why: '見た目は同じ。有無は `AppointmentPicker.stories.tsx` で検査する',
+    where: { set: ['Time Slot', 'Time Slots', 'Appointment Calendar', 'Appointment Popup'], layer: /^$|Time Slot#\d$|Time Box\/Time$/, key: 'ほかの見た目', figma: null, code: 'textDecorationLine line-through' },
+  },
+  {
+    kind: 'limit', title: '予約の面の下の文が、Figmaの部品では曜日の無い仮の文のまま',
+    why: '部品の既定の文。Figmaの使い方の例とコードは、どちらも「1月15日（金）13:00」',
+    where: { set: 'Appointment Popup', layer: 'Footer/Summary/Value', key: '文字', figma: '1月15日 13:00', code: '1月15日（金）13:00' },
   },
   {
     kind: 'limit', title: 'エラーのDateRangePickerの見本は、逆の順の期間を値として渡せない',
