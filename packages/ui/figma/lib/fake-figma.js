@@ -41,6 +41,7 @@ export function createFakeFigma() {
     setExplicitVariableModeForCollection() {}
     setRangeFills() {} // ranges of a text are not modelled
     setRangeTextDecoration() {}
+    getRangeAllFontNames() { return [{ family: 'Font of', style: this.style }]; }
     resize(w, h) { this.width = w; this.height = h; }
     resizeWithoutConstraints(w, h) { this.resize(w, h); }
     // component properties: `owner` is the set, or the component that is not in a set

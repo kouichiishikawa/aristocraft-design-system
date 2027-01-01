@@ -47,6 +47,7 @@ SPEC.groups.forEach((g, gi) => sizes.forEach((size, si) => SPEC.shapes.forEach((
     fill: off ? SPEC.disabled[0] : g.look[state === 'Hovered' ? 1 : state === 'Pressed' ? 2 : 0], ink: (off ? SPEC.disabled[1] : g.look[over ? 4 : 3]) ?? SPEC.ownInk,
   });
 }))));
+await checkLayers('Icon Button', items);
 out.set = await buildField({
   page: 'Icon Button', name: 'Icon Button', description: SPEC.description, x: 0, y: 0, isSet: true, items, links: [],
   size: [G.pad * 2 + SPEC.states.length * G.colW, G.pad * 2 + SPEC.groups.length * sizes.length * SPEC.shapes.length * G.rowH + (SPEC.groups.length - 1) * G.groupGap],
@@ -57,7 +58,7 @@ out.set = await buildField({
     if (i.state === 'Focused') addRing(c, ringMain);
     return c;
   },
-  update: (c, i) => {
+  update: (c, i) => { // unlike the field components, the glyph of the variant goes back to the spec too; the ones set in instances stay
     bind(c, { width: i.box, height: i.box }); corners(c, i.radius); put(c, 'cornerSmoothing', i.smoothing); color(c, 'fills', i.fill);
     inkMark(props(layer(c, i.mark), { Size: i.iconSize, ...(i.mark === 'Icon' ? { Glyph: glyph.id } : {}) }), i.ink);
     if (i.state === 'Focused') { const r = fitRing(c); round(r, i.ring); put(r, 'cornerSmoothing', i.smoothing); }

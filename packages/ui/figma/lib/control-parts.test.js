@@ -149,6 +149,8 @@ const GUESSES = {
   'two equal variants': [(f, owner) => { owner.children[1].name = owner.children[0].name; }, /two variants/, 'set'],
   'other variant properties': [(f, owner) => { owner.children[1].name += ', Tone=Loud'; }, /variant properties differ/, 'set'],
   'a layer that is missing or renamed': [(f, owner) => { owner.children.at(-1).children[0].name = 'Renamed'; }, /layer missing or renamed/, 'set'],
+  'a layer that was detached': [(f, owner) => { const n = owner.children.at(-1).children.at(-1), frame = f.figma.createFrame(); frame.name = n.name; n.parent.appendChild(frame); n.remove(); }, /the layer is not INSTANCE/, 'set'],
+  'two layers of one name': [(f, owner) => { const c = owner.children.at(-1), twin = c.children[0].type === 'TEXT' ? f.figma.createText() : f.figma.createFrame(); twin.name = c.children[0].name; c.appendChild(twin); }, /two layers of one name/, 'set'],
   'two retired Focus Rings': [(f) => { const [ring] = owners(f, 'Focus Ring'), twin = f.figma.createComponent(); ring.name += ' (old)'; twin.name = 'Focus Ring (old) (old)'; ring.parent.appendChild(twin); }, /Focus Ring: more than one candidate/, 'set'],
 };
 for (const k of CASES) for (const [what, [edit, error, only]] of Object.entries(GUESSES)) if (!only || k !== RING) test(`${k.name}: ${what} stops the script before anything is written`, async () => {
@@ -160,4 +162,12 @@ for (const k of CASES) for (const [what, [edit, error, only]] of Object.entries(
   await assert.rejects(f.run(k.script), error);
   assert.deepEqual([look(owner), owner.name, Object.keys(owner.componentPropertyDefinitions), nodes(f)], before);
   assert.equal(owner.description, 'Older');
+});
+
+test('Link: the fonts that the instances use are loaded before their texts are put back', async () => {
+  const f = await built(), page = await f.page('Usage'), inst = owners(f, 'Link')[0].children[0].createInstance(), loaded = []; page.appendChild(inst);
+  child(inst, 'Label').style = 'S:Font/Heading/XXXL';
+  f.figma.loadFontAsync = async (font) => { loaded.push(font.style); if (font.style === 'S:Font/Heading/XXXL') throw new Error('no such font'); };
+  assert.deepEqual((await f.run(LINK.script)).fontsNotLoaded, ['Font of S:Font/Heading/XXXL']);
+  assert.ok(loaded.includes('S:Font/Heading/XXXL'));
 });

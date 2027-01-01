@@ -36,6 +36,7 @@ const items = Object.entries(S.variants).flatMap(([variant, cols], row) => Objec
   return { name: 'Variant=' + variant + ', State=' + state, x: S.grid.pad + col * S.grid.colW, y: S.grid.pad + row * S.grid.rowH, state, style, ink, arrow, ext,
     layers: ['Label', ext, ...(arrow ? ['Arrow Slot/Arrow'] : []), ...(state === 'Focused' ? ['Focus Ring'] : [])] };
 }));
+await loadTextFonts(await checkLayers(S.name, items), 'Label');
 const r = await relinker({ name: S.name, items, texts: [{ prop: 'Label', def: S.label, path: 'Label', style: (i) => i.style, ink: (i) => i.ink }] });
 out.set = await buildField({
   page: S.page, name: S.name, description: S.description, x: 0, y: 0, isSet: true, items, size: [S.grid.pad * 2 + 5 * S.grid.colW, S.grid.pad * 2 + 3 * S.grid.rowH],
@@ -55,6 +56,7 @@ out.set = await buildField({
   },
   update: (c, i) => {
     r.unlink(); r.dress(c, i); // the Text Styles differ inside one property: see lib/relink.js
+    // The glyphs of the variant go back to the spec too; the ones set in instances stay.
     bind(c, { itemSpacing: S.gap }); corners(c, S.radius); color(c, 'fills');
     const mark = (path, glyph) => inkMark(props(layer(c, path), { Size: S.icon, Glyph: glyphs[glyph] }), i.ink);
     mark(i.ext, S.external);

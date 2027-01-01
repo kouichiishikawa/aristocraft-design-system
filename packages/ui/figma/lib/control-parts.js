@@ -16,4 +16,24 @@ const fitRing = (c) => {
   put(r, 'x', -2); put(r, 'y', -2);
   if (Math.abs(r.width - w) > 0.01 || Math.abs(r.height - h) > 0.01) write(r, 'size', () => r.resize(w, h));
   return r;
+};
+// Before buildField, which only looks whether a layer is there: a detached icon, or two layers of one name, would fail halfway.
+const checkLayers = async (name, items) => {
+  const set = await findLabelSet({ name, variant: true }), pairs = (n) => n.split(',').map((x) => x.trim()).sort().join();
+  for (const i of items) for (const path of i.layers) {
+    const c = set?.children.find((x) => pairs(x.name) === pairs(i.name)), n = c && layer(c, path), type = path === 'Label' ? 'TEXT' : 'INSTANCE';
+    if (!n) continue; // buildField stops here
+    if (n.type !== type) throw new Error(name + ': the layer is not ' + type + ': ' + i.name + ' / ' + path);
+    if (n.parent.children.filter((x) => x.name === n.name).length > 1) throw new Error(name + ': two layers of one name: ' + i.name + ' / ' + path);
+  }
+  return set;
+};
+// Putting a text back into an instance needs the fonts it has there, also the ones set by hand. Those that do not load are listed.
+const loadTextFonts = async (set, name) => {
+  const fonts = new Map();
+  for (const c of set?.children ?? []) for (const inst of await c.getInstancesAsync()) {
+    const t = inst.findOne((n) => n.type === 'TEXT' && n.name === name);
+    if (t?.characters.length) for (const f of t.getRangeAllFontNames(0, t.characters.length)) fonts.set(f.family + ' ' + f.style, f);
+  }
+  for (const [label, f] of fonts) try { await figma.loadFontAsync(f); } catch { (out.fontsNotLoaded ??= []).push(label); }
 };`;
