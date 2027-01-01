@@ -78,3 +78,54 @@ export const Gallery: Story = {
     await expect(within(canvasElement).getAllByRole('img')).toHaveLength(all.length + Object.keys(brands).length);
   },
 };
+
+const labelSm = {
+  fontFamily: 'var(--ac-font-label-sm-font-family)',
+  fontSize: 'var(--ac-font-label-sm-font-size)',
+  fontWeight: 'var(--ac-font-label-sm-font-weight)',
+  lineHeight: 'var(--ac-font-label-sm-line-height)',
+  letterSpacing: 'var(--ac-font-label-sm-letter-spacing)',
+};
+
+/**
+ * Every icon in icons.json at 12px (`xs`), the size Badge and the small Tag use, next to its name.
+ * Look at it on a 1x and a 2x screen when an icon is added: thin gaps close up here first (docs/icons.md).
+ */
+export const GalleryExtraSmall: Story = {
+  render: () => {
+    const sections = [
+      ...Object.entries(manifest.lucide.groups).map(([group, names]) => ({
+        group,
+        items: names.map((name) => ({ name, icon: <Icon icon={glyph(name)} size="xs" /> })),
+      })),
+      {
+        group: 'brand',
+        items: manifest.brand.icons.map((name) => ({ name, icon: <BrandIcon brand={name as keyof typeof brands} size="xs" label="" /> })),
+      },
+    ];
+    return (
+      <div style={{ ...labelSm, display: 'grid', gap: 'var(--ac-dimension-space-600)', color: 'var(--ac-color-icon-default)' }}>
+        {sections.map(({ group, items }) => (
+          <section key={group}>
+            <h3 style={{ ...labelSm, margin: '0 0 var(--ac-dimension-space-200)', color: 'var(--ac-color-text-subtle)' }}>{group}</h3>
+            <ul style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ac-dimension-space-200) var(--ac-dimension-space-400)', margin: 0, padding: 0, listStyle: 'none' }}>
+              {items.map(({ name, icon }) => (
+                <li key={name} style={{ display: 'flex', alignItems: 'center', gap: 'var(--ac-dimension-space-100)' }}>{icon}{name}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const names = [...Object.values(manifest.lucide.groups).flat(), ...manifest.brand.icons];
+    await expect([...canvasElement.querySelectorAll('li')].map((item) => item.textContent)).toEqual(names);
+    const drawn = [...canvasElement.querySelectorAll('li svg')].filter((svg) => svg.childElementCount > 0);
+    await expect(drawn).toHaveLength(names.length);
+    for (const svg of drawn) {
+      const { width, height } = svg.getBoundingClientRect();
+      await expect([width, height]).toEqual([12, 12]);
+    }
+  },
+};
