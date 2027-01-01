@@ -8,7 +8,7 @@
 - 始まりと終わりの2つの日: [DateRangePicker](date-range-picker.md)
 - 日付と時刻: [DateTimePicker](date-time-picker.md)。空いている時間から選ぶ予約は [AppointmentPicker](appointment-picker.md)
 - 年と月だけ: Selectを2つ並べる
-- 誕生日のように、カレンダーで探すと遠い日付: 年・月・日を別々に打つ欄（まだ無い）
+- 誕生日のように、カレンダーで探すと遠い日付: 年・月・日を別々に打つ [DateField](date-field.md)
 
 時刻、和暦、祝日のデータは持たない。
 

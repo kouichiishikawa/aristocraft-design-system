@@ -1,6 +1,6 @@
 # 部品の設計（DEV-129、2026-10-24 決定）
 
-主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md) / [banner.md](banner.md) / [accordion.md](accordion.md) / [table.md](table.md) / [date-picker.md](date-picker.md)。
+主要部品の一覧、部品共通の variant / 状態 / size / レスポンシブの規則、Figma の既存部品との対応表。部品ごとの案は [proposals.md](proposals.md)、確定済みの部品は [button.md](button.md) / [spinner.md](spinner.md) / [focus-ring.md](focus-ring.md) / [tag.md](tag.md) / [badge.md](badge.md) / [link.md](link.md) / [icon-button.md](icon-button.md) / [text-field.md](text-field.md) / [text-area.md](text-area.md) / [avatar.md](avatar.md) / [tooltip.md](tooltip.md) / [divider.md](divider.md) / [segmented-control.md](segmented-control.md) / [dialog.md](dialog.md) / [drawer.md](drawer.md) / [card.md](card.md) / [menu.md](menu.md) / [tabs.md](tabs.md) / [banner.md](banner.md) / [accordion.md](accordion.md) / [table.md](table.md) / [date-picker.md](date-picker.md) / [date-field.md](date-field.md)。
 
 一覧と共通規則は 2026-10-24 にユーザーが決めた（§5、DEV-132）。部品ごとの細部は proposals.md の案のままで、進め方は「Figma 先行 → 承認 → コード追従」。基準にしたもの: button.md（props と Figma の書き方）、[pf-10-figma.md](../pf-10-figma.md)（Title Case）、[pf-08-token-naming.md](../pf-08-token-naming.md)、[pf-08-layout.md](../pf-08-layout.md)、[pf-08-motion-state.md](../pf-08-motion-state.md)、[ADR 0002](../adr/0002-ui-styling-and-primitives.md)（Base UI 1.8、data 属性で状態を出す）。
 
@@ -40,6 +40,7 @@
 | P2 | DateRangePicker | 期間を選ぶ欄。宿泊や集計（2026-12-31、本人） | DatePickerと同じ | 済（2026-12-31。[date-range-picker.md](date-range-picker.md)） |
 | P2 | AppointmentPicker | 空いている日と時間から選ぶ予約（2026-12-31、本人） | DatePickerと同じ。時間はRadio Group | 済（2027-01-01。[appointment-picker.md](appointment-picker.md)） |
 | P2 | DateTimePicker | 公開や締め切りの日時（2026-12-31、本人） | DatePickerとSelect | 済（2027-01-01。[date-time-picker.md](date-time-picker.md)） |
+| P2 | DateField | 誕生日のような、覚えている遠い日付（2027-01-01、本人） | TextField | 済（2027-01-01。[date-field.md](date-field.md)） |
 | P3 | Badge / Badge Count | 公開中などの状態、未読などの件数 | — | 済（2026-12-24。[badge.md](badge.md)） |
 | P3 | Avatar / Avatar Group | 人や会社を表す画像と、参加者のまとまり | Avatar | 済（2026-12-28。[avatar.md](avatar.md)） |
 | P3 | Divider | 一覧の間、ボタンのまとまりの間 | 使わない（[divider.md](divider.md)） | 済（2026-12-28） |
@@ -112,6 +113,7 @@
 | DateRangePicker | ○ | — | ○ | ○ | — | ○（日） | — | ○ | ○ | ○ |
 | AppointmentPicker | ○ | — | ○ | ○ | ○（時間） | ○（日、時間） | — | ○ | ○ | ○ |
 | DateTimePicker | ○ | — | ○ | ○ | — | — | — | ○ | ○ | ○ |
+| DateField | ○ | — | ○ | ○ | — | — | — | ○ | ○ | — |
 | Table | ○（見出し、題名） | — | ○ | — | ○（最初の読み込み） | ○（行） | — | — | — | — |
 | Switch | ○ | ○（オフはhoveredと同じ） | ○ | ○ | — | — | ○ | — | ○ | — |
 | Tag | href のときだけ | href のときだけ（面はhoveredと同じ） | href のときだけ | — | — | — | — | — | — | — |
@@ -273,6 +275,7 @@ HTMLの `readonly` は文字を入れる欄のためのもので、チェック�
 | Time Slot | Appointment Picker（602:44）のParts | セット 602:69 | 7 | Selected: False（4）/ True（3）、State: Default / Hovered / Focused（各 2）/ Unavailable（1） | Time（text） | なし（同上） | appointment-picker.md |
 | Appointment Popup | Appointment Picker（602:44）のParts | 単体 602:6505 | 1 | — | — | なし（`AppointmentPicker.tsx` の中） | appointment-picker.md |
 | Date Time Picker | Date Time Picker（602:9783） | セット 602:10882 | 24 | Size: Small / Medium / Large（各 8）、Filled: False / True（各 12）、State: Default / Invalid / Disabled / Read Only（各 6） | Show Label / Show Support Text（boolean） | `DateTimePicker` | date-time-picker.md |
+| Date Field | Date Field（616:970） | セット 616:4781 | 48 | Names: Inside / Above（各 24）、Size: Small / Medium / Large（各 16）、Filled: False / True（各 24）、State: Default / Invalid / Disabled / Read Only（各 12） | Name 1 / Name 2 / Name 3（text）、Show Label / Show Support Text（boolean） | `DateField` | date-field.md |
 | P1 の Figma 未作成 1 部品 | — | なし | — | — | — | なし | proposals.md |
 
 読み取りで分かったこと（直すのは本人。本書では Figma を変えていない）:

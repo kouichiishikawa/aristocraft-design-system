@@ -6,10 +6,10 @@ import type { Row } from './run/colors.ts';
 export type Plan = '直す' | '文書に書く' | '文書に書いた' | '本人に聞く' | '承知' | '仕様';
 export interface Proposal<T> { id: string; plan: Plan; title: string; note: string; match: (item: T) => boolean }
 
-const FIELDS = ['TextField', 'TextArea', 'Select', 'DatePicker', 'DateRangePicker', 'AppointmentPicker', 'DateTimePicker', 'Checkbox', 'CheckboxGroup', 'Radio', 'RadioGroup'];
+const FIELDS = ['TextField', 'TextArea', 'Select', 'DatePicker', 'DateRangePicker', 'AppointmentPicker', 'DateTimePicker', 'DateField', 'Checkbox', 'CheckboxGroup', 'Radio', 'RadioGroup'];
 
 export const colorProposals: Proposal<Row>[] = [
-  { id: 'K1', plan: '承知', title: '入力欄・Select・日付の4部品・Checkbox・Radioの薄い枠',
+  { id: 'K1', plan: '承知', title: '入力欄・Select・日付の5部品・Checkbox・Radioの薄い枠',
     note: '本人が承知で選んだ（2026-12-25と27。`text-field.md`、`checkbox.md`、色の規則5の例外）。変えない',
     match: (r) => FIELDS.includes(r.component) && ['枠', '時刻の枠', '形（枠）', '四角（枠）'].includes(r.target) },
   { id: 'K2', plan: '承知', title: 'リンクの色（LightのSunkenと、DarkのOverlayの訪問済み）',
