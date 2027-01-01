@@ -15,27 +15,30 @@ interface Draft { text: string; over: string; error?: string }
 
 interface Reading extends DateLimits { locale: string; words: DatePickerWords }
 
-/** Why a day is not within the limits. Both limits are within them. */
-function limitProblem(date: CalendarDate, { locale, words, min, max }: Reading) {
+/** The words for a day that cannot be chosen. AppointmentPicker has its own: nothing can be typed there. */
+type DayWords = Pick<DatePickerWords, 'beforeMin' | 'afterMax' | 'unavailable'>;
+
+/** Why a day cannot be chosen. Both limits can. */
+function dayProblem(date: CalendarDate, { locale, words, min, max, isDateUnavailable }: DateLimits & { locale: string; words: DayWords }) {
   const [first, last] = [toDate(min), toDate(max)];
   if (first && date.compare(first) < 0) return words.beforeMin(fieldText(first, locale));
   if (last && date.compare(last) > 0) return words.afterMax(fieldText(last, locale));
+  if (isDateUnavailable?.(date.toString())) return words.unavailable(monthDayText(date, locale));
 }
 
-/** What is wrong with a day that the app gave: only the limits count. It may be one that was taken since. */
-export function givenProblem(value: string, reading: Reading) {
+/** What is wrong with a day that the app gave. It may have been right once, and be taken since. */
+export function givenProblem(value: string, reading: Parameters<typeof dayProblem>[1]) {
   const date = toDate(value);
-  return date ? limitProblem(date, reading) : undefined;
+  return date ? dayProblem(date, reading) : undefined;
 }
 
 /** The day that was typed, or what is wrong with it: the first reason that applies. `text` is what the field then shows. */
 export function readDay(typed: string, reading: Reading): { text: string; iso: string; problem?: string } {
-  const { locale, words, isDateUnavailable } = reading, read = readTyped(typed, locale);
+  const { locale, words } = reading, read = readTyped(typed, locale);
   if (read === 'unreadable') return { text: typed, iso: '', problem: words.unreadable(fieldText(toDate('2027-01-15')!, locale)) };
   if (!('date' in read)) return { text: typed, iso: '', problem: words.noSuchDay(noSuchDayText(read, locale)) };
-  const { date } = read, iso = date.toString();
-  const problem = limitProblem(date, reading) ?? (isDateUnavailable?.(iso) ? words.unavailable(monthDayText(date, locale)) : undefined);
-  return { text: fieldText(date, locale), iso, problem };
+  const { date } = read;
+  return { text: fieldText(date, locale), iso: date.toString(), problem: dayProblem(date, reading) };
 }
 
 interface Options extends Reading {
@@ -52,7 +55,7 @@ interface Options extends Reading {
  * The text of the field. The value only changes when the user leaves the field or presses Enter, not on each key:
  * `2027/1/1` is a date too, on the way to `2027/1/15`. Text that is no possible date stays, with an error, and the value
  * is then empty, so that a form never sends a day that is not on the screen. A day that the app gave is never taken away:
- * outside the limits it stops the form.
+ * when it cannot be chosen, it stops the form.
  */
 export function useDateText({ input, value, onChange, onEmpty, canCorrect, ...reading }: Options) {
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -83,7 +86,9 @@ export function useDateText({ input, value, onChange, onEmpty, canCorrect, ...re
   useEffect(() => input.current?.setCustomValidity(problem ?? ''), [input, problem]);
 
   // Other limits can make a day of a text that was wrong: otherwise the form would send nothing for a day on the screen.
-  useEffect(() => { if (present?.error) settle(present); }, [reading.min, reading.max]);
+  // The answer is compared, not `isDateUnavailable`, which is often a new function on every render.
+  const now = present?.error ? readDay(present.text, reading).problem : undefined;
+  useEffect(() => { if (present?.error && now !== present.error) settle(present); }, [now]);
 
   useEffect(() => {
     const { ownerDocument } = input.current!;

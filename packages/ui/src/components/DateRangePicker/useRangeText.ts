@@ -25,7 +25,7 @@ interface Options extends RangeLimits {
  * The texts of the two inputs. As in DatePicker, they become a value when the user leaves the field or presses Enter, and
  * a text that cannot stays, with an error. Going from one input to the other is not leaving: on the way to a later
  * range, the new first day is behind the old last one. The value is always a whole range or an empty one. A range that
- * the app gave is never taken away: outside the limits it stops the form.
+ * the app gave is never taken away: when it cannot be chosen, it stops the form.
  */
 export function useRangeText({ inputs, value, onChange, locale, words, allowUnavailableInside, canCorrect, ...limits }: Options) {
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -42,6 +42,12 @@ export function useRangeText({ inputs, value, onChange, locale, words, allowUnav
       const message = givenProblem(value[at], { locale, words, ...limits });
       if (message) return { message, at };
     }
+    return problemInside(value);
+  }
+
+  function problemInside(range: DateRange): Problem | undefined {
+    const taken = allowUnavailableInside ? null : takenBetween(range, limits.isDateUnavailable);
+    if (taken) return { message: words.takenInside(monthDayText(taken, locale)), at: 'end' };
   }
 
   /** The first thing that is wrong, from the start to the end and then with both. */
@@ -51,8 +57,7 @@ export function useRangeText({ inputs, value, onChange, locale, words, allowUnav
     if (!start) return { message: words.missingStart, at: 'start' };
     if (!end) return { message: words.missingEnd, at: 'end' };
     if (end.iso < start.iso) return { message: words.wrongOrder, at: 'end' };
-    const taken = allowUnavailableInside ? null : takenBetween({ start: start.iso, end: end.iso }, limits.isDateUnavailable);
-    if (taken) return { message: words.takenInside(monthDayText(taken, locale)), at: 'end' };
+    return problemInside({ start: start.iso, end: end.iso });
   }
 
   const change = (next: DateRange) => { if (!isSameRange(next, value)) onChange(next); };
@@ -84,7 +89,9 @@ export function useRangeText({ inputs, value, onChange, locale, words, allowUnav
   }, [start, end, problem?.at, problem?.message]);
 
   // Other limits can make a range of texts that were wrong: otherwise the form would send nothing for two days on the screen.
-  useEffect(() => { if (present?.error) settle(); }, [limits.min, limits.max]);
+  // The answer is compared, not `isDateUnavailable`, which is often a new function on every render.
+  const now = present?.error && problemOf(read('start'), read('end'));
+  useEffect(() => { if (present?.error && (now?.message !== present.error.message || now.at !== present.error.at)) settle(); }, [now?.message, now?.at]);
 
   useEffect(() => {
     const { ownerDocument } = start.current!;

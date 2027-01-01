@@ -5,6 +5,7 @@ import { useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { AppointmentCalendar, type AppointmentTimes } from './AppointmentCalendar';
 import { AppointmentFrame, type FrameProps } from './AppointmentFrame';
 import { isFree, type AppointmentTime } from './TimeSlots';
+import { useGivenTime } from './useGivenTime';
 import { appointmentWordsOf, type AppointmentPickerWords } from './words';
 import { useChoiceValue } from '../Checkbox/useChoice';
 import type { CalendarOptions } from '../DatePicker/Calendar';
@@ -62,13 +63,16 @@ export function AppointmentPicker({ inline, readOnly, size, ...props }: Appointm
 }
 
 /** Fills in what is left out, and tells what of the props belongs to the calendar. */
-function useAppointment({ value, defaultValue = '', onValueChange, words: own, times, onDateShown, min, max, isDateUnavailable, renderDay, locale = 'ja-JP', firstDayOfWeek = 0, today, ...frame }: CommonProps) {
+function useAppointment({ value, defaultValue = '', onValueChange, words: own, times, onDateShown, min, max, isDateUnavailable, renderDay, locale = 'ja-JP', firstDayOfWeek = 0, today, onBlur, readOnly, ...frame }: CommonProps & Pick<FieldFormProps, 'readOnly'>) {
   const slot = useRef<HTMLSpanElement>(null);
   const choice = useChoiceValue(slot, value, defaultValue);
   const current = splitDateTime(choice.current); // never sends what is no day and time
   const change = (next: string) => { choice.setOwn(next); onValueChange?.(next); };
   const words = appointmentWordsOf(locale, own);
-  return { slot, current, change, words, frame, calendar: { words, times, onDateShown, min, max, isDateUnavailable, renderDay, locale, firstDayOfWeek, today } };
+  const calendar = { words, times, onDateShown, min, max, isDateUnavailable, renderDay, locale, firstDayOfWeek, today };
+  const given = useGivenTime({ ...calendar, slot, value: current, canCorrect: !frame.disabled && !readOnly });
+  const leave = () => { given.leave(); onBlur?.(); };
+  return { slot, current, change, leave, words, frame: { ...frame, error: given.error ?? frame.error }, calendar };
 }
 
 function setRef<T>(ref: Ref<T> | undefined, element: T | null) {
@@ -76,8 +80,8 @@ function setRef<T>(ref: Ref<T> | undefined, element: T | null) {
   else if (ref) ref.current = element;
 }
 
-function OnPage({ ref, onBlur, ...props }: CommonProps & Pick<InlineFormProps, 'ref'>) {
-  const { slot, current, change, frame, calendar } = useAppointment(props);
+function OnPage({ ref, ...props }: CommonProps & Pick<InlineFormProps, 'ref'>) {
+  const { slot, current, change, leave, frame, calendar } = useAppointment(props);
   /** A day without a time yet. It goes with a reset of the form, and once a time makes a value of it. */
   const { current: day, setOwn: setDay } = useChoiceValue(slot, undefined, '');
   const at = useRef<HTMLButtonElement>(null);
@@ -88,7 +92,7 @@ function OnPage({ ref, onBlur, ...props }: CommonProps & Pick<InlineFormProps, '
     <AppointmentFrame
       {...frame} valueRef={slot} isGroup value={joinDateTime(current)} onFocusControl={() => at.current?.focus()}
       onMouseDown={() => { isPressing.current = true; setTimeout(() => { isPressing.current = false; }); }}
-      onBlur={(event) => { if (!isPressing.current && !event.currentTarget.contains(event.relatedTarget)) onBlur?.(); }}
+      onBlur={(event) => { if (!isPressing.current && !event.currentTarget.contains(event.relatedTarget)) leave(); }}
     >
       {() => (
         <AppointmentCalendar
@@ -108,8 +112,8 @@ function OnPage({ ref, onBlur, ...props }: CommonProps & Pick<InlineFormProps, '
   );
 }
 
-function InField({ readOnly = false, size = 'md', onBlur, ref, ...props }: CommonProps & Omit<FieldFormProps, 'inline'>) {
-  const { slot, current, change, words, frame, calendar } = useAppointment(props);
+function InField({ readOnly = false, size = 'md', ref, ...props }: CommonProps & Omit<FieldFormProps, 'inline'>) {
+  const { slot, current, change, leave, words, frame, calendar } = useAppointment({ ...props, readOnly });
   const { label, required, disabled, error } = frame;
   const { locale, times } = calendar;
   /** What is chosen in the open calendar, and not yet the value. */
@@ -118,7 +122,7 @@ function InField({ readOnly = false, size = 'md', onBlur, ref, ...props }: Commo
     isInput: () => false,
     canOpen: !disabled && !readOnly,
     onOpen: () => setPending(current),
-    onLeave: () => onBlur?.(),
+    onLeave: leave,
   });
 
   const textOf = ({ date, time }: DateTime) => {
