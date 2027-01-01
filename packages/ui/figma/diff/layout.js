@@ -62,7 +62,8 @@ function size(box, width) {
   box.w = width;
   const free = width - across - gap * Math.max(0, flow.length - 1) - sum(flow.filter((k) => !k.fills).map((k) => k.w));
   const fillers = flow.filter((k) => k.fills);
-  for (const k of fillers) size(k, row ? free / fillers.length : width - across);
+  const parts = row ? shares(fillers.map((k) => k.node.w)) : [];
+  fillers.forEach((k, i) => size(k, row ? free * parts[i] : width - across));
   // A narrower text breaks into more lines; where, only the browser knows.
   box.h = (node.t === 'TEXT' && width < node.w - 1 && box.text?.height) || node.h;
   if (box.wrapGap) wrap(box, flow, width - across);
@@ -74,6 +75,15 @@ function size(box, width) {
     size(k, k.fills ? k.node.w + box.w - node.w : k.w);
     if (k.fills) k.h = k.node.h + box.h - node.h;
   }
+}
+
+/**
+ * The part of the free width that each layer of a row takes, from the widths in Figma. Layers that fill share it equally, and Figma
+ * rounds them to whole pixels (160 and 159). A larger difference was set by hand (256 and 384), so it is kept.
+ */
+function shares(widths) {
+  const equal = Math.max(...widths) - Math.min(...widths) < 1.01;
+  return widths.map((w) => (equal ? 1 / widths.length : w / sum(widths)));
 }
 
 /** Rows of a frame that wraps. */

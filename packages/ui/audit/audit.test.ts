@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { apca, contrast, fromHex, hex, over } from './lib/color.ts';
 import { colorsBySize, differences, missingComponents, missingStates } from './lib/coverage.ts';
 import { colorProposals, proposalFor } from './proposals.ts';
-import { OWN } from './define.ts';
+import { OWN, type KeyTest } from './define.ts';
 import { judge, type Reading } from './lib/read.ts';
 import { act } from './run/colors.ts';
 import { seeRing, wrong } from './run/keyboard.ts';
@@ -84,6 +84,27 @@ test('in the page, a broken component is found', { timeout: 60_000 }, () => with
   assert.deepEqual(normal, []);
   assert.ok(wide.length > 0);
   assert.ok(cut.length > 0);
+}));
+
+test('in the page, a ring around the card of the focused link is seen, and a broken one is found', { timeout: 60_000 }, () => withPage(async ({ open, plan }) => {
+  const tests = (await plan()).entries.find((e) => e.component === 'Card')!.keyboard as Omit<KeyTest, 'node'>[];
+  const index = tests.findIndex((t) => t.id === 'plain'); // its ring is the furthest away: 8px
+  const at = tests[index]!.ring!;
+  const ring = async (css: string, where = at) => {
+    const page = await open({ view: 'keyboard', component: 'Card', test: String(index) });
+    await page.addStyleTag({ content: css || '/* as it is */' });
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+    return seeRing(page, where);
+  };
+  const surface = `[data-sample] ${at}`;
+  const [fine, none, pale, oneSide] = await Promise.all([
+    ring(''), ring(`${surface} { outline: none !important; }`), ring(`${surface} { outline-color: #ddd !important; }`),
+    ring(`${surface} { clip-path: inset(-20px -20px 0 -20px); }`), // without its lower side
+  ]);
+  assert.ok(fine.strong >= fine.around, JSON.stringify(fine));
+  for (const broken of [none, pale, oneSide]) assert.ok(broken.strong < broken.around, JSON.stringify(broken));
+  await assert.rejects(ring('', '.not-there'), /No \.not-there for the ring/);
 }));
 
 test('in the page, the face below a tab counts as its ground, and a row that scrolls is not cut', { timeout: 60_000 }, () => withPage(async ({ open, plan }) => {

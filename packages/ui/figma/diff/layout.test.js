@@ -32,3 +32,17 @@ test('a layer that is pushed out of a frame that clips is not drawn', () => {
   const slot = box({ w: 16, dir: 'H', align: 'MAX MIN', sizing: 'FH', clip: 1, bound: { width: 'x' } }, [icon('Arrow'), icon('External')]);
   assert.deepEqual([...layout(slot).keys()], ['', 'External']);
 });
+
+test('layers that fill a row keep the widths of Figma, and are equal when only the rounding differs', () => {
+  const part = (n, w) => box({ n, w, sizing: 'FF' });
+  const row = (w, a, b, over) => box({ w, dir: 'H', gap: 8, pad: '0 4 0 4', sizing: 'FF', ...over }, [part('A', a), part('B', b)]);
+  const places = (tree, options) => { const map = layout(tree, options); return [at(map, 'A'), at(map, 'B')]; };
+  assert.deepEqual(places(row(656, 256, 384)), [[4, 0, 256, 20], [268, 0, 384, 20]]);
+  assert.deepEqual(places(row(335, 160, 159)), [[4, 0, 159.5, 20], [171.5, 0, 159.5, 20]]);
+  // A third layer that the browser draws wider takes its room from both, in the same proportion.
+  const label3 = label({ n: 'C', w: 40 });
+  const withText = row(704, 256, 384);
+  withText.c.push(label3);
+  const wider = places(withText, { text: (p) => (p === 'C' ? { width: 90, height: 20 } : undefined) });
+  assert.deepEqual(wider.map(([, , w]) => w), [236, 354]);
+});

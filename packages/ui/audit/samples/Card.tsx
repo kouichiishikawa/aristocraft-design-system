@@ -29,11 +29,9 @@ const cards = (title: string, body: string) => <div style={{ display: 'grid', ga
 const entry: Entry = {
   component: 'Card',
   samples: samples.filter(({ targets }) => targets.length > 0),
-  // The ring is around the card, not around its link. run/keyboard.ts looks around the nearest [data-color] of a link, so this box is that mark;
-  // the ring of `plain` is 8px outside, so its box is 8px larger.
   keyboard: VARIANTS.map((variant) => ({
-    id: variant, node: (log) => (
-      <div data-color="" style={{ width: 280, padding: variant === 'plain' ? 8 : 0 }} onClick={(event) => { if ((event.target as Element).closest('a')) { event.preventDefault(); log('link'); } }}>
+    id: variant, ring: '[class*="_surface_"]', node: (log) => (
+      <div style={{ width: 280 }} onClick={(event) => { if ((event.target as Element).closest('a')) { event.preventDefault(); log('link'); } }}>
         {card(variant, undefined, undefined, () => log('button'))}
       </div>
     ),

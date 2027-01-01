@@ -27,7 +27,7 @@ const plan = {
   entries: entries.map(({ component, keyboard, layout }) => ({
     component,
     opens: layout.opens,
-    keyboard: typeof keyboard === 'string' ? keyboard : keyboard.map(({ id, steps, leave }) => ({ id, steps, leave })),
+    keyboard: typeof keyboard === 'string' ? keyboard : keyboard.map(({ id, steps, leave, ring }) => ({ id, steps, leave, ring })),
   })),
   samples: samples.map(({ component, look, state, act, own, visited, targets }, index) => ({
     index, component, look, state, act, own, visited, targets: targets.map(({ id, rule, why }) => ({ id, rule, why })),
