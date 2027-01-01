@@ -97,3 +97,5 @@ Figmaの下線は、和文と英数字が混ざると約1px段差が出る。Fig
 
 1. `node packages/ui/figma/link-stage.js` の出力を `use_figma` に渡す（セット）
 2. `node packages/ui/figma/link-doc-stage.js` の出力を `use_figma` に渡す（ページ。見本の絵の形は `link-underline.json`）
+
+流し直しと `--check` は [TextFieldと同じ](text-field.md#figmaの生成)。文字の色やText Styleを直すときだけ、`Label` プロパティを作り直す（使っている側の文字は、控えておいて戻す）。

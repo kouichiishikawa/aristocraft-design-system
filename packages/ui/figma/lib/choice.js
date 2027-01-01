@@ -4,6 +4,7 @@
 //   <Kind> Group   — Field Label + a slot of options + Support Text.
 // `choiceScript(kind, stage)` returns the script of one of them; run them in that order. Design: docs/components/checkbox.md, radio.md.
 import { fieldLib } from './field.js';
+import { RELINK_LIB } from './relink.js';
 
 export const CHOICE_STATES = ['Default', 'Hovered', 'Pressed', 'Focused', 'Invalid', 'Disabled', 'Read Only'];
 /** The numbers of the grids, shared with the *-doc-stage.js scripts. */
@@ -81,6 +82,7 @@ const OPTION = String.raw`
 const control = await main(K.page, KIND + ' Control'), support = await main('Text Field', 'Support Text'), star = KIND === 'Checkbox';
 const items = grid(G.option).map((i) => ({ ...i, name: nameOf(i), layers: ['Control Box/Control', 'Text/Label Row/Label', ...(star ? ['Text/Label Row/Required'] : []), 'Text/Support Text'] }));
 const ink = (i) => (i.state === 'Disabled' ? 'Color/Text/Disabled' : 'Color/Text/Default');
+const r = await relinker({ name: KIND, items, texts: [{ prop: 'Label', def: K.label, path: 'Text/Label Row/Label', style: (i) => i.text, ink }] });
 out.set = await buildField({
   page: K.page, name: KIND, x: 0, y: 0, isSet: true, description: K.option, items, size: sizeOf(G.option),
   create: (i) => {
@@ -94,13 +96,15 @@ out.set = await buildField({
     return c;
   },
   update: (c, i) => {
+    r.unlink(); r.dress(c, i); // the sizes differ in Text Style inside one property: see lib/relink.js
     bind(c, { itemSpacing: 'Dimension/Space/200', width: 'Dimension/Size/6000' }); bind(layer(c, 'Control Box'), { paddingTop: 'Dimension/Space/100' }); bind(layer(c, 'Text/Label Row'), { itemSpacing: 'Dimension/Space/050' });
-    const l = layer(c, 'Text/Label Row/Label'), s = layer(c, 'Text/Label Row/Required'); put(l, 'textStyleId', styles[i.text].id); color(l, 'fills', ink(i));
+    const s = layer(c, 'Text/Label Row/Required');
     if (s) { put(s, 'textStyleId', styles[i.text].id); color(s, 'fills', 'Color/Text/Status/Error'); }
     if (star && i.state === 'Invalid') { const k = layer(c, 'Text/Support Text'); if (k.visible) props(k, { Text: K.alone }); }
   },
   links: [...(star ? [['Text/Label Row/Required', 'Required', 'visible', false]] : []), ['Text/Support Text', 'Show Support Text', 'visible', false], ['Text/Label Row/Label', 'Label', 'characters', K.label]],
-});`;
+});
+await r.restore();`;
 
 const GROUP = String.raw`
 const option = await main(K.page, KIND), label = await main('Text Field', 'Field Label'), support = await main('Text Field', 'Support Text');
@@ -133,7 +137,7 @@ out.set = await buildField({
   slot: { description: KIND + 'を並べる場所。複製して増やし、いらないものは消す。横に並べるときは、1つずつの幅を文字に合わせる。' },
 });`;
 
-const STAGES = { control: CONTROL, option: OPTION, group: GROUP };
+const STAGES = { control: CONTROL, option: RELINK_LIB + OPTION, group: GROUP };
 export const choiceScript = (kind, stage, check) => {
   if (!KINDS[kind] || !STAGES[stage]) throw new Error('usage: <control|option|group>');
   const fill = { KIND: JSON.stringify(KINDS[kind]), NAME: kind, SIZES: JSON.stringify(SIZES), STATES: JSON.stringify(CHOICE_STATES), GRID: JSON.stringify(CHOICE_GRID) };

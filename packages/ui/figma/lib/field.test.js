@@ -102,3 +102,23 @@ test('an extra variant made by hand is kept', async () => {
   const out = await f.run(SCRIPTS[2]);
   assert.deepEqual([out.extra, extra.parent, out.count], [[extra.name], owner, 0]);
 });
+
+// The page of Text Field also holds Field Label and Support Text, so it has to find them by their "(old)" names too.
+const DOC = stage('text-field-doc-stage.js');
+const PAGE_PARTS = ['Text Field', 'Field Label', 'Support Text'];
+for (const suffix of ['', ' (old)']) test(`the page is laid out with the same components when their names end in "${suffix}"`, async () => {
+  const { f } = await built(), owned = PAGE_PARTS.map((n) => owners(f, n)[0]);
+  for (const n of f.figma.root.findAll((x) => /^COMPONENT/.test(x.type) && x.parent.type !== 'COMPONENT_SET')) n.name += suffix;
+  await f.seedDoc();
+  const { doc } = await f.run(DOC), frame = await f.figma.getNodeByIdAsync(doc);
+  assert.deepEqual(own(frame).filter((n) => /^COMPONENT/.test(n.type) && n.parent.type !== 'COMPONENT_SET').map((n) => n.id).sort(), owned.map((n) => n.id).sort());
+  for (const [i, n] of PAGE_PARTS.entries()) assert.deepEqual(owners(f, n).map((x) => x.id), [owned[i].id]);
+});
+
+test('two retired parts of one name stop the page before anything is written', async () => {
+  const { f } = await built(), [part] = owners(f, 'Support Text'), twin = f.figma.createComponent(), nodes = () => f.figma.all.filter((n) => n.type !== 'INSTANCE').length;
+  await f.seedDoc(); part.name += ' (old)'; twin.name = 'Support Text (old) (old)'; part.parent.appendChild(twin);
+  const count = nodes();
+  await assert.rejects(f.run(DOC), /Support Text: more than one candidate/);
+  assert.equal(nodes(), count);
+});

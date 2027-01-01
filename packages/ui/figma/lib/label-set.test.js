@@ -180,3 +180,24 @@ test('badge-stage.js --radius finds a set renamed "(old)" and changes only its c
   f.figma.createComponent().name = 'Badge';
   await assert.rejects(f.run(RADIUS), /more than one candidate/);
 });
+
+// Each script on its own: the ones that make the parts did not run first, so the parts still have their "(old)" names.
+for (const [what, script, names] of [['Tag', TAG, ['Tag']], ['Badge', BADGE, ['Badge', 'Badge Count']]]) {
+  const components = (f) => f.figma.root.findAll((n) => /^COMPONENT/.test(n.type) && n.parent.type !== 'COMPONENT_SET');
+  test(`${what}: updated on its own when every component it uses is renamed "(old)"`, async () => {
+    const { f } = await built(script), list = names.map((n) => owners(f, n)[0]), before = list.map((o) => [ids(o), look(o)]), count = nodes(f);
+    for (const n of components(f)) n.name += ' (old)';
+    for (const o of list) for (const c of variants(o)) c.fills = [];
+    await f.run(script);
+    assert.deepEqual(list.map((o) => [ids(o), look(o)]), before);
+    assert.deepEqual([names.map((n) => owners(f, n).map((o) => o.name)), nodes(f)], [names.map((n) => [n]), count]);
+  });
+  for (const part of ['Icon', ...(what === 'Tag' ? ['Icon/X', 'Focus Ring'] : ['Icon/Info'])]) test(`${what}: two retired components called ${part} stop the script before anything is written`, async () => {
+    const { f } = await built(script), [owner] = owners(f, what), [used] = owners(f, part), twin = used.type === 'COMPONENT_SET' ? f.figma.combineAsVariants([f.figma.createComponent()], used.parent) : f.figma.createComponent();
+    used.name += ' (old)'; twin.name = `${part} (old) (old)`; used.parent.appendChild(twin);
+    owner.name += ' (old)'; for (const c of owner.children) c.fills = [];
+    const before = look(owner), count = nodes(f);
+    await assert.rejects(f.run(script), (e) => e.message.startsWith(`${part}: more than one candidate`));
+    assert.deepEqual([look(owner), nodes(f), owner.name], [before, count, `${what} (old)`]);
+  });
+}

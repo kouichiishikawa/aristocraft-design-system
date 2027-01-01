@@ -1,11 +1,15 @@
-// Prints the `use_figma` script that builds the single "Focus Ring" component on the "Focus Ring" page.
-//   node figma/focus-ring-stage.js → use_figma
+// Prints the `use_figma` script that builds or updates the single "Focus Ring" component on the "Focus Ring" page.
+//   node figma/focus-ring-stage.js [--check] → use_figma
 // Design: docs/components/focus-ring.md (Atlassian style): 2px clear gap around the element, then a 2px ring whose corner
 // radius is the element's radius + 2px. ONE component with corner radius 0 (decision 2026-10-05): the radius depends on
 // the element it wraps, so each instance overrides it (Button rounded sm 8 → 10, md / lg 12 → 14, pill → 9999).
 // The ring is an empty frame with an OUTSIDE stroke bound to Border/Width/Focused and Color/Border/Focused. Place it over
 // the element, absolutely positioned, 2px larger on every side (x −2, y −2, w +4, h +4), constraints STRETCH / STRETCH.
-// Idempotent: an existing component (or the earlier variant set) is kept, renamed "(old)".
+// Most controls hold an instance of it, so an existing component is updated in place, also inside the document frame or renamed
+// "(old)"; --check only lists the differences (lib/field.js). A variant set of that name (the form before 2026-10-05) stops the script.
+import { CONTROL_PARTS_LIB } from './lib/control-parts.js';
+import { fieldLib } from './lib/field.js';
+
 const SPEC = {
   size: 40,
   width: 'Border/Width/Focused',
@@ -14,34 +18,25 @@ const SPEC = {
 };
 
 const script = String.raw`
-const SPEC = __SPEC__;
-const out = { pageId: null, componentId: null, missingVars: [], renamed: [] };
-let page = figma.root.children.find((p) => p.name === 'Focus Ring');
-if (!page) { page = figma.createPage(); page.name = 'Focus Ring'; }
-await figma.setCurrentPageAsync(page);
-out.pageId = page.id;
-const vars = await figma.variables.getLocalVariablesAsync();
-const v = (name) => { const x = vars.find((y) => y.name === name); if (!x) out.missingVars.push(name); return x; };
-const widthVar = v(SPEC.width), colorVar = v(SPEC.color);
-if (out.missingVars.length) return out;
+const SPEC = __SPEC__, W = SPEC.width;
+v(W); v(SPEC.color); // fail before anything is made
+let x = 0;
+if (!CHECK && !await findLabelSet({ name: 'Focus Ring', variant: false })) { // a new one goes to the right of what is on the page
+  let page = figma.root.children.find((p) => p.name === 'Focus Ring');
+  if (!page) { page = figma.createPage(); page.name = 'Focus Ring'; }
+  await figma.setCurrentPageAsync(page);
+  x = page.children.reduce((m, n) => Math.max(m, n.x + n.width), -200) + 200;
+}
+out.component = await buildField({
+  page: 'Focus Ring', name: 'Focus Ring', description: SPEC.description, x, y: 0, isSet: false, size: [SPEC.size, SPEC.size], items: [{ name: 'Focus Ring', layers: [] }], links: [],
+  create: () => { const c = figma.createComponent(); c.resize(SPEC.size, SPEC.size); return c; },
+  update: (c) => {
+    color(c, 'fills'); color(c, 'strokes', SPEC.color); put(c, 'strokeAlign', 'OUTSIDE');
+    // frames keep per-side weights: binding 'strokeWeight' is silently ignored, the four side keys are what the UI shows as bound
+    bind(c, { strokeTopWeight: W, strokeRightWeight: W, strokeBottomWeight: W, strokeLeftWeight: W });
+    round(c, 0);
+  },
+});
+return report();`;
 
-// findAll, not children: the v3 page (focus-ring-doc-stage.js) nests the component inside Focus Ring > Components > Grid
-for (const prev of page.findAll((n) => (n.type === 'COMPONENT_SET' || n.type === 'COMPONENT') && n.name === 'Focus Ring')) { prev.name = 'Focus Ring (old)'; out.renamed.push(prev.id); }
-
-const c = figma.createComponent();
-c.name = 'Focus Ring';
-c.resize(SPEC.size, SPEC.size);
-c.fills = [];
-c.strokes = [figma.variables.setBoundVariableForPaint({ type: 'SOLID', color: { r: 0, g: 0, b: 1 } }, 'color', colorVar)];
-c.strokeAlign = 'OUTSIDE';
-// frames keep per-side weights: binding 'strokeWeight' is silently ignored, the four side keys are what the UI shows as bound
-for (const k of ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']) c.setBoundVariable(k, widthVar);
-c.cornerRadius = 0;
-c.description = SPEC.description;
-page.appendChild(c);
-const right = page.children.filter((n) => n !== c).reduce((m, n) => Math.max(m, n.x + n.width), -200);
-c.x = right + 200; c.y = 0;
-out.componentId = c.id;
-return out;`;
-
-process.stdout.write(script.replace('__SPEC__', JSON.stringify(SPEC)));
+process.stdout.write(`${fieldLib()}${CONTROL_PARTS_LIB}${script.replace('__SPEC__', () => JSON.stringify(SPEC))}`);

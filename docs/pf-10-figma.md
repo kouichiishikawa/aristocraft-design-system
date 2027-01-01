@@ -89,11 +89,11 @@
 
 `node packages/ui/figma/spinner-stage.js` で生成。セット `Spinner`（Size 6 段を `Dimension/Size` に束縛、点 8 つは `Color/Icon/Default` と `Opacity/*` に束縛）。設計は `docs/components/spinner.md`。Button の Loading 6 variant は `node packages/ui/figma/button-stage.js --swap-spinner` で Icon Before の `Icon/Loader Circle` を `Spinner` インスタンスに差し替えた（セットは再生成せず、本人の手直しを保持）。
 
-2026-11-12（DEV-24）に、テンプレート v3 の文書フレーム `Spinner`（222:873）を `node packages/ui/figma/spinner-doc-stage.js` で作った。Example は径 6 段と Button の Loading、Components は 6 variant に「xs · 12」から「xxl · 48」のラベルを付けたもの。Parts は無い。セット本体は `Spinner > Components > Grid` の中に入るので、`spinner-stage.js` は入れ子の中まで探して `(old)` にする（`focus-ring-stage.js` も同じ）。部品を作り直したら、そのあとページも作り直す。
+2026-11-12（DEV-24）に、テンプレート v3 の文書フレーム `Spinner`（222:873）を `node packages/ui/figma/spinner-doc-stage.js` で作った。Example は径 6 段と Button の Loading、Components は 6 variant に「xs · 12」から「xxl · 48」のラベルを付けたもの。Parts は無い。セット本体は `Spinner > Components > Grid` の中に入るので、`spinner-stage.js` は入れ子の中まで、名前に `(old)` が付いていても探し、見つけたセットをその場で直す（作り直さない。DEV-1304で `focus-ring-stage.js` も同じにした）。セットは文書フレームの中に残るので、ページを作り直すのは、variantの数や並びが変わったときだけでよい。
 
 ## Focus Ring ページ（2026-10-05 追加）
 
-`node packages/ui/figma/focus-ring-stage.js` で生成。部品 `Focus Ring` 1 つ（variant なし、角丸 0。ストローク外側 2px を `Border/Width/Focused` と `Color/Border/Focused` に束縛）。角丸は当てる要素で変わるので、置く側のインスタンスで「要素 + 2px」に上書きする（本人決定 2026-10-05）。最初に作った `Radius = 8 / 12 / Full` のセットは `Focus Ring (old)` に改名して残し、2026-10-06 に本人が削除した（tasks/todo.md）。今の Focus Ring ページにあるのは `Focus Ring`（77:2）だけ（2026-10-24 の読み取り、docs/components/README.md §3）。設計は `docs/components/focus-ring.md`。Button の Focused 6 variant は `node packages/ui/figma/button-stage.js --swap-focus` で影 2 段を外してこの部品を絶対配置し、角丸 10 / 14 / 9999 を上書きした。
+`node packages/ui/figma/focus-ring-stage.js` で生成。部品 `Focus Ring` 1 つ（variant なし、角丸 0。ストローク外側 2px を `Border/Width/Focused` と `Color/Border/Focused` に束縛）。角丸は当てる要素で変わるので、置く側のインスタンスで「要素 + 2px」に上書きする（本人決定 2026-10-05）。最初に作った `Radius = 8 / 12 / Full` のセットは `Focus Ring (old)` に改名して残し、2026-10-06 に本人が削除した（tasks/todo.md）。今の Focus Ring ページにあるのは `Focus Ring`（77:2）だけ（2026-10-24 の読み取り、docs/components/README.md §3）。流し直すと、この部品をその場で直す（IDと、置いた側で上書きした角丸は変わらない。DEV-1304）。同じ名前の部品が2つあるとき（昔のセットが残っているときも）は、何も書かずに止まる。設計は `docs/components/focus-ring.md`。Button の Focused 6 variant は `node packages/ui/figma/button-stage.js --swap-focus` で影 2 段を外してこの部品を絶対配置し、角丸 10 / 14 / 9999 を上書きした。
 
 2026-11-12（DEV-24）に、テンプレート v3 の文書フレーム `Focus Ring`（223:1041）を `node packages/ui/figma/focus-ring-doc-stage.js` で作った。Example は Button の Focused と、角丸を 10 / 14 / 9999 に上書きしたリング。Components は部品 1 つ。Storybook にストーリーが無いので、Header の Storybook の行は隠した。
 
@@ -107,13 +107,14 @@
 | Badge（335:889） | `Badge` セット（335:1010、20 variant）、`Badge Count`（335:1011） | `node packages/ui/figma/badge-stage.js` → `badge-doc-stage.js` |
 
 - 部品の共通処理は `packages/ui/figma/lib/label-set.js`
-- 作り直すと、前のセットとフレームは「(old)」に名前を変えて残る。セットはページの文書フレームの中にあるので、部品を作り直したらページも作り直す
+- 部品は、流し直すとその場で直る（IDと、使っている側で上書きした文字・アイコンは残る）。「(old)」に名前を変えて残るのは、ページを作り直したときの前のフレームだけ。ページを作り直すのは、variantの数や並びが変わったときだけでよい
 - ページを作った直後、HeaderのSummaryの和文だけが描かれないことがある（文字列は正しい）。`absoluteRenderBounds` の幅が文字の量に比べて小さければ、`Summary` プロパティに一度別の文字を入れてから元に戻すと直る
 
 ## Linkページ（2026-12-25追加）
 
 テンプレートv3のページ（344:81）。`Link` セット（344:183、13 variant）を `node packages/ui/figma/link-stage.js` → `link-doc-stage.js` で生成する。設計は `docs/components/link.md`。変数とText Styleは足していない。
 
+- 流し直すと、今あるセットをその場で直す（DEV-1304）。`--check` を付けると、書き込まずに差だけを返す。下のText Fieldと同じ共通処理（`figma/lib/field.js`）を使い、variantかレイヤーが足りないときは何も書かずに止まる
 - `External` を出すと `Standalone` の右の矢印が消えるのは、矢印の枠（`Arrow Slot`）が1つ分の幅で切り取り、右寄せにしているため。ブーリアンのプロパティは、層を出すことしかできない
 - Exampleの段落の見本だけは、インスタンスの文字を `Font/Body/MD` と下線に上書きしてある
 
@@ -121,6 +122,7 @@
 
 テンプレートv3のページ（346:273）。`Icon Button` セット（346:1078、138 variant）を `node packages/ui/figma/icon-button-stage.js` → `icon-button-doc-stage.js` で生成する。設計は `docs/components/icon-button.md`。変数とText Styleは足していない。
 
+- 流し直すと、Linkと同じように今あるセットをその場で直す（DEV-1304）。variantを足すときは、先に下のとおり手で足してから流す
 - セットは、先頭のvariantが既定になる。既定を中（Medium）にするため、`Size` はMedium・Small・Largeの順に並べた
 - 同じ日に、`Button` セットへ `Selected`（False / True）を足した。今あるvariantは名前に `Selected=False` を足しただけなので、置いてあるインスタンスのリンクと上書きは外れていない。作り直すときは `button-stage.js` が210件を同じ名前と位置で作る
 - 今あるセットにvariantを手で足すときは、既存のvariantを複製して色を替え、`Label`・`Icon Before`・`Icon After` に結線し直す。複製すると結線は外れる。`Label` のプロパティを作り直すと、インスタンスの文字の上書きが消える
