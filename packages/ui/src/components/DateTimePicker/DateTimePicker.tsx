@@ -58,12 +58,13 @@ export function DateTimePicker({
   const slot = useRef<HTMLSpanElement>(null); // around the hidden input, which knows the form
   const { current: own, setOwn } = useChoiceValue(slot, value, defaultValue);
   const current = joinDateTime(splitDateTime(own)); // never sends what is no day and time
-  const both = useDateTime({ input, value: current, onChange: (next) => { setOwn(next); onValueChange?.(next); }, locale, words, min, max });
+  const canCorrect = !disabled && !readOnly;
+  const both = useDateTime({ input, value: current, onChange: (next) => { setOwn(next); onValueChange?.(next); }, locale, words, min, max, canCorrect });
   const { date, time } = both.parts;
 
   const days = { min: limitOf(min).date, max: limitOf(max).date, isDateUnavailable };
   const field = useDateText({
-    input, value: date, locale, words, ...days,
+    input, value: date, locale, words, canCorrect, ...days,
     // An emptied date takes the time with it. One that cannot be read keeps it, for the next try.
     onChange: (next) => both.change({ date: next }),
     onEmpty: () => both.change(NOTHING),
@@ -72,16 +73,17 @@ export function DateTimePicker({
   /** The two and what they open are one field. The focus only arrives elsewhere after the event. */
   const settle = () => setTimeout(() => {
     if (!root.current || root.current.contains(document.activeElement) || root.current.querySelector('[aria-expanded="true"]')) return;
+    field.leave();
     both.leave();
     onBlur?.();
   });
-  const surface = usePickerSurface({ isInput: (element) => element === input.current, canOpen: !disabled && !readOnly, onOpen: field.commit, onLeave: settle });
+  const surface = usePickerSurface({ isInput: (element) => element === input.current, canOpen: canCorrect, onOpen: field.commit, onLeave: settle });
 
-  const found = field.error ? { message: field.error, at: 'date' } : both.problem;
-  const problem = both.problem?.isEarly && !field.error ? undefined : found;
+  const found = field.problem ?? both.problem?.message;
+  const problem = field.error ? { message: field.error, at: 'date' } : both.problem?.isEarly ? undefined : both.problem;
   const message = problem?.message ?? error;
   // Also for a form that lets the browser check. After the effect of useDateText, which only knows the date.
-  useEffect(() => input.current?.setCustomValidity(found?.message ?? ''));
+  useEffect(() => input.current?.setCustomValidity(found ?? ''));
 
   const title = words.title(label);
   const calendar = (
@@ -133,8 +135,8 @@ export function DateTimePicker({
                 placeholder={fieldPattern(locale, words)}
                 value={field.text}
                 onChange={(event) => field.type(event.target.value)}
-                onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { field.commit(); both.leave(); } }} // before the form is sent
-                onBlur={(event) => { field.commit(); surface.leave(event.relatedTarget); }}
+                onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { field.commit(); field.leave(); both.leave(); } }} // before the form is sent
+                onBlur={(event) => { field.commit(); field.leave(); surface.leave(event.relatedTarget); }}
               />
               {!readOnly && (
                 <div className={`${textStyles.slot} ${textStyles.after}`}>
