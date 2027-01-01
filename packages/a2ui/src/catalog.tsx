@@ -10,7 +10,7 @@ import { renderChildren } from './children';
 import { A2uiCheckbox, A2uiCheckboxGroup, A2uiRadioGroup } from './choices';
 import { Stack } from './components/Stack';
 import { Text } from './components/Text';
-import { A2uiDatePicker, A2uiDateRangePicker } from './dates';
+import { A2uiAppointmentPicker, A2uiDatePicker, A2uiDateRangePicker } from './dates';
 import { allowedHref } from './href';
 import { icons } from './icons';
 import {
@@ -227,6 +227,7 @@ export const aristocraftCatalog = new Catalog(CATALOG_ID, '1.0', [
   A2uiMultiSelect,
   A2uiDatePicker,
   A2uiDateRangePicker,
+  A2uiAppointmentPicker,
   A2uiSegmentedControl,
   A2uiSwitch,
   A2uiTabs,

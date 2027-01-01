@@ -212,6 +212,13 @@
 :is(.day, .month)[aria-disabled] .number { text-decoration: line-through; }
 :is(.day, .month)[aria-disabled]:not([data-chosen]),
 .day[aria-disabled]:not([data-chosen]) .mark { color: var(--ac-color-text-disabled); }
+/* Only on the page (AppointmentPicker): the whole calendar is not needed now. */
+:is(.heading, .day, .month):disabled { cursor: not-allowed; }
+.heading:disabled,
+:is(.day, .month):disabled:not([data-chosen]) {
+  background: none;
+  color: var(--ac-color-text-disabled);
+}
 
 /* Forced colors: grounds drop out, so the chosen day keeps one of the system. */
 @media (forced-colors: active) {

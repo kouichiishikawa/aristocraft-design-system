@@ -31,6 +31,8 @@ interface CalendarProps extends CalendarOptions {
   current: RefObject<HTMLButtonElement | null>;
   /** For two days instead of one. `value` is then the one whose month comes first. */
   range?: CalendarRange;
+  /** There is more to choose after the day, so the focus moves to it. A range always stays open. */
+  staysOpen?: boolean;
 }
 
 /** What CalendarDays and CalendarMonths share. */
@@ -48,7 +50,7 @@ export interface GridProps {
 }
 
 /** One month, or the months of a year. It has no surface of its own; not exported from the package. */
-export function Calendar({ value, onChoose, words, size, current, locale, firstDayOfWeek, today, renderDay, min, max, isDateUnavailable, range }: CalendarProps) {
+export function Calendar({ value, onChoose, words, size, current, locale, firstDayOfWeek, today, renderDay, min, max, isDateUnavailable, range, staysOpen = !!range }: CalendarProps) {
   const [first, last, chosen] = [toDate(min), toDate(max), toDate(value)];
   const now = toDate(today) ?? todayHere(); // only runs once it is open, so never on the server
   const [at, setAt] = useState(() => clamp(chosen ?? now, first, last));
@@ -100,7 +102,7 @@ export function Calendar({ value, onChoose, words, size, current, locale, firstD
           pointed={pointer === 'keys' ? at : pointer}
           onPoint={setPointer}
           onChoose={(date) => {
-            if (range) { onMove(date); setPointer(null); } // it stays open, and the arrows go on from here
+            if (staysOpen) { onMove(date); setPointer(null); } // the arrows go on from here
             onChoose(date.toString());
           }}
         />

@@ -34,9 +34,9 @@ describe('catalog JSON', () => {
     expect(validate(withoutId)).toBe(false);
   });
 
-  it('holds exactly the twenty-nine components and the functions that check a value', () => {
+  it('holds exactly the thirty components and the functions that check a value', () => {
     expect(Object.keys(json.components).sort()).toEqual([
-      'Accordion', 'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'Banner', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'DateRangeInput', 'DateTimeInput', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
+      'Accordion', 'AppointmentInput', 'Avatar', 'AvatarGroup', 'Badge', 'BadgeCount', 'Banner', 'BrandIcon', 'Button', 'Card', 'Checkbox', 'CheckboxGroup', 'DateRangeInput', 'DateTimeInput', 'Divider', 'Icon', 'IconButton', 'Link', 'Menu', 'MultiSelect',
       'RadioGroup', 'SegmentedControl', 'Select', 'Spinner', 'Stack', 'Switch', 'Table', 'Tabs', 'Tag', 'Text', 'TextArea', 'TextField',
     ]);
     expect(Object.keys(json.functions).sort()).toEqual(['email', 'length', 'numeric', 'regex', 'required']);
@@ -92,6 +92,7 @@ describe('descriptions', () => {
     expect(ref('MultiSelect', 'value')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('DateTimeInput', 'value')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('DateTimeInput', 'unavailableDates')).toBe('common_types.json#/$defs/DynamicStringList');
+    expect(ref('AppointmentInput', 'freeTimes')).toBe('common_types.json#/$defs/DynamicStringList');
     expect(ref('DateRangeInput', 'start')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('DateRangeInput', 'end')).toBe('common_types.json#/$defs/DynamicString');
     expect(ref('SegmentedControl', 'value')).toBe('common_types.json#/$defs/DynamicString');
@@ -238,6 +239,9 @@ describe('processor', () => {
     ['a Select with an icon and an empty value', { component: 'Select', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a', icon: 'x', group: 'g' }] }],
     ['a Menu', { component: 'Menu', label: 'x', iconOnly: true, align: 'end', items: [{ label: 'a', icon: 'copy', action: { event: { name: 'a' } } }, { label: 'b', group: 'g', href: '/b' }, { label: 'c', danger: true, divider: true, disabled: { '@path': '/x' }, action: { event: { name: 'c' } } }] }],
     ['a DateTimeInput as in the Basic Catalog', { component: 'DateTimeInput', label: 'x', value: { '@path': '/x' }, enableDate: true, enableTime: false, min: '2027-01-04', max: { '@path': '/max' } }],
+    ['a DateTimeInput with a time', { component: 'DateTimeInput', label: 'x', value: { '@path': '/x' }, enableDate: true, enableTime: true, min: '2027-01-04T09:00', timeStep: 15 }],
+    ['an AppointmentInput', { component: 'AppointmentInput', label: 'x', value: { '@path': '/x' }, freeTimes: { '@path': '/free' }, takenTimes: ['2027-01-15T10:00'], size: 'lg' }],
+    ['an AppointmentInput on the page', { component: 'AppointmentInput', label: 'x', value: { '@path': '/x' }, freeTimes: ['2027-01-15T10:30'], inline: true }],
     ['a DateRangeInput', { component: 'DateRangeInput', label: 'x', start: { '@path': '/a' }, end: { '@path': '/b' } }],
     ['a DateRangeInput with presets and a length', { component: 'DateRangeInput', label: 'x', start: { '@path': '/a' }, end: { '@path': '/b' }, countLabel: '{nights}泊', allowUnavailableInside: true, presets: [{ label: '過去7日', start: '2027-01-09', end: { '@path': '/today' } }] }],
     ['a DateTimeInput with closed days', { component: 'DateTimeInput', label: 'x', value: { '@path': '/x' }, unavailableDates: ['2027-01-10'], locale: 'en-GB', firstDayOfWeek: 1 }],
@@ -294,7 +298,11 @@ describe('processor', () => {
     ['a DateRangeInput with a value', { component: 'DateRangeInput', label: 'x', value: { '@path': '/x' } }],
     ['a DateRangeInput whose length has no number', { component: 'DateRangeInput', label: 'x', start: { '@path': '/a' }, end: { '@path': '/b' }, countLabel: '泊' }],
     ['a DateRangeInput without a preset', { component: 'DateRangeInput', label: 'x', start: { '@path': '/a' }, end: { '@path': '/b' }, presets: [] }],
-    ['a DateTimeInput with a time', { component: 'DateTimeInput', label: 'x', value: { '@path': '/x' }, enableTime: true }],
+    ['a DateTimeInput with only a time', { component: 'DateTimeInput', label: 'x', value: { '@path': '/x' }, enableDate: false, enableTime: true }],
+    ['a DateTimeInput with a step and no time', { component: 'DateTimeInput', label: 'x', value: { '@path': '/x' }, timeStep: 15 }],
+    ['an AppointmentInput without times', { component: 'AppointmentInput', label: 'x', value: { '@path': '/x' } }],
+    ['an AppointmentInput whose value has no path', { component: 'AppointmentInput', label: 'x', value: '', freeTimes: [] }],
+    ['an AppointmentInput on the page with a size', { component: 'AppointmentInput', label: 'x', value: { '@path': '/x' }, freeTimes: [], inline: true, size: 'sm' }],
     ['a DateTimeInput whose value has no path', { component: 'DateTimeInput', label: 'x', value: '2027-01-15' }],
     ['a DateTimeInput without a label', { component: 'DateTimeInput', value: { '@path': '/x' } }],
     ['a MultiSelect with an empty value', { component: 'MultiSelect', label: 'x', value: { '@path': '/x' }, options: [{ value: '', label: 'a' }] }],

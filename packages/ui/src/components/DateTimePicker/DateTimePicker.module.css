@@ -1,0 +1,23 @@
+/* The date of DatePicker and a Select under one label. Rules: docs/components/date-time-picker.md */
+.label { cursor: default; }
+/* Next to each other as long as the date fits. With larger text the time goes to a line of its own. */
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-dimension-space-200);
+}
+.date { flex: 7 1 0; }
+.time { flex: 5 1 0; }
+/* As wide as a whole date or time and its button, but nothing to see: this is what makes them wrap. */
+.date::after,
+.time::after {
+  content: attr(data-widest);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  padding-inline: var(--ac-dimension-space-300) calc(var(--ac-dimension-size-800) + var(--ac-dimension-space-200));
+  font-family: var(--ac-font-body-md-font-family);
+  font-size: var(--ac-font-body-md-font-size);
+  white-space: pre;
+  visibility: hidden;
+}

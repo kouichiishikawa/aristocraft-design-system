@@ -250,6 +250,7 @@ export const coverage = {
     Dialog: { reason: 'An action of A2UI only tells the app: it cannot close the window first, so a forgotten answer would block the page (docs/a2ui.md).' },
     DialogClose: { reason: 'Only works inside a Dialog or a Drawer.' },
     Drawer: { reason: 'The same as Dialog (docs/a2ui.md).' },
+    DateTimePicker: { reason: 'DateTimeInput of A2UI takes a day or a day and a time: A2uiDatePicker draws it with enableTime (docs/a2ui.md).' },
     Radio: { reason: 'RadioGroup draws it from its options. It does not work outside a RadioGroup.' },
     ToastRegion: { reason: 'A toast tells about something that has just ended, not a part of a screen: the app calls toast() when it gets the action (docs/components/toast.md).' },
   },
