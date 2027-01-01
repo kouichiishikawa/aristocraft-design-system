@@ -92,6 +92,43 @@ export const AppointmentInputApi = component(
     .refine((p) => !p.inline || (p.size === undefined && p.readOnly === undefined), 'inline takes no size and no readOnly'),
 );
 
+const { unavailableDates: _closed, firstDayOfWeek: _first, ...knownDateProperties } = dateProperties;
+
+/** Not in the Basic Catalog. It has no calendar, so it takes no closed days, no first day of the week and no time. */
+export const KnownDateInputApi = component(
+  'KnownDateInput',
+  z
+    .object({
+      ...knownDateProperties,
+      value: describe(
+        DynamicString,
+        'The day as YYYY-MM-DD, like 1990-04-12, or an empty string for none. Always write a path, like { "@path": "/birthday" }: what the user enters is written there. It is empty while a part is missing or there is no such day. It is sent only when an action has the same path in its context.',
+      ),
+      min: describe(DynamicString, 'The first day that can be entered, as YYYY-MM-DD.').optional(),
+      max: describe(DynamicString, 'The last day that can be entered, as YYYY-MM-DD. For a birthday, write today.').optional(),
+      locale: z
+        .enum(['ja-JP', 'en-US', 'en-GB'])
+        .describe('The order and the names of the three boxes, and the language of its own errors: year, month, day in ja-JP, month first in en-US, day first in en-GB. Defaults to ja-JP. In an English UI always write en-US or en-GB.')
+        .optional(),
+      ownBirthday: z.boolean().describe('true only when it asks for the birthday of the user, and not of a child or a guest: the browser can then fill it in.').optional(),
+      label: describe(DynamicString, 'The name of the day, such as 「生年月日」, shown above the boxes. Always write it, even with hideLabel. The * of a required field is added by itself.'),
+      description: describe(DynamicString, 'Help shown below the boxes, such as an example: 「例: 1990年4月12日」. An error takes its place.').optional(),
+      error: describe(
+        DynamicString,
+        'The text of an error found by the app, such as after submit. There is one for the three boxes. Empty or left out means no error. The field itself tells about a missing part, a day that does not exist, min and max, before this one.',
+      ).optional(),
+      required: z
+        .boolean()
+        .describe('true when the user must enter the day. It shows a red * and tells screen readers, but does not check the value; add a required rule to @checks for that.')
+        .optional(),
+      '@checks': checks(
+        'A list of conditions on the value. After the user leaves the three boxes, the message of the first one that fails is shown as the error. Only required is needed. Always write message in the language of the UI.',
+      ),
+    })
+    .strict()
+    .refine((p) => hasPath(p.value), needsPath('value')),
+);
+
 /** Not in the Basic Catalog: `value` there is one day. The two days have a path each, so that an action can send them by name. */
 export const DateRangeInputApi = component(
   'DateRangeInput',

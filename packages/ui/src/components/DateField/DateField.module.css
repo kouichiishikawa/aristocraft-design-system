@@ -1,0 +1,37 @@
+/* Three boxes of TextField under one label. Rules: docs/components/date-field.md */
+.label { cursor: default; }
+/* They keep their width in a wide place, and go to a next line where they do not fit. */
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-dimension-space-200);
+}
+.part { min-width: var(--ac-dimension-size-2000); }
+.part[data-part='year'] { min-width: calc(var(--ac-dimension-size-2000) + var(--ac-dimension-space-600)); }
+/* The input would ask for the room of 20 letters: the box takes what the part has. */
+.box {
+  width: 0;
+  min-width: 100%;
+}
+/* As wide as the longest number, but nothing to see: only larger text makes a part wider than above. */
+.part::after {
+  content: attr(data-widest);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  padding-inline: var(--ac-dimension-space-400) calc(var(--ac-dimension-space-400) + var(--ac-dimension-space-200));
+  font-family: var(--ac-font-body-md-font-family);
+  font-size: var(--ac-font-body-md-font-size);
+  white-space: pre;
+  visibility: hidden;
+}
+.name {
+  display: block;
+  width: fit-content;
+  color: var(--ac-color-text-subtle);
+  font-family: var(--ac-font-body-sm-font-family);
+  font-size: var(--ac-font-body-sm-font-size);
+  font-weight: var(--ac-font-body-sm-font-weight);
+  line-height: var(--ac-font-body-sm-line-height);
+  letter-spacing: var(--ac-font-body-sm-letter-spacing);
+}

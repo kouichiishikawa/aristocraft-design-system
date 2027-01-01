@@ -82,3 +82,5 @@ export { DateRangePicker } from './components/DateRangePicker/DateRangePicker';
 export type { DateRange, DateRangeCount, DateRangePickerProps, DateRangePickerSize, DateRangePickerWords, DateRangePreset } from './components/DateRangePicker/DateRangePicker';
 export { DateTimePicker } from './components/DateTimePicker/DateTimePicker';
 export type { DateTimePickerProps, DateTimePickerSize, DateTimePickerWords } from './components/DateTimePicker/DateTimePicker';
+export { DateField } from './components/DateField/DateField';
+export type { DateFieldProps, DateFieldSize, DateFieldWords } from './components/DateField/DateField';

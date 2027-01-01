@@ -1,10 +1,10 @@
 # WCAG 2.2 AAに届かない組
 
-`packages/ui/audit/run/report.ts` が書いた文書。523件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
+`packages/ui/audit/run/report.ts` が書いた文書。571件。要る比は、文字が4.5、図形・枠・印が3。比は切り捨て。まとめと案の理由は [README.md](README.md)。
 
-## K1 入力欄・Select・日付の4部品・Checkbox・Radioの薄い枠
+## K1 入力欄・Select・日付の5部品・Checkbox・Radioの薄い枠
 
-案: 承知（292件）
+案: 承知（340件）
 
 | 部品 | 種類 | 測ったもの | 状態 | 届かない面（比 / APCA） |
 | --- | --- | --- | --- | --- |
@@ -21,6 +21,12 @@
 | Radio | オフ | 形（枠） | pressed | Light Default 2.05 / 38.4、Light Sunken 2.00 / 32.6、Light Raised 2.07 / 40.6、Light Overlay 2.07 / 40.6、Dark Default 1.95 / -9.5、Dark Sunken 1.79 / 0.0、Dark Raised 2.04 / -12.6、Dark Overlay 1.95 / -14.3 |
 | Radio | オフ | 形（枠） | focused | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | Radio | オフ | 形（枠） | readOnly | Light Default 1.83 / 33.0、Light Sunken 1.79 / 27.9、Light Raised 1.84 / 34.6、Light Overlay 1.84 / 34.6、Dark Default 1.70 / 0.0、Dark Sunken 1.52 / 0.0、Dark Raised 1.76 / -9.3、Dark Overlay 1.75 / -11.4 |
+| DateField | 名前が中 | 枠 | default | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
+| DateField | 名前が上 | 枠 | default | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
+| DateField | 名前が中 | 枠 | filled | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
+| DateField | 名前が上 | 枠 | filled | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
+| DateField | 名前が中 | 枠 | hovered | Light Default 1.83 / 33.0、Light Sunken 1.79 / 27.9、Light Raised 1.84 / 34.6、Light Overlay 1.84 / 34.6、Dark Default 1.70 / 0.0、Dark Sunken 1.52 / 0.0、Dark Raised 1.76 / -9.3、Dark Overlay 1.75 / -11.4 |
+| DateField | 名前が上 | 枠 | hovered | Light Default 1.83 / 33.0、Light Sunken 1.79 / 27.9、Light Raised 1.84 / 34.6、Light Overlay 1.84 / 34.6、Dark Default 1.70 / 0.0、Dark Sunken 1.52 / 0.0、Dark Raised 1.76 / -9.3、Dark Overlay 1.75 / -11.4 |
 | DatePicker | 欄 | 枠 | default | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | DatePicker | 欄 | 枠 | filled | Light Default 1.64 / 27.5、Light Sunken 1.61 / 23.2、Light Raised 1.65 / 29.0、Light Overlay 1.65 / 29.0、Dark Default 1.55 / 0.0、Dark Sunken 1.40 / 0.0、Dark Raised 1.63 / -7.5、Dark Overlay 1.62 / -9.4 |
 | DatePicker | 欄 | 枠 | hovered | Light Default 1.83 / 33.0、Light Sunken 1.79 / 27.9、Light Raised 1.84 / 34.6、Light Overlay 1.84 / 34.6、Dark Default 1.70 / 0.0、Dark Sunken 1.52 / 0.0、Dark Raised 1.76 / -9.3、Dark Overlay 1.75 / -11.4 |

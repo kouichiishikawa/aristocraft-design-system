@@ -118,6 +118,7 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | `Select` | A field that opens a list, where only one can be chosen. | 一覧を開いて、1つだけ選ぶ欄。 |
 | `MultiSelect` | A field that opens a list with boxes, where any number can be chosen. | 一覧を開いて、いくつでも選べる欄。 |
 | `DateTimeInput` | A field for one day, typed or chosen in a calendar, and with enableTime for a time too. | 日付を1日、打つかカレンダーから選ぶ欄。enableTimeを書くと、時刻も選べる。 |
+| `KnownDateInput` | A field for a day that the user knows by heart, such as a birthday, typed as year, month and day in three boxes. | 誕生日のような、覚えている日付の欄。年・月・日を3つの欄に打つ。 |
 | `DateRangeInput` | A field for a period: its first and last day, typed or chosen in one calendar. | 期間の欄。始まりと終わりの日を、打つか1つのカレンダーから選ぶ。 |
 | `AppointmentInput` | A field for an appointment: a day in a calendar, then one of its free times. | 予約の欄。カレンダーの日を選び、その日の空いている時間から選ぶ。 |
 | `SegmentedControl` | Two to four options side by side in one control, where one is always chosen. | 2〜4個を横に並べた切り替えボタン。いつも1つが選ばれている。 |
@@ -322,6 +323,13 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 | | `hideLabel`、`required` | `true`、`false` | `false` |
 | | `size` | `TextField` と同じ | `md` |
 | | `@checks` | 条件の配列。使うのは `required` だけ | 無し |
+| `KnownDateInput` | **`label`** | 日付の名前（データ可）。「生年月日」など | |
+| | **`value`** | `{ "@path": "…" }`。データは `YYYY-MM-DD` の文字。そろう前と、無い日付は `""` | |
+| | `min`、`max` | 入れられる最初と最後の日。`YYYY-MM-DD`（データ可）。誕生日なら `max` に今日 | 無し |
+| | `locale` | `ja-JP`、`en-US`、`en-GB`。欄の並びと、部品が出す言葉 | `ja-JP` |
+| | `ownBirthday` | `true`、`false`。使う人本人の誕生日のときだけ `true`。ブラウザの自動入力が使える | `false` |
+| | `description`、`error`、`disabled`、`readOnly`、`hideLabel`、`required`、`size` | `DateTimeInput` と同じ | 同じ |
+| | `@checks` | 条件の配列。使うのは `required` だけ | 無し |
 | `DateRangeInput` | **`label`** | 期間の名前（データ可）。「宿泊する日」など | |
 | | **`start`**、**`end`** | それぞれ `{ "@path": "…" }`。データは `YYYY-MM-DD` の文字。選ぶ前は2つとも `""` | |
 | | `allowUnavailableInside` | `true`、`false`。選べない日をまたぐ期間を許す | `false` |
@@ -401,6 +409,9 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **`DateTimeInput` の選べない日**: 基本のカタログには無いので、`unavailableDates` を足した。日付を1つずつ並べる。「毎週月曜」のような決まりは書けないので、アプリが `min` から `max` までの日付に直して渡す。なぜ選べないかは `description` に書く
 - **`DateTimeInput` のエラー**: 無い日付、範囲の外、選べない日、時刻の入れ忘れは、部品が自分で伝える。`error` と `@checks` より先に出る
 - **`DateTimeInput` の時刻**: 日付と時刻がそろうまで、データは `""` のまま。片方だけが入ることは無い。値は時差を持たないので、どこの時刻かを `description` に書く（「日本時間で公開します。」）
+- **`KnownDateInput` の名前と使い分け**: 基本のカタログに当たる部品は無いので、独自の部品。コードの部品は `DateField`。`DateTimeInput` の書き方の1つにしなかったのは、選べない日・時刻・週の始まりが無く、自動入力があって、渡せるものが違うため。探さなくてよい日付（誕生日など）は `KnownDateInput`、曜日や空きを見て選ぶ日付は `DateTimeInput`
+- **`KnownDateInput` のエラー**: 空の欄、無い日付、範囲の外は、部品が自分で伝える。`error` と `@checks` より先に出る。そのときデータは `""` になる
+- **`KnownDateInput` の `ownBirthday`**: 子どもや同行者の誕生日に書くと、ブラウザが本人の誕生日を入れてしまう。本人のときだけ書く
 - **`AppointmentInput` の時間**: 基本のカタログに予約の部品は無いので、独自の部品。コードの部品は `AppointmentPicker`。空いている時間（`freeTimes`）と埋まった時間（`takenTimes`）を、日をまたいで1つの配列に並べる。どちらにも時間の無い日は、選べない日になる。画面を開いている間に空きが変わったら、アプリがデータを書き換える
 - **`AppointmentInput` と `DateTimeInput` の使い分け**: 選べる時間が先に決まっていれば `AppointmentInput`、時刻を自由に決めるなら `DateTimeInput` に `enableTime: true`
 - **`AppointmentInput` の `inline`**: 予約がその画面の一番の用事のときに書く。「決定」は出ず、時間を押すとすぐデータに入る。`size`・`readOnly` とは一緒に書けない

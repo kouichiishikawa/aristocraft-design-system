@@ -1,6 +1,6 @@
 import { createComponentImplementation } from '@a2ui/react';
-import { AppointmentPicker, DatePicker, DateRangePicker, DateTimePicker, type AppointmentTime, type Weekday } from '@aristocraft/ui';
-import { AppointmentInputApi, DateRangeInputApi, DateTimeInputApi } from './date-schemas';
+import { AppointmentPicker, DateField, DatePicker, DateRangePicker, DateTimePicker, type AppointmentTime, type Weekday } from '@aristocraft/ui';
+import { AppointmentInputApi, DateRangeInputApi, DateTimeInputApi, KnownDateInputApi } from './date-schemas';
 import { useChecks } from './use-checks';
 
 const listOf = (data: unknown): string[] => (Array.isArray(data) ? data.map(String) : []); // the data may hold nothing yet
@@ -25,6 +25,29 @@ export const A2uiDatePicker = createComponentImplementation(DateTimeInputApi, ({
       isDateUnavailable={(date) => closed.includes(date)}
       locale={props.locale}
       firstDayOfWeek={props.firstDayOfWeek as Weekday | undefined}
+      value={String(props.value ?? '')}
+      onValueChange={props.setValue}
+      onBlur={leave}
+      error={error}
+    />
+  );
+});
+
+export const A2uiDateField = createComponentImplementation(KnownDateInputApi, ({ props }) => {
+  const { leave, error } = useChecks(props);
+  return (
+    <DateField
+      label={props.label}
+      hideLabel={props.hideLabel}
+      description={props.description}
+      required={props.required}
+      disabled={props.disabled}
+      readOnly={props.readOnly}
+      size={props.size}
+      min={props.min}
+      max={props.max}
+      locale={props.locale}
+      autoComplete={props.ownBirthday ? 'bday' : 'off'}
       value={String(props.value ?? '')}
       onValueChange={props.setValue}
       onBlur={leave}
