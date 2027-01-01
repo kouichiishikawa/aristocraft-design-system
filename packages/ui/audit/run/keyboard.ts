@@ -34,15 +34,22 @@ export const wrong = (page: Page, step: Step) => page.evaluate(async (s) => {
 
 /**
  * Compares the picture with and without the focus. `strong` = pixels whose color changed by 3:1 or more; a 2px ring all
- * around has at least `around` of them (the perimeter of the component × 2, less the corners).
+ * around has at least `around` of them (the perimeter of the component × 2, less the corners). `at`: `ring` of the test. Its box
+ * is as large as the inner edge of the ring, which can be further away than on the other components.
  */
-export async function seeRing(page: Page) {
-  const box = await page.evaluate(() => {
+export async function seeRing(page: Page, at?: string) {
+  const box = await page.evaluate((ringAt) => {
+    if (ringAt) {
+      const ringed = document.querySelector(`[data-sample] ${ringAt}`);
+      if (!ringed) throw new Error(`No ${ringAt} for the ring`);
+      const gap = parseFloat(getComputedStyle(ringed).outlineOffset), { x, y, width, height } = ringed.getBoundingClientRect();
+      return { x: x - gap, y: y - gap, width: width + gap * 2, height: height + gap * 2 };
+    }
     const el = document.activeElement!;
     const target = el.closest('[data-color]') && el.tagName === 'A' ? el.closest('[data-color]')! : el.matches('[data-color] button, button[aria-label="消す"]') ? el.firstElementChild! : el.matches('input, textarea') ? el.closest('[data-shape]') ?? el.parentElement! : el; // the box of the field, also around two inputs
     const { x, y, width, height } = target.getBoundingClientRect();
     return { x, y, width, height };
-  });
+  }, at);
   const clip = { x: Math.max(0, box.x - 6), y: Math.max(0, box.y - 6), width: box.width + 12, height: box.height + 12 };
   const on = await page.screenshot({ clip, caret: 'hide' });
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
@@ -92,7 +99,7 @@ export async function run({ open, plan: getPlan }: Session) {
     const fresh = await open(query);
     await fresh.locator('#before').focus();
     await fresh.keyboard.press('Tab');
-    const ring = await seeRing(fresh);
+    const ring = await seeRing(fresh, test.ring);
     if (ring.strong < ring.around) failed.push(`フォーカスの印が弱い（3:1以上変わった画素 ${ring.strong}、輪なら ${ring.around}以上）`);
     await fresh.context().close();
     results.push({ component, test: test.id, theme, steps: stepNames(test.steps), failed, ring });

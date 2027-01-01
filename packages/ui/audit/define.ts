@@ -71,6 +71,8 @@ export interface KeyTest {
   steps: Step[];
   /** Tab presses needed to leave after the last step. Default 1. */
   leave?: number;
+  /** The element inside the sample that has the ring as its `outline`, when it is not the focused one: a card around its link. */
+  ring?: string;
 }
 
 export interface Entry {
