@@ -71,19 +71,37 @@ test('a run of some stories does not report the others as gone', async () => {
   assert.deepEqual((await compareRuns(browser, old, some)).differences, []);
 });
 
-test('compared with the newest finished run of all stories', () => {
-  const whole = runWith({}, { startedAt: '2030-01-02' });
-  runWith({}, { startedAt: '2030-01-03', only: 'a' });
-  runWith({}, { startedAt: '2030-01-04', finishedAt: null });
+test('a run of some stories reports the ones of its own choice that are gone or new', async () => {
+  const plain = await picture('');
+  const button = (...ids: string[]) => ids.map((id) => ({ id: `button--${id}`, title: id, name: id }));
+  const whole = runWith({ '390-light/button--a': plain, '390-light/button--b': plain, '390-light/tag--a': plain });
+  const some = runWith({ '390-light/button--a': plain }, { only: 'button--', stories: button('a') });
+  const kinds = async (one: string, two: string) => (await compareRuns(browser, one, two)).differences.map(({ key, kind }) => [key, kind]);
+  assert.deepEqual(await kinds(whole, some), [['390-light/button--b', 'removed']]);
+  assert.deepEqual(await kinds(some, whole), [['390-light/button--b', 'added']]);
+});
+
+test('compared with the newest run that took every picture of all stories', () => {
+  const whole = runWith({}, { startedAt: '2030-01-02', taken: 18 });
+  runWith({}, { startedAt: '2030-01-03', only: 'a', taken: 18 });
+  runWith({}, { startedAt: '2030-01-04', finishedAt: null, taken: 18 });
+  runWith({}, { startedAt: '2030-01-04', taken: 17, missed: { '390-light/a': '30秒たっても終わらない' } });
   const now = runWith({}, { startedAt: '2030-01-05' });
   assert.equal(latest(now), whole);
 });
 
-test('a new run never takes the folder of an old one, and a cut-off line is taken again', async () => {
+test('a new run never takes the folder of an old one, and a picture with a cut-off line is taken again', async () => {
   assert.notEqual(newRun().name, newRun().name);
-  const name = runWith({ '390-light/a': await picture('') });
-  writeFileSync(join(runDir(name), 'shots.jsonl'), `${readFileSync(join(runDir(name), 'shots.jsonl'), 'utf8')}{"key":"390-light/b","ha`);
-  assert.deepEqual([...readShots(name).keys()], ['390-light/a']);
+  // The second one ends with a brace, and is no more complete than the first.
+  for (const cut of ['{"key":"390-light/b","ha', '{"key":"390-light/b","hash":"1","findings":[{"kind":"wide"}']) {
+    const plain = await picture('');
+    const name = runWith({ '390-light/a': plain, '390-light/b': plain, '390-light/c': plain });
+    const lines = readFileSync(join(runDir(name), 'shots.jsonl'), 'utf8').trim().split('\n');
+    writeFileSync(join(runDir(name), 'shots.jsonl'), `${lines[0]}\n${cut}`);
+    assert.deepEqual([...readShots(name).keys()], ['390-light/a']);
+    for (const line of lines.slice(1)) saveShot(name, JSON.parse(line)); // as --resume does
+    assert.deepEqual([...readShots(name).keys()].sort(), ['390-light/a', '390-light/b', '390-light/c']);
+  }
 });
 
 test('pictures are not kept in the repository, also not through a link', () => {

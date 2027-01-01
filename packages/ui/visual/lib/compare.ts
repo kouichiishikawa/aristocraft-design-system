@@ -35,13 +35,13 @@ export async function comparePixels(page: Page, before: Buffer, after: Buffer): 
   }, [before.toString('base64'), after.toString('base64')]);
 }
 
-/** Which pictures both runs should have: with `--only`, the rest of the other run is not "removed". */
-const covers = (run: Run) => { const ids = new Set(run.stories.map(({ id }) => id)); return (key: string) => !run.only || ids.has(key.split('/')[1]!); };
+/** Was the run asked for this picture? With `--only`, the rest of the other run is not "removed", but a chosen story that is gone is. */
+const covers = (run: Run, key: string) => !run.only || key.split('/')[1]!.includes(run.only);
 
 export async function compareRuns(browser: Browser, before: string, after: string): Promise<Comparison> {
   const [old, now] = [readRun(before), readRun(after)];
   const [a, b] = [readShots(before), readShots(after)];
-  const keys = [...new Set([...a.keys(), ...b.keys()])].filter((key) => covers(old)(key) && covers(now)(key)).sort();
+  const keys = [...new Set([...a.keys(), ...b.keys()])].filter((key) => covers(old, key) && covers(now, key)).sort();
   const differences: Difference[] = [];
   const different: string[] = [];
   for (const key of keys) {
