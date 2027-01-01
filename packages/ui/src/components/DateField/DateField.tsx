@@ -72,10 +72,11 @@ export function DateField({
   // Also for a form that lets the browser check: it then goes to this box.
   useEffect(() => { for (const part of order) inputs[part].current!.setCustomValidity(part === toCorrect ? date.problem!.message : ''); });
 
+  const leave = () => { if (!readOnly) date.leave(); }; // nobody can correct it there
   /** The three are one field. The focus only arrives elsewhere after the event. */
   const settle = () => setTimeout(() => {
     if (!root.current || root.current.contains(document.activeElement)) return;
-    date.leave();
+    leave();
     onBlur?.();
   });
   const onPaste = (event: ClipboardEvent) => {
@@ -115,7 +116,7 @@ export function DateField({
                   {...{ required, disabled, readOnly, form, onPaste }}
                   value={date.parts[part]}
                   onChange={(event) => date.change({ [part]: event.target.value })}
-                  onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { date.tidy(part); date.leave(); } }} // before the form is sent
+                  onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { date.tidy(part); leave(); } }} // before the form is sent
                   onBlur={() => { date.tidy(part); settle(); }}
                 />
                 {isInside && <span id={id + part} className={`${textStyles.slot} ${textStyles.after}`}>{words[part]}</span>}

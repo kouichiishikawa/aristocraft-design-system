@@ -61,6 +61,7 @@ interface Options extends Reading {
 export function useDateParts({ input, value, onChange, ...reading }: Options) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const present = draft?.over === value ? draft : null; // the caller set another value: that one counts
+  const parts = present?.parts ?? partsOf(value);
   // The browser may fill in all three before anything is drawn again, so each event goes on from the one before it.
   const latest = useRef(present);
   useLayoutEffect(() => { latest.current = present; });
@@ -80,6 +81,14 @@ export function useDateParts({ input, value, onChange, ...reading }: Options) {
     if (iso !== (last?.over ?? value)) onChange(iso);
   }
 
+  // Other limits can make a day of what was typed, or no longer: the value follows what is on the screen.
+  useEffect(() => {
+    const last = latest.current, iso = last && readParts(last.parts, reading).iso;
+    if (!last || iso === last.over) return;
+    set({ ...last, over: iso! });
+    onChange(iso!);
+  }, [reading.min, reading.max]);
+
   useEffect(() => {
     const { ownerDocument } = input.current!;
     const onReset = (event: Event) => { if (!event.defaultPrevented && event.target === input.current?.form) setDraft(null); };
@@ -88,9 +97,9 @@ export function useDateParts({ input, value, onChange, ...reading }: Options) {
   }, [input]);
 
   return {
-    parts: present?.parts ?? partsOf(value),
-    /** It stops the form, also before it is shown. */
-    problem: present ? readParts(present.parts, reading).problem : undefined,
+    parts,
+    /** It stops the form, also before it is shown, and also for a day that the caller gave. */
+    problem: readParts(parts, reading).problem,
     shown: present?.left && readParts(present.left, reading).problem,
     change,
     /** A whole date pasted into one box goes to all three. False when it is no date. */
@@ -106,7 +115,8 @@ export function useDateParts({ input, value, onChange, ...reading }: Options) {
     },
     /** Only now is an error shown. */
     leave() {
-      if (latest.current) set({ ...latest.current, left: latest.current.parts });
+      const last = latest.current ?? { parts: partsOf(value), over: value };
+      set({ ...last, left: last.parts });
     },
   };
 }

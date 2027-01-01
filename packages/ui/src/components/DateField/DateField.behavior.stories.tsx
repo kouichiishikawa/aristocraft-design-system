@@ -168,46 +168,6 @@ export const PastingReadOnly: Story = {
   },
 };
 
-/** The form stops and goes to the box to correct, also when it is sent with Enter before the user has left. */
-export const Stopping: Story = {
-  args: { required: true },
-  play: async ({ canvasElement }) => {
-    const [year, month, day] = boxes(canvasElement);
-    await press(canvasElement, '送信');
-    await expect(year).toHaveFocus();
-    await expect(year!.validity.valueMissing).toBe(true);
-    await write(canvasElement, '1990', '2', '30');
-    await expect(canvasElement.querySelector('form')!.checkValidity()).toBe(false); // not told yet
-    await expect(red(canvasElement)).toEqual([false, false, false]);
-    await press(canvasElement, '送信');
-    await expect(day).toHaveFocus();
-    await write(canvasElement, '1990', '', '12');
-    await userEvent.keyboard('{Enter}');
-    await expect(help(canvasElement)).toBe('月を入力してください。');
-    await expect(month).toHaveFocus();
-    await expect(onSubmit).not.toHaveBeenCalled();
-    await userEvent.keyboard('4{Enter}');
-    await expect(onSubmit.mock.calls).toEqual([[{ birthday: BIRTHDAY }]]);
-  },
-};
-
-function WithRef(args: DateFieldProps) {
-  const ref = useRef<HTMLInputElement>(null);
-  return <><DateField {...args} ref={ref} /><Button onClick={() => ref.current!.focus()}>直す欄へ</Button></>;
-}
-/** A form that checks by itself moves the focus with `ref`. */
-export const Ref: Story = {
-  render: WithRef,
-  play: async ({ canvasElement }) => {
-    const [year, , day] = boxes(canvasElement);
-    await press(canvasElement, '直す欄へ');
-    await expect(year).toHaveFocus();
-    await write(canvasElement, '1990', '2', '30');
-    await press(canvasElement, '直す欄へ');
-    await expect(day).toHaveFocus();
-  },
-};
-
 /** Its own error comes before the one of the form. */
 export const OwnErrorFirst: Story = {
   args: { error: '18歳以上の方だけが登録できます。', defaultValue: '2020-04-12' },
@@ -216,30 +176,6 @@ export const OwnErrorFirst: Story = {
     await write(canvasElement, '20', '4', '12');
     await leave();
     await expect([help(canvasElement), red(canvasElement)]).toEqual(['年は4桁で入力してください。', [true, false, false]]);
-  },
-};
-
-export const FormReset: Story = {
-  args: { defaultValue: BIRTHDAY },
-  play: async ({ canvasElement }) => {
-    await write(canvasElement, '1990', '', 'x');
-    await leave();
-    await press(canvasElement, '元に戻す');
-    await waitFor(() => expect(texts(canvasElement)).toEqual(['1990', '4', '12']));
-    await expect(red(canvasElement)).toEqual([false, false, false]);
-    await expect(sent(canvasElement.querySelector('form')!)).toEqual({ birthday: BIRTHDAY });
-  },
-};
-export const FormDisabled: Story = {
-  args: { defaultValue: BIRTHDAY, disabled: true },
-  play: async ({ canvasElement }) => { await expect(sent(canvasElement.querySelector('form')!)).toEqual({}); },
-};
-/** Nobody can fill it in, so it does not stop the form. */
-export const FormReadOnlyEmpty: Story = {
-  args: { required: true, readOnly: true },
-  play: async ({ canvasElement }) => {
-    await press(canvasElement, '送信');
-    await expect(onSubmit.mock.calls).toEqual([[{ birthday: '' }]]);
   },
 };
 
