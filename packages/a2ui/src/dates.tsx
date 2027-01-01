@@ -88,6 +88,8 @@ export const A2uiDateRangePicker = createComponentImplementation(DateRangeInputA
 export const A2uiAppointmentPicker = createComponentImplementation(AppointmentInputApi, ({ props }) => {
   const { leave, error } = useChecks(props);
   const days = timesByDay(listOf(props.freeTimes), listOf(props.takenTimes));
+  // Until the data holds the free times, nobody knows whether the one that was given is free.
+  const isKnown = Array.isArray(props.freeTimes), given = String(props.value ?? '').split('T')[0];
   const form = props.inline ? { inline: true as const } : { readOnly: props.readOnly, size: props.size };
   return (
     <AppointmentPicker
@@ -99,8 +101,8 @@ export const A2uiAppointmentPicker = createComponentImplementation(AppointmentIn
       disabled={props.disabled}
       min={props.min}
       max={props.max}
-      isDateUnavailable={(date) => !days.has(date)}
-      times={(date) => days.get(date) ?? []}
+      isDateUnavailable={(date) => !days.has(date) && (isKnown || date !== given)}
+      times={(date) => (isKnown ? (days.get(date) ?? []) : null)}
       locale={props.locale}
       firstDayOfWeek={props.firstDayOfWeek as Weekday | undefined}
       value={String(props.value ?? '')}

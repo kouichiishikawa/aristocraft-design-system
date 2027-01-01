@@ -408,12 +408,12 @@ export const A2uiSectionClient = dynamic(() => import('./a2ui-section').then((mo
 - **`DateTimeInput` の名前**: コードの部品は、日付だけなら `DatePicker`、`enableTime: true` なら `DateTimePicker`。A2UIでは、基本のカタログにある名前と、同じ意味のプロパティの名前（`value`・`enableDate`・`enableTime`・`min`・`max`・`label`）に合わせた。AIがはじめから知っている書き方で動くようにするため
 - **`DateTimeInput` の選べない日**: 基本のカタログには無いので、`unavailableDates` を足した。日付を1つずつ並べる。「毎週月曜」のような決まりは書けないので、アプリが `min` から `max` までの日付に直して渡す。なぜ選べないかは `description` に書く
 - **`DateTimeInput` のエラー**: 無い日付、範囲の外、選べない日、時刻の入れ忘れは、部品が自分で伝える。`error` と `@checks` より先に出る
-- **`DateTimeInput`・`DateRangeInput` の、はじめから範囲の外のデータ**: 欄を離れたあとに、部品がエラーを出す。データは消さない。`Button` の `action` は止まらず、そのまま送られるので、アプリも受け取った日付を確認する
+- **`DateTimeInput`・`DateRangeInput`・`AppointmentInput` の、はじめから選べないデータ**: 範囲の外、選べない日、空いていない時間のデータには、欄を離れたあとに、部品がエラーを出す。データは消さない。`Button` の `action` は止まらず、そのまま送られるので、アプリも受け取った日時を確認する
 - **`DateTimeInput` の時刻**: 日付と時刻がそろうまで、データは `""` のまま。片方だけが入ることは無い。値は時差を持たないので、どこの時刻かを `description` に書く（「日本時間で公開します。」）
 - **`KnownDateInput` の名前と使い分け**: 基本のカタログに当たる部品は無いので、独自の部品。コードの部品は `DateField`。`DateTimeInput` の書き方の1つにしなかったのは、選べない日・時刻・週の始まりが無く、自動入力があって、渡せるものが違うため。探さなくてよい日付（誕生日など）は `KnownDateInput`、曜日や空きを見て選ぶ日付は `DateTimeInput`
 - **`KnownDateInput` のエラー**: 空の欄、無い日付、範囲の外は、部品が自分で伝える。`error` と `@checks` より先に出る。そのときデータは `""` になる
 - **`KnownDateInput` の `ownBirthday`**: 子どもや同行者の誕生日に書くと、ブラウザが本人の誕生日を入れてしまう。本人のときだけ書く
-- **`AppointmentInput` の時間**: 基本のカタログに予約の部品は無いので、独自の部品。コードの部品は `AppointmentPicker`。空いている時間（`freeTimes`）と埋まった時間（`takenTimes`）を、日をまたいで1つの配列に並べる。どちらにも時間の無い日は、選べない日になる。画面を開いている間に空きが変わったら、アプリがデータを書き換える
+- **`AppointmentInput` の時間**: 基本のカタログに予約の部品は無いので、独自の部品。コードの部品は `AppointmentPicker`。空いている時間（`freeTimes`）と埋まった時間（`takenTimes`）を、日をまたいで1つの配列に並べる。どちらにも時間の無い日は、選べない日になる。画面を開いている間に空きが変わったら、アプリがデータを書き換える。`freeTimes` のデータがまだ無い間は、はじめから入っている日時を、空いていないとは扱わない。`[]` は「空きが1つも無い」という答えになるので、調べている間は書かない。予約を変更する画面では、今の予約の時間も `freeTimes` に入れる
 - **`AppointmentInput` と `DateTimeInput` の使い分け**: 選べる時間が先に決まっていれば `AppointmentInput`、時刻を自由に決めるなら `DateTimeInput` に `enableTime: true`
 - **`AppointmentInput` の `inline`**: 予約がその画面の一番の用事のときに書く。「決定」は出ず、時間を押すとすぐデータに入る。`size`・`readOnly` とは一緒に書けない
 - **`DateRangeInput` の名前と値**: 基本のカタログに期間の部品は無いので、独自の部品。コードの部品は `DateRangePicker`。A2UIでは、`action` で1つずつ送れるように、`start` と `end` を別々のデータの場所に書く。部品は、2つをいっしょに書き込む。片方だけが入ることは無い

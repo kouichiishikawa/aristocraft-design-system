@@ -75,7 +75,7 @@ export const AppointmentInputApi = component(
       ),
       freeTimes: describe(
         DynamicStringList,
-        'Every time that can be chosen, each as YYYY-MM-DDTHH:mm, at the place of the appointment. Use a path, so that they can change while the screen is open. A day with no time here or in takenTimes cannot be chosen.',
+        'Every time that can be chosen, each as YYYY-MM-DDTHH:mm, at the place of the appointment. Use a path, so that they can change while the screen is open. A day with no time here or in takenTimes cannot be chosen. An empty list means that nothing is free: while the times are still being looked up, leave the path out of the data. To change a booking, also write its present time here.',
       ),
       takenTimes: describe(DynamicStringList, 'Times that are shown with a line through them and cannot be chosen, in the same form. Leave it out when nobody needs to see them.').optional(),
       inline: z.boolean().describe('true to put the calendar on the page instead of opening it from a field, where the appointment is the main thing on the screen. A press on a time is then the choice. Do not write size or readOnly with it.').optional(),

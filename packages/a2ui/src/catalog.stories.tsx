@@ -1018,6 +1018,57 @@ export const DatesOutOfLimits: Story = {
   },
 };
 
+/** The same for days and times that cannot be chosen, and for what is taken while the screen is open. */
+export const DatesTaken: Story = {
+  args: {
+    messages: [
+      createSurface(
+        [
+          { id: 'root', component: 'Stack', children: ['day', 'at', 'stay', 'visit', 'page'] },
+          { id: 'day', component: 'DateTimeInput', label: '公開日', value: { '@path': '/day' }, unavailableDates: { '@path': '/closed' } },
+          { id: 'at', component: 'DateTimeInput', label: '公開する日時', value: { '@path': '/at' }, enableTime: true, unavailableDates: { '@path': '/closed' } },
+          { id: 'stay', component: 'DateRangeInput', label: '宿泊する日', start: { '@path': '/from' }, end: { '@path': '/to' }, unavailableDates: { '@path': '/closed' } },
+          { id: 'visit', component: 'AppointmentInput', label: '来店の日時', value: { '@path': '/visit' }, freeTimes: { '@path': '/free' }, takenTimes: { '@path': '/taken' } },
+          { id: 'page', component: 'AppointmentInput', label: '電話の日時', value: { '@path': '/visit' }, freeTimes: { '@path': '/free' }, inline: true },
+        ],
+        { day: '2027-01-15', at: '2027-01-15T10:00', from: '2027-01-14', to: '2027-01-16', visit: '2027-01-15T13:00', taken: ['2027-01-15T10:00'] },
+      ),
+    ],
+  },
+  play: async ({ args, canvasElement, loaded }) => {
+    const canvas = within(canvasElement), processor = loaded.processor as Processor;
+    const field = await canvas.findByRole('combobox', { name: '来店の日時' });
+    const [day, at, , end] = canvas.getAllByRole<HTMLInputElement>('textbox') as [HTMLInputElement, HTMLInputElement, HTMLInputElement, HTMLInputElement];
+    const visits = [...canvasElement.querySelectorAll<HTMLInputElement>('input[aria-hidden]')].filter((input) => input.value === '2027-01-15T13:00');
+    await expect(visits).toHaveLength(2);
+    const problems = () => [day, at, end, ...visits].map((input) => input.validationMessage);
+    const none = ['', '', '', '', ''];
+    // The free times are not in the data yet: nobody knows whether this one is free.
+    await expect(problems()).toEqual(none);
+    for (const element of [day, at, end, field]) await userEvent.click(element);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(field).toHaveFocus());
+    await userEvent.tab();
+    await userEvent.click(document.body);
+    await expect(canvasElement.querySelector('[aria-invalid]')).toBeNull();
+
+    processor.processMessages([updateDataModel('/free', ['2027-01-15T13:00'])]);
+    await expect(problems()).toEqual(none);
+    const closed = '1月15日は選べません。ほかの日付を入力してください。', taken = '13:00は空いていません。ほかの日時を選んでください。';
+    processor.processMessages([updateDataModel('/closed', ['2027-01-15']), updateDataModel('/free', ['2027-01-15T13:30'])]);
+    await waitFor(() => expect(problems()).toEqual([closed, closed, '間の1月15日が選べません。ほかの期間を入力してください。', taken, taken]));
+    await waitFor(() => expect([canvas.getAllByText(closed).length, canvas.getAllByText(taken).length]).toEqual([2, 2]));
+    processor.processMessages([updateDataModel('/free', [])]); // an answer: nothing is free
+    await waitFor(() => expect(problems().slice(3)).toEqual([taken, '1月15日は選べません。ほかの日を選んでください。']));
+    await expect(visits.map((input) => input.value)).toEqual(['2027-01-15T13:00', '2027-01-15T13:00']); // the data stays
+    processor.processMessages([updateDataModel('/closed', []), updateDataModel('/free', ['2027-01-15T13:00'])]);
+    await waitFor(() => expect(problems()).toEqual(none));
+    await waitFor(() => expect(canvasElement.querySelector('[aria-invalid]')).toBeNull());
+    await expect(args.onError).not.toHaveBeenCalled();
+  },
+};
+
 /** Each day has a path of its own, and the field writes both at once or neither. The presets and the length come from the message. */
 export const DateRanges: Story = {
   args: {
