@@ -276,25 +276,17 @@ export default [
     where: { set: 'Card', layer: /^Surface\//, key: ['文字の色の変数', '塗りの変数'], figma: ['Color/Text/Default', 'Color/Background/Scrim/Bold', 'Color/Background/Scrim/Default', 'Color/Background/Scrim/Subtle'], code: ['Color/Neutral/50', null] },
   },
   {
-    kind: 'limit', title: '横に並ぶCardの幅を、比べる側の計算（`layout.js`）が2等分する',
-    why: 'Figmaで測った幅は、枠なしが256と384、枠線と影が250と374で、コードと同じ（2:3）。計算は、並ぶものが同じ幅に広がるとみなす。コードの幅と位置は、ここに書いた値だけを通す',
-    where: [
-      { set: 'Card', variant: /Variant=(Plain|Outlined|Elevated), Orientation=Horizontal/, layer: /^(Media Area|Text)/, key: 'w', code: [256, 384, 364, 249.59, 374.41, 350.41] },
-      { set: 'Card', variant: /Variant=(Plain|Outlined|Elevated), Orientation=Horizontal/, layer: /^Text/, key: 'x', code: [256, 276, 257.59, 273.59] },
-      { set: 'Card', variant: /Variant=(Plain|Outlined|Elevated), Orientation=Horizontal/, layer: /^Text\/Footer\/Tag/, key: 'x', ...px(64.05) },
-    ],
-  },
-  {
     kind: 'limit', title: '幅いっぱいのTabsでは、見出しの5つ目と6つ目を比べない',
     why: '見出しの数が変わったときの分け方を、比べる側の計算（`layout.js`）が出せない。見出しの数は、中身に合わせる幅（Hug）で比べている',
     where: { set: 'Tabs', variant: /Width=Fill/, layer: ['Tab 5', 'Tab 6'], key: '対応' },
   },
   {
-    kind: 'limit', title: 'Cardの絵の高さが、1px未満だけ違う',
-    why: 'Figmaの見本は、幅と比率から出した高さを1px単位に丸めて置く（427と188。コードは426.66と187.19）。下にあるものも、その分だけずれる',
+    kind: 'limit', title: 'Cardの絵の大きさが、1px未満だけ違う',
+    why: 'Figmaの見本は、幅と比率から出した高さを1px単位に丸めて置く（427と188。コードは426.66と187.19）。下にあるものも、その分だけずれる。横に並ぶ絵の幅も、中身の幅の40%を1px単位に丸めて置く（`card-stage.js`。250。コードは決まりどおりの249.59）ので、右にある文字の位置と幅も0.41pxずれる。コードもFigmaも変えない（本人、2027-01-02）',
     where: [
       { set: 'Card', variant: /Variant=Cover, Orientation=Vertical/, key: ['y', 'h'], ...px(0.4) },
       { set: 'Card', variant: /Variant=(Outlined|Elevated), Orientation=Horizontal/, key: ['y', 'h'], ...px(0.85) },
+      { set: 'Card', variant: /Variant=(Outlined|Elevated), Orientation=Horizontal/, key: ['x', 'w'], ...px(0.42) },
     ],
   },
   {
