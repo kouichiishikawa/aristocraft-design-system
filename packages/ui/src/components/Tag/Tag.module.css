@@ -18,7 +18,7 @@
 }
 
 .tag[data-size='sm'] {
-  --tag-inset: var(--ac-dimension-space-200);
+  --tag-inset: var(--ac-dimension-space-300);
   min-height: var(--ac-dimension-size-600);
   font-family: var(--ac-font-label-sm-font-family);
   font-size: var(--ac-font-label-sm-font-size);
@@ -27,7 +27,7 @@
   letter-spacing: var(--ac-font-label-sm-letter-spacing);
 }
 .tag[data-size='md'] {
-  --tag-inset: var(--ac-dimension-space-300);
+  --tag-inset: var(--ac-dimension-space-400);
   min-height: var(--ac-dimension-size-800);
   font-family: var(--ac-font-label-md-font-family);
   font-size: var(--ac-font-label-md-font-size);
@@ -54,13 +54,15 @@
 .tag[data-removable] .content {
   padding-inline-end: 0;
 }
+/* --tag-inset is for the label. An icon and the × go 4px out again: 8 (sm) / 12 (md), like Button's pill (DEV-1402). */
+.iconBefore { margin-inline-start: var(--ac-dimension-space-negative-100); }
 
 .link {
   color: inherit;
   text-decoration: none;
 }
 
-/* gap 4 + icon + inset makes the target a square as tall as the tag: 24 (sm) / 32 (md), WCAG 2.5.8. */
+/* gap 4 + icon + inset - 4 makes the target a square as tall as the tag: 24 (sm) / 32 (md), WCAG 2.5.8. */
 .remove {
   display: inline-flex;
   flex-shrink: 0;
@@ -78,6 +80,7 @@
 
 .removeIcon {
   display: inline-flex;
+  margin-inline-end: var(--ac-dimension-space-negative-100);
   border-radius: var(--ac-dimension-radius-full);
 }
 

@@ -91,12 +91,12 @@ export function Button({
     >
       {/* The label stays the accessible name; aria-busy carries the state, so the Spinner is hidden from AT. */}
       {loading ? (
-        <Spinner size={glyphSize} className={styles.glyph} aria-hidden="true" />
+        <Spinner size={glyphSize} className={`${styles.glyph} ${styles.before}`} aria-hidden="true" />
       ) : (
-        iconBefore && <Icon icon={iconBefore} size={glyphSize} className={styles.glyph} />
+        iconBefore && <Icon icon={iconBefore} size={glyphSize} className={`${styles.glyph} ${styles.before}`} />
       )}
       {isPlainText(children) ? <span className={styles.label}>{children}</span> : children}
-      {iconAfter && <Icon icon={iconAfter} size={glyphSize} className={styles.glyph} />}
+      {iconAfter && <Icon icon={iconAfter} size={glyphSize} className={`${styles.glyph} ${styles.after}`} />}
     </BaseButton>
   );
 }

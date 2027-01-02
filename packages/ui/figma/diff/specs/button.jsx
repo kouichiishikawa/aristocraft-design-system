@@ -1,13 +1,21 @@
 import { ArrowRight } from 'lucide-react';
 import { Button, IconButton } from '../../../src/index.ts';
-import { SIZE, lower, statesOf } from './shared.js';
+import { FRAME_ONLY, SIZE, lower, statesOf } from './shared.js';
 
+const before = { at: 'svg:first-child:not(:last-child)' }, after = { at: 'svg:last-child' }, spinner = { at: '.Spinner-spinner' };
+// In a pill the icons sit in slots (lib/slot.js), in the other shape directly in the button.
 export const BUTTON = {
   '': { at: '' },
-  'Icon Before': { at: 'svg:first-child:not(:last-child)' },
+  'Icon Before': before,
+  'Icon Before Slot': { skip: FRAME_ONLY },
+  'Icon Before Slot/Icon Before': before,
   Label: { at: '.Button-label' },
-  'Icon After': { at: 'svg:last-child' },
-  Spinner: { at: '.Spinner-spinner' },
+  'Icon After': after,
+  'Icon After Slot': { skip: FRAME_ONLY },
+  'Icon After Slot/Icon After': after,
+  Spinner: spinner,
+  'Spinner Slot': { skip: FRAME_ONLY },
+  'Spinner Slot/Spinner': spinner,
   'Focus Ring': { at: '', ring: true },
 };
 export const ICON_BUTTON = { '': { at: '' }, Icon: { at: 'svg' }, Spinner: BUTTON.Spinner, 'Focus Ring': BUTTON['Focus Ring'] };

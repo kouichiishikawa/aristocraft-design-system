@@ -89,11 +89,13 @@ export const Sizes: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    for (const [label, height, icon, inset] of [['Small', 24, 12, '8px'], ['Medium', 32, 16, '12px']] as const) {
+    for (const [label, height, icon, inset] of [['Small', 24, 12, 12], ['Medium', 32, 16, 16]] as const) {
       const tag = tagOf(canvasElement, label);
       await expect(tag.getBoundingClientRect().height).toBe(height);
       await expect(tag.querySelector('svg')!.getBoundingClientRect().width).toBe(icon);
-      await expect(getComputedStyle(tag.firstElementChild!).paddingLeft).toBe(inset);
+      // The label has the whole inset, the icon 4px less.
+      await expect(getComputedStyle(tag.firstElementChild!).paddingRight).toBe(`${inset}px`);
+      await expect(tag.querySelector('svg')!.getBoundingClientRect().left - tag.getBoundingClientRect().left).toBe(inset - 4);
     }
   },
 };
@@ -131,6 +133,7 @@ export const Removable: Story = {
     for (const [button, side] of [[small, 24], [medium, 32]] as const) {
       const { width, height } = button.getBoundingClientRect();
       await expect([width, height]).toEqual([side, side]);
+      await expect(button.getBoundingClientRect().right - button.querySelector('svg')!.getBoundingClientRect().right).toBe(side === 24 ? 8 : 12);
     }
     await userEvent.click(small);
     await expect(args.onRemove).toHaveBeenCalledTimes(1);

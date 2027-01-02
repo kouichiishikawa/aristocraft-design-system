@@ -64,7 +64,7 @@
 | Table | 行を選ぶ | Tab → Space → Tab、Enter → Tab → Space → Tab、Tab → Tab → Tab、Tab | 操作できる。輪 204（要る量 128） | 操作できる。輪 208（要る量 128） |
 | Tabs | ふつう | Tab → Space、Enter → ArrowRight → ArrowLeft → Home → End | 操作できる。輪 705（要る量 575） | 操作できる。輪 728（要る量 575） |
 | Tabs | Enterで切り替える | Tab → ArrowRight → Enter | 操作できる。輪 581（要る量 472） | 操作できる。輪 604（要る量 472） |
-| Tag | リンクと× | Tab → Tab → Enter → Space | 操作できる。輪 413（要る量 333） | 操作できる。輪 428（要る量 333） |
+| Tag | リンクと× | Tab → Tab → Enter → Space | 操作できる。輪 429（要る量 346） | 操作できる。輪 444（要る量 346） |
 | TextField | ふつう | Tab → 「ab」を打つ | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
 | TextField | 消す× | Tab → Tab → Enter | 操作できる。輪 5016（要る量 4045） | 操作できる。輪 5041（要る量 4045） |
 | TextField | 読み取り専用 | Tab → 「a」を打つ | 操作できる。輪 5026（要る量 4045） | 操作できる。輪 5042（要る量 4045） |

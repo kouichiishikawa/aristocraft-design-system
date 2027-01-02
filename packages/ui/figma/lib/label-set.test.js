@@ -19,9 +19,10 @@ const CASES = [
 const owners = (f, name) => f.figma.root.findAll((n) => ['COMPONENT_SET', 'COMPONENT'].includes(n.type) && n.parent.type !== 'COMPONENT_SET' && n.name.replace(/( \(old\))+$/, '') === name);
 const variants = (owner) => (owner.type === 'COMPONENT_SET' ? owner.children : [owner]);
 /** Everything that must survive a re-run: ids of the component, variants, layers and properties. */
-const ids = (owner) => [owner.id, ...Object.keys(owner.componentPropertyDefinitions), ...variants(owner).flatMap((c) => [c.id, ...c.children.map((n) => n.id)])];
+const deep = (n) => n.children.flatMap((k) => [k, ...(k.type === 'FRAME' ? k.children : [])]); // with the layers inside the slots
+const ids = (owner) => [owner.id, ...Object.keys(owner.componentPropertyDefinitions), ...variants(owner).flatMap((c) => [c.id, ...deep(c).map((n) => n.id)])];
 /** How it looks, without ids. */
-const look = (owner) => variants(owner).map((c) => [c.name.replace(/ \(old\)$/, ''), c.x, c.y, c.boundVariables, c.fills, c.cornerSmoothing, c.children.map((n) => [n.name, n.type, n.visible, n.style, n.characters, n.fills, Object.keys(n.refs ?? {})])]);
+const look = (owner) => variants(owner).map((c) => [c.name.replace(/ \(old\)$/, ''), c.x, c.y, c.boundVariables, c.fills, c.cornerSmoothing, deep(c).map((n) => [n.name, n.type, n.visible, n.style, n.characters, n.fills, Object.keys(n.refs ?? {})])]);
 
 const nodes = (f) => f.figma.all.filter((n) => n.type !== 'INSTANCE').length; // instances also stand for mirrored layers
 
@@ -38,12 +39,12 @@ async function used(f, owner, k) {
   set('Label', 'Edited');
   if (k.props.includes('Icon Before')) {
     set('Icon Before', true);
-    const icon = inst.children.find((n) => n.name === 'Icon Before'), key = Object.keys(icon.componentProperties)[0];
+    const icon = deep(inst).find((n) => n.name === 'Icon Before'), key = Object.keys(icon.componentProperties)[0];
     icon.setProperties({ [key]: f.figma.root.findOne((n) => n.name === 'Icon/Info').id });
   }
   return { inst, untouched, main };
 }
-const seen = (inst) => inst.children.map((n) => [n.name, n.visible, n.characters, n.type === 'INSTANCE' && Object.values(n.componentProperties).map((p) => p.value)]);
+const seen = (inst) => deep(inst).map((n) => [n.name, n.visible, n.characters, n.type === 'INSTANCE' && Object.values(n.componentProperties).map((p) => p.value)]);
 
 for (const k of CASES) {
   test(`${k.name}: created when nothing exists`, async () => {
@@ -150,6 +151,27 @@ for (const k of CASES.filter((c) => c.variant)) {
     await assert.rejects(f.run(k.script), /two variants/);
   });
 }
+
+test('Tag: a set from before the slots gets them, and keeps ids and overrides', async () => {
+  const { f } = await built(TAG);
+  const [owner] = owners(f, 'Tag'), want = look(owner), layers = () => owner.children.map((c) => deep(c).filter((n) => n.type !== 'FRAME').map((n) => n.id));
+  for (const c of owner.children) for (const slot of c.children.filter((n) => n.type === 'FRAME')) {
+    const [icon] = slot.children, refs = slot.componentPropertyReferences;
+    c.insertChild(c.children.indexOf(slot), icon); icon.componentPropertyReferences = refs; slot.remove();
+    c.setBoundVariable('paddingLeft', { id: 'VariableID:Dimension/Space/200' });
+  }
+  const k = CASES[0], { inst, untouched } = await used(f, owner, k), before = layers(), flat = (i) => seen(i).filter(([, , , x]) => x);
+  const shown = flat(inst), plain = flat(untouched);
+  await f.run(TAG);
+  assert.deepEqual(layers(), before);
+  assert.deepEqual(look(owner), want);
+  assert.deepEqual(want[0][6].map(([name]) => name), ['Icon Before Slot', 'Icon Before', 'Label', 'Remove Slot', 'Remove']);
+  const both = (i) => deep(i).filter((n) => n.type === 'FRAME').map((n) => n.visible);
+  assert.deepEqual([both(inst), both(untouched)], [[true, false], [false, false]]);
+  // The glyph that the instance chose stays. What is shown is now up to the slot.
+  assert.deepEqual(flat(inst).map(([n, , , x]) => [n, x]), shown.map(([n, , , x]) => [n, x]));
+  assert.deepEqual(flat(untouched).map(([n, , , x]) => [n, x]), plain.map(([n, , , x]) => [n, x]));
+});
 
 test('Tag: each size keeps its Text Style when a label has to be written', async () => {
   const { f } = await built(TAG);

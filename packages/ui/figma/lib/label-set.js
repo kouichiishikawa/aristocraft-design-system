@@ -2,7 +2,8 @@
 // [Icon Before] Label [Remove]. A *-stage.js script embeds LABEL_SET_LIB and calls `await buildLabelSets([spec, …])`:
 //   spec = { page, name, description, label, gap, radius, smoothing, icons: boolean, remove: boolean,
 //            variant: 'Color={group}, Size={size}, State={col}' (null = a single component, not a set),
-//            sizes:  { Medium: { height, pad, style, icon, minWidth? }, … }   rows inside a group, default first
+//            sizes:  { Medium: { height, pad, style, icon, minWidth?, slot? }, … }   rows inside a group, default first. slot = the
+//                    width of the frames that let Icon Before and Remove stick out of the padding (lib/slot.js)
 //            groups: [{ name, glyph?, cols: { Default: [fill, text], … } }]   blocks of rows; cols = the columns
 //            ringCol?: the column that gets a Focus Ring,
 //            grid: { colW, rowH, pad, groupGap } }                            the same numbers as in *-doc-stage.js
@@ -14,6 +15,8 @@
 // Anything that needs a guess (two candidates, other variant properties, …) throws before the first write.
 // One id can change: when a label of a set needs a write or a variant is added, the Label property is made again (see
 // `relabel`). The instances' texts are saved before and put back after.
+
+import { SLOT_LIB } from './slot.js';
 
 /** `findLabelSet(spec)`: the existing component, or null. */
 export const FIND_SET_LIB = String.raw`
@@ -31,7 +34,7 @@ async function findLabelSet(spec) {
   return hits[0] ?? null;
 }`;
 
-export const LABEL_SET_LIB = String.raw`${FIND_SET_LIB}
+export const LABEL_SET_LIB = String.raw`${FIND_SET_LIB}${SLOT_LIB}
 const __plain = (key) => key.replace(/#[^#]*$/, '');
 const __propKey = (owner, name) => Object.keys(owner?.componentPropertyDefinitions ?? {}).find((k) => __plain(k) === name);
 // Reads only: finds the component, pairs its variants and layers with the spec, and throws on anything ambiguous.
@@ -50,8 +53,8 @@ async function planLabelSet(spec) {
     if (keys.length && owner.componentPropertyDefinitions[keys[0]].type !== type) fail('the property ' + name + ' is not ' + type);
   }
   const layersOf = (c) => Object.fromEntries([...wanted, ...(c.children.some((n) => n.name === 'Focus Ring') ? [['Focus Ring', 'INSTANCE']] : [])].map(([name, type, field]) => {
-    let hits = c.children.filter((n) => n.name === name);
-    if (!hits.length && field) hits = c.children.filter((n) => __plain(n.componentPropertyReferences?.[field] ?? '') === name); // the layer was renamed
+    let hits = __layers(c).filter((n) => n.name === name);
+    if (!hits.length && field) hits = __layers(c).filter((n) => __plain(__holder(n).componentPropertyReferences?.[field] ?? '') === name); // the layer was renamed
     if (hits.length > 1) fail('two layers are called ' + name + ' in ' + c.name);
     if (hits.length && hits[0].type !== type) fail('the layer ' + name + ' in ' + c.name + ' is not ' + type);
     return [name, hits[0]];
@@ -114,22 +117,22 @@ async function buildLabelSet({ spec, G, sizeNames, colNames, items, owner, varia
   await figma.setCurrentPageAsync(page);
   // What the instances override (text, shown layers, glyphs), read before the first write and put back at the end if it was lost.
   const saved = [], valueOf = (inst, layer, name, field) => {
-    const key = __propKey(owner, name), sub = inst.children.find((n) => n.id.endsWith(';' + layer.id));
-    return { sub, value: key && layer.componentPropertyReferences?.[field] === key ? inst.componentProperties[key]?.value : sub?.[field] };
+    const key = __propKey(owner, name), sub = __layers(inst).find((n) => n.id.endsWith(';' + layer.id));
+    return { sub, value: key && __holder(layer).componentPropertyReferences?.[field] === key ? inst.componentProperties[key]?.value : __holder(sub)?.[field] };
   };
   for (const c of variants) for (const inst of await c.getInstancesAsync()) for (const [name, , field] of wanted) {
     const layer = layers.get(c)[name]; if (!layer) continue;
     const { sub, value } = valueOf(inst, layer, name, field);
-    if (value !== undefined && value !== layer[field]) saved.push({ inst, layer, name, field, value });
+    if (value !== undefined && value !== __holder(layer)[field]) saved.push({ inst, layer, name, field, value });
     const glyph = field === 'visible' && sub?.componentProperties?.[glyphProp]?.value;
     if (glyph && glyph !== layer.componentProperties[glyphProp]?.value) saved.push({ inst, layer, glyph });
   }
   if (owner) put(owner, 'name', spec.name);
   const recolor = (inst, color) => { // hidden instances expose no children to the API: show them while they are recoloured
-    const parts = () => inst.findAll((n) => n.type === 'VECTOR' || n.type === 'BOOLEAN_OPERATION'), hidden = !inst.visible && !parts().length;
-    if (hidden) inst.visible = true;
+    const parts = () => inst.findAll((n) => n.type === 'VECTOR' || n.type === 'BOOLEAN_OPERATION'), box = __holder(inst), hidden = !box.visible && !parts().length;
+    if (hidden) box.visible = true;
     for (const s of parts()) fill(s, color);
-    if (hidden) inst.visible = false;
+    if (hidden) box.visible = false;
   };
   const icon = async (c, inst, size, glyph, layer, color) => {
     const main = iconSet.children.find((n) => n.name === 'Size=' + size), added = !inst;
@@ -165,6 +168,7 @@ async function buildLabelSet({ spec, G, sizeNames, colNames, items, owner, varia
     fill(t, i.text); if (!L.Label) c.appendChild(t);
     L.Label = t;
     if (spec.remove) L.Remove = await icon(c, L.Remove, i.icon, 'Icon/X', 'Remove', i.text);
+    if (i.slot) for (const [name, side] of [['Icon Before', 'start'], ['Remove', 'end']]) if (L[name]) __intoSlot(L[name], side, v(i.slot));
     if (i.ring) { // Focus Ring over the whole tag, 2px larger on every side
       const r = L['Focus Ring'] ?? ringComp.createInstance(); put(r, 'name', 'Focus Ring'); put(r, 'cornerRadius', 9999);
       if (!L['Focus Ring']) c.appendChild(r);
@@ -173,7 +177,7 @@ async function buildLabelSet({ spec, G, sizeNames, colNames, items, owner, varia
       if (r.constraints?.horizontal !== 'STRETCH' || r.constraints?.vertical !== 'STRETCH') r.constraints = { horizontal: 'STRETCH', vertical: 'STRETCH' };
       L['Focus Ring'] = r;
     }
-    const order = ['Icon Before', 'Label', 'Remove', 'Focus Ring'].map((n) => L[n]).filter(Boolean), at = order.map((n) => c.children.indexOf(n));
+    const order = ['Icon Before', 'Label', 'Remove', 'Focus Ring'].map((n) => __holder(L[n])).filter(Boolean), at = order.map((n) => c.children.indexOf(n));
     if (at.some((x, k) => k && x < at[k - 1])) for (const n of order) c.appendChild(n); // a layer that was missing came in last
     layers.set(c, L); made.push(c);
   }
@@ -196,7 +200,7 @@ async function buildLabelSet({ spec, G, sizeNames, colNames, items, owner, varia
     if (!key) key = owner.addComponentProperty(name, type, value);
     else if (owner.componentPropertyDefinitions[key].defaultValue !== value) key = owner.editComponentProperty(key, { defaultValue: value });
     for (const c of [...made, ...(name === 'Label' ? linked.filter((x) => extra.includes(x)) : [])]) {
-      const n = layers.get(c)[name], refs = n.componentPropertyReferences ?? {};
+      const n = __holder(layers.get(c)[name]), refs = n.componentPropertyReferences ?? {};
       if (refs[field] === key) continue;
       if (field === 'visible') put(n, 'visible', false);
       n.componentPropertyReferences = { ...refs, [field]: key };
@@ -205,7 +209,7 @@ async function buildLabelSet({ spec, G, sizeNames, colNames, items, owner, varia
   out.restored = 0;
   for (const { inst, layer, name, field, value, glyph } of saved) {
     if (glyph) {
-      const sub = inst.children.find((n) => n.id.endsWith(';' + layer.id));
+      const sub = __layers(inst).find((n) => n.id.endsWith(';' + layer.id));
       if (sub && sub.componentProperties[glyphProp].value !== glyph) { sub.setProperties({ [glyphProp]: glyph }); out.restored++; }
     } else if (valueOf(inst, layer, name, field).value !== value) { inst.setProperties({ [__propKey(owner, name)]: value }); out.restored++; }
   }
