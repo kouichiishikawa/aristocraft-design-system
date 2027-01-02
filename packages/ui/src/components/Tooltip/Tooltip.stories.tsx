@@ -18,8 +18,8 @@ const meta = {
   component: Tooltip,
   args: { content: 'PDF、2.4MB', children: <Button>資料をダウンロード</Button> },
   argTypes: { children: { control: false }, side: { control: 'radio', options: sides } },
-  // Room for the box on every side
-  decorators: [(Story) => <div style={{ padding: '64px 160px' }}><Story /></div>],
+  // Room for the box on every side. Less on a narrow screen, so that the button keeps its width.
+  decorators: [(Story) => <div style={{ padding: '64px min(160px, 21vw)' }}><Story /></div>],
   parameters: {
     docs: {
       description: {

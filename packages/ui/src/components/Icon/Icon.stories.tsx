@@ -65,7 +65,7 @@ export const Gallery: Story = {
         </section>
       ))}
       <section>
-        <h3 style={{ margin: '0 0 var(--ac-dimension-space-200)', color: 'var(--ac-color-text-subtle)' }}>brand</h3>
+        <h3 style={{ margin: '0 0 var(--ac-dimension-space-200)', font: 'var(--ac-font-label-sm-font-weight) var(--ac-font-label-sm-font-size)/var(--ac-font-label-sm-line-height) var(--ac-font-label-sm-font-family)', color: 'var(--ac-color-text-subtle)' }}>brand</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ac-dimension-space-400)' }}>
           {(Object.keys(brands) as (keyof typeof brands)[]).map((b) => <BrandIcon key={b} brand={b} size="lg" />)}
         </div>
