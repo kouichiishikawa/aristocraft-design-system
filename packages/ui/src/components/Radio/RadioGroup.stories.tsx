@@ -209,7 +209,7 @@ export const FormReset: Story = {
 /** The circle alone, for a component that says itself what is chosen (an option of a Select). */
 export const ControlOnly: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 'var(--ac-dimension-space-300)' }} data-testid="row">
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ac-dimension-space-300)' }} data-testid="row">
       <RadioControl /><RadioControl checked /><RadioControl checked disabled /><RadioControl size="sm" checked />
     </div>
   ),

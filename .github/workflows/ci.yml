@@ -44,7 +44,7 @@ jobs:
 
       # Only the tests of the two checks. The checks themselves open every component and are run by hand (docs/components/README.md 2.6).
       - name: Tests of the component audit and the Figma comparison
-        run: node --test packages/ui/figma/lib/*.test.js packages/ui/figma/diff/*.test.js packages/ui/audit/audit.test.ts
+        run: node --test packages/ui/figma/lib/*.test.js packages/ui/figma/diff/*.test.js packages/ui/audit/audit.test.ts packages/ui/visual/visual.test.ts
 
       # 276 WCAG contrast checks against the committed semantic color JSON (the source of truth).
       - name: Contrast checks (semantic color)

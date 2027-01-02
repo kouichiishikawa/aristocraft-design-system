@@ -31,6 +31,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const button = (canvasElement: HTMLElement) => within(canvasElement).getByRole('button');
+/** Read the colors before `waitFor`, not inside it: reading adds and removes an element, `waitFor` sees that change and checks again, without an end. */
 const colorsOf = (canvasElement: HTMLElement) => (name: string) => tokenColor(canvasElement, `--ac-color-${name}`);
 
 /** 4px below the button, 16 and 12 at the corners. The button keeps its hovered color while the menu is open. */
@@ -50,7 +51,8 @@ export const Default: Story = {
     await expect(getComputedStyle(menu).boxShadow).not.toBe('none');
     await userEvent.unhover(trigger);
     await moveOnto(item('複製する'));
-    await waitFor(() => expect(ground(item('複製する'))).toBe(color('background-neutral-subtle-hovered')));
+    const pointed = color('background-neutral-subtle-hovered');
+    await waitFor(() => expect(ground(item('複製する'))).toBe(pointed));
     await expect(ground(trigger)).toBe(color('background-neutral-default-hovered'));
     await userEvent.click(item('複製する'));
     await closed();
@@ -86,7 +88,8 @@ export const Details: Story = {
     // Always red, and stronger on the ground.
     await expect(inkOf('共有をやめる')).toEqual([color('text-status-error'), color('text-status-error')]);
     await moveOnto(item('共有をやめる'));
-    await waitFor(() => expect(inkOf('共有をやめる')).toEqual([color('text-status-error-bold'), color('text-status-error-bold')]));
+    const strong = color('text-status-error-bold');
+    await waitFor(() => expect(inkOf('共有をやめる')).toEqual([strong, strong]));
     // The icon stays on the line of the name.
     const middle = (element: Element) => (boxOf(element).top + boxOf(element).bottom) / 2;
     await expect(Math.abs(middle(within(item('公開する')).getByText('公開する')) - middle(item('公開する').querySelector('svg')!))).toBeLessThan(1);
@@ -134,7 +137,7 @@ export const ChecksDark: Story = { ...Checks, globals: { theme: 'dark' } };
 /** The text of an item starts below the text of the button, in every size. 160px at least. */
 export const Sizes: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', gap: 'var(--ac-dimension-space-400)' }}>
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--ac-dimension-space-400)' }}>
       {(['sm', 'md', 'lg'] as const).map((size) => (
         <Menu key={size} {...args} size={size} trigger={<Button size={size} iconAfter={ChevronDown}>操作</Button>} />
       ))}
@@ -202,9 +205,9 @@ export const Triggers: Story = {
       tertiary: 'neutral-subtle-hovered', danger: 'status-error-bold-hovered', '': 'neutral-subtle-hovered',
     };
     for (const trigger of within(canvasElement).getAllByRole('button')) {
-      const menu = await open(trigger);
+      const menu = await open(trigger), kept = color(`background-${hovered[trigger.textContent as ButtonVariant]}`);
       await userEvent.unhover(trigger);
-      await waitFor(() => expect(ground(trigger)).toBe(color(`background-${hovered[trigger.textContent as ButtonVariant]}`)));
+      await waitFor(() => expect(ground(trigger)).toBe(kept));
       await waitFor(() => expect(boxOf(menu).right).toBeCloseTo(boxOf(trigger).right, 0));
       await userEvent.keyboard('{Escape}');
       await closed();
