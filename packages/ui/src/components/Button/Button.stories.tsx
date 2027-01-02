@@ -217,6 +217,36 @@ export const Shapes: Story = {
 
 export const Pill: Story = { args: { shape: 'pill', variant: 'primary' } };
 
+/** The side of a pill where the label comes first is one step wider: 16 / 20 / 24. Next to an icon or the Spinner it is 12 / 16 / 20. */
+export const PillInsets: Story = {
+  args: { shape: 'pill', children: 'Send' },
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 'var(--ac-dimension-space-400)' }}>
+      {(['sm', 'md', 'lg'] as const).map((size) => (
+        <div key={size} style={row}>
+          <Button {...args} size={size} />
+          <Button {...args} size={size} iconBefore={ArrowLeft} />
+          <Button {...args} size={size} iconAfter={ArrowRight} />
+          <Button {...args} size={size} iconBefore={ArrowLeft} iconAfter={ArrowRight} />
+          <Button {...args} size={size} loading />
+          <Button {...args} size={size} loading iconBefore={ArrowLeft} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const buttons = within(canvasElement).getAllByRole('button', { name: 'Send' });
+    await expect(buttons).toHaveLength(18);
+    for (const [i, button] of buttons.entries()) {
+      const box = button.getBoundingClientRect(), icon = { sm: 12, md: 16, lg: 20 }[button.dataset.size!]!, text = icon + 4;
+      const left = button.firstElementChild!.getBoundingClientRect().left - box.left, right = box.right - button.lastElementChild!.getBoundingClientRect().right;
+      const want = [[text, text], [icon, text], [text, icon], [icon, icon], [icon, text], [icon, text]][i % 6]!;
+      await expect(Math.abs(left - want[0]!) + Math.abs(right - want[1]!)).toBeLessThan(0.05);
+    }
+    for (const at of [0, 6, 12]) await expect(buttons[at + 5]!.offsetWidth).toBe(buttons[at + 1]!.offsetWidth); // loading keeps the width
+  },
+};
+
 /** Icons are 16px for sm / md and 20px for lg; icon.inverse on primary / danger, icon.default elsewhere. */
 export const WithIcons: Story = {
   render: (args) => (
@@ -475,7 +505,10 @@ export const LongLabel: Story = {
       await expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
       // Nothing reaches into the inset, and the glyph keeps its size.
       const inset = parseFloat(getComputedStyle(button).paddingRight) + 1;
-      for (const part of button.children) await expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(box.right - inset + 0.01);
+      for (const part of button.children) {
+        const out = button.dataset.shape === 'pill' && part.matches('svg') ? 4 : 0; // the icon of a pill goes 4px into it
+        await expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(box.right - inset + out + 0.01);
+      }
       const glyph = button.querySelector(glyphSelector) ?? button.querySelector('[aria-hidden="true"]');
       if (glyph) await expect(glyph.getBoundingClientRect().width).toBe(16);
     }

@@ -44,7 +44,7 @@ export function Tag({
   const glyphSize = size === 'sm' ? 'xs' : 'sm';
   const content = (
     <>
-      {iconBefore && <Icon icon={iconBefore} size={glyphSize} />}
+      {iconBefore && <Icon icon={iconBefore} size={glyphSize} className={styles.iconBefore} />}
       <span className={styles.label}>{children}</span>
     </>
   );

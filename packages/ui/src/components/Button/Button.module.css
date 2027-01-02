@@ -92,6 +92,13 @@
   border-radius: var(--ac-dimension-radius-full);
   corner-shape: round;
 }
+/* On a round end a label looks closer to the edge than it is, so the inset there is one step wider: 16 / 20 / 24. An icon or
+   the Spinner goes 4px out again and keeps the inset of the other shape: 12 / 16 / 20 (docs/components/button.md, DEV-1402). */
+.button[data-shape='pill'][data-size='sm'] { padding-inline: calc(var(--ac-dimension-space-400) - var(--ac-border-width-default)); }
+.button[data-shape='pill'][data-size='md'] { padding-inline: calc(var(--ac-dimension-space-500) - var(--ac-border-width-default)); }
+.button[data-shape='pill'][data-size='lg'] { padding-inline: calc(var(--ac-dimension-space-600) - var(--ac-border-width-default)); }
+.button[data-shape='pill'] > .before { margin-inline-start: var(--ac-dimension-space-negative-100); }
+.button[data-shape='pill'] > .after { margin-inline-end: var(--ac-dimension-space-negative-100); }
 
 .button[data-full-width] {
   display: flex;
