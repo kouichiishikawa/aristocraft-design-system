@@ -47,9 +47,9 @@ async function addRemoveFocus(exampleId) {
       tag.setProperties({ [key('Label')]: label, [key('Remove')]: true });
       const box = figma.createFrame(); box.name = size; box.fills = []; box.clipsContent = false; row.appendChild(box);
       box.appendChild(tag); tag.x = 0; tag.y = 0; box.resize(tag.width, tag.height);
-      const icon = tag.children.find((n) => n.name === 'Remove');
+      const icon = tag.findOne((n) => n.name === 'Remove'), slot = icon.parent; // the × sticks out of its slot (lib/slot.js)
       const r = ring.createInstance(); r.cornerRadius = 9999; box.appendChild(r);
-      r.resize(icon.width, icon.height); r.x = icon.x; r.y = icon.y;
+      r.resize(icon.width, icon.height); r.x = slot.x + icon.x; r.y = slot.y + icon.y;
     }
   }
   return made;

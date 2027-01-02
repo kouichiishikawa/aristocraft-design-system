@@ -57,6 +57,27 @@ for (const [place, move] of Object.entries({
   }
 });
 
+test('button-stage.js --pill-insets gives only the pills slots, keeps ids and overrides, and a second run changes nothing', async () => {
+  const f = await built(), [set] = owners(f, 'Button'), script = stage('button-stage.js', '--pill-insets');
+  const tree = () => set.children.map((c) => [c.id, c.name, c.boundVariables, c.children.map((n) => [n.name, n.visible, n.refs, n.type === 'FRAME' && [n.boundVariables, n.primaryAxisAlignItems, n.children.map((k) => [k.id, k.name, k.visible])]])]);
+  const want = structuredClone(tree()), count = f.figma.all.length, slots = (c) => c.children.filter((n) => n.type === 'FRAME');
+  assert.ok(set.children.every((c) => slots(c).length === (c.name.includes('Shape=Pill') ? 2 : 0)));
+  assert.deepEqual(await f.run(script), { variants: 105, slots: 0, rebound: 0, id: set.id });
+  assert.deepEqual([tree(), f.figma.all.length], [want, count]);
+  // The set as it was before the slots.
+  for (const c of set.children) for (const slot of slots(c)) {
+    const [icon] = slot.children, refs = slot.refs ?? {}, shown = slot.visible;
+    c.insertChild(c.children.indexOf(slot), icon); icon.visible = shown; icon.componentPropertyReferences = refs; slot.remove();
+    for (const k of ['paddingLeft', 'paddingRight']) c.setBoundVariable(k, { id: 'VariableID:Dimension/Space/100' });
+  }
+  const used = set.children.find((c) => c.name === 'Variant=Primary, Size=Medium, Shape=Pill, Selected=False, State=Default').createInstance();
+  (await f.page('Usage')).appendChild(used);
+  used.setProperties({ [f.propKey(set, 'Label')]: 'Saving', [f.propKey(set, 'Icon After')]: true });
+  assert.deepEqual(await f.run(script), { variants: 105, slots: 210, rebound: 210, id: set.id });
+  assert.deepEqual(tree(), want);
+  assert.deepEqual(used.children.map((n) => [n.name, n.visible, n.characters]), [['Icon Before Slot', false, undefined], ['Label', true, 'Saving'], ['Icon After Slot', true, undefined]]);
+});
+
 test('a missing variant is added to the original Spinner', async () => {
   const f = await built(), k = CASES[1], [set] = owners(f, k.name), kept = set.children.slice(1).map((c) => c.id);
   set.children[0].remove();

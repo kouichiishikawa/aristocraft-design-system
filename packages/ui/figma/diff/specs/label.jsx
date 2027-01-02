@@ -6,9 +6,11 @@ const labelLg = Object.fromEntries(['fontFamily', 'fontSize', 'fontWeight', 'lin
 
 export const TAG = {
   '': { at: '', tokens: { 左の余白の変数: { at: '.Tag-content', css: 'paddingLeft' }, 右の余白の変数: { at: ['.Tag-remove', '.Tag-content'], css: 'paddingRight' }, 間隔の変数: { at: '.Tag-content', css: 'columnGap' } } },
-  'Icon Before': { at: '.Tag-content > svg' },
+  'Icon Before Slot': { skip: FRAME_ONLY },
+  'Icon Before Slot/Icon Before': { at: '.Tag-content > svg' },
   Label: { at: '.Tag-label' },
-  Remove: { at: '.Tag-remove svg' },
+  'Remove Slot': { skip: FRAME_ONLY },
+  'Remove Slot/Remove': { at: '.Tag-remove svg' },
   'Focus Ring': { at: '', ring: true },
 };
 export const COUNT = { '': { at: '' }, Label: { at: '[aria-hidden]' } };

@@ -13,10 +13,11 @@ const COLORS = {
   neutral: ['color.background.neutral.default.hovered', 'color.background.neutral.default.pressed', 'color.text.default'],
   ...Object.fromEntries(HUES.map((h) => [h, [`color.background.accent.${h}.default`, `color.background.accent.${h}.default.hovered`, `color.text.accent.${h}.bold`]])),
 };
+// pad = the side of the label. An icon or the × keeps 4px less: it is 16 / 12 wide in a slot of 12 / 8 (lib/slot.js, DEV-1402).
 // md first: Figma takes the top-left variant as the default
 const SIZES = {
-  md: { height: 'dimension.size.800', pad: 'dimension.space.300', style: 'font.label.md' },
-  sm: { height: 'dimension.size.600', pad: 'dimension.space.200', style: 'font.label.sm' },
+  md: { height: 'dimension.size.800', pad: 'dimension.space.400', style: 'font.label.md', slot: 'dimension.space.300' },
+  sm: { height: 'dimension.size.600', pad: 'dimension.space.300', style: 'font.label.sm', slot: 'dimension.space.200' },
 };
 const ICONS = { md: SIZE_WORDS.sm, sm: SIZE_WORDS.xs }; // 16 / 12
 

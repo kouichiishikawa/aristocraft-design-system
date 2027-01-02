@@ -3,12 +3,14 @@
 //   node figma/button-stage.js --variants default   → only the listed variants (comma separated)
 //   node figma/button-stage.js --swap-spinner       → keep the existing set, only swap the Loading icon for the Spinner component
 //   node figma/button-stage.js --swap-focus         → keep the existing set, only replace the Focused shadows with a Focus Ring instance
+//   node figma/button-stage.js --pill-insets        → keep the existing set, only give the pills their padding and icon slots
 //   node figma/button-stage.js --recolor-disabled   → keep the existing set, only bind the Disabled icons to icon.disabled
 // Figma naming is Title Case with spaces (props "Icon Before", values "Medium", layers "Label"); code keeps camelCase.
 // Design: docs/components/button.md. Selected=False: variant 5 × size 3 × shape 2 × state 6 = 180. Selected=True looks the
 // same in every variant, so it exists on Default only: size 3 × shape 2 × state 5 = 30. Every value is bound to a variable
 // or text style. Re-run after changing the SPEC below.
 import { ORIGINAL_LIB } from './lib/original.js';
+import { SLOT_LIB } from './lib/slot.js';
 import { SIZE_WORDS, figmaName } from '@aristocraft/tokens/figma-name';
 const SPEC = {
   // Row order in Figma = this order (default first). secondary / tertiary rest on neutral.subtle, which is transparent (Atlassian model).
@@ -31,6 +33,13 @@ const SPEC = {
     md: ['dimension/size/1000', 'dimension/space/400', 'dimension/space/150', 'font/label/md', 'sm', 'dimension/radius/300'],
     sm: ['dimension/size/800', 'dimension/space/300', 'dimension/space/100', 'font/label/md', 'sm', 'dimension/radius/200'],
     lg: ['dimension/size/1200', 'dimension/space/500', 'dimension/space/200', 'font/label/lg', 'md', 'dimension/radius/300'],
+  },
+  // pill: padding-inline is one step wider, for the label. An icon or the Spinner keeps the padding above: it is 16 (sm, md) / 20 (lg)
+  // wide and sits in a slot that is 4px narrower (lib/slot.js, DEV-1402). [padding-inline token, slot width token]
+  pill: {
+    md: ['dimension/space/500', 'dimension/space/300'],
+    sm: ['dimension/space/400', 'dimension/space/300'],
+    lg: ['dimension/space/600', 'dimension/space/400'],
   },
   // on (the pressed prop): [fill, fill hovered, fill pressed, text and icon, text and icon while hovered / pressed]; no Loading
   selected: { variant: 'default', look: ['color/background/selected/hovered', 'color/background/selected/pressed', 'color/background/selected/pressed', 'color/text/selected', 'color/text/brand/bold'] },
@@ -56,6 +65,7 @@ SPEC.names = {
 const fig = (s) => (typeof s === 'string' && s.includes('/') ? figmaName(s.split('/')) : s);
 for (const k of Object.keys(SPEC.variants)) SPEC.variants[k] = SPEC.variants[k].map(fig);
 for (const k of Object.keys(SPEC.sizes)) SPEC.sizes[k] = SPEC.sizes[k].map((x, i) => (i === 4 ? SIZE_WORDS[x] : fig(x)));
+SPEC.pill = Object.fromEntries(Object.entries(SPEC.pill).map(([k, x]) => [k, x.map(fig)]));
 SPEC.selected.look = SPEC.selected.look.map(fig);
 SPEC.shapes = Object.fromEntries(Object.entries(SPEC.shapes).map(([k, x]) => [k, fig(x)]));
 SPEC.disabled = { fill: fig(SPEC.disabled.fill), text: fig(SPEC.disabled.text), icon: fig(SPEC.disabled.icon) };
@@ -64,7 +74,7 @@ SPEC.icon = fig(SPEC.icon);
 SPEC.iconColor = Object.fromEntries(Object.entries(SPEC.iconColor).map(([k, x]) => [k, fig(x)]));
 SPEC.borderWidth = fig('border/width/default');
 
-const script = String.raw`${ORIGINAL_LIB}
+const script = String.raw`${ORIGINAL_LIB}${SLOT_LIB}
 const SPEC = __SPEC__;
 const out = { created: 0, errors: [] };
 const N = SPEC.names; const nm = (k) => N.values[k] ?? k;
@@ -150,7 +160,8 @@ for (const { variant, on, fill, fillHover, fillPress, border, ...color } of grou
         c.resize(96, 40);
         c.primaryAxisSizingMode = 'AUTO'; // resize() resets sizing to FIXED
         c.setBoundVariable('height', v(heightTok));
-        c.setBoundVariable('paddingLeft', v(padTok)); c.setBoundVariable('paddingRight', v(padTok));
+        const pill = shape === 'pill' ? SPEC.pill[size] : null, pad = v(pill ? pill[0] : padTok);
+        c.setBoundVariable('paddingLeft', pad); c.setBoundVariable('paddingRight', pad);
         c.setBoundVariable('itemSpacing', v(gapTok));
         const radius = shapeTok ?? roundedTok;
         for (const k of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']) c.setBoundVariable(k, v(radius));
@@ -171,6 +182,7 @@ for (const { variant, on, fill, fillHover, fillPress, border, ...color } of grou
         c.appendChild(t);
         const end = iconInstance(iconSize, SPEC.icon, N.props.iconAfter, iconColor);
         c.appendChild(end); end.visible = false; end.isExposedInstance = true;
+        if (pill) { __intoSlot(start, 'start', v(pill[1])); __intoSlot(end, 'end', v(pill[1])); }
         if (state === 'focused') focusRing(c, SPEC.focus.radius[radius]);
         variants.push(c);
       }
@@ -210,8 +222,9 @@ const pStart = propKey(N.props.iconBefore) ?? set.addComponentProperty(N.props.i
 const pEnd = propKey(N.props.iconAfter) ?? set.addComponentProperty(N.props.iconAfter, 'BOOLEAN', false);
 for (const c of variants) {
   const isLoading = c.name.includes(N.props.state + '=' + nm('loading'));
-  if (!isLoading) c.findChild((n) => n.name === N.props.iconBefore).componentPropertyReferences = { visible: pStart };
-  c.findChild((n) => n.name === N.props.iconAfter).componentPropertyReferences = { visible: pEnd };
+  const holder = (name) => __holder(__layers(c).find((n) => n.name === name));
+  if (!isLoading) holder(N.props.iconBefore).componentPropertyReferences = { visible: pStart };
+  holder(N.props.iconAfter).componentPropertyReferences = { visible: pEnd };
 }
 // grid (decision 2026-10-06): rows = variant, then Selected (size × shape inside each block), columns = state
 const sizes = Object.keys(SPEC.sizes), shapes = Object.keys(SPEC.shapes), variantsK = SPEC.variantOrder;
@@ -230,7 +243,7 @@ return out;`;
 
 // `--swap-spinner`: in-place update of an existing (hand-tuned) Button set — replace the Icon/Loader Circle instance of every
 // State=Loading variant with a Spinner instance of the same size. Nothing else is touched, so manual edits survive.
-const swap = String.raw`
+const swap = String.raw`${SLOT_LIB}
 const WORDS = __WORDS__;
 const out = { swapped: [], skipped: [] };
 const spinnerPage = figma.root.children.find((p) => p.name === 'Spinner');
@@ -241,13 +254,13 @@ await figma.setCurrentPageAsync(page);
 const set = page.findOne((n) => n.type === 'COMPONENT_SET' && n.name === 'Button');
 for (const c of set.children) {
   if (!c.name.includes('State=Loading')) continue;
-  const old = c.children.find((n) => n.type === 'INSTANCE' && n.name !== 'Icon After');
+  const old = __layers(c).find((n) => n.type === 'INSTANCE' && n.name !== 'Icon After');
   if (!old || old.mainComponent?.parent?.name === 'Spinner') { out.skipped.push(c.name); continue; }
   const word = WORDS[Math.round(old.width)];
   if (!word) { out.skipped.push(c.name + ': icon width ' + old.width); continue; }
   const inst = spinnerSet.children.find((n) => n.name === 'Size=' + word).createInstance();
   inst.name = 'Spinner';
-  c.insertChild(c.children.indexOf(old), inst);
+  old.parent.insertChild(old.parent.children.indexOf(old), inst);
   old.remove();
   out.swapped.push(c.name + ' → ' + word);
 }
@@ -285,7 +298,7 @@ return out;`;
 // `--recolor-disabled`: in-place update of an existing Button set — bind the Icon Before / Icon After glyphs of every
 // State=Disabled variant to icon.disabled (2026-10-23 decision, DEV-110). Hidden instances expose no children to the API,
 // so each icon is shown while it is recoloured and its visibility is put back afterwards.
-const recolorDisabled = String.raw`
+const recolorDisabled = String.raw`${SLOT_LIB}
 const ICON = __ICON__;
 const out = { recolored: [], skipped: [] };
 const vars = await figma.variables.getLocalVariablesAsync();
@@ -297,19 +310,47 @@ await figma.setCurrentPageAsync(page);
 const set = page.findOne((n) => n.type === 'COMPONENT_SET' && n.name === 'Button');
 for (const c of set.children) {
   if (!c.name.includes('State=Disabled')) continue;
-  for (const inst of c.children.filter((n) => n.type === 'INSTANCE' && (n.name === 'Icon Before' || n.name === 'Icon After'))) {
-    const visible = inst.visible;
-    inst.visible = true;
+  for (const inst of __layers(c).filter((n) => n.type === 'INSTANCE' && (n.name === 'Icon Before' || n.name === 'Icon After'))) {
+    const box = __holder(inst), visible = box.visible;
+    box.visible = true;
     const glyphs = inst.findAll((n) => n.type === 'VECTOR' || n.type === 'BOOLEAN_OPERATION');
     for (const g of glyphs) g.fills = [paint];
-    inst.visible = visible;
+    box.visible = visible;
     if (glyphs.length) out.recolored.push(c.name + ' / ' + inst.name + ' (' + glyphs.length + ')');
     else out.skipped.push(c.name + ' / ' + inst.name + ': no glyph');
   }
 }
 return out;`;
 
-if (process.argv.includes('--recolor-disabled')) process.stdout.write(recolorDisabled.replace('__ICON__', JSON.stringify(SPEC.disabled.icon)));
+// `--pill-insets`: in-place update of an existing Button set (2027-01-02, DEV-1402) — the padding of every Shape=Pill variant goes one
+// step up, and Icon Before / Spinner / Icon After move into their slots. Layers keep their ids, so instances keep their overrides.
+// A second run changes nothing.
+const pillInsets = String.raw`${ORIGINAL_LIB}${SLOT_LIB}
+const PILL = __PILL__;
+const out = { variants: 0, slots: 0, rebound: 0 };
+const vars = await figma.variables.getLocalVariablesAsync();
+const v = (name) => { const x = vars.find((y) => y.name === name); if (!x) throw new Error('variable missing: ' + name); return x; };
+const page = figma.root.children.find((p) => p.name === 'Button');
+await figma.setCurrentPageAsync(page);
+const set = __originalSet(page, 'Button');
+if (!set) throw new Error('Button set missing: run figma/button-stage.js first');
+for (const c of set.children) {
+  const look = Object.fromEntries(c.name.split(', ').map((kv) => kv.split('=')));
+  if (look.Shape !== 'Pill') continue;
+  const [pad, width] = PILL[look.Size]; out.variants++;
+  for (const k of ['paddingLeft', 'paddingRight']) if (c.boundVariables[k]?.id !== v(pad).id) { c.setBoundVariable(k, v(pad)); out.rebound++; }
+  for (const [name, side] of [['Icon Before', 'start'], ['Spinner', 'start'], ['Icon After', 'end']]) {
+    const layer = __layers(c).find((n) => n.name === name);
+    if (!layer) continue;
+    if (__holder(layer) === layer) out.slots++;
+    __intoSlot(layer, side, v(width));
+  }
+}
+out.id = set.id;
+return out;`;
+
+if (process.argv.includes('--pill-insets')) process.stdout.write(pillInsets.replace('__PILL__', JSON.stringify(Object.fromEntries(Object.entries(SPEC.pill).map(([k, x]) => [SIZE_WORDS[k], x])))));
+else if (process.argv.includes('--recolor-disabled')) process.stdout.write(recolorDisabled.replace('__ICON__', JSON.stringify(SPEC.disabled.icon)));
 else if (process.argv.includes('--swap-spinner')) process.stdout.write(swap.replace('__WORDS__', JSON.stringify({ 16: SIZE_WORDS.sm, 20: SIZE_WORDS.md, 24: SIZE_WORDS.md })));
 else if (process.argv.includes('--swap-focus')) process.stdout.write(swapFocus.replace('__INSET__', String(SPEC.focus.inset)));
 else process.stdout.write(script.replace('__SPEC__', JSON.stringify(SPEC)));
