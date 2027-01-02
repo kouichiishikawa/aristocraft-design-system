@@ -10,7 +10,7 @@ Figma: `Button` ページの `Button` セット。部品ごとにページを分
 | `size` | `sm` / `md` / `lg` | md | 高さ 32 / 40 / 48。TextField / Select と同じ段 |
 | `shape` | `rounded` / `pill` | rounded | rounded = sm 8px（radius.200）、md・lg 12px（radius.300）。角の形はFigmaのCorner Smoothing 60%に合わせる（`corner-shape` に対応するブラウザでは、半径を1.6倍にして `superellipse(1.8)`）。pill = radius.full |
 | `iconBefore` / `iconAfter` | Lucide のアイコン（Figma は boolean「Icon Before / Icon After」+ glyph 差し替え） | なし | 片側のみ推奨 |
-| `loading` | boolean | false | 幅を保ち、iconBefore の位置に `Spinner`（docs/components/spinner.md、アイコンと同じ径）、`aria-busy`、クリック不可。面の不透明度は変えない（2026-10-06、opacity.64 を廃止） |
+| `loading` | boolean | false | `iconBefore` があるときは幅を保ち（無いときは Spinner の分だけ広がる）、iconBefore の位置に `Spinner`（docs/components/spinner.md、アイコンと同じ径）、`aria-busy`、クリック不可。面の不透明度は変えない（2026-10-06、opacity.64 を廃止） |
 | `disabled` | boolean | false | 全 variant 共通の見た目 |
 | `focusableWhenDisabled` | boolean | false | `disabled` と一緒に渡すと、無効のままフォーカスできる（下の「無効の動き」）。Base UIのprop |
 | `fullWidth` | boolean | false | Figma ではインスタンスの幅を fill |
@@ -21,19 +21,30 @@ Figma: `Button` ページの `Button` セット。部品ごとにページを分
 
 2026-10-05: 本人が Figma 上で調整した値を正とした（間隔 4 / 6 / 8、sm の文字は md と同じ label.md）。`button-stage.js` の SPEC と `Button.module.css` も同じ値。
 
-| size | 高さ | 左右余白 | 間隔 | 文字 | アイコン / Spinner |
-|---|---|---|---|---|---|
-| sm | size.800 = 32 | space.300 = 12 | space.100 = 4 | label.md | 16（sm） |
-| md | size.1000 = 40 | space.400 = 16 | space.150 = 6 | label.md | 16（sm） |
-| lg | size.1200 = 48 | space.500 = 20 | space.200 = 8 | label.lg | 20（md） |
+| size | 高さ | 左右余白 | `pill` の文字の側の余白 | 間隔 | 文字 | アイコン / Spinner |
+|---|---|---|---|---|---|---|
+| sm | size.800 = 32 | space.300 = 12 | space.400 = 16 | space.100 = 4 | label.md | 16（sm） |
+| md | size.1000 = 40 | space.400 = 16 | space.500 = 20 | space.150 = 6 | label.md | 16（sm） |
+| lg | size.1200 = 48 | space.500 = 20 | space.600 = 24 | space.200 = 8 | label.lg | 20（md） |
 
 lgのアイコンとSpinnerは、2026-12-25に24から20へ変えた（本人決定。24は箱に対して大きく見えたため）。高さ・余白・間隔・文字はそのままで、幅はアイコン1つにつき4px狭い。
+
+### 丸い形の余白（2027-01-02、DEV-1402）
+
+丸い端では、文字が端に近く見える。そこで `shape="pill"` は、文字が端に来る側だけ、余白を1段広げる。
+
+- アイコンかSpinnerが端に来る側は、四角い形と同じ余白（12 / 16 / 20）
+- 処理中の左の余白は、アイコンがあるときと同じにする（本人決定）。`iconBefore` があれば、処理中になっても幅は変わらない
+- 作り方は、コードもFigmaも同じ。部品の余白は文字の側の値にして、アイコンとSpinnerを4px外へ出す。コードは負のmargin、Figmaはアイコンより4px狭い枠（`Icon Before Slot` など）を使う
+- 円の `IconButton` は、余白を持たないので関係ない
+
+比べた案は [pill-padding.md](../reference/pill-padding.md)。
 
 ### 長い文字（2026-12-28）
 
 文字は折り返さず、いつも1行。入りきらないときは、末尾を「…」で省略する。読み上げの名前は全文のまま。
 
-**省略された続きは画面では読めないので、短い文字にする。**幅320pxの画面（左右の余白16px）では、日本語で `sm` と `md` が18文字、`lg` が15文字まで入る（アイコンなし。2026-12-28に測った）。
+**省略された続きは画面では読めないので、短い文字にする。**幅320pxの画面（左右の余白16px）では、日本語で `sm` と `md` が18文字、`lg` が15文字まで入る。`pill` は `md` だけ1文字減って17文字（アイコンなし。2027-01-02に測った）。
 
 ## 色（variant × state）
 
@@ -101,6 +112,7 @@ lgのアイコンとSpinnerは、2026-12-25に24から20へ変えた（本人決
 ## Figma の構造
 
 - 各 variant は auto-layout（横）。高さ・左右余白・間隔・角丸・線幅・不透明度は変数に束縛、塗りと文字色は `color/*`、文字は Text Style `font/label/*`
+- `Shape=Pill` のアイコンとSpinnerは、`Icon Before Slot`・`Spinner Slot`・`Icon After Slot` の枠の中にある。表示の切り替えは枠に付く。アイコンの差し替えは、四角い形と同じ。この形にそろえ直すときは `node packages/ui/figma/button-stage.js --pill-insets`（2回流しても変わらない）
 - `Selected` は `False` / `True`。Trueは見た目が全variantで同じなのでDefaultにだけ置き、オンのLoadingは持たない（3 × 2 × 5 = 30件）
 - プロパティ: `Label`（text）、`Icon Before` / `Icon After`（boolean、中身は `Icon` セットの露出インスタンスで glyph を差し替え）
 - Figma の既知バグ対策: 同じ `Label` プロパティに繋いだ文字は、繋いだ後に Text Style や下線を書くと全 variant に揃えられる。生成器は「全 variant の文字を確定 → `Label` プロパティを作り直して一度に繋ぐ」の順で作る。**Figma 上で Label の文字スタイルを手で変えるときも全 variant に写るので注意**
@@ -119,7 +131,7 @@ Figma のセットと本書は一致している。`packages/ui/src/components/B
 | secondary | neutral.subtle（透明）+ 枠 border.default（内側ストローク、寸法に含まない） | 一致（DEV-109。全 variant が 1px の透明な border を持ち、左右の余白から枠の幅を引く（DEV-167 → DEV-226 で全 variant に広げた）。secondary は枠の色 border.default だけを持ち、disabled は枠を透明にして幅を保つ。forced-colors では全 variant の枠をブラウザが描く） |
 | tertiary | neutral.subtle、文字 text.default | 一致（DEV-109。透明な枠 1px（forced-colors 用、DEV-226）） |
 | danger | status.error.bold、文字 text.inverse | 一致（DEV-109。透明な枠 1px（forced-colors 用、DEV-226）） |
-| shape | rounded（sm 8 / md・lg 12）/ pill（radius.full） | 一致（DEV-111、角の形はDEV-1258。pill は superellipse では半円にならないので corner-shape: round） |
+| shape | rounded（sm 8 / md・lg 12）/ pill（radius.full） | 一致（DEV-111、角の形はDEV-1258、pillの余白はDEV-1402。pill は superellipse では半円にならないので corner-shape: round） |
 | disabled | 地 background.disabled + 文字 text.disabled + アイコン icon.disabled（全 variant）、枠なし | 一致（DEV-110。opacity は使わない。hover / pressed は disabled・loading では効かない。loading だけのときは面を変えない） |
 | loading | Spinner を iconBefore の位置に、aria-busy、面は変えない | 一致（DEV-111。Base UI の disabled + focusableWhenDisabled でクリック不可・フォーカス可、hover / pressed も止める。Spinner は aria-hidden で、名前はラベルのまま） |
 | iconBefore / iconAfter | Lucide アイコン。primary / danger は icon.inverse | 一致（DEV-111。`LucideIcon` を渡し、径 16 / 16 / 20 と色は Button が決める） |
