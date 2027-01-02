@@ -223,7 +223,7 @@ export const PillInsets: Story = {
   render: (args) => (
     <div style={{ display: 'grid', gap: 'var(--ac-dimension-space-400)' }}>
       {(['sm', 'md', 'lg'] as const).map((size) => (
-        <div key={size} style={row}>
+        <div key={size} style={{ ...row, flexWrap: 'wrap' }}>
           <Button {...args} size={size} />
           <Button {...args} size={size} iconBefore={ArrowLeft} />
           <Button {...args} size={size} iconAfter={ArrowRight} />
